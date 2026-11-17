@@ -192,7 +192,7 @@
   aside.className = "qt"; aside.id = "site-map"; aside.setAttribute("aria-label", "Site map");
   aside.innerHTML = `
     <div class="qt-top">
-      <p class="qt-cmd"><span class="qt-ps">~ $</span> tree qrust44</p>
+      <p class="qt-cmd">Map</p>
       <button type="button" class="qt-close" aria-label="Close the map">✕</button>
     </div>
     <label class="qt-find"><span class="sr-only">Find a page</span><input type="search" placeholder="Find a page…" autocomplete="off" spellcheck="false"></label>
@@ -203,7 +203,7 @@
   const root = aside.querySelector(".qt-root");
   // Home is the first line (the folder `tree` was run in); the sections hang under it
   SITE.forEach((n, i) => root.appendChild(node(n, null, i ? "" : null, i === SITE.length - 1)));
-  aside.querySelector(".qt-sum").textContent = `${nDirs} directories, ${nFiles} files`;
+  aside.querySelector(".qt-sum").textContent = `${nFiles} pages and places`;
   document.body.appendChild(aside);
   document.body.classList.add("has-map");
 

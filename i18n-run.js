@@ -14,6 +14,7 @@
     [/^(\d+) \/ (\d+) steps done$/, (m, a, b) => `Hotovo ${a} / ${b} kroků`],
     [/^(\d+) × (\d+) characters$/, (m, a, b) => `${a} × ${b} znaků`],
     [/^(\d+) directories, (\d+) files$/, (m, a, b) => `${a} složek, ${b} souborů`],
+    [/^(\d+) pages and places$/, (m, a) => `${a} stránek a míst`],
     [/^about ([\d.,]+) (seconds|minutes|hours|days|years|thousand years|million years|billion years)$/, (m, n, u) => `zhruba ${n.replace(/,/g, " ").replace(".", ",")} ${{ seconds: "sekund", minutes: "minut", hours: "hodin", days: "dní", years: "let", "thousand years": "tisíc let", "million years": "milionů let", "billion years": "miliard let" }[u]}`],
     [/^(\d+) min ago$/, (m, a) => `před ${a} min`], [/^(\d+) h ago$/, (m, a) => `před ${a} h`], [/^(\d+) d ago$/, (m, a) => `před ${a} d`],
   ];

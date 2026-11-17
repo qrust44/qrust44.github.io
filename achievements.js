@@ -35,10 +35,10 @@
   ].filter(a => window.QR_CATS !== false || !a.cat);   // no cats on the site, no cat achievements
   window.QR_ACH = LIST;
   let got = get("qr:ach", {});
-  function unlock(id) {
+  function unlock(id, quiet) {
     if (got[id]) return; const a = LIST.find(x => x.id === id); if (!a) return;
     got[id] = Date.now(); put("qr:ach", got);
-    if (window.qrToast) setTimeout(() => qrToast(`<b>${a.icon} ${T("Achievement")}: ${T(a.name)}</b> ${T(a.d)} <a href="achievements.html">${T("See all")}</a>`), 400);
+    if (!quiet && window.qrToast) setTimeout(() => qrToast(`<b>${a.icon} ${T("Achievement")}: ${T(a.name)}</b> ${T(a.d)} <a href="achievements.html">${T("See all")}</a>`), 400);
     dispatchEvent(new CustomEvent("qr:ach", { detail: id }));
   }
   window.qrAch = { unlock, got: () => Object.assign({}, got), PAGES };
@@ -46,7 +46,7 @@
   /* pages */
   const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
   const seen = get("qr:pages", []); if (!seen.includes(page)) { seen.push(page); put("qr:pages", seen); }
-  unlock("hello");
+  unlock("hello", true);   // the first one is quiet: no pop-up the moment you arrive
   if (MAIN.every(p => seen.includes(p))) unlock("tour");
   if (PAGES.every(p => seen.includes(p))) unlock("all");
   const h = new Date().getHours(); if (h < 5) unlock("night");

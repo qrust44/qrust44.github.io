@@ -35,6 +35,15 @@
   backdrop();
   const art = document.querySelector(".sec-art");
   if (art) { const box = document.createElement("div"); box.className = "px-top"; art.prepend(box); art.classList.add("has-scene"); scene(box, true); }
+  // the chapter card: the title assembles itself out of the same dither as the pictures, once, as you arrive
+  const title = art && art.parentElement.querySelector("h1");
+  if (title && !still && "maskImage" in document.body.style || title && !still && "webkitMaskImage" in document.body.style) {
+    const frames = [...Array(17)].map((_, k) => { const c = canvas(4, 4), x = c.getContext("2d"); x.fillStyle = "#000"; for (let i = 0; i < 16; i++) if (BAYER[i] < k) x.fillRect(i % 4, i >> 2, 1, 1); return `url(${c.toDataURL()})`; });
+    const set = v => { title.style.maskImage = title.style.webkitMaskImage = v; title.style.maskSize = title.style.webkitMaskSize = "4px 4px"; };
+    set(frames[0]); let k = 0;
+    const step = () => { k++; if (k >= 16) { title.style.maskImage = title.style.webkitMaskImage = ""; return; } set(frames[k]); setTimeout(step, 38); };
+    setTimeout(step, 260);
+  }
 
 function scene(box, dusk) {
   box.dataset.v = V; box.setAttribute("aria-hidden", "true");
@@ -48,7 +57,7 @@ function scene(box, dusk) {
   function build() {
     P = innerWidth < 600 ? 3 : 4;
     W = Math.max(60, Math.ceil(box.clientWidth / P));
-    H = dusk ? Math.max(44, Math.min(84, Math.round(W / 3.9))) : ({ home: 62, town: 56 }[V] || 58);
+    H = dusk ? Math.max(48, Math.min(96, Math.round(W / 3.3))) : ({ home: 62, town: 56 }[V] || 58);
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
     const R = rng(seed), ph = () => R() * 6.28, S = (k, a, f, p) => a * Math.sin(k * f + p);
     fx = { flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null };

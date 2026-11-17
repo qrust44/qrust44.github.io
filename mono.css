@@ -1048,3 +1048,32 @@ html body .page > .content > .sec-art.has-scene ~ h1:first-of-type::after { marg
 html body .site-footer .lap { margin: 14px 0 4px !important; font: 15px/1.5 var(--serif-35) !important; color: #9a9a9a !important; }
 html body .site-footer .lap span { color: #6a6a6a; }
 html body .site-footer .lap b { font-weight: 400; color: rgb(var(--grp)); }
+/* the dusk scenes are drawn by ends.js; until then the place keeps its height, so nothing jumps */
+html body .sec-art:not(.has-scene) { min-height: clamp(130px, 18vw, 240px); }
+/* no marker-pen phrases in the text; one stays, on the home page, at the end */
+html body main :is(.hl, .hl-g):not(.intro-free .hl-g) { background: none !important; background-image: none !important; color: inherit !important; padding: 0 !important; font-weight: inherit !important; box-shadow: none !important; }
+@media screen {
+/* the chapter card, a little bigger */
+html body .page > .content > .sec-art.has-scene ~ h1:first-of-type { font-size: clamp(2.6rem, 6.4vw, 6.2rem) !important; margin-top: -7.4% !important; }
+}
+
+/* =====================================================================
+   The map: one colour per branch, in shades. The parts of the site are plain;
+   open one and its pages come in its colour, paler the deeper they go;
+   the lines are the darkest shade; where you are is filled in.
+   ===================================================================== */
+html body .qt .qt-cmd { font: 1.5rem/1.2 var(--serif-35) !important; color: #fff !important; }
+html body .qt .qt-root > li > .qt-row .qt-l { color: #ececec !important; }
+html body .qt .qt-root > li > ul > li > .qt-row .qt-l { color: rgb(var(--grp)) !important; }
+html body .qt .qt-root > li > ul > li > ul > li > .qt-row .qt-l { color: color-mix(in srgb, rgb(var(--grp)) 72%, #9a9a9a) !important; }
+html body .qt .qt-root > li > ul > li > ul > li > ul .qt-row .qt-l { color: color-mix(in srgb, rgb(var(--grp)) 45%, #8a8a8a) !important; }
+html body .qt :is(.g-V, .g-T, .g-L)::before { border-left: 1px solid color-mix(in srgb, rgb(var(--grp)) 32%, #111) !important; }
+html body .qt :is(.g-T, .g-L)::after { border-top: 1px solid color-mix(in srgb, rgb(var(--grp)) 32%, #111) !important; }
+html body .qt .qt-ar { color: color-mix(in srgb, rgb(var(--grp)) 60%, #777) !important; }
+html body .qt .qt-root ul .qt-row.qt-cur.qt-row { background: rgb(var(--grp)) !important; }
+html body .qt .qt-root ul .qt-row.qt-cur.qt-row :is(.qt-l, .qt-ar, .qt-a, span).qt-l, html body .qt .qt-root ul .qt-row.qt-cur.qt-row * { color: #000 !important; }
+html body .qt .qt-root > li > .qt-row.qt-cur.qt-row { background: none !important; }
+html body .qt .qt-root > li > .qt-row.qt-cur.qt-row .qt-l.qt-l { color: rgb(var(--grp)) !important; }
+html body .qt .qt-a:hover .qt-l { color: #fff !important; text-decoration: underline; text-decoration-color: rgb(var(--grp)); }
+html body .qt .qt-sum { color: #6a6a6a !important; }
+html body .qt .qt-root ul .qt-row.qt-cur.qt-row :is(.qt-a, .qt-a *, .qt-tw) { background: none !important; }
