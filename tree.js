@@ -142,6 +142,7 @@
 
   /* ---------- where are we ---------- */
   const file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  window.QR_SITE = SITE; window.QR_KW = KW;   // shared with the address line in the header (go.js)
   const here = n => !n.act && !n.ext && n.h && n.h !== "#" && n.h.split("#")[0] === file;
   const sameChapter = (n, id) => n.h && n.h.includes("#") && here(n) && n.h.split("#")[1] === id;
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");

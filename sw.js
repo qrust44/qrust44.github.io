@@ -126,6 +126,7 @@ const CORE = [
   "photo-check.html",
   "prefs.js",
   "ends.js",
+  "go.js",
   "privacy.js",
   "promptcraft.html",
   "quiz.js",

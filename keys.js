@@ -2,7 +2,7 @@
 (function () {
   const GO = { h: ["index.html", "Home"], d: ["digital-autonomy.html", "Digital Autonomy"], w: ["web-development.html", "Web Development"],
                r: ["research.html", "Research & Writing"], c: ["contact.html", "Contact"], s: ["digital-autonomy.html#tools", "Tools"] };
-  const LIST = [["?", "this list"], ["g then h", "Home"], ["g then d", "Digital Autonomy"], ["g then s", "Tools"], ["g then w", "Web Development"],
+  const LIST = [["?", "this list"], ["/", "go to a page"], ["g then h", "Home"], ["g then d", "Digital Autonomy"], ["g then s", "Tools"], ["g then w", "Web Development"],
                 ["g then r", "Research & Writing"], ["g then c", "Contact"], ["g then t", "Terminal"],
                 ["Esc", "close whatever is open"]];
   let dlg = null, g = 0;
@@ -11,7 +11,7 @@
       dlg = document.createElement("dialog");
       dlg.className = "keys-dlg"; dlg.setAttribute("aria-label", "Keyboard shortcuts");
       dlg.innerHTML = `<div class="dlg-head"><h3>Keyboard shortcuts</h3><button class="btn ghost small" type="button">Close</button></div>
-        <dl class="keys-list">${LIST.map(([k, d]) => `<div><dt>${k.split(" ").map(p => p === "then" || p === "/" ? `<span>${p}</span>` : `<kbd>${p}</kbd>`).join(" ")}</dt><dd>${d}</dd></div>`).join("")}</dl>`;
+        <dl class="keys-list">${LIST.map(([k, d]) => `<div><dt>${k.split(" ").map(p => p === "then" || (p === "/" && k !== "/") ? `<span>${p}</span>` : `<kbd>${p}</kbd>`).join(" ")}</dt><dd>${d}</dd></div>`).join("")}</dl>`;
       document.body.appendChild(dlg);
       dlg.querySelector("button").addEventListener("click", () => dlg.close());
       dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
