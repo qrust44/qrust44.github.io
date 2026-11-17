@@ -12,7 +12,7 @@
     { id: "hello", icon: "👋", name: "Hello", d: "Open the site." },
     { id: "tour", icon: "🗺", name: "Grand tour", d: "Visit all five main sections." },
     { id: "all", icon: "📚", name: "Seen it all", d: "Visit every page of the site." },
-    { id: "map", icon: "🔎", name: "Searcher", d: "Find a page with the search in the map." },
+    { id: "map", icon: "🔎", name: "Searcher", d: "Find a page by typing where you want to go." },
     { id: "term", icon: ">_", name: "Hacker", d: "Open the terminal." },
     { id: "egg", icon: "🥚", name: "Egg hunter", d: "Find an easter egg.", secret: true },
     { id: "pet1", cat: true, icon: "🐈", name: "Hi, cat", d: "Pet a cat." },
@@ -75,7 +75,7 @@
   }, true);
   new MutationObserver(() => { if (document.documentElement.classList.contains("term-open")) unlock("term"); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   addEventListener("beforeprint", () => unlock("print"));
-  const q = document.querySelector(".qt-find input"); if (q) q.addEventListener("keydown", e => { if (e.key === "Enter" && q.value.trim()) unlock("map"); });
+  const q = document.querySelector(".go input"); if (q) q.addEventListener("keydown", e => { if (e.key === "Enter" && q.value.trim()) unlock("map"); });
   if (window.qrEgg) { const orig = window.qrEgg; window.qrEgg = function () { unlock("egg"); return orig.apply(this, arguments); }; }
   new MutationObserver(() => { if (document.body.classList.contains("dozing")) unlock("idle"); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 

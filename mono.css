@@ -956,3 +956,39 @@ html body .content p a:hover { text-decoration-color: rgb(var(--grp)) !important
   .go-list { width: calc(100vw - 32px); }
 }
 @media print { .go { display: none !important; } }
+
+/* the section pages open with the same little world at dusk, instead of the old dithered pictures */
+.sec-art.has-scene > img { display: none !important; }
+.px-top { line-height: 0; }
+.px-top canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+html body .sec-art.has-scene { border: 0 !important; background: none !important; aspect-ratio: auto !important; height: auto !important; }
+
+/* =====================================================================
+   Calmer: one type family in two voices, one colour per page.
+   Text is set in plain Redaction, so it reads easily; headings keep the pixel cuts,
+   and only two of them: 50 for page titles, 35 for everything else.
+   Departure Mono stays for the small labels and buttons.
+   ===================================================================== */
+:root { --serif: "Redaction", Georgia, "Times New Roman", serif; --serif-20: "Redaction 35", Georgia, serif; }
+/* the mark next to my name takes the colour of the part of the site you're in */
+@media screen { html body .site-header .brand::before { background: rgb(var(--grp)) !important; } }
+@media screen {
+/* the home page: one colour, the warm one from the drawing; the parts of the site are told apart by their names */
+.me-card { background: radial-gradient(70% 90% at 0% 0%, rgba(242, 196, 155, .07), transparent 60%), #0a0a0c !important; }
+.me-card .me-links li { --grp: 242, 196, 155; }
+.me-links a { border-left: 2px solid #2e2e2e !important; }
+.me-links a:hover { border-left-color: rgb(var(--grp)) !important; background: rgba(242, 196, 155, .07) !important; }
+.me-links b { color: #fff !important; }
+.me-links a:hover b { color: rgb(var(--grp)) !important; }
+.me-tags a, .me-tags li:nth-child(n) a { border-color: #3a3a3a !important; color: #e6e6e6 !important; }
+.me-tags a:hover { border-color: rgb(var(--grp)) !important; background: rgb(var(--grp)) !important; color: #000 !important; }
+.me-av { box-shadow: 8px 8px 0 rgba(242, 196, 155, .55) !important; }
+.me-grid { grid-template-columns: 1.6fr 1fr !important; }
+.me-role { color: rgb(242, 196, 155) !important; }
+.me-hire { margin: 0 !important; padding: 18px clamp(20px, 3vw, 44px) 22px; border-top: 1px dashed #2a2a2a; color: #bdbdbd !important; font-size: 1rem; }
+.me-hire a { color: #fff; text-decoration-color: rgba(242, 196, 155, .7); }
+.me-hire a:hover { color: rgb(242, 196, 155); }
+@media (max-width: 1100px) { .me-grid { grid-template-columns: 1fr !important; } .me-useful { border-top: 1px dashed #2a2a2a; } }
+}
+/* one way to type where you want to go: the line in the header. The map keeps its tree, without a second search. */
+html body .qt-find, html body .hp-form, html body .hdr-path { display: none !important; }

@@ -170,7 +170,7 @@
   go();
 })();
 
-/* The sparkle next to the changing line: it turns and takes a new colour with every line.
+/* The sparkle next to the changing line: it pops with every new line.
    And the cat in the About me card blinks now and then. */
 (function () {
   const rotator = document.querySelector(".hx .rotator"), bar = rotator && rotator.querySelector(".rot-bar");
@@ -178,7 +178,7 @@
   if (rotator) {
     const mark = document.createElement("span"); mark.className = "rot-mark"; mark.setAttribute("aria-hidden", "true");
     rotator.prepend(mark);
-    const C = ["#7fe0a8", "#7cc4e8", "#f0a050", "#e67aa9", "#b49cf0", "#f2c49b"];
+    const C = ["#f2c49b"];   // one colour: the home page's own
     let i = Math.floor(Math.random() * C.length);
     const next = () => { i = (i + 1) % C.length; document.documentElement.style.setProperty("--mk", C[i]); if (!still) { mark.classList.remove("pop"); void mark.offsetWidth; mark.classList.add("pop"); } };
     next();
