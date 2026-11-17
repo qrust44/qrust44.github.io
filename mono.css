@@ -992,3 +992,29 @@ html body .sec-art.has-scene { border: 0 !important; background: none !important
 }
 /* one way to type where you want to go: the line in the header. The map keeps its tree, without a second search. */
 html body .qt-find, html body .hp-form, html body .hdr-path { display: none !important; }
+
+/* =====================================================================
+   Less like a template: no small tracked capitals anywhere. The little labels
+   above things are set the way a person would set them in a magazine:
+   a small italic line in the page's colour.
+   ===================================================================== */
+html body * { text-transform: none !important; }
+html body :is(main, .site-footer, .qt, .go) * { letter-spacing: normal !important; }
+html body :is(.me-k, .key-k, .hv-k, .lvl-tag, .qz-lv-q, .drop-sub, .tc-k, .start-k, .g-grp, .hx-k, .eyebrow, h4) {
+  font-family: var(--serif) !important; font-style: italic !important; font-size: 1.05rem !important; font-weight: 400 !important; color: rgb(var(--grp)) !important; }
+html body h4.btc-sub, html body .content h4 { font-size: 1.15rem !important; }
+@media screen {
+/* the About me card, quieter: hairlines instead of dashes, the useful links as a plain list */
+.me-head, .me-grid > section, .me-useful, .me-hire { border-color: #1d1d1f !important; border-style: solid !important; }
+html body .me-tags { display: grid !important; gap: 2px !important; }
+html body .me-tags a, html body .me-tags li:nth-child(n) a { display: inline !important; padding: 0 !important; border: 0 !important; background: none !important; font: 1.08rem/1.7 var(--serif) !important; color: #e6e6e6 !important; text-decoration: underline !important; text-decoration-color: #444 !important; text-underline-offset: 4px; transform: none !important; }
+html body .me-tags a:hover { color: rgb(var(--grp)) !important; text-decoration-color: rgb(var(--grp)) !important; background: none !important; }
+html body .me-k { margin-bottom: 10px !important; }
+}
+
+/* the quiet map behind every page (ends.js) */
+.px-back { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.px-back canvas { display: block; width: 100vw; height: auto; min-height: 100vh; image-rendering: pixelated; image-rendering: crisp-edges; }
+html { background: #000 !important; }
+html body { background: transparent !important; }
+@media print { .px-back { display: none !important; } }

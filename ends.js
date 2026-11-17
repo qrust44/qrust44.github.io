@@ -6,6 +6,8 @@
      Lab ............. an observatory on a hill and a hot-air balloon
      Contact ......... a coast with a lighthouse, a little boat and paper planes carrying messages
      This site ....... a house with the home server and a dish, power lines and a radio mast; a satellite goes over
+   Behind every page there is a very quiet map of that place: soft fields of the section's colour and contour lines,
+   dithered like everything else and only a few percent bright, so the text always stays in front.
    At the bottom of every page it is night, across the whole width. At the top of each section's main page it is
    the same place at dusk, the sky in that section's colour, and its edges dissolve into the page in dithered pixels.
    Drawn on a tiny canvas and scaled up, so every pixel is a real pixel. It stops when it's off screen,
@@ -30,6 +32,7 @@
     // reaching the end of the page: the map on the left steps aside, so the whole landscape shows
     new IntersectionObserver(e => document.body.classList.toggle("at-end", e[0].isIntersecting), { threshold: .35 }).observe(box);
   }
+  backdrop();
   const art = document.querySelector(".sec-art");
   if (art) { const box = document.createElement("div"); box.className = "px-top"; art.prepend(box); art.classList.add("has-scene"); scene(box, true); }
 
@@ -306,5 +309,39 @@ function scene(box, dusk) {
   let rw = innerWidth;
   addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); go(); if (still) requestAnimationFrame(frame); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) go(); });
+}
+
+/* the backdrop: a big, quiet, abstract map behind the whole page, made once and then left alone */
+function backdrop() {
+  const box = document.createElement("div"); box.className = "px-back"; box.setAttribute("aria-hidden", "true");
+  const cv = canvas(1, 1); box.appendChild(cv); document.body.prepend(box);
+  let made = "";
+  function make() {
+    const S = 3, W = Math.ceil(innerWidth / S), H = Math.ceil(Math.max(innerHeight, screen.height || 0) / S);
+    if (made === W + "x" + H) return; made = W + "x" + H;
+    cv.width = W; cv.height = H;
+    let seed = 99; for (const ch of V) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+    const R = rng(seed), waves = [...Array(5)].map(() => ({ a: R() * 6.28, f: (.6 + R() * 1.6) / Math.max(W, H) * 6.28, p: R() * 6.28, w: .5 + R() }));
+    const warp = [R() * 6.28, R() * 6.28], k = 1 / Math.max(W, H);
+    const field = (x, y) => {   // smooth hills of value, gently warped so they read as shapes, not stripes
+      const X = x + Math.max(W, H) * .06 * Math.sin(y * k * 9 + warp[0]), Y = y + Math.max(W, H) * .06 * Math.sin(x * k * 7 + warp[1]);
+      let v = 0, t = 0; for (const o of waves) { v += o.w * Math.sin((X * Math.cos(o.a) + Y * Math.sin(o.a)) * o.f + o.p); t += o.w; }
+      return .5 + .5 * v / t;
+    };
+    const img = cv.getContext("2d").createImageData(W, H), d = img.data;
+    const C1 = mix([0, 0, 0], ACC, .08), C2 = mix([0, 0, 0], ACC, .045), LINE = mix([0, 0, 0], ACC, .1);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const n = field(x, y), i = (y * W + x) * 4;
+      let c = null;
+      const band = n * 11 % 1;
+      if (band < .05 && dith(x, y, .7)) c = LINE;                          // contour lines
+      else if (dith(x, y, Math.max(0, (n - .55) / .45) ** 1.6 * .6)) c = C1; // the brighter fields
+      else if (dith(x, y, Math.max(0, (n - .3) / .7) * .22)) c = C2;        // and a faint wash around them
+      if (c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+    }
+    cv.getContext("2d").putImageData(img, 0, 0);
+  }
+  make();
+  let tm = 0; addEventListener("resize", () => { clearTimeout(tm); tm = setTimeout(make, 250); });
 }
 })();
