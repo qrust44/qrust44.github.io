@@ -345,3 +345,30 @@ function backdrop() {
   let tm = 0; addEventListener("resize", () => { clearTimeout(tm); tm = setTimeout(make, 250); });
 }
 })();
+
+/* The lap time, in the footer: how long this page took, how much it weighed, how many requests went
+   to anyone else and how many cookies it left. Measured just now, in your browser; nothing is sent anywhere. */
+(function () {
+  const wrap = document.querySelector(".site-footer .wrap"); if (!wrap || !window.performance || !performance.getEntriesByType) return;
+  function lap() {
+    const nav = performance.getEntriesByType("navigation")[0];
+    const res = performance.getEntriesByType("resource");
+    const ms = nav && nav.loadEventEnd > 0 ? nav.loadEventEnd - nav.startTime : performance.now();
+    const size = e => e.encodedBodySize || e.transferSize || 0;
+    const bytes = (nav ? size(nav) : 0) + res.reduce((a, e) => a + size(e), 0);
+    const away = res.filter(e => { try { return new URL(e.name).origin !== location.origin; } catch (x) { return false; } }).length;
+    const cookies = document.cookie ? document.cookie.split(";").filter(s => s.trim()).length : 0;
+    const cs = document.documentElement.lang === "cs";
+    const num = (n, d) => cs ? n.toFixed(d).replace(".", ",") : n.toFixed(d);
+    const kb = bytes ? (bytes > 1e6 ? num(bytes / 1e6, 1) + " MB" : Math.round(bytes / 1000) + " kB") : "";
+    const p = document.createElement("p"); p.className = "lap";
+    p.title = cs ? "Změřeno teď, ve tvém prohlížeči. Nikam se nic neposílá." : "Measured just now, in your browser. Nothing is sent anywhere.";
+    const parts = [`<b>${num(ms / 1000, 2)} s</b>`].concat(kb ? [kb] : [],
+      [cs ? `${away} ${away === 1 ? "požadavek" : away > 1 && away < 5 ? "požadavky" : "požadavků"} jinam` : `${away} ${away === 1 ? "request" : "requests"} elsewhere`,
+       cs ? `${cookies} cookies` : `${cookies} ${cookies === 1 ? "cookie" : "cookies"}`]);
+    p.innerHTML = `<span>${cs ? "Tahle stránka" : "This page"}:</span> ${parts.join(" · ")}`;
+    p.dataset.noI18n = "";
+    const pgp = wrap.querySelector(".pgp-end"); pgp ? pgp.before(p) : wrap.append(p);
+  }
+  if (document.readyState === "complete") setTimeout(lap, 0); else addEventListener("load", () => setTimeout(lap, 0));
+})();

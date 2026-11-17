@@ -1018,3 +1018,33 @@ html body .me-k { margin-bottom: 10px !important; }
 html { background: #000 !important; }
 html body { background: transparent !important; }
 @media print { .px-back { display: none !important; } }
+
+/* =====================================================================
+   One family for everything. Menus, buttons and labels are set in the pixel
+   Redaction too; the mono face is kept only for what really is code:
+   code, keys, addresses, the address line and file paths.
+   ===================================================================== */
+:root { --dm: "Redaction 35", Georgia, serif; --code: "Departure Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+html body :is(code, kbd, pre, samp, tt, textarea, .go, .go input, .go-list li span, .addr code, .hp-in, .term, .term *, .as-out, .mono, .fp, .hash) { font-family: var(--code) !important; }
+/* Redaction's letters are smaller than the mono's at the same size: a touch larger, so labels stay readable */
+html body .site-footer :is(.foot-me, .kbd-hint) { font-size: 15px !important; }
+html body .site-footer a[href="contact.html#verify"] { font-family: var(--code) !important; }
+@media screen {
+/* the home card, without the little headings: the places speak for themselves */
+html body .me-links a { grid-template-columns: 44px 1fr !important; column-gap: 12px !important; align-items: start; border-left: 0 !important; padding-left: 4px !important; }
+html body .me-links a > :is(b, span) { grid-column: 2; }
+.me-ico { grid-row: 1 / span 2; width: 33px; height: auto; margin-top: 6px; image-rendering: pixelated; opacity: .85; }
+html body .me-links a:hover .me-ico { opacity: 1; }
+.me-five { margin: 0 0 8px !important; color: #bdbdbd !important; font: 1.05rem/1.5 var(--serif) !important; }
+html body .me-role { font: clamp(1.5rem, 2.2vw, 2rem)/1.25 var(--serif-35) !important; color: rgb(242, 196, 155) !important; }
+}
+@media screen {
+/* the title of a section sits in its landscape, like the card at the start of a chapter */
+html body .page > .content > .sec-art.has-scene { margin-bottom: 0 !important; }
+html body .page > .content > .sec-art.has-scene ~ h1:first-of-type { position: relative; z-index: 1; margin-top: -6.2% !important; padding-left: clamp(18px, 4%, 48px) !important; text-shadow: 4px 4px 0 #000, -1px -1px 0 #000; }
+html body .page > .content > .sec-art.has-scene ~ h1:first-of-type::after { margin-left: 0; }
+}
+/* the lap time in the footer */
+html body .site-footer .lap { margin: 14px 0 4px !important; font: 15px/1.5 var(--serif-35) !important; color: #9a9a9a !important; }
+html body .site-footer .lap span { color: #6a6a6a; }
+html body .site-footer .lap b { font-weight: 400; color: rgb(var(--grp)); }

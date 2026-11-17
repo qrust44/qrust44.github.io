@@ -193,3 +193,21 @@
     setTimeout(blink, 2000);
   }
 })();
+
+/* Little pixel pictures of the places, next to the parts of the site: the same places as in the landscapes. */
+(function () {
+  const ICO = {
+    cabin:      ["....#......", "...###.##..", "..#####.#..", ".#######...", "#########..", ".#.....#...", ".#.##..#...", ".#.##..#...", ".#######..."],
+    town:       ["....###....", "....#.#..##", ".##.###..##", ".##.#.#..##", ".##.###.###", "###.#.#.#.#", "#.#.###.###", "###.#.#.#.#", "#.#.###.###"],
+    tree:       ["..#####..", ".#######.", "#########", "#########", ".#######.", "..#####..", "....#....", "....#....", "...###..."],
+    dome:       ["........#", ".......#.", "...####..", "..######.", ".########", ".########", "#########", "#.#.#.#.#", "#########"],
+    lighthouse: ["...#...", "..###..", "..#.#..", "..###..", "..###..", "..#.#..", ".#####.", ".#.#.#.", "#######"],
+  };
+  document.querySelectorAll(".me-links li[data-ico]").forEach(li => {
+    const rows = ICO[li.dataset.ico]; if (!rows) return;
+    const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length; c.className = "me-ico"; c.setAttribute("aria-hidden", "true");
+    const g = c.getContext("2d"); g.fillStyle = "#f2c49b";
+    rows.forEach((r, y) => [...r].forEach((ch, x) => ch === "#" && g.fillRect(x, y, 1, 1)));
+    li.querySelector("a").prepend(c);
+  });
+})();
