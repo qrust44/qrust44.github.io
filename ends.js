@@ -57,7 +57,7 @@ function scene(box, dusk) {
   function build() {
     P = innerWidth < 600 ? 3 : 4;
     W = Math.max(60, Math.ceil(box.clientWidth / P));
-    H = dusk ? Math.max(48, Math.min(96, Math.round(W / 3.3))) : ({ home: 62, town: 56 }[V] || 58);
+    H = window.qrSceneH ? window.qrSceneH : dusk ? Math.max(48, Math.min(96, Math.round(W / 3.3))) : ({ home: 62, town: 56 }[V] || 58);
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
     const R = rng(seed), ph = () => R() * 6.28, S = (k, a, f, p) => a * Math.sin(k * f + p);
     fx = { flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null };
