@@ -381,3 +381,21 @@ function backdrop() {
   }
   if (document.readyState === "complete") setTimeout(lap, 0); else addEventListener("load", () => setTimeout(lap, 0));
 })();
+
+/* Lap times for projects (Web Development): the old site and mine, side by side, from the numbers in data-lap. */
+(function () {
+  const cs = document.documentElement.lang === "cs";
+  document.querySelectorAll(".proj[data-lap]").forEach(p => {
+    let d; try { d = JSON.parse(p.dataset.lap); } catch (e) { return; }
+    if (!d.before || !d.after) return;
+    const rows = [["s", cs ? "načtení" : "load", v => (cs ? v.toFixed(1).replace(".", ",") : v.toFixed(1)) + " s"], ["kb", cs ? "váha" : "weight", v => v >= 1000 ? (v / 1000).toFixed(1) + " MB" : v + " kB"],
+      ["req", cs ? "požadavky" : "requests", v => v], ["trackers", cs ? "trackery" : "trackers", v => v]];
+    const bar = (v, max) => `<i style="width:${max ? Math.max(2, Math.round(v / max * 100)) : 0}%"></i>`;
+    const box = document.createElement("div"); box.className = "lapb"; box.dataset.noI18n = "";
+    box.innerHTML = `<p class="lapb-h">${cs ? "Časomíra" : "Lap times"}</p>` + rows.map(([k, label, fmt]) => {
+      const a = d.before[k], b = d.after[k], m = Math.max(a, b);
+      return `<div class="lapb-r"><span class="lapb-k">${label}</span><span class="lapb-v old">${bar(a, m)}<b>${fmt(a)}</b></span><span class="lapb-v new">${bar(b, m)}<b>${fmt(b)}</b></span></div>`;
+    }).join("") + `<p class="lapb-l"><span class="old">${cs ? "původní web" : "the old site"}</span> <span class="new">${cs ? "můj" : "mine"}</span></p>`;
+    (p.querySelector(".proj-info") || p).append(box);
+  });
+})();

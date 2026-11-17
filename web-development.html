@@ -61,6 +61,10 @@
       <h2 id="projects">Projects</h2>
       <p class="muted proj-intro">Each project shows the old site and my version side by side. Click a screenshot to see the whole page.</p>
       <div class="projs">
+      <!-- Lap times for a project: once a site is live, measure the old and the new one (load time in seconds, weight in kB,
+           number of requests, number of trackers) and add them to its <article>, like this:
+           data-lap='{"before": {"s": 3.2, "kb": 4100, "req": 38, "trackers": 6}, "after": {"s": 0.4, "kb": 310, "req": 9, "trackers": 0}}'
+           The board under the project's text then appears by itself (ends.js). Without it, nothing shows. -->
       <article class="proj" lang="cs">
         <div class="proj-shots">
           <button type="button" class="frame-zoom proj-shot" data-full="assets/projects/kvadro-pred.webp" data-alt="Původní web Výtahy Kvadro, celá stránka" data-tall aria-label="Zvětšit původní web"><img src="assets/projects/kvadro-pred.webp" alt="Původní web Výtahy Kvadro v mobilním zobrazení" loading="lazy" decoding="async"><span class="ps-k">Před</span></button>

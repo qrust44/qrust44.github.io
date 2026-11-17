@@ -64,21 +64,61 @@
         <li><strong>“Sign in with Google / Apple”</strong> accounts are listed in your Google account under Security → Your connections to third-party apps, and on the iPhone under Settings → your name → Sign in with Apple.</li>
       </ol>
 
-      <h2 id="list">Your list</h2>
-      <div id="ac-app">
-        <p class="ac-sum" id="ac-sum" aria-live="polite"></p>
-        <input type="search" id="ac-q" placeholder="Find a service" autocomplete="off">
-        <div id="ac-list"></div>
-        <h3 class="ac-cat">Not on the list?</h3>
-        <form id="ac-add" class="ac-add">
-          <input type="text" name="name" placeholder="Name, e.g. an e-shop" required>
-          <input type="url" name="url" placeholder="Link to its account settings (optional)">
-          <input type="text" name="note" placeholder="Note (optional)">
-          <button class="btn" type="submit">Add</button>
-        </form>
-        <p class="btn-row"><button class="btn small ghost" type="button" id="ac-export">Download my list</button> <button class="btn small ghost" type="button" id="ac-reset">Forget everything</button></p>
+      <h2 id="list">Your accounts</h2>
+      <div id="ac-app" class="acw">
+        <ol class="acw-steps" role="tablist">
+          <li><button type="button" role="tab" data-step="1">1 · Where do you have one?</button></li>
+          <li><button type="button" role="tab" data-step="2">2 · Keep or close?</button></li>
+          <li><button type="button" role="tab" data-step="3">3 · Close them</button></li>
+        </ol>
+        <div class="acw-panel" data-panel="1">
+          <p>Tap every service you have an account with. Not sure? Pick it anyway, you can still keep it.</p>
+          <input type="search" id="ac-q" placeholder="Find a service" autocomplete="off">
+          <div id="ac-tiles"></div>
+          <details class="acw-more"><summary>Not on the list? Add it</summary>
+            <form id="ac-add" class="ac-add">
+              <input type="text" name="name" placeholder="Name, e.g. an e-shop" required>
+              <input type="url" name="url" placeholder="Link to its account settings (optional)">
+              <input type="text" name="note" placeholder="Note (optional)">
+              <button class="btn" type="submit">Add</button>
+            </form>
+          </details>
+          <p class="btn-row"><button type="button" class="btn" data-go="2">Next: keep or close →</button></p>
+        </div>
+        <div class="acw-panel" data-panel="2" hidden>
+          <p>For each one: do you still need it? If you can't delete it, hiding it behind an alias is the next best thing.</p>
+          <div id="ac-decide"></div>
+          <p class="btn-row"><button type="button" class="btn ghost" data-go="1">← Back</button> <button type="button" class="btn" data-go="3">Next: close them →</button></p>
+        </div>
+        <div class="acw-panel" data-panel="3" hidden>
+          <div class="acw-bar" aria-hidden="true"><i></i></div>
+          <p class="ac-sum" id="ac-sum" aria-live="polite"></p>
+          <div id="ac-close"></div>
+          <p class="btn-row"><button type="button" class="btn ghost" data-go="2">← Back</button> <button class="btn small ghost" type="button" id="ac-export">Download my list</button> <button class="btn small ghost" type="button" id="ac-reset">Forget everything</button></p>
+        </div>
       </div>
-      <p class="muted">Links and menus change. If one doesn't work, search the service's help for “delete account”.</p>
+      <p class="muted">Links and menus change. If one doesn't work, search the service's help for “delete account”. What you pick stays in this browser.</p>
+
+      <h2 id="gdpr">When there's no delete button: ask, by law</h2>
+      <p>If you live in the EU, any company that has your data must, when you ask, <b>send you a copy of it</b> (Article 15 of the GDPR) or <b>delete it</b> (Article 17). They have one month to answer. Fill this in and send it to their privacy or support address.</p>
+      <form id="gd" class="gd">
+        <label><span>Company</span> <input type="text" name="co" placeholder="e.g. Example s.r.o." required></label>
+        <label><span>Their email</span> <input type="email" name="to" placeholder="privacy@example.com, if you know it"></label>
+        <label><span>Your name</span> <input type="text" name="me" placeholder="As they know you"></label>
+        <label><span>The email or username you used there</span> <input type="text" name="id" placeholder="you@example.com"></label>
+        <fieldset><legend>What do you want?</legend>
+          <label class="mk-chk"><input type="radio" name="kind" value="erase" checked> <span>Delete everything</span></label>
+          <label class="mk-chk"><input type="radio" name="kind" value="access"> <span>Send me a copy</span></label>
+          <label class="mk-chk"><input type="radio" name="kind" value="both"> <span>First a copy, then delete it</span></label>
+        </fieldset>
+        <fieldset><legend>Language of the letter</legend>
+          <label class="mk-chk"><input type="radio" name="lang" value="en" checked> <span>English</span></label>
+          <label class="mk-chk"><input type="radio" name="lang" value="cs"> <span>Čeština</span></label>
+        </fieldset>
+      </form>
+      <div class="gd-out"><div id="gd-text" class="gd-text" aria-live="polite"></div>
+        <p class="btn-row"><button type="button" class="btn" id="gd-copy">Copy</button> <a class="btn ghost" id="gd-mail" href="#">Open in my email app</a> <button type="button" class="btn ghost" id="gd-dl">↓ .txt</button></p></div>
+      <p class="muted">Not an answer after a month, or a refusal? You can complain to your country's data protection authority. In Czechia that's the <a href="https://uoou.gov.cz/" rel="noopener">ÚOOÚ</a>. This page writes the letter; it doesn't send anything anywhere.</p>
 
       <h2 id="how">How to close an account well</h2>
       <ol>
