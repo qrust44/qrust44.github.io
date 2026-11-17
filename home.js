@@ -169,3 +169,27 @@
   document.addEventListener("visibilitychange", go);
   go();
 })();
+
+/* The sparkle next to the changing line: it turns and takes a new colour with every line.
+   And the cat in the About me card blinks now and then. */
+(function () {
+  const rotator = document.querySelector(".hx .rotator"), bar = rotator && rotator.querySelector(".rot-bar");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (rotator) {
+    const mark = document.createElement("span"); mark.className = "rot-mark"; mark.setAttribute("aria-hidden", "true");
+    rotator.prepend(mark);
+    const C = ["#7fe0a8", "#7cc4e8", "#f0a050", "#e67aa9", "#b49cf0", "#f2c49b"];
+    let i = Math.floor(Math.random() * C.length);
+    const next = () => { i = (i + 1) % C.length; document.documentElement.style.setProperty("--mk", C[i]); if (!still) { mark.classList.remove("pop"); void mark.offsetWidth; mark.classList.add("pop"); } };
+    next();
+    // a new line starts when the timer bar is reset to zero
+    if (bar) new MutationObserver(() => { if (bar.style.transition === "none") next(); }).observe(bar, { attributes: true, attributeFilter: ["style"] });
+  }
+  const av = document.querySelector(".me-av");
+  if (av && !still) {
+    const open = av.getAttribute("src"), shut = open.replace(/\.png$/, "-blink.png");
+    new Image().src = shut;
+    const blink = () => { av.src = shut; setTimeout(() => { av.src = open; }, 140); setTimeout(blink, 2500 + Math.random() * 4500); };
+    setTimeout(blink, 2000);
+  }
+})();
