@@ -836,3 +836,43 @@ html body .content .intro-txt { color: #d6d6d6; }
 /* even more saturated */
 @media screen { body, :root { --tone: color-mix(in srgb, rgb(var(--grp)) 100%, #fff); --tone-2: color-mix(in srgb, rgb(var(--grp)) 82%, #fff); } .start, .tcard, .door { --tone-2: color-mix(in srgb, rgb(var(--grp)) 82%, #fff); } }
 @media screen { html body .content .ih-paper h3 { color: #1a1a1a !important; } html body .content .ih-paper :is(p, li) { color: #1a1a1a !important; } }
+
+/* ---------- About me: a card under the picture ---------- */
+@media screen {
+.me-card { position: relative; margin: 56px 0 30px; border: 1px solid #2a2a2a; background: linear-gradient(135deg, #0d0d10, #0a0a0a 60%); }
+.me-band { display: grid; grid-template-columns: repeat(6, 1fr); height: 8px; }
+.me-band span:nth-child(1) { background: #7fe0a8; } .me-band span:nth-child(2) { background: #7cc4e8; } .me-band span:nth-child(3) { background: #f0a050; }
+.me-band span:nth-child(4) { background: #e67aa9; } .me-band span:nth-child(5) { background: #b49cf0; } .me-band span:nth-child(6) { background: #f2c49b; }
+.me-head { display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center; padding: 34px clamp(20px, 3vw, 44px) 28px; border-bottom: 1px dashed #2a2a2a; }
+.me-av { width: clamp(120px, 14vw, 190px); height: auto; image-rendering: pixelated; border: 1px solid #fff; background: #111; box-shadow: 8px 8px 0 rgba(180, 156, 240, .55); }
+.me-k { font: 12px var(--dm) !important; letter-spacing: .08em; text-transform: uppercase; color: #f2c49b !important; margin: 0 0 8px !important; }
+html body .me-card .me-name { font: clamp(2.6rem, 5vw, 4.2rem)/1 var(--serif-50) !important; margin: 0 0 12px !important; padding: 0 !important; border: 0 !important; background: none !important; }
+html body .me-card .me-name::before { content: none !important; }
+.me-role { font: clamp(1.25rem, 1.8vw, 1.55rem)/1.4 var(--serif) !important; color: #fff !important; margin: 0 0 10px !important; max-width: 46ch !important; }
+.me-who { color: #bdbdbd !important; max-width: 64ch !important; margin: 0 !important; }
+.me-grid { display: grid; grid-template-columns: 1.1fr 1.4fr 1fr; }
+.me-grid > section { padding: 26px clamp(20px, 3vw, 40px) 30px; border-right: 1px dashed #2a2a2a; }
+.me-grid > section:last-child { border-right: 0; }
+.me-work { background: rgba(127, 196, 232, .07); }
+html body .me-work h3 { font: 2rem/1.1 var(--serif-35) !important; color: #7cc4e8 !important; margin: 0 0 10px !important; }
+.me-work p { color: #dedede; }
+.me-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.me-links a { display: grid; gap: 2px; padding: 8px 10px 8px 14px; border-left: 3px solid rgb(var(--grp)); text-decoration: none !important; color: #fff; }
+.me-links b { font: 1.2rem/1.2 var(--serif-35); font-weight: 400; color: rgb(var(--grp)); }
+.me-links span { font: .95rem/1.4 var(--serif); color: #b8b8b8; }
+.me-links a:hover { background: rgba(var(--grp), .14); }
+.me-tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.me-tags a { display: inline-block; padding: 7px 11px; border: 1px solid #f0a050; color: #ffd2a0; font: 14px var(--dm); text-decoration: none !important; }
+.me-tags li:nth-child(2n) a { border-color: #7fe0a8; color: #b8f5d0; } .me-tags li:nth-child(3n) a { border-color: #e67aa9; color: #ffc0dc; }
+.me-tags a:hover { background: #fff; color: #000; }
+@media (max-width: 1100px) { .me-grid { grid-template-columns: 1fr 1fr; } .me-useful { grid-column: 1 / -1; border-top: 1px dashed #2a2a2a; } }
+@media (max-width: 700px) { .me-head { grid-template-columns: 1fr; } .me-grid { grid-template-columns: 1fr; } .me-grid > section { border-right: 0; border-top: 1px dashed #2a2a2a; } }
+/* the footer: links to how the site is made */
+.foot-nav { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 6px; }
+.foot-nav a { font: 14px var(--dm); color: #fff !important; text-decoration: none !important; border-bottom: 1px solid rgba(var(--grp), .8); padding-bottom: 2px; }
+.foot-nav a:hover { background: rgb(var(--grp)); color: #000 !important; }
+/* stronger colour: headings carry it too */
+html body .content h2 { color: color-mix(in srgb, rgb(var(--grp)) 35%, #fff) !important; }
+html body .content h2::before { height: 8px !important; width: 64px !important; }
+html body .content .lead .hl, html body .content .lead b.hl { background: rgb(var(--grp)) !important; }
+}
