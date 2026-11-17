@@ -57,6 +57,7 @@
     "texts": "texty essays clanky co-si-myslim",
     "thesis": "bp bakalarka bakalarska-prace prace",
     "bookshelf": "books knihy police knihovnicka",
+    "hard-cases": "cases dilemmas dilemata tezke-pripady hc argument",
     "lab": "laborator",
     "makers": "make tvorba generatory",
     "avatar-maker": "avatar am",
@@ -212,6 +213,25 @@
     if (res.length) inp.setAttribute("aria-activedescendant", "go-o" + sel); else inp.removeAttribute("aria-activedescendant");
   }
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  /* A few cheat codes, for whoever knows where they come from. Nothing here is announced anywhere. */
+  const CS = () => document.documentElement.lang === "cs";
+  const say = (en, cs) => window.qrToast && qrToast(CS() ? cs : en);
+  const CHEATS = {
+    "iddqd": () => { say("<b>Degreelessness mode on.</b>", "<b>Režim nesmrtelnosti zapnut.</b>"); document.documentElement.classList.add("god"); setTimeout(() => document.documentElement.classList.remove("god"), 2600); },
+    "idkfa": () => say("<b>Very happy ammo added.</b>", "<b>Přidána velmi šťastná munice.</b>"),
+    "the cake is a lie": () => say("<b>The cake is a lie.</b> But the tools here are real.", "<b>Dort je lež.</b> Nástroje tady jsou ale skutečné."),
+    "monolith": () => { dispatchEvent(new CustomEvent("qr:scene", { detail: "monolith" })); say("<b>My God, it's full of stars.</b>", "<b>Můj bože, je to plné hvězd.</b>"); document.querySelector(".px-end")?.scrollIntoView({ behavior: "smooth", block: "center" }); },
+    "starman": () => { dispatchEvent(new CustomEvent("qr:scene", { detail: "starman" })); say("<b>There's a starman waiting in the sky.</b>", "<b>Na nebi čeká hvězdný muž.</b>"); document.querySelector(".px-end")?.scrollIntoView({ behavior: "smooth", block: "center" }); },
+    "box box": () => { const l = document.querySelector(".site-footer .lap"); if (l) { l.classList.add("purple"); l.scrollIntoView({ behavior: "smooth", block: "center" }); } say("<b>Box, box.</b> Fastest lap.", "<b>Box, box.</b> Nejrychlejší kolo."); },
+    "onion": () => say('<b>Ogres are like onions. They have layers.</b> So does Tor. <a href="digital-autonomy.html#g-tor">Try it</a>', '<b>Zlobři jsou jako cibule. Mají vrstvy.</b> Tor taky. <a href="digital-autonomy.html#g-tor">Vyzkoušej ho</a>'),
+    "trust no one": () => say('<b>Trust no one.</b> Check instead: <a href="checksum.html">checksums</a>, <a href="contact.html#verify">my key</a>.', '<b>Nevěř nikomu.</b> Radši ověřuj: <a href="checksum.html">kontrolní součty</a>, <a href="contact.html#verify">můj klíč</a>.'),
+    "snake": () => { say("<b>!</b>", "<b>!</b>"); document.documentElement.classList.add("alert"); setTimeout(() => document.documentElement.classList.remove("alert"), 1400); },
+  };
+  CHEATS["iddqd!"] = CHEATS["iddqd"]; CHEATS["cake"] = CHEATS["the cake is a lie"]; CHEATS["2001"] = CHEATS["monolith"]; CHEATS["boxbox"] = CHEATS["box box"]; CHEATS["shrek"] = CHEATS["onion"];
+  function cheat(v) {
+    const f = CHEATS[norm(v).replace(/^[~./]+/, "").replace(/\s+/g, " ")]; if (!f) return false;
+    f(); if (window.qrAch) qrAch.unlock("cheat"); return true;
+  }
   function close() { list.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); }
   inp.addEventListener("focus", () => { box.classList.add("open"); const c = current(); if (c !== nodes[0]) inp.value = c.path; inp.select(); fit(); });
   inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== inp) { box.classList.remove("open"); close(); show(); } }, 150));
@@ -219,6 +239,7 @@
   inp.addEventListener("keydown", e => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!res.length) return; e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + res.length) % res.length; render(); }
     else if (e.key === "Tab" && !list.hidden && res.length) { e.preventDefault(); inp.value = res[sel].path || ""; fit(); res = find(inp.value); sel = 0; render(); }
+    else if (e.key === "Enter" && cheat(inp.value)) { e.preventDefault(); inp.value = ""; close(); show(); inp.blur(); }
     else if (e.key === "Enter") { e.preventDefault(); const r = inp.value.trim() ? (res.length ? res : find(inp.value)) : [nodes[0]]; if (r.length) go(r[sel] || r[0]); else render(); }
     else if (e.key === "Escape") { e.preventDefault(); close(); show(); inp.blur(); }
   });

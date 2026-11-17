@@ -1,4 +1,4 @@
-/* Bookshelf: tap a spine, read what the book is. */
+/* Bookshelf: tap a spine, read what the book is. Tap a topic above the shelf to light up the books about it. */
 (function () {
   const shelf = document.getElementById("shelf"), card = document.getElementById("book-card");
   if (!shelf || !card) return;
@@ -11,9 +11,17 @@
     b.setAttribute("aria-pressed", "true");
     const d = b.dataset;
     card.style.setProperty("--c", b.style.getPropertyValue("--c"));
-    card.innerHTML = `<p class="book-meta">${esc(d.author)} · ${esc(d.year)}${d.free === "1" ? ' · <span class="book-free">free to read online</span>' : ""}</p>
+    const tagNames = (d.tags || "").split(" ").filter(Boolean).map(t => { const b = document.querySelector(`#shelf-tags [data-tag="${t}"]`); return b ? b.textContent : t; });
+    card.innerHTML = `<p class="book-meta">${esc(d.author)} · ${esc(d.year)}${d.free === "1" ? ' · <span class="book-free">free to read online</span>' : ""}${tagNames.length ? ' · ' + tagNames.map(esc).join(", ") : ""}</p>
       <h3>${esc(d.title)}</h3><p>${esc(d.note)}</p>`;
     card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
     if (card.getBoundingClientRect().bottom > innerHeight) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  const tags = document.getElementById("shelf-tags");
+  if (tags) tags.addEventListener("click", e => {
+    const b = e.target.closest("[data-tag]"); if (!b) return;
+    const t = b.dataset.tag;
+    tags.querySelectorAll("[data-tag]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    shelf.querySelectorAll(".spine").forEach(s => s.classList.toggle("dim", !!t && !(s.dataset.tags || "").split(" ").includes(t)));
   });
 })();

@@ -40,7 +40,7 @@
         ]),
         T("Lock and verify", "lock/", "digital-autonomy.html#lock", "Strong secrets, private messages, files you can trust.", [
           T("Password generator", "password", "password.html", "Strong passphrases from random words."),
-          T("Secret note", "secret-note", "secret-note.html", "Lock a message with a passphrase."),
+          T("Secret note", "secret-note", "secret-note.html", "Lock a message or a file with a passphrase."),
           T("A letter for my heirs", "inheritance", "inheritance.html", "How your family gets to your bitcoin or Monero."),
           T("Checksum checker", "checksum", "checksum.html", "Checks that a download is really the file its makers put out."),
         ]),
@@ -58,6 +58,7 @@
     T("Research & Writing", "research/", "research.html", "Political philosophy, freedom and animal rights.", [
       T("What I think about", "texts", "research.html#texts", "Freedom, the state, property, privacy and animals."),
       T("Bachelor's thesis", "thesis", "research.html#thesis", "Anarcho-capitalism and animal rights."),
+      T("Hard cases", "hard-cases", "hard-cases.html", "Short dilemmas. Pick a side, then read the best argument against it."),
       T("Bookshelf", "bookshelf", "research.html#bookshelf", "Books that changed how I think."),
     ], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
@@ -77,6 +78,7 @@
       ]),
       T("Free downloads", "downloads/", "lab.html#downloads", "My avatars, banners and logos, free to use.", [
         T("Avatars", "avatars", "lab.html#avatars", "35 profile pictures, in two zoom levels."),
+        T("Landscapes", "landscapes", "lab.html#landscapes", "The seven places at dusk and at night, still and animated."),
         T("Banners", "banners", "lab.html#banners", "11 headers for X, Nostr and YouTube."),
         T("Logos", "logos", "lab.html#logos", "Peace, love, anarchy, on black or see-through."),
       ]),

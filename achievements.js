@@ -6,7 +6,7 @@
 
   /* every page of the site, for "seen it all" */
   const PAGES = ["index", "digital-autonomy", "site", "password", "link-cleaner", "doc-check", "photo-check", "promptcraft", "checksum", "secret-note", "exit-plan", "what-sites-see", "linux-quiz",
-    "web-development", "research", "lab", "avatar-maker", "banner-maker", "wallpaper", "badge-maker", "ascii", "music", "collection", "achievements", "contact", "colophon", "changelog", "mirrors"];
+    "web-development", "research", "hard-cases", "lab", "avatar-maker", "banner-maker", "wallpaper", "badge-maker", "ascii", "music", "collection", "achievements", "contact", "colophon", "changelog", "mirrors"];
   const MAIN = ["digital-autonomy", "web-development", "research", "lab", "contact"];
   const LIST = [
     { id: "hello", icon: "👋", name: "Hello", d: "Open the site." },
@@ -32,6 +32,7 @@
     { id: "print", icon: "⎙", name: "Paper trail", d: "Print a page." },
     { id: "idle", cat: true, icon: "💤", name: "Cat nap", d: "Stay still until the cats fall asleep.", secret: true },
     { id: "night", icon: "🌙", name: "Night owl", d: "Visit between midnight and 5 am.", secret: true },
+    { id: "cheat", icon: "⌨", name: "Cheater", d: "Type a cheat code into the address line.", secret: true },
   ].filter(a => window.QR_CATS !== false || !a.cat);   // no cats on the site, no cat achievements
   window.QR_ACH = LIST;
   let got = get("qr:ach", {});

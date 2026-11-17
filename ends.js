@@ -253,6 +253,7 @@ function scene(box, dusk) {
       const s = fx.sat; if (s.wait > 0) s.wait -= dt; else { s.x += dt * s.v; if (s.x > W + 5) { s.x = -5; s.wait = 8 + Math.random() * 10; } }
       if (s.wait <= 0 && Math.sin(t * 6) > -.3) dot(g, s.x, s.y + s.x * .08, [255, 255, 255]);
     }
+    if (!dusk && fx.shower > t && !fx.shoot && Math.random() < .5) fx.nextShoot = 0;   // starman: one after another
     if (!still && !dusk) {         // a shooting star now and then
       fx.nextShoot -= dt;
       if (!fx.shoot && fx.nextShoot <= 0) fx.shoot = { x: W * (.3 + Math.random() * .65), y: 2 + Math.random() * H * .2, k: 0 };
@@ -269,6 +270,11 @@ function scene(box, dusk) {
       dot(g, bx - 2, by + 5, [90, 80, 80]); dot(g, bx + 2, by + 5, [90, 80, 80]); rect(g, bx - 1, by + 6, 3, 2, [120, 84, 60]);
     }
     g.drawImage(land, 0, 0);
+    if (!dusk && fx.monolith > t) {   // a black slab, standing where it wasn't before
+      const mx = Math.round(W * .5), my = top[mx];
+      for (let k = 0; k < 14; k++) { rect(g, mx - 2, my - 14 + k, 5, 1, [4, 4, 6]); dot(g, mx - 3, my - 14 + k, [70, 70, 80]); }
+      rect(g, mx - 3, my - 15, 6, 1, [110, 110, 120]);
+    }
     if (fx.water && body) {        // light on the water: a broken path under the sun or the moon
       const w = fx.water;
       for (let y = w.y0 + 1; y < w.y1; y += 2) if (still || Math.sin(t * 2.2 + y * 1.7) > -.2) {
@@ -313,6 +319,7 @@ function scene(box, dusk) {
     if (!still && visible) raf = requestAnimationFrame(frame);
   }
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+  if (!dusk) addEventListener("qr:scene", ev => { if (ev.detail === "monolith") fx.monolith = t + 40; if (ev.detail === "starman") fx.shower = t + 7; go(); });
   build(); requestAnimationFrame(frame);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(box);
   let rw = innerWidth;
