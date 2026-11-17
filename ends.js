@@ -170,3 +170,16 @@
   addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); go(); if (still) requestAnimationFrame(frame); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) go(); });
 })();
+
+/* A terminal tab above each page title, like the "$ whoami" on the home page: "$ cd ~/lab/ascii". */
+(function () {
+  const h1 = document.querySelector(".page > .content > h1"); if (!h1 || h1.previousElementSibling?.classList.contains("pg-tab")) return;
+  const DIR = { da: "digital-autonomy", web: "web-development", res: "research", lab: "lab", con: "contact", site: "site" };
+  const sec = document.body.dataset.sec, page = (location.pathname.split("/").pop() || "").replace(/\.html$/, "");
+  const top = DIR[sec]; if (!top) return;
+  const path = "~/" + (page && page !== top && !(sec === "res" && page === "research") ? top + "/" + page : top);
+  const tab = document.createElement("p");
+  tab.className = "pg-tab"; tab.setAttribute("aria-hidden", "true"); tab.dataset.noI18n = "";
+  tab.innerHTML = "<b>$</b> cd " + path + " <i></i>";
+  h1.before(tab);
+})();

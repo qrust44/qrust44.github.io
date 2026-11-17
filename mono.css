@@ -914,3 +914,25 @@ html body .hx .rotator .rot-bar { left: 40px !important; bottom: 0 !important; h
 .hx h1 .dot { display: inline-block; color: var(--mk, #7fe0a8); transition: color .4s; }
 @media (prefers-reduced-motion: reduce) { .rot-mark.pop, .me-tab i { animation: none; } .me-av, .me-tags a, .me-links a { transition: none; } .me-av:hover, .me-tags a:hover, .me-links a:hover { transform: none; } }
 }
+
+/* ---------- colour and a little life on the other pages ---------- */
+/* pictures in their own colours: avatars, banners, logos, app screenshots, the before/after of a project */
+html body main img, html body .shot img { filter: none !important; }
+html body main .kitty img { filter: grayscale(1) contrast(1.8) brightness(1.25) !important; }
+/* the logos in the Lab open big, like the banners */
+button.lg-img { position: relative; inset: auto; z-index: auto; width: 100%; border: 0; border-radius: 0; color: inherit; font: inherit; cursor: zoom-in; }
+button.lg-img:hover, button.lg-img:focus-visible { background: #141414; outline: 1px solid rgb(var(--grp)); outline-offset: -1px; }
+.lightbox img[src*="/logos/"] { image-rendering: pixelated; min-width: min(80vw, 600px); background: #0b0b0b; }
+@media screen {
+/* a terminal tab above every page title, in the colour of its part of the site */
+.pg-tab { display: inline-flex; align-items: center; gap: 8px; height: 30px; margin: 0 0 14px !important; padding: 0 12px; background: rgb(var(--grp)); color: #000 !important; font: 13px var(--dm) !important; letter-spacing: .03em; max-width: 100%; overflow: hidden; white-space: nowrap; }
+.pg-tab b { display: inline !important; font-weight: 400 !important; color: #000 !important; background: none !important; padding: 0 !important; margin: 0 !important; opacity: .5; }
+.pg-tab i { flex: none; width: 7px; height: 14px; background: #000; animation: tab-blink 1.1s steps(1) infinite; }
+/* the mark under the title: pixel dashes in the section colour instead of a grey bar */
+html body .page > .content > h1:first-of-type::after { width: 96px !important; height: 6px !important; border: 0 !important; background: repeating-linear-gradient(90deg, rgb(var(--grp)) 0 6px, transparent 6px 10px) !important; }
+/* a faint glow of the section colour at the top of the page */
+body[data-sec] main { background: radial-gradient(1000px 460px at 82% -120px, rgba(var(--grp), .11), transparent 70%) no-repeat; }
+/* section headings get a tiny lift on hover of their links */
+html body .content p a:hover { text-decoration-color: rgb(var(--grp)) !important; }
+@media (prefers-reduced-motion: reduce) { .pg-tab i { animation: none; } }
+}
