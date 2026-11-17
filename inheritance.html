@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A letter for my heirs — qRust44</title>
+  <meta name="description" content="Write down how your family gets to your bitcoin or Monero if something happens to you. No seed words, nothing saved.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/inheritance.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="A letter for my heirs — qRust44">
+  <meta property="og:description" content="Write down how your family gets to your bitcoin or Monero if something happens to you. No seed words, nothing saved.">
+  <meta property="og:url" content="https://qrust44.dev/inheritance.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="da">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html" aria-current="page">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="A letter for my heirs">
+      <h1>A letter for my heirs<span class="dot">.</span></h1>
+      <p class="lead">If you keep your own bitcoin or Monero and something happens to you, <b class="hl">nobody can call the bank</b>. This helps you write down, in plain words, how your family gets to it.</p>
+      <div class="ih-stop" role="note"><strong>Never type your recovery words, PIN or passphrase here.</strong> The letter says <em>where</em> things are, not what they are. Nothing you write is saved or sent anywhere.</div>
+
+      <h2 id="write">Write it</h2>
+      <form id="ih-form" class="ih-form" autocomplete="off">
+        <label>Your name (optional)<input type="text" name="name"></label>
+        <fieldset><legend>What you have</legend>
+          <label><input type="checkbox" name="btc" checked> Bitcoin</label> <label><input type="checkbox" name="ln"> Lightning</label> <label><input type="checkbox" name="xmr"> Monero</label>
+          <input type="text" name="other" placeholder="Something else">
+        </fieldset>
+        <label>Hardware wallet: which one, and where it's kept<textarea name="device" rows="2" placeholder="e.g. Trezor Safe 3, in the top drawer of my desk"></textarea></label>
+        <label>Where the backup of the recovery words is<textarea name="backup" rows="2" placeholder="e.g. a steel plate in the safe at my parents’ house"></textarea></label>
+        <label>Where to find the PIN or passphrase (a hint, not the thing itself)<textarea name="pass" rows="2" placeholder="e.g. sealed envelope with the notary"></textarea></label>
+        <label>Apps you use<input type="text" name="apps" placeholder="Trezor Suite, Sparrow, Cake Wallet…"></label>
+        <label>Exchange accounts, if any (names only)<input type="text" name="exch"></label>
+        <label>Roughly how much (optional)<input type="text" name="amount"></label>
+        <label>Someone you trust to help with the technical part<input type="text" name="helper" placeholder="name and how to reach them"></label>
+        <label>A few words from you (optional)<textarea name="note" rows="3"></textarea></label>
+      </form>
+      <p class="ih-warn" id="ih-warn" role="alert" hidden>Something you typed looks like recovery words. Delete it: they must never be written here or anywhere online.</p>
+
+      <h2 id="letter">Your letter</h2>
+      <div class="ih-paper" id="ih-letter" aria-live="polite"></div>
+      <p class="btn-row"><button class="btn" type="button" id="ih-print">Print it</button> <button class="btn ghost" type="button" id="ih-save">Download as text</button></p>
+      <p class="muted">Print it, sign it and keep it with your important papers, not next to the backup. Update it whenever something changes.</p>
+
+      <h2 id="split">So that no single person can take it</h2>
+      <ul>
+        <li><strong>Keep the letter and the backup apart.</strong> The letter says where the backup is; whoever finds only one of them can't do anything.</li>
+        <li><strong>A multi-share backup</strong> splits the recovery into several parts, and any two or three of them are enough. Trezor supports it when you create the wallet.</li>
+        <li><strong>Multisig</strong> (for example 2 of 3 in <a href="digital-autonomy.html#t-sparrow">Sparrow</a>) needs two keys to move anything. Safer, but harder for your family, so only if someone near them understands it.</li>
+      </ul>
+      <p class="muted">Not legal or financial advice. Inheritance law and taxes depend on your country; a notary can tell you how to make it official.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="inheritance.js"></script>
+</body>
+</html>

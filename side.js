@@ -1,0 +1,86 @@
+/* side.js: on a wide screen, the map turns into a side index for the section you are in.
+   It shows only that section, stays in place while you scroll, and marks where you are. */
+(() => {
+  /* a new page always starts at its top, unless the link asked for a place on it */
+  try { if (!location.hash) { history.scrollRestoration = "manual"; scrollTo(0, 0); } } catch (e) {}
+  /* a section opens on its overview: the first chapter starts just below the fold */
+  const content = document.querySelector(".page > .content");
+  if (content && content.querySelector(":scope > .sec-art")) {
+    const h2 = content.querySelector("h2");
+    let first = h2; while (first && first.parentElement !== content) first = first.parentElement;
+    if (first && first.previousElementSibling) {
+      const cue = first.previousElementSibling;
+      const base = parseFloat(getComputedStyle(first).marginTop) || 0;
+      const pad = () => {
+        first.style.removeProperty("margin-top");
+        const end = cue.getBoundingClientRect().bottom + scrollY;
+        const want = innerHeight - end + 10;
+        first.style.setProperty("margin-top", Math.max(base, want) + "px", "important");
+      };
+      pad(); addEventListener("resize", pad); addEventListener("qr:i18n", pad);
+      if (document.fonts) document.fonts.ready.then(pad);
+      addEventListener("load", pad);
+    }
+  }
+  const aside = document.getElementById("site-map");
+  const sec = document.body.dataset.sec;
+  if (!aside || !sec || sec === "home") return;
+  const cur = aside.querySelector(".qt-cur");
+  if (!cur) return;
+  // the top-level folder this page lives in
+  let top = cur.closest(".qt-li");
+  while (top && !top.parentElement.classList.contains("qt-root")) top = top.parentElement.closest(".qt-li");
+  if (!top) return;
+  aside.classList.add("qt-solo"); top.classList.add("qt-this");
+  document.body.classList.add("has-side");
+  const foot = document.querySelector(".site-footer");
+  const guard = () => {
+    if (!foot || !matchMedia("(min-width: 1100px)").matches) { aside.style.removeProperty("bottom"); return; }
+    aside.style.setProperty("bottom", Math.max(24, innerHeight - foot.getBoundingClientRect().top + 24) + "px", "important");
+  };
+  addEventListener("scroll", guard, { passive: true }); addEventListener("resize", guard); guard();
+
+  const setOpen = (li, open) => {
+    const ul = li.querySelector(":scope > .qt-ul"); if (!ul) return;
+    ul.hidden = !open;
+    const tw = li.querySelector(":scope > .qt-row .qt-tw[aria-controls]");
+    if (tw) { tw.setAttribute("aria-expanded", String(open)); const ar = tw.querySelector(".qt-ar"); if (ar) ar.textContent = open ? "▾" : "▸"; }
+  };
+  setOpen(top, true);
+  for (let li = cur.closest(".qt-li"); li && li !== top; li = li.parentElement.closest(".qt-li")) setOpen(li, true);
+
+  /* where am I: the last heading above the top of the window */
+  const file = (location.pathname.split("/").pop() || "index.html");
+  const rows = new Map();
+  top.querySelectorAll(".qt-a").forEach(a => {
+    const [f, id] = (a.getAttribute("href") || "").split("#");
+    if (id && f === file) { const el = document.getElementById(id); if (el) rows.set(el, a); }
+  });
+  if (!rows.size) return;
+  const els = [...rows.keys()];
+  const nav = aside.querySelector(".qt-nav");
+  let last = null, ticking = false;
+  function spy() {
+    ticking = false;
+    if (!matchMedia("(min-width: 1100px)").matches) return;
+    let hit = null;
+    for (const el of els) {
+      if (el.offsetParent === null && !el.closest("details")) continue;
+      const box = (el.closest("details:not([open])") || el).getBoundingClientRect();
+      if (box.top - 140 <= 0) { if (!hit || box.top >= hit.top) hit = { el, top: box.top }; }
+    }
+    const a = hit ? rows.get(hit.el) : null;
+    if (a === last) return;
+    last = a;
+    aside.querySelectorAll(".qt-row.qt-here-now").forEach(r => r.classList.remove("qt-here-now"));
+    if (!a) return;
+    const row = a.closest(".qt-row"); row.classList.add("qt-here-now");
+    // open the folder it sits in, and keep it in view inside the index
+    for (let li = row.closest(".qt-li").parentElement.closest(".qt-li"); li && li !== top; li = li.parentElement.closest(".qt-li")) setOpen(li, true);
+    const r = row.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    if (r.top < n.top + 30 || r.bottom > n.bottom - 30) nav.scrollTo({ top: nav.scrollTop + (r.top - n.top) - n.height / 3, behavior: "smooth" });
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+  addEventListener("resize", spy);
+  spy();
+})();

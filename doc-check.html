@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document check — qRust44</title>
+  <meta name="description" content="See what your PDFs, Word, Excel and LibreOffice files give away: author, company, comments, deleted text. Download a clean copy.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/doc-check.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Document check — qRust44">
+  <meta property="og:description" content="See what your PDFs, Word, Excel and LibreOffice files give away: author, company, comments, deleted text. Download a clean copy.">
+  <meta property="og:url" content="https://qrust44.dev/doc-check.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="da">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html" aria-current="page">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Document check">
+      <h1>Document check<span class="dot">.</span></h1>
+      <p class="lead">Documents can have <b class="hl">your full name, where you work, and text you thought you deleted</b> hidden inside. Check yours before you send them.</p>
+
+      <h2 id="check">Check a document</h2>
+      <label class="drop ph-drop" id="dc-drop">
+        <input type="file" id="dc-input" accept=".pdf,.docx,.docm,.xlsx,.xlsm,.pptx,.pptm,.dotx,.potx,.xltx,.odt,.ods,.odp,.odg,application/pdf" multiple>
+        <span class="drop-main">Drop documents here or <u>choose files</u></span>
+        <span class="drop-sub">PDF · Word · Excel · PowerPoint · LibreOffice</span>
+      </label>
+      <div id="dc-list" class="ph-list" aria-live="polite"></div>
+      <p class="muted pv-note">Your files stay in this tab, nothing gets uploaded. Word, Excel, PowerPoint and LibreOffice files get a clean copy in one click. For PDFs you'll see what's in there and how to get rid of it.</p>
+
+      <h2 id="what">What hides in documents</h2>
+      <dl class="ph-facts dc-explain">
+        <div><dt>Author</dt><dd>The name from your Office account or computer, often your full real name. And “last saved by”: the last person who touched it.</dd></div>
+        <div><dt>Company</dt><dd>Office fills it in from your licence. Handy for anyone who wants to know where you work.</dd></div>
+        <div><dt>Dates</dt><dd>When it was created, last saved and last printed, and how many minutes you spent editing it.</dd></div>
+        <div><dt>Template</dt><dd>The path to the template, which can include your user name: <code>C:\Users\jan.novak\…</code></dd></div>
+        <div><dt>Comments</dt><dd>Including the ones you “resolved”. They stay in the file until you delete them.</dd></div>
+        <div><dt>Tracked changes</dt><dd>Deleted text is not gone: it is stored, with who deleted it and when.</dd></div>
+        <div><dt>Speaker notes</dt><dd>In presentations, the notes travel with the file even if you never show them.</dd></div>
+      </dl>
+
+      <h2 id="habits">Good habits</h2>
+      <div class="howto">
+        <section class="howto-card">
+          <h3>Word, Excel, PowerPoint</h3>
+          <ol>
+            <li><b>File → Info → Check for Issues → Inspect Document</b>.</li>
+            <li>Tick everything, then hit <b>Remove All</b> next to whatever it finds.</li>
+            <li>On a Mac: <b>Review → Protect → Remove personal information on save</b>.</li>
+          </ol>
+        </section>
+        <section class="howto-card">
+          <h3>LibreOffice</h3>
+          <ol>
+            <li><b>Tools → Options → LibreOffice → Security → Options</b>.</li>
+            <li>Tick <b>Remove personal information on saving</b>.</li>
+            <li>Before you send it: <b>Edit → Track Changes → Accept All</b>, and delete the comments.</li>
+          </ol>
+        </section>
+        <section class="howto-card">
+          <h3>PDF</h3>
+          <ol>
+            <li>Easiest way: open it and <b>print to PDF</b> (“Save as PDF”). Only the name of the program that made it stays.</li>
+            <li>On Linux: <code>mat2 file.pdf</code> makes a clean copy next to the original.</li>
+            <li>If the PDF came from a Word file, clean the Word file first, because the PDF copies the author from it.</li>
+          </ol>
+        </section>
+      </div>
+
+      <h2 id="how">How it works</h2>
+      <p>Word, Excel, PowerPoint and LibreOffice files are actually zip files full of little XML files. This page unzips it in your browser and reads the ones where the personal data is. The clean copy is the same file with those parts emptied, so <b class="hl">your text, tables and images stay exactly the same</b>. PDFs are read with Mozilla's PDF.js, the same thing Firefox uses to show them.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="doccheck.js"></script>
+</body>
+</html>

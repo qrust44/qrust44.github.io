@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What this page knows about you — qRust44</title>
+  <meta name="description" content="Everything your browser tells every website, and a step-by-step guide to limit browser fingerprinting.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/what-sites-see.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="What this page knows about you — qRust44">
+  <meta property="og:description" content="Everything your browser tells every website, and a step-by-step guide to limit browser fingerprinting.">
+  <meta property="og:url" content="https://qrust44.dev/what-sites-see.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="da">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html" aria-current="page">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="What this page knows about you">
+      <h1>What this page knows about you<span class="dot">.</span></h1>
+      <p class="lead">You didn't log in and you didn't accept any cookies. <b class="hl">This is what the page knows about you anyway</b>, and how to stop giving it away.</p>
+
+      <section class="pv" id="seen-tool">
+      <h2 id="seen">Your fingerprint</h2>
+      <p>This is what your browser just told this page, no cookies, no asking. One detail on its own doesn't matter. Put them together though and they often work like <b class="hl">a fingerprint that recognises you on other sites</b>, even in a private window.</p>
+      <div class="seen-id">
+        <div><span class="muted">Your fingerprint</span><strong id="fp-hash">…</strong></div>
+        <button class="btn small ghost" type="button" id="fp-again">Check again</button>
+      </div>
+      <dl class="seen" id="fp-list"></dl>
+      <p class="muted pv-note">One thing missing is your IP address. Every server you connect to sees it, but this page doesn't connect anywhere, so it can't show it. Try opening it in a private window, the fingerprint usually stays the same.</p>
+      </section>
+
+      <h2 id="limit">How to limit it</h2>
+      <p>You can beat fingerprinting two ways. Either you <b>look like everyone else</b> (Tor Browser, Mullvad Browser), or you <b>look different every time</b> (Brave). Pick how far you want to go, and after every change come back and press <i>Check again</i>.</p>
+
+      <div class="bcmp" role="table" aria-label="Browsers and fingerprinting">
+        <div class="bcmp-row bcmp-head" role="row"><span role="columnheader">Browser</span><span role="columnheader">Protection</span><span role="columnheader">How</span></div>
+        <div class="bcmp-row" role="row"><span role="cell">Chrome, Edge</span><span role="cell" class="meter" data-v="1"><i></i><i></i><i></i><i></i><i></i></span><span role="cell">Almost nothing built in.</span></div>
+        <div class="bcmp-row" role="row"><span role="cell">Safari</span><span role="cell" class="meter" data-v="2"><i></i><i></i><i></i><i></i><i></i></span><span role="cell">Hides some details, strongest in Private Browsing.</span></div>
+        <div class="bcmp-row" role="row"><span role="cell">Firefox (Strict)</span><span role="cell" class="meter" data-v="2"><i></i><i></i><i></i><i></i><i></i></span><span role="cell">Blocks known fingerprinting scripts.</span></div>
+        <div class="bcmp-row" role="row"><span role="cell">Brave</span><span role="cell" class="meter" data-v="3"><i></i><i></i><i></i><i></i><i></i></span><span role="cell">Randomises details for each site.</span></div>
+        <div class="bcmp-row" role="row"><span role="cell">Firefox + resistFingerprinting</span><span role="cell" class="meter" data-v="4"><i></i><i></i><i></i><i></i><i></i></span><span role="cell">Reports the same values as many other users.</span></div>
+        <div class="bcmp-row" role="row"><span role="cell">Mullvad Browser</span><span role="cell" class="meter" data-v="4"><i></i><i></i><i></i><i></i><i></i></span><span role="cell">Tor Browser's protection, without the Tor network.</span></div>
+        <div class="bcmp-row" role="row"><span role="cell">Tor Browser</span><span role="cell" class="meter" data-v="5"><i></i><i></i><i></i><i></i><i></i></span><span role="cell">Everyone looks the same, and your IP is hidden.</span></div>
+      </div>
+
+      <div class="lvl">
+        <section class="lvl-card">
+          <p class="lvl-tag"><span>Level 1</span> 5 minutes</p>
+          <h3>Quick wins</h3>
+          <ol class="lvl-steps">
+            <li><b>Firefox:</b> open <b>Settings → Privacy &amp; Security</b> and set <b>Enhanced Tracking Protection</b> to <b>Strict</b>. That blocks the known fingerprinting and tracking scripts.</li>
+            <li><b>Brave:</b> you don't need to do anything, fingerprinting protection is already on in <b>Shields</b>. Just don't turn Shields off.</li>
+            <li>Install <b>uBlock Origin</b> (Firefox). It stops most trackers before they even load. Chrome only allows the weaker uBlock Origin Lite now.</li>
+            <li>Get rid of extensions you don't use. Every extension makes you a bit more unique.</li>
+          </ol>
+        </section>
+        <section class="lvl-card">
+          <p class="lvl-tag"><span>Level 2</span> An evening</p>
+          <h3>Blend in</h3>
+          <ol class="lvl-steps">
+            <li>Try <b>Mullvad Browser</b> (free, from the makers of Mullvad VPN and the Tor Project). Everyone using it reports the same screen size, fonts and system, so you blend into the crowd. Don't change its settings.</li>
+            <li>Or harden Firefox: type <code>about:config</code> in the address bar, search <code>privacy.resistFingerprinting</code> and set it to <b>true</b>. Your time zone will show up as UTC and a few sites might look slightly different.</li>
+            <li>Keep things apart. One browser (or a Firefox container) for Google and social media accounts, another one for everything else.</li>
+            <li>Use a VPN you trust to hide your IP. A fingerprint plus an IP is much easier to follow than just one of them.</li>
+          </ol>
+        </section>
+        <section class="lvl-card">
+          <p class="lvl-tag"><span>Level 3</span> Maximum</p>
+          <h3>Disappear</h3>
+          <ol class="lvl-steps">
+            <li>Use <b>Tor Browser</b>. Everyone using it looks the same, and your IP is hidden behind the Tor network.</li>
+            <li>Don't resize or maximise the window, don't add extensions, don't touch fonts or settings. Any change makes you unique again.</li>
+            <li>Set the security level (shield icon) to <b>Safer</b> or <b>Safest</b>. Safest turns JavaScript off, which hides almost everything this page shows.</li>
+            <li>If you want the whole system private, look at <b>Tails</b> (runs from a USB stick and forgets everything) or <b>Qubes OS</b> with Whonix.</li>
+          </ol>
+        </section>
+      </div>
+
+      <h2 id="myths">What doesn't help</h2>
+      <ul class="nope">
+        <li><b>Private or incognito mode.</b> It deletes cookies and history when you close it. Your fingerprint doesn't change at all.</li>
+        <li><b>Clearing cookies.</b> Good habit, but fingerprinting doesn't need cookies in the first place.</li>
+        <li><b>A VPN alone.</b> It hides your IP, not your device, so the fingerprint still knows it's you.</li>
+        <li><b>“Fake user agent” extensions.</b> They make your browser pretend to be something it obviously isn't, so you stand out even more.</li>
+        <li><b>Do Not Track.</b> Most sites ignore it, and it's just one more thing that makes you different.</li>
+      </ul>
+
+      <h2 id="how">How it works</h2>
+      <p>Every website runs JavaScript in your browser, and JavaScript can ask about your screen, fonts, graphics card, language and a lot more. Trackers combine hundreds of these small details into one ID. <b class="hl">You can't delete it like a cookie</b>, and private windows don't help.</p>
+      <p>This page does the exact same thing, it just shows you the results instead of hiding them. If you want a second opinion, the EFF has a similar test at <a href="https://coveryourtracks.eff.org/" rel="noopener">coveryourtracks.eff.org</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="privacy.js"></script>
+</body>
+</html>

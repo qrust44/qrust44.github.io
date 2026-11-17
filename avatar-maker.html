@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avatar maker — qRust44</title>
+  <meta name="description" content="Make your own 16-pixel cat avatar: colours, spots, background, and a paint mode for everything else.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/avatar-maker.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Avatar maker — qRust44">
+  <meta property="og:description" content="Make your own 16-pixel cat avatar: colours, spots, background, and a paint mode for everything else.">
+  <meta property="og:url" content="https://qrust44.dev/avatar-maker.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="lab">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Avatar maker">
+      <h1>Avatar maker<span class="dot">.</span></h1>
+      <p class="lead">My 16-pixel cat, your way, or <b class="hl">a blank canvas for anything you like</b>. Pick colours, move the spots, paint, fill, mirror, and download it as a profile picture.</p>
+
+      <h2 id="make">Make one</h2>
+      <div class="mk">
+        <div class="mk-stage">
+          <div class="av-wrap" id="av-wrap"><canvas id="av-cv" width="672" height="672" aria-label="Your avatar"></canvas></div>
+          <p class="mk-hint" id="av-hint"></p>
+          <div class="av-mini" aria-hidden="true"><span><canvas></canvas>feed</span><span class="sm"><canvas></canvas>comment</span><span class="xs"><canvas></canvas>tiny</span></div>
+        </div>
+        <div class="mk-ctl">
+          <fieldset><legend>Start from</legend><div class="mk-row"><button type="button" class="mk-b" data-start="cat">My cat</button><button type="button" class="mk-b" data-start="blank" data-size="16">Blank 16</button><button type="button" class="mk-b" data-start="blank" data-size="32">Blank 32</button><button type="button" class="mk-b" data-start="blank" data-size="64">Blank 64</button></div>
+            <label class="mk-chk"><input type="checkbox" id="av-cat"> Show the cat</label></fieldset>
+          <fieldset><legend>Click does</legend><div class="seg" data-seg="tool"><button type="button" data-v="spots">Spots</button><button type="button" data-v="paint">Paint</button><button type="button" data-v="fill">Fill</button><button type="button" data-v="erase">Unpaint</button><button type="button" data-v="hole">Hole</button></div>
+            <div class="av-pal" aria-label="Colours"><button type="button" data-c="#111213" style="--c:#111213" aria-label="#111213"></button><button type="button" data-c="#f1efe8" style="--c:#f1efe8" aria-label="#f1efe8"></button><button type="button" data-c="#8b8e94" style="--c:#8b8e94" aria-label="#8b8e94"></button><button type="button" data-c="#3a383e" style="--c:#3a383e" aria-label="#3a383e"></button><button type="button" data-c="#ff4d6d" style="--c:#ff4d6d" aria-label="#ff4d6d"></button><button type="button" data-c="#ff9f43" style="--c:#ff9f43" aria-label="#ff9f43"></button><button type="button" data-c="#ffd23f" style="--c:#ffd23f" aria-label="#ffd23f"></button><button type="button" data-c="#00ff41" style="--c:#00ff41" aria-label="#00ff41"></button><button type="button" data-c="#3cd7ff" style="--c:#3cd7ff" aria-label="#3cd7ff"></button><button type="button" data-c="#4f6bff" style="--c:#4f6bff" aria-label="#4f6bff"></button><button type="button" data-c="#c79bff" style="--c:#c79bff" aria-label="#c79bff"></button><button type="button" data-c="#ff5fa2" style="--c:#ff5fa2" aria-label="#ff5fa2"></button><button type="button" data-c="#ecc7b4" style="--c:#ecc7b4" aria-label="#ecc7b4"></button><button type="button" data-c="#b17f6b" style="--c:#b17f6b" aria-label="#b17f6b"></button><button type="button" data-c="#5b1fa6" style="--c:#5b1fa6" aria-label="#5b1fa6"></button><button type="button" data-c="#0f6b5a" style="--c:#0f6b5a" aria-label="#0f6b5a"></button></div>
+            <div class="mk-row"><label class="mk-col">Own colour <input type="color" id="av-color"></label><label class="mk-chk"><input type="checkbox" id="av-mirror"> Mirror</label><button type="button" class="mk-b" id="av-undo">↶ Undo</button><button type="button" class="mk-b" id="av-clear">Clear paint</button></div>
+            <div class="mk-row"><span class="muted">Stamp</span><button type="button" class="mk-b" data-stamp="peace">☮</button><button type="button" class="mk-b" data-stamp="heart">♥</button><button type="button" class="mk-b" data-stamp="anarchy">Ⓐ</button></div></fieldset>
+          <fieldset class="av-catonly"><legend>Spots</legend><div class="mk-row"><button type="button" class="mk-b" data-pattern="classic">Mine</button><button type="button" class="mk-b" data-pattern="mirror">Mirrored</button><button type="button" class="mk-b" data-pattern="random">Random</button><button type="button" class="mk-b" data-pattern="none">None</button></div>
+            <div class="seg sw" data-seg="spot"><button type="button" data-v="grey">Grey</button><button type="button" data-v="black">Black</button><button type="button" data-v="ginger">Ginger</button><button type="button" data-v="cream">Cream</button><button type="button" data-v="white">White</button><button type="button" data-v="pink">Pink</button></div></fieldset>
+          <fieldset class="av-catonly"><legend>Skin</legend><div class="seg sw" data-seg="skin"><button type="button" data-v="sphynx">Sphynx</button><button type="button" data-v="grey">Grey</button><button type="button" data-v="white">White</button><button type="button" data-v="black">Black</button><button type="button" data-v="ginger">Ginger</button><button type="button" data-v="cream">Cream</button><button type="button" data-v="lilac">Lilac</button><button type="button" data-v="mint">Mint</button></div>
+            <label class="mk-col">Own colour <input type="color" id="av-skinc" value="#ecc7b4"></label></fieldset>
+          <fieldset class="av-catonly"><legend>Eyes</legend><div class="seg sw" data-seg="eyes"><button type="button" data-v="yellow">Yellow</button><button type="button" data-v="green">Green</button><button type="button" data-v="blue">Blue</button><button type="button" data-v="copper">Copper</button><button type="button" data-v="red">Red</button><button type="button" data-v="odd">Odd</button></div></fieldset>
+          <fieldset><legend>Background</legend><div class="seg" data-seg="bg"><button type="button" data-v="black">Black</button><button type="button" data-v="white">White</button><button type="button" data-v="transparent">None</button><button type="button" data-v="solid">Colour</button><button type="button" data-v="gradient">Gradient</button><button type="button" data-v="viewfinder">Viewfinder</button><button type="button" data-v="ancap">Ancap</button><button type="button" data-v="bitcoin">Bitcoin</button><button type="button" data-v="monero">Monero</button><button type="button" data-v="matrix">Matrix</button><button type="button" data-v="night">Night</button><button type="button" data-v="sunset">Sunset</button><button type="button" data-v="sky">Sky</button><button type="button" data-v="meadow">Meadow</button><button type="button" data-v="colours">Colours</button><button type="button" data-v="pastel">Pastel</button></div>
+            <div class="mk-row"><label class="mk-col av-bgc">Colour <input type="color" id="av-c1"></label><label class="mk-col av-bgc">To <input type="color" id="av-c2"></label></div></fieldset>
+          <fieldset><legend>Frame</legend><div class="seg" data-seg="size"><button type="button" data-v="16">16</button><button type="button" data-v="24">Close-up</button><button type="button" data-v="28">Classic</button><button type="button" data-v="32">32</button><button type="button" data-v="36">Wide</button><button type="button" data-v="48">48</button><button type="button" data-v="64">64</button></div>
+            <div class="mk-row mk-arrows" aria-label="Move the cat"><span class="muted">Move the cat</span><button type="button" class="mk-b" data-move="-1,0" aria-label="Left">←</button><button type="button" class="mk-b" data-move="0,-1" aria-label="Up">↑</button><button type="button" class="mk-b" data-move="0,1" aria-label="Down">↓</button><button type="button" class="mk-b" data-move="1,0" aria-label="Right">→</button></div>
+            <div class="mk-row"><label class="mk-chk"><input type="checkbox" id="av-round"> Round preview</label><label class="mk-chk"><input type="checkbox" id="av-grid"> Grid</label></div></fieldset>
+          <div class="mk-go"><button type="button" class="mk-b mk-main" id="av-png">↓ PNG, big</button><button type="button" class="mk-b" id="av-small">↓ Pixel size</button><button type="button" class="mk-b" id="av-dice">🎲 Surprise me</button><button type="button" class="mk-b" id="av-reset">Start over</button></div>
+          <p class="muted mk-note">Everything happens in your browser. Nothing is uploaded.</p>
+        </div>
+      </div>
+
+      <h2 id="tips">Tips</h2>
+      <ul class="lc-list">
+        <li><b>Blank</b> gives you an empty canvas: draw anything, the cat stays out unless you tick <b>Show the cat</b>. <b>Mirror</b> paints both halves at once, which makes faces and logos easy.</li>
+        <li><b>Close-up</b> reads best as a profile picture, because apps show avatars tiny and round.</li>
+        <li><b>Wide</b> and <b>Huge</b> leave room around the cat. Switch to <b>Paint</b> and draw a hat, a speech bubble, your own background, anything.</li>
+        <li>Right-click a pixel to pick up its colour.</li>
+        <li>Your work is remembered in this browser, so you can close the page and come back.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="avatar-maker.js"></script>
+
+</body>
+</html>

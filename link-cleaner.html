@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link cleaner — qRust44</title>
+  <meta name="description" content="Remove tracking parts from links before you share them: utm, fbclid, si and more.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/link-cleaner.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Link cleaner — qRust44">
+  <meta property="og:description" content="Remove tracking parts from links before you share them: utm, fbclid, si and more.">
+  <meta property="og:url" content="https://qrust44.dev/link-cleaner.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="da">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html" aria-current="page">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Link cleaner">
+      <h1>Link cleaner<span class="dot">.</span></h1>
+      <p class="lead">When you share a link, there's often a hidden tag in it that tells the platform <b class="hl">who sent it to who</b>. Paste the link here and you get it back without that.</p>
+
+      <h2 id="clean">Clean a link</h2>
+      <div class="lc">
+        <label for="lc-in" class="sr-only">Link or text</label>
+        <textarea id="lc-in" rows="4" placeholder="Paste a link here, or a whole message with links in it…" spellcheck="false"></textarea>
+        <p class="lc-try muted">Try: <button type="button" data-lc-example="https://youtu.be/dQw4w9WgXcQ?si=Xk3pQ9_aZr2LmNb7&amp;t=42">YouTube</button> <button type="button" data-lc-example="https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?si=a1b2c3d4e5f64789&amp;context=spotify%3Aplaylist">Spotify</button> <button type="button" data-lc-example="https://www.example.com/article?id=7&amp;utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=autumn&amp;fbclid=IwAR2xYz">Newsletter</button> <button type="button" data-lc-example="https://www.amazon.de/Some-Product-Name/dp/B0ABCDEFGH/ref=sr_1_3?crid=2XYZ&amp;keywords=book&amp;qid=1700000000&amp;sr=8-3">Amazon</button></p>
+        <div class="lc-result" id="lc-result" hidden>
+          <pre id="lc-out" class="lc-out"></pre>
+          <p id="lc-log" class="lc-log"></p>
+          <button type="button" class="btn small" id="lc-copy">Copy clean text</button>
+        </div>
+      </div>
+
+      <h2 id="what">What gets removed</h2>
+      <ul class="lc-list">
+        <li><b>Campaign tags</b> like <code>utm_source</code> or <code>utm_campaign</code>, used by newsletters and ads.</li>
+        <li><b>Click IDs</b> from ad networks: <code>fbclid</code> (Facebook), <code>gclid</code> (Google), <code>msclkid</code> (Microsoft), <code>ttclid</code> (TikTok) and others.</li>
+        <li><b>Share IDs</b> such as <code>si</code> on YouTube and Spotify or <code>igsh</code> on Instagram. They're tied to your account, so the platform knows whoever opens it got it from you.</li>
+        <li><b>Redirect wrappers</b> from Google, Facebook, Instagram, YouTube and Outlook. You get the real address instead.</li>
+        <li><b>Shop links</b> like Amazon get cut down to just the product.</li>
+      </ul>
+      <p class="muted pv-note">The useful bits stay, like a YouTube timestamp (<code>t=42</code>), a playlist or a search term.</p>
+
+      <h2 id="why">Why it matters</h2>
+      <p>A share ID seems like nothing, but put enough of them together and the platform knows who you talk to and what you send them. <b class="hl">Clean the link and that trail stops with you.</b> The link still works exactly the same, and it's shorter too.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="linkclean.js"></script>
+</body>
+</html>

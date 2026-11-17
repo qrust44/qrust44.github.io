@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account cleanup — qRust44</title>
+  <meta name="description" content="Find the accounts you forgot about, close the ones you don't need, and keep track of it. Works in your browser.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/accounts.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Account cleanup — qRust44">
+  <meta property="og:description" content="Find the accounts you forgot about, close the ones you don't need, and keep track of it. Works in your browser.">
+  <meta property="og:url" content="https://qrust44.dev/accounts.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="da">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html" aria-current="page">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Account cleanup">
+      <h1>Account cleanup<span class="dot">.</span></h1>
+      <p class="lead">Every account you don’t use anymore is <b class="hl">one more place your data can leak from</b>. Find them, close the ones you don’t need, and put the rest behind an alias.</p>
+      <p class="intro-txt">Nothing here goes anywhere: what you mark stays in this browser, and you can wipe it with one click.</p>
+
+      <h2 id="find">Find your accounts</h2>
+      <p>Most accounts left a trace in your email. Search your inbox for these words, one at a time (click one to copy it):</p>
+      <p class="ac-terms"><code>welcome</code> <code>verify your email</code> <code>confirm your account</code> <code>reset your password</code> <code>vítejte</code> <code>potvrzení registrace</code> <code>ověřte svůj e-mail</code> <code>obnovení hesla</code></p>
+      <ol>
+        <li><strong>Your password manager</strong> already has a list of most of your logins.</li>
+        <li><strong>Your browser</strong> may have saved passwords too: look in its settings under Passwords.</li>
+        <li><strong>“Sign in with Google / Apple”</strong> accounts are listed in your Google account under Security → Your connections to third-party apps, and on the iPhone under Settings → your name → Sign in with Apple.</li>
+      </ol>
+
+      <h2 id="list">Your list</h2>
+      <div id="ac-app">
+        <p class="ac-sum" id="ac-sum" aria-live="polite"></p>
+        <input type="search" id="ac-q" placeholder="Find a service" autocomplete="off">
+        <div id="ac-list"></div>
+        <h3 class="ac-cat">Not on the list?</h3>
+        <form id="ac-add" class="ac-add">
+          <input type="text" name="name" placeholder="Name, e.g. an e-shop" required>
+          <input type="url" name="url" placeholder="Link to its account settings (optional)">
+          <input type="text" name="note" placeholder="Note (optional)">
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <p class="btn-row"><button class="btn small ghost" type="button" id="ac-export">Download my list</button> <button class="btn small ghost" type="button" id="ac-reset">Forget everything</button></p>
+      </div>
+      <p class="muted">Links and menus change. If one doesn't work, search the service's help for “delete account”.</p>
+
+      <h2 id="how">How to close an account well</h2>
+      <ol>
+        <li><strong>Download what you want to keep</strong> first: photos, messages, invoices.</li>
+        <li><strong>Remove your payment cards</strong> and cancel subscriptions.</li>
+        <li><strong>Can’t delete it?</strong> Change the email to an <a href="digital-autonomy.html#g-aliases">alias</a> and the password to a random one, then forget about it.</li>
+        <li><strong>Delete, not deactivate.</strong> Deactivated accounts keep everything.</li>
+        <li><strong>Remove it from your password manager</strong> once the confirmation email arrives.</li>
+      </ol>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="accounts.js"></script>
+</body>
+</html>

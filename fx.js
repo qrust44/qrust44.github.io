@@ -1,0 +1,52 @@
+/* fx.js: point at a heading and it gets encrypted, then decrypted again.
+   A wave of cipher text runs over the letters from left to right, and right behind it
+   the letters resolve back, one by one. The original text is put back exactly as it was,
+   so translations and links are untouched. */
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const CIPHER = "ABCDEFabcdef0123456789+/=";
+  const SEL = "main h1, main .content h2, main .hero h2, main .content h3, .door-t, .site-header nav a, .site-header .brand, .start-t, .tc-t, .sg-t, .ov-t";
+  const busy = new WeakSet();
+  const rnd = () => CIPHER[(Math.random() * CIPHER.length) | 0];
+  function run(el) {
+    if (busy.has(el) || el.querySelector(".ch, input, svg, img")) return;
+    busy.add(el);
+    const html = el.innerHTML, label = el.textContent.trim();
+    const setLabel = !el.hasAttribute("aria-label") && el.tagName !== "A";
+    if (setLabel) el.setAttribute("aria-label", label);
+    const cells = [];
+    (function walk(node) {
+      for (const n of [...node.childNodes]) {
+        if (n.nodeType === 3) {
+          const f = document.createDocumentFragment();
+          for (const c of n.textContent) {
+            const s = document.createElement("span"); s.className = "fx-ch"; s.textContent = c; s.setAttribute("aria-hidden", "true");
+            if (c.trim()) cells.push([s, c]);
+            f.appendChild(s);
+          }
+          n.replaceWith(f);
+        } else if (n.nodeType === 1 && !n.classList.contains("pxd")) walk(n);
+      }
+    })(el);
+    const n = cells.length, t0 = performance.now();
+    const quick = !!el.closest(".site-header");
+    const dur = quick ? Math.min(420, 180 + n * 14) : Math.min(1300, 420 + n * 26);
+    function frame(now) {
+      const p = (now - t0) / dur;
+      cells.forEach(([s, c], i) => {
+        const x = i / Math.max(1, n - 1);
+        const enc = p * 1.6 - x * .6;          // the cipher wave
+        const dec = (p - .35) * 1.6 - x * .6;  // the decryption, right behind it
+        if (dec >= 0) { s.textContent = c; s.className = "fx-ch"; }
+        else if (enc >= 0) { s.textContent = rnd(); s.className = "fx-ch fx-enc"; }
+      });
+      if (p < 1.05) requestAnimationFrame(frame);
+      else { el.innerHTML = html; if (setLabel) el.removeAttribute("aria-label"); setTimeout(() => busy.delete(el), 200); }
+    }
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener("pointerover", e => {
+    const el = e.target.closest && e.target.closest(SEL);
+    if (el && !el.contains(e.relatedTarget)) run(el);
+  });
+})();

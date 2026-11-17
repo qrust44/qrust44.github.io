@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo check — qRust44</title>
+  <meta name="description" content="See what your photos give away and download a clean copy.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/photo-check.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Photo check — qRust44">
+  <meta property="og:description" content="See what your photos give away and download a clean copy.">
+  <meta property="og:url" content="https://qrust44.dev/photo-check.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="da">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html" aria-current="page">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Photo check">
+      <h1>Photo check<span class="dot">.</span></h1>
+      <p class="lead"><b class="hl">A photo can tell a stranger where you live.</b> Check what's in yours and get rid of it before you share them.</p>
+
+      <section class="pv" id="photo-tool">
+      <h2 id="check">Check a photo</h2>
+      <p>Photos have hidden data in them. Often it's <b class="hl">the exact spot where you took them</b>, your phone model, and the time down to the second. Drop a photo here to see what's in it and download a clean copy.</p>
+      <label class="drop ph-drop" id="ph-drop">
+        <input type="file" id="ph-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple>
+        <span class="drop-main">Drop photos here or <u>choose files</u></span>
+        <span class="drop-sub">JPEG · PNG · WebP</span>
+      </label>
+      <div id="ph-list" class="ph-list" aria-live="polite"></div>
+      <p class="muted pv-note">The clean copy isn't re-compressed, so the quality doesn't change. The only thing it keeps is the orientation, so the photo isn't sideways. Most browsers can't open iPhone HEIC photos, so export them as JPEG first. A lot of messengers strip the location when you send a photo, but not all of them, and usually not when you send it as a file or by email.</p>
+      </section>
+
+      <h2 id="source">Stop it at the source</h2>
+      <p>Cleaning photos one at a time works, but it's better to <b class="hl">not save the location at all</b>.</p>
+      <div class="howto">
+        <section class="howto-card">
+          <h3>iPhone</h3>
+          <ol>
+            <li>Open <b>Settings → Privacy &amp; Security → Location Services → Camera</b>.</li>
+            <li>Set it to <b>Never</b>. New photos won't save where you took them anymore.</li>
+            <li>For older photos, tap <b>Options</b> at the top of the share sheet when you share, and turn off <b>Location</b>.</li>
+          </ol>
+        </section>
+        <section class="howto-card">
+          <h3>Android</h3>
+          <ol>
+            <li>Open the <b>Camera</b> app and its <b>Settings</b>.</li>
+            <li>Turn off <b>Save location</b> (Google Pixel) or <b>Location tags</b> (Samsung). On other phones, look for something like “location” or “geotag”.</li>
+            <li>Take a test photo and drop it in the checker above to make sure.</li>
+          </ol>
+        </section>
+        <section class="howto-card">
+          <h3>Mac</h3>
+          <ol>
+            <li>In <b>Photos</b>, select the pictures and choose <b>File → Export</b>.</li>
+            <li>In the export window, untick <b>Location information</b>.</li>
+            <li>Share the exported copies, not the originals.</li>
+          </ol>
+        </section>
+        <section class="howto-card">
+          <h3>Linux (terminal)</h3>
+          <ol>
+            <li>Install <b>exiftool</b> (<code>sudo apt install libimage-exiftool-perl</code> or <code>sudo dnf install perl-Image-ExifTool</code>).</li>
+            <li>Remove everything from one photo: <code>exiftool -all= photo.jpg</code></li>
+            <li>Or a whole folder: <code>exiftool -all= -r Photos/</code>. It keeps a backup of each original with <code>_original</code> at the end.</li>
+          </ol>
+        </section>
+      </div>
+
+      <h2 id="how">How it works</h2>
+      <p>Your browser reads the photo, and this page finds the parts where the metadata is (EXIF, XMP, IPTC, comments). The clean copy is the same file with just those parts cut out. The picture itself isn't touched, so <b class="hl">the quality stays exactly the same</b>.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="privacy.js"></script>
+</body>
+</html>

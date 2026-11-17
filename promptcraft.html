@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PromptCraft — qRust44</title>
+  <meta name="description" content="PromptCraft: a small study tool that builds a precise master prompt for any AI assistant.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/promptcraft.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="PromptCraft — qRust44">
+  <meta property="og:description" content="PromptCraft: a small study tool that builds a precise master prompt for any AI assistant.">
+  <meta property="og:url" content="https://qrust44.dev/promptcraft.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="lab">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html" aria-current="page">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="PromptCraft">
+      <h1>Better study prompts<span class="dot">.</span></h1>
+      <p class="lead">I made this for studying. Tell it the subject, what material you have and what you want out of it, and it puts together <b class="hl">one solid prompt</b> you can paste into whatever AI you use.</p>
+
+      <h2 id="build">Build a prompt</h2>
+      <form class="tool" id="promptcraft">
+        <div class="row">
+          <div class="field">
+            <label for="subjectType">Type of subject</label>
+            <select id="subjectType" name="subjectType">
+              <option>Natural sciences &amp; mathematics</option>
+              <option>Social sciences</option>
+              <option>Humanities &amp; philosophy</option>
+              <option>Law &amp; political science</option>
+              <option>Languages &amp; literature</option>
+              <option>Computer science &amp; engineering</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="subject">Subject / topic</label>
+            <input type="text" id="subject" name="subject" placeholder="e.g. Political science">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="materials">Your material (notes, text, outline — optional)</label>
+          <textarea id="materials" name="materials" placeholder="Paste lecture notes or a text here…"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="pc-files">Or attach files (optional)</label>
+          <div class="drop" id="pc-drop" tabindex="0" role="button" aria-describedby="pc-hint">
+            <p><strong>Drop files here</strong> or choose files</p>
+            <p class="hint" id="pc-hint">PDF · DOCX · ODT · ODS · ODP · PPTX · XLSX · EPUB · Markdown · TXT · CSV · HTML</p>
+            <input type="file" id="pc-files" multiple hidden accept=".pdf,.docx,.docm,.odt,.ods,.odp,.pptx,.xlsx,.xlsm,.epub,.md,.markdown,.txt,.csv,.tsv,.json,.html,.htm">
+          </div>
+          <ul class="files" id="pc-filelist" aria-live="polite"></ul>
+          <p class="pc-stats" id="pc-stats" aria-live="polite"></p>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="goal">Goal</label>
+            <select id="goal" name="goal">
+              <option>Help me understand the material</option>
+              <option>Prepare me for an exam</option>
+              <option>Summarise the material</option>
+              <option>Help me write an essay</option>
+              <option>Create revision questions</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="level">Level</label>
+            <select id="level" name="level">
+              <option>beginner</option>
+              <option selected>undergraduate</option>
+              <option>graduate</option>
+              <option>expert</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="goalDetail">Goal details (optional)</label>
+          <input type="text" id="goalDetail" name="goalDetail" placeholder="e.g. exam in two weeks, focus on key thinkers">
+        </div>
+
+        <fieldset>
+          <legend>Structure of the answer</legend>
+          <div class="checks">
+            <label><input type="checkbox" name="structure" value="Short summary" checked> Summary</label>
+            <label><input type="checkbox" name="structure" value="Key concepts with definitions" checked> Key concepts</label>
+            <label><input type="checkbox" name="structure" value="Worked examples"> Examples</label>
+            <label><input type="checkbox" name="structure" value="Step-by-step explanation"> Step by step</label>
+            <label><input type="checkbox" name="structure" value="Practice questions with answers"> Practice questions</label>
+            <label><input type="checkbox" name="structure" value="Flashcards (question / answer)"> Flashcards</label>
+          </div>
+        </fieldset>
+
+        <div class="row">
+          <div class="field">
+            <label for="language">Answer language</label>
+            <select id="language" name="language">
+              <option>English</option>
+              <option>Czech</option>
+              <option>French</option>
+              <option>German</option>
+              <option>Russian</option>
+              <option>Spanish</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tone">Tone</label>
+            <select id="tone" name="tone">
+              <option>clear and concise</option>
+              <option>academic</option>
+              <option>friendly and simple</option>
+              <option>strict examiner</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="extra">Extra instructions (optional)</label>
+          <input type="text" id="extra" name="extra" placeholder="e.g. use analogies, keep it under 500 words">
+        </div>
+
+        <div class="btn-row" style="margin-bottom:0">
+          <button class="btn" type="submit">Build prompt</button>
+          <button class="btn ghost" type="reset">Reset</button>
+        </div>
+      </form>
+
+      <h2 id="result">Your prompt</h2>
+      <p class="muted" id="pc-empty">Nothing here yet. Fill in the form and press “Build prompt”.</p>
+      <div class="output hidden" id="pc-result">
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn small" type="button" id="pc-copy">Copy prompt</button>
+        </div>
+        <pre id="pc-output" aria-live="polite"></pre>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="filereader.js"></script>
+</body>
+</html>

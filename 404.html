@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/ui/icon-192.png">
+  <title>404 — qRust44</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0b0b">
+  <!-- Self-contained on purpose: a 404 page can be shown at any address, so it must not depend on relative paths. -->
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("/fonts/pixelify-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    :root { --black: #111213; --white: #f1efe8; --muted: #a3a19a; --accent: #00ff41; --warn: #ff6a3d; --line: #2a2a2a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { background: var(--black); color: var(--white); font-family: var(--mono); font-size: 15px; line-height: 1.7;
+      display: grid; place-items: center; min-height: 100vh; padding: 24px 16px; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
+      background: radial-gradient(60% 50% at 20% 10%, rgba(0, 255, 65, .05), transparent 70%), radial-gradient(50% 40% at 90% 90%, rgba(241, 239, 232, .04), transparent 70%); }
+    main { position: relative; width: 100%; max-width: 640px; }
+    .big { font-family: "Pixelify Sans", var(--mono); font-size: clamp(5rem, 24vw, 9rem); line-height: 1; margin: 0 0 .2em; letter-spacing: .02em; }
+    .big span { color: var(--accent); }
+    .win { border: 1px solid var(--line); border-radius: 2px; background: rgba(12, 12, 12, .6); padding: 16px 18px; }
+    .win p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .g { color: var(--accent); } .m { color: var(--muted); } .e { color: var(--warn); }
+    .caret { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--accent); animation: b 1.1s steps(1) infinite; }
+    @keyframes b { 50% { opacity: 0; } }
+    ul { list-style: none; padding: 0; margin: 14px 0 0; }
+    li { margin: 2px 0; }
+    a { color: var(--white); text-decoration: none; padding: 0 2px; border-radius: 2px; }
+    a:hover, a:focus-visible { background: var(--accent); color: var(--black); outline: none; }
+    .hint { color: var(--muted); font-size: .82rem; margin-top: 18px; display: flex; align-items: flex-end; gap: 12px; }
+    /* the cat knocks the page off the table */
+    .scene { position: relative; width: 240px; height: 132px; margin: 22px 0 0; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .scene .table { position: absolute; left: 0; top: 72px; width: 150px; height: 5px; background: #6b4f36; box-shadow: 0 2px 0 #3e2c1e; }
+    .scene .table::before, .scene .table::after { content: ""; position: absolute; top: 7px; width: 5px; height: 60px; background: #4f3a28; }
+    .scene .table::before { left: 10px; } .scene .table::after { right: 10px; }
+    .scene .cat { position: absolute; left: 18px; top: 8px; width: 62px; height: 64px; image-rendering: pixelated; }
+    .scene .item { position: absolute; left: 92px; top: 52px; height: 20px; padding: 0 6px; font: 11px/18px var(--mono); color: var(--black); background: var(--white); border: 1px solid #000; border-radius: 1px; transform-origin: 0% 100%; white-space: nowrap; }
+    .scene.play .item { animation: knock 3.6s 1s both; }
+    .scene.play .cat { animation: paw 3.6s 1s both; }
+    @keyframes paw { 0%, 26% { transform: translateX(0); } 30% { transform: translateX(6px); } 34% { transform: translateX(0); } 46% { transform: translateX(0); } 50% { transform: translateX(8px); } 55%, 100% { transform: translateX(0); } }
+    @keyframes knock {
+      0%, 29% { transform: translate(0, 0) rotate(0); opacity: 1; }
+      34%, 47% { transform: translate(12px, 0) rotate(0); }
+      56% { transform: translate(44px, 0) rotate(8deg); }
+      64% { transform: translate(52px, 4px) rotate(40deg); }
+      100% { transform: translate(78px, 150px) rotate(160deg); opacity: 1; } }
+    .scene .say { position: absolute; left: 84px; top: 22px; font: 700 12px/1 "Pixelify Sans", var(--mono); color: var(--accent); opacity: 0; }
+    .scene.play .say { animation: say 5.2s 1s both; }
+    @keyframes say { 0%, 70% { opacity: 0; transform: translateY(4px); } 76%, 100% { opacity: 1; transform: none; } }
+    .hint { color: var(--muted); font-size: .82rem; margin-top: 6px; }
+    @media (prefers-reduced-motion: reduce) { .caret { animation: none; } .scene .item { display: none; } .scene .say { opacity: 1; } .scene.play .cat, .scene.play .say { animation: none; } }
+    /* qRust44 in one bit: black, white, a pixel serif */
+    @font-face { font-family: "Redaction 50"; src: url("/fonts/redaction-50-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Departure Mono"; src: url("/fonts/departure-mono-400.woff2") format("woff2"); font-display: swap; }
+    :root { --ink: #000; --paper: #fff; --acc: #fff; }
+    html { background: #000; }
+    body { background: #000; color: #fff; font-family: "Departure Mono", var(--mono); }
+    body::before { display: none; }
+    main { border: 1px solid #fff; padding: 26px; background: #000; margin: 8px; box-shadow: 10px 10px 0 0 #000, 10px 10px 0 1px #fff; }
+    .big { font-family: "Redaction 50", Georgia, serif; font-weight: 400; color: #fff; }
+    .big span { color: #000; background: #fff; }
+    .win { border: 0; background: none; padding: 0; }
+    .g { color: #fff; } .m { color: #a6a6a6; } .e { color: #fff; }
+    .caret { background: #fff; }
+    a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+    a:hover, a:focus-visible { background: #fff; color: #000; text-decoration: none; }
+    .hint { color: #a6a6a6; font-family: "Departure Mono", var(--mono); letter-spacing: .04em; font-size: .85rem; text-transform: uppercase; }
+    /* cats are taking a break (see QR_CATS in symbol.js) */
+    .scene, .cat-only { display: none !important; }
+    @media (max-width: 520px) { body { padding-left: 22px; } main { padding: 0 18px 22px; }  }
+  </style>
+</head>
+<body>
+<main>
+  <p class="big">4<span>0</span>4</p>
+  <div class="win">
+    <p><span class="g">qrust44</span>:<span style="color:#6fb7ff">~</span>$ cd <span id="path">/this-page</span></p>
+    <p class="e">bash: cd: <span id="path2">/this-page</span>: No such file or directory</p>
+    <p class="m"># Either it moved or it never existed. Try one of these:</p>
+    <ul>
+      <li><span class="m">$</span> cd <a href="/">~</a></li>
+      <li><span class="m">$</span> cd <a href="/digital-autonomy.html">digital-autonomy/</a></li>
+      <li><span class="m">$</span> cd <a href="/web-development.html">web-development/</a></li>
+      <li><span class="m">$</span> cd <a href="/research.html">research-and-writing/</a></li>
+      <li><span class="m">$</span> cd <a href="/contact.html">contact/</a></li>
+    </ul>
+    <p style="margin-top:14px"><span class="g">qrust44</span>:<span style="color:#6fb7ff">~</span>$ <span class="caret" aria-hidden="true"></span></p>
+  </div>
+  <div class="scene" id="scene" title="Again!" aria-hidden="true"><span class="say">oops.</span><img class="cat" src="/assets/cat/sit.png" alt="" width="31" height="32"><div class="table"></div><span class="item">page</span></div>
+  <p class="hint">404, this page isn't here. <span class="cat-only">The cat knocked it off the table.</span></p>
+</main>
+<script>
+  (function () {
+    var p = location.pathname || "/";
+    if (p.length > 60) p = p.slice(0, 57) + "…";
+    document.getElementById("path").textContent = p;
+    document.getElementById("path2").textContent = p;
+    var sc = document.getElementById("scene");
+    sc.classList.add("play");
+    sc.addEventListener("click", function () { sc.classList.remove("play"); void sc.offsetWidth; sc.classList.add("play"); });
+  })();
+</script>
+</body>
+</html>

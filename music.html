@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music — qRust44</title>
+  <meta name="description" content="Endless little 8-bit songs, made up by your browser. Share the one you like.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/music.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Music — qRust44">
+  <meta property="og:description" content="Endless little 8-bit songs, made up by your browser. Share the one you like.">
+  <meta property="og:url" content="https://qrust44.dev/music.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="lab">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Music">
+      <h1>Music<span class="dot">.</span></h1>
+      <p class="lead">A tiny 8-bit studio. <b class="hl">Click the grid to place notes</b>, press play, and share what you made as a link. If you just want to listen, the radio below makes up songs on its own.</p>
+
+      <h2 id="studio">Make a beat</h2>
+      <div class="st">
+        <div class="mk-row st-top"><button type="button" class="mk-b mk-main" id="st-play" aria-pressed="false">▶ Play</button><div class="seg" data-seg="inst"><button type="button" data-v="lead">Melody</button><button type="button" data-v="arp">Bleeps</button><button type="button" data-v="bass">Bass</button></div><div class="seg" data-seg="steps"><button type="button" data-v="16">1 bar</button><button type="button" data-v="32">2 bars</button></div><button type="button" class="mk-b" id="st-undo">↶ Undo</button><button type="button" class="mk-b" id="st-clear">Clear</button></div>
+        <div class="st-scroll"><div class="st-roll" id="st-roll" aria-label="Note grid: click to add or remove a note, drag right to make it longer"></div></div>
+        <p class="mk-hint">Click a square to add a note, click it again to remove it. Drag to the right to hold a note longer. Notes of the other instruments show as faint dots. <kbd>Space</kbd> plays and stops.</p>
+        <div class="mu-ctl">
+          <fieldset><legend>Start from</legend><div class="mk-row"><button type="button" class="mk-b" data-tpl="surprise">🎲 Surprise me</button><button type="button" class="mk-b" data-tpl="house">House</button><button type="button" class="mk-b" data-tpl="lofi">Lo-fi</button><button type="button" class="mk-b" data-tpl="chase">Chase</button><button type="button" class="mk-b" data-tpl="sunny">Sunny</button></div></fieldset>
+          <fieldset><legend>Sound</legend><div class="mk-row"><label class="mk-col">Key <select id="st-key" class="mk-sel"></select></label><label class="mk-col">Scale <select id="st-scale" class="mk-sel"></select></label></div>
+            <label class="mk-range">Tempo <span id="st-bpm-v">112</span> <input type="range" id="st-bpm" min="60" max="180" step="1"></label>
+            <label class="mk-range">Swing <input type="range" id="st-swing" min="0" max=".6" step=".05"></label></fieldset>
+          <fieldset><legend>Mix</legend><div class="mk-row"><label class="mk-chk"><input type="checkbox" data-smute="lead" checked> Melody</label><label class="mk-chk"><input type="checkbox" data-smute="arp" checked> Bleeps</label><label class="mk-chk"><input type="checkbox" data-smute="bass" checked> Bass</label><label class="mk-chk"><input type="checkbox" data-smute="kick" checked> Kick</label><label class="mk-chk"><input type="checkbox" data-smute="snare" checked> Snare</label><label class="mk-chk"><input type="checkbox" data-smute="hat" checked> Hi-hat</label></div></fieldset>
+        </div>
+        <div class="mk-go"><button type="button" class="mk-b mk-main" id="st-share">Share as a link</button><button type="button" class="mk-b" id="st-wav">↓ Save as WAV</button></div>
+        <p class="muted mk-note">Every note you can place fits the key, so it's hard to make something that sounds wrong. Your beat is remembered in this browser.</p>
+      </div>
+
+      <h2 id="radio">Radio</h2>
+      <div class="mu">
+        <div class="mu-screen"><canvas id="mu-viz" width="640" height="160" aria-hidden="true"></canvas>
+          <p class="mu-now"><span class="muted">now playing</span> <b id="mu-title">…</b> <span class="muted" id="mu-meta"></span></p></div>
+        <div class="mk-row mu-btns"><button type="button" class="mk-b mk-main" id="mu-play" aria-pressed="false">▶ Play</button><button type="button" class="mk-b" id="mu-new">⏭ New song</button><button type="button" class="mk-b" id="mu-wav">↓ Save as WAV</button></div>
+        <div class="mu-ctl">
+          <fieldset><legend>Mood</legend><div class="seg" data-seg="mood"><button type="button" data-v="calm">Calm</button><button type="button" data-v="night">Night</button><button type="button" data-v="hacker">Hacker</button><button type="button" data-v="sunny">Sunny</button></div></fieldset>
+          <fieldset><legend>Mix</legend><div class="mk-row"><label class="mk-chk"><input type="checkbox" data-mute="lead" checked> Melody</label><label class="mk-chk"><input type="checkbox" data-mute="arp" checked> Chords</label><label class="mk-chk"><input type="checkbox" data-mute="bass" checked> Bass</label><label class="mk-chk"><input type="checkbox" data-mute="kick" checked> Kick</label><label class="mk-chk"><input type="checkbox" data-mute="snare" checked> Snare</label><label class="mk-chk"><input type="checkbox" data-mute="hat" checked> Hi-hat</label></div></fieldset>
+          <fieldset><legend>Speed and volume</legend><label class="mk-range">Speed <input type="range" id="mu-tempo" min=".6" max="1.5" step=".05" value="1"></label><label class="mk-range">Volume <input type="range" id="mu-vol" min="0" max="1" step=".05" value=".7"></label></fieldset>
+        </div>
+      </div>
+
+      <h2 id="listening">Listening now</h2>
+      <p>What I'm playing right now, and the last few songs before it. My player sends each song to <a href="https://listenbrainz.org/" rel="noopener">ListenBrainz</a>, an open-source music log run by a non-profit.</p>
+      <div class="np" id="np" data-user="qrust44">
+        <div class="mk-row"><button type="button" class="mk-b mk-main" id="np-load">Show what I'm playing</button><label class="mk-chk"><input type="checkbox" id="np-auto"> Load it automatically next time</label></div>
+        <p class="muted np-note">This loads from listenbrainz.org (and album covers from coverartarchive.org), so it only happens when you click.</p>
+        <div id="np-out" aria-live="polite"></div>
+      </div>
+
+      <h2 id="how">How it works</h2>
+      <p>In the studio, every row of the grid is a note from the key and scale you picked, so whatever you click fits together. The share link has your whole beat packed inside it: nothing is stored anywhere but in the link itself.</p>
+      <p>The radio needs no recordings and no streaming either. Each song is written by a few lines of code from one number: the number picks a key, the chords, a short melody and a drum pattern, and the melody comes back with small changes, the way real songs repeat. Then your browser plays it with the same simple sounds old game consoles had: square waves, a triangle for the bass, and noise for the drums.</p>
+      <p>The link in the address bar has the song in it. Send it to someone and they'll hear the same one. The WAV is yours, no rights reserved.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="music.js"></script>
+<script src="nowplaying.js"></script>
+<script src="studio.js"></script>
+
+</body>
+</html>

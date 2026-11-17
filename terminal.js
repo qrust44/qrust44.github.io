@@ -1,0 +1,310 @@
+/* Terminal mode: press ` or ~ (or "Terminal" in the footer) and walk the site like a file system.
+   Everything is local; history and the current folder live in sessionStorage for this tab only. */
+(function () {
+  const NICK = (typeof SITE !== "undefined" && SITE.nick) || "qRust44";
+
+  /* ---------- the site as a file system ---------- */
+  // [name, href, description, children]
+  const ROOT = ["~", "index.html", "Home.", [
+    ["digital-autonomy", "digital-autonomy.html", "Open source and owning your data: my apps, guides and tools.", [
+      ["why-linux-and-mac", "digital-autonomy.html#why", "Why Linux and a Mac, and why I want to end up on Linux only."],
+      ["my-stack", "digital-autonomy.html#stack", "The software I actually use, 53 apps in 12 groups."],
+      ["guides", "digital-autonomy.html#guides", "Sixteen how-tos: backups, signatures, email aliases, iPhone, Signal, Linux from a USB stick, Tor, a home server, music…"],
+      ["bitcoin-and-monero", "digital-autonomy.html#bitcoin-monero", "My own keys, step by step: hardware wallet, Lightning, privacy and Monero."],
+      ["tools", "digital-autonomy.html#tools", "Little tools I made. They all run in your browser.", [
+        ["clean-up-what-you-share", "digital-autonomy.html#clean", "See what a photo, document or link says about you.", [
+          ["photo-check", "photo-check.html", "See what your photos give away and download a clean copy."],
+          ["document-check", "doc-check.html", "See what your documents give away: author, company, comments, deleted text."],
+          ["link-cleaner", "link-cleaner.html", "Strips tracking tags from links before you share them."],
+          ["account-cleanup", "accounts.html", "Find forgotten accounts and close the ones you don't need."],
+          ["what-sites-see", "what-sites-see.html", "Your browser fingerprint, and how to hide it."]]],
+        ["lock-and-verify", "digital-autonomy.html#lock", "Strong secrets, private messages, files you can trust.", [
+          ["password-generator", "password.html", "Strong passphrases from random words."],
+          ["secret-note", "secret-note.html", "Lock a message with a passphrase. Only someone with it can read it."],
+          ["letter-for-heirs", "inheritance.html", "How your family gets to your bitcoin or Monero."],
+          ["checksum-checker", "checksum.html", "Checks a download is really the file its makers put out."]]],
+        ["find-your-way", "digital-autonomy.html#interactive", "A plan and a quiz.", [
+          ["exit-plan", "exit-plan.html", "Leaving Windows and big tech, as a step-by-step checklist."],
+          ["google-photos-fixed", "takeout.html", "Puts the dates back into photos from Google Takeout."],
+          ["which-linux", "linux-quiz.html", "A quiz in three levels: 10, 18 or 26 questions."]]]]]]],
+    ["web-development", "web-development.html", "Good-looking, fast, functional websites.", [
+      ["approach", "web-development.html#approach", "Built around what the client needs. AI for drafts, me for the details."],
+      ["projects", "web-development.html#projects", "What I've made so far.", [
+        ["vytahy-kvadro", "web-development.html#projects", "Redesign of a Czech lift manufacturer's website (before / after)."]]]]],
+    ["research-and-writing", "research.html", "Political philosophy and freedom: what I think about, my thesis and a bookshelf.", [
+      ["texts", "research.html#texts", "What I think about: freedom, the state, property, privacy, animals.", [
+        ["thesis", "research.html#thesis", "Bachelor's thesis: anarcho-capitalism and animal rights."]]],
+      ["bookshelf", "research.html#bookshelf", "Books that changed how I think."]]],
+    ["lab", "lab.html", "Makers, toys and free downloads.", [
+      ["makers", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
+        ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],
+        ["banner-maker", "banner-maker.html", "A header for X, Nostr or YouTube."],
+        ["wallpaper-maker", "wallpaper.html", "A pixel wallpaper for your phone or computer."],
+        ["badge-maker", "badge-maker.html", "The classic 88 x 31 website button."],
+        ["ascii-art", "ascii.html", "Turns any picture into text."]]],
+      ["toys", "lab.html#toys", "Little things that are just fun.", [
+        ["music", "music.html", "Endless 8-bit songs made up by your browser."],
+        ["collection", "collection.html", "Every line from the home page you've seen."],
+        ["achievements", "achievements.html", "Little things to find on this site."],
+        ["promptcraft", "promptcraft.html", "Builds a precise study prompt for any AI assistant."]]],
+      ["free-downloads", "lab.html#downloads", "My avatars, banners and logos, free to use.", [
+        ["avatars", "lab.html#avatars", "35 profile pictures, in two zoom levels."],
+        ["banners", "lab.html#banners", "11 headers for X, Nostr and YouTube."],
+        ["logos", "lab.html#logos", "Peace, love, anarchy."]]]]],
+    ["contact", "contact.html", "How to reach me.", [
+      ["email-and-profiles", "contact.html#email", "Email me, or find me somewhere else."],
+      ["verify", "contact.html#verify", "My PGP key and Nostr npub: check that a message really comes from me."],
+      ["support", "contact.html#support", "Bitcoin, Lightning, Monero or a card via Liberapay, if you want to."]]],
+    ["this-site", "site.html", "How the site is built, what changed, and where else it lives.", [
+      ["how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."],
+      ["changelog", "changelog.html", "What changed, newest first."],
+      ["mirrors", "mirrors.html", "This site on Tor and IPFS, in case the main address disappears."]]]
+  ]];
+  const isDir = n => Array.isArray(n[3]);
+
+  /* ---------- state ---------- */
+  const SS = { get(k, d) { try { const v = sessionStorage.getItem("term:" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+               set(k, v) { try { sessionStorage.setItem("term:" + k, JSON.stringify(v)); } catch (e) {} } };
+  let cwd = SS.get("cwd", []);          // list of names from root
+  let hist = SS.get("hist", []), hi = hist.length;
+
+  function nodeAt(path) {
+    let n = ROOT;
+    for (const p of path) { if (!isDir(n)) return null; n = n[3].find(c => c[0] === p); if (!n) return null; }
+    return n;
+  }
+  if (!nodeAt(cwd)) cwd = [];
+  function resolve(arg) {
+    if (!arg || arg === "~" || arg === "/") return [];
+    let parts = arg.startsWith("~/") || arg.startsWith("/") ? [] : cwd.slice();
+    for (const p of arg.replace(/^~?\//, "").split("/")) {
+      if (!p || p === ".") continue;
+      if (p === "..") parts.pop(); else parts.push(p.replace(/\.html$/, ""));
+    }
+    return nodeAt(parts) ? parts : null;
+  }
+  const pathStr = p => "~" + (p.length ? "/" + p.join("/") : "");
+
+  /* ---------- UI ---------- */
+  let box, out, inp, ps;
+  function build() {
+    box = document.createElement("div");
+    box.className = "term";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Terminal");
+    box.innerHTML = `<div class="term-bar"><span>${NICK.toLowerCase()}@site: terminal</span><button type="button" class="term-x" aria-label="Close terminal">✕</button></div>
+      <div class="term-out" aria-live="polite"></div>
+      <form class="term-line"><label class="term-ps"></label><input class="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></form>`;
+    document.body.appendChild(box);
+    out = box.querySelector(".term-out"); inp = box.querySelector(".term-in"); ps = box.querySelector(".term-ps");
+    box.querySelector(".term-x").addEventListener("click", close);
+    box.querySelector("form").addEventListener("submit", e => { e.preventDefault(); run(inp.value); inp.value = ""; });
+    box.addEventListener("click", e => { if (!e.target.closest("a, button") && !window.getSelection().toString()) inp.focus(); });
+    inp.addEventListener("keydown", key);
+    prompt();
+    print(`<span class="t-g">${esc(NICK)} terminal</span>. Type <b>help</b> to see what you can do, <b>exit</b> or Esc to leave.`);
+  }
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function prompt() { ps.innerHTML = `<span class="t-g">${esc(NICK.toLowerCase())}</span>:<span class="t-b">${esc(pathStr(cwd))}</span>$`; }
+  function print(html, cls) { const d = document.createElement("div"); d.className = "t-row" + (cls ? " " + cls : ""); d.innerHTML = html; out.appendChild(d); out.scrollTop = out.scrollHeight; }
+  function echo(cmd) { print(`<span class="t-dim">${ps.innerHTML}</span> ${esc(cmd)}`); }
+  const link = n => `<a href="${n[1]}" class="${isDir(n) ? "t-dir" : "t-file"}">${esc(n[0])}${isDir(n) ? "/" : ""}</a>`;
+
+  function open() {
+    if (!box) build();
+    box.classList.add("on");
+    document.documentElement.classList.add("term-open");
+    SS.set("open", true);
+    setTimeout(() => inp.focus(), 30);
+  }
+  function close() {
+    if (!box) return;
+    box.classList.remove("on");
+    document.documentElement.classList.remove("term-open");
+    SS.set("open", false);
+  }
+  function go(href, label) {
+    print(`opening <span class="t-g">${esc(label || href)}</span>…`);
+    SS.set("open", true); SS.set("cwd", cwd);
+    const [page, hash] = href.split("#");
+    const here = location.pathname.split("/").pop() || "index.html";
+    setTimeout(() => {
+      if (page === here && hash) { location.hash = hash; const el = document.getElementById(hash); if (el) { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ behavior: "smooth" }); } }
+      else location.href = href;
+    }, 250);
+  }
+
+  /* ---------- commands ---------- */
+  const HELP = [
+    ["ls [folder]", "list what is here"],
+    ["cd <folder>", "move around (cd .., cd ~)"],
+    ["open <name>", "go to that page or section (also: just type its name)"],
+    ["cat <name>", "what is it about?"],
+    ["tree", "the whole site at once"],
+    ["pwd", "where am I?"],
+    ["whoami", "who runs this site"],
+    ["fortune", "a random line"],
+    ["lines", "the home-page lines you have collected"],
+    ["halving", "when is the next bitcoin halving?"],
+    ["nostr", "my Nostr public key"],
+    ["pgp", "my PGP key fingerprint"],
+    ["neofetch", "system information, sort of"],
+    ["donate", "support this site"],
+    ["history · clear · exit", ""],
+  ];
+  const C = {
+    help() {
+      print(HELP.map(([c, d]) => `<span class="t-g t-cmd">${esc(c)}</span>${d ? `<span class="t-dim">${esc(d)}</span>` : ""}`).join("<br>"));
+      print(`<span class="t-dim">Tab completes names, ↑ ↓ browse history. There may be a few secret words, too.</span>`);
+    },
+    ls(a) {
+      const p = a[0] ? resolve(a[0]) : cwd;
+      if (!p) return print(`ls: cannot access '${esc(a[0])}': No such file or directory`, "t-err");
+      const n = nodeAt(p);
+      if (!isDir(n)) return print(link(n));
+      print(n[3].map(link).join("   "));
+    },
+    cd(a) {
+      const p = resolve(a[0]);
+      if (!p) return print(`cd: ${esc(a[0])}: No such file or directory`, "t-err");
+      if (!isDir(nodeAt(p))) return print(`cd: ${esc(a[0])}: Not a directory. Try <b>open ${esc(a[0])}</b>`, "t-err");
+      cwd = p; SS.set("cwd", cwd); prompt();
+    },
+    pwd() { print(esc(pathStr(cwd))); },
+    open(a) {
+      const p = resolve(a[0] || ".");
+      if (!p) return print(`open: ${esc(a[0])}: No such file or directory`, "t-err");
+      const n = nodeAt(p); go(n[1], n[0]);
+    },
+    cat(a) {
+      if (!a[0]) return print(`<pre class="t-pre t-g"> /\\_/\\
+( •.• )   meow?
+ > ^ <</pre><span class="t-dim">cat: missing operand. Try <b>cat thesis</b></span>`);
+      const p = resolve(a[0]);
+      if (!p) return print(`cat: ${esc(a[0])}: No such file or directory`, "t-err");
+      const n = nodeAt(p);
+      print(`${esc(n[2])} <span class="t-dim">→</span> ${link(n)}`);
+    },
+    tree() {
+      const lines = [`<span class="t-b">~</span>`]; let d = 0, f = 0;
+      (function walk(n, pre) {
+        n[3].forEach((c, i) => {
+          const last = i === n[3].length - 1;
+          lines.push(`<span class="t-dim">${pre}${last ? "└── " : "├── "}</span>${link(c)}`);
+          if (isDir(c)) { d++; walk(c, pre + (last ? "    " : "│   ")); } else f++;
+        });
+      })(ROOT, "");
+      lines.push(`<br><span class="t-dim">${d} directories, ${f} files</span>`);
+      print(`<pre class="t-pre">${lines.join("\n")}</pre>`);
+    },
+    whoami() { print(`${esc(NICK)}. Linux, privacy, bitcoin, anarchy. I don't trust, I verify.`); },
+    fortune() {
+      const L = window.QR_LINES || ["I don't trust. I verify."];
+      print(`<span class="t-g">“</span>${esc(L[Math.floor(Math.random() * L.length)])}<span class="t-g">”</span>`);
+    },
+    neofetch() {
+      const logo = [
+        "   ▄▄████▄▄   ", "  ██▀    ▀██  ", " ██   ▄▄   ██ ", " ██  ████  ██ ", " ██   ▀▀   ██ ", "  ██▄    ▄██  ", "   ▀▀████▀▀▄▄ ", "            ▀▀"];
+      const info = [
+        `<span class="t-g">${esc(NICK.toLowerCase())}</span>@<span class="t-g">site</span>`,
+        "-------------",
+        `<span class="t-g">OS</span>: plain HTML, CSS, a little JS`,
+        `<span class="t-g">Host</span>: your browser`,
+        `<span class="t-g">Pages</span>: 16`,
+        `<span class="t-g">Trackers</span>: 0`,
+        `<span class="t-g">Cookies</span>: 0`,
+        `<span class="t-g">License</span>: no rights reserved`,
+      ];
+      print(`<pre class="t-pre">${logo.map((l, i) => `<span class="t-g">${l}</span>  ${info[i] || ""}`).join("\n")}</pre>`);
+    },
+    donate() { go("contact.html#support", "support"); },
+    history() { print(hist.map((h, i) => `<span class="t-dim">${String(i + 1).padStart(3)}</span>  ${esc(h)}`).join("<br>") || "(empty)"); },
+    clear() { out.innerHTML = ""; },
+    exit() { close(); },
+    date() { print(esc(new Date().toString())); },
+    echo(a) { print(esc(a.join(" "))); },
+    uname() { print("qRust44-OS 1.0 (definitely not Windows)"); },
+    man(a) { const h = HELP.find(x => x[0].split(" ")[0] === a[0]); print(h ? `<b>${esc(h[0])}</b>: ${esc(h[1])}` : `No manual entry for ${esc(a[0] || "nothing")}. Try <b>help</b>.`); },
+    sudo() { print("Nice try. There is no root here, and authority has to justify itself anyway.", "t-err"); },
+    rm(a) { print(a.join(" ").includes("-rf") ? "rm: refusing. This site is copied in too many places to delete it anyway." : "rm: permission denied. Copy it instead.", "t-err"); },
+    ytaudio(a) { print(`Downloading the best audio from ${esc(a[0] || "nowhere")}… just kidding. Set this up in your own terminal:`); setTimeout(() => go("digital-autonomy.html#g-ytdlp", "the yt-dlp guide"), 600); },
+    vim() { print("You are now stuck in vim. Just kidding: type <b>exit</b>."); },
+    emacs() { C.vim(); },
+    windows() { print("command not found. On purpose.", "t-err"); },
+    monero() { window.qrEgg && qrEgg("monero"); },
+    bitcoin() { window.qrEgg && qrEgg("bitcoin"); },
+    anarchy() { window.qrEgg && qrEgg("anarchy"); },
+  };
+  C.kitty = () => { if (window.qrStroll) { print("psst… look at the bottom of the screen."); setTimeout(() => { close(); qrStroll(); }, 900); } else print("the cat is asleep."); };
+  C.meow = () => print("meow? <span class=\"t-dim\">(she is somewhere on this site)</span>");
+  C.lines = () => {
+    const T = window.QR_TIERS || [], seen = window.qrLines ? qrLines.seen() : [];
+    const total = T.reduce((a, t) => a + t.lines.length, 0), n = T.reduce((a, t) => a + t.lines.filter(l => seen.includes(l)).length, 0);
+    const bar = "█".repeat(Math.round(n / Math.max(1, total) * 20)).padEnd(20, "░");
+    print(`<span class="t-g">${bar}</span>  ${n}/${total} lines collected`);
+    T.forEach(t => {
+      const have = t.lines.filter(l => seen.includes(l));
+      print(`<span class="tier-${t.id}">${t.name.padEnd(10, " ")}</span> ${have.length}/${t.lines.length}  <span class="t-dim">each ~1 in ${(t.w ? Math.min(...t.lines.map(qrOdds)) : Math.round(t.lines.length / t.weight)).toLocaleString("en-US")}${t.w ? "+" : ""}</span>`);
+      if (have.length && t.id !== "common") print(have.map(l => `  <span class="tier-${t.id}">${esc(l)}</span>`).join("<br>"));
+    });
+    print(`<span class="t-dim">The whole collection: <a href="collection.html">collection.html</a>. Remembered in this browser only.</span>`);
+  };
+  C.halving = () => {
+    if (!window.qrHalving) return print("halving: not available here", "t-err");
+    const h = qrHalving();
+    print(`Next halving: block <span class="t-g">${h.next.toLocaleString("en-US")}</span>, ≈ <span class="t-g">${h.when.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</span>, in about ${h.days} days.`);
+    print(`<span class="t-dim">Estimated height now ~${h.height.toLocaleString("en-US")} (~${h.left.toLocaleString("en-US")} blocks to go). Worked out from the 2024 halving and the 10-minute target; nothing fetched.</span>`);
+  };
+  C.pgp = () => {
+    print(`<span class="t-g">PGP</span>: EFBB B165 E2D0 9BF0 A0CE  702F 5F9E 69B0 55BB AC9F <span class="t-dim">(qrust44@proton.me)</span>`);
+    print(`<a href="assets/qrust44.asc" download>Download the public key</a> <span class="t-dim">· then: gpg --import qrust44.asc</span>`);
+  };
+  C.nostr = () => {
+    const npub = "npub1f6ztfnp5f8c6qgrk39r4l4uh6dd0wnntpgklt3t2nmx0r9pd2tfsft9wxq";
+    print(`<span class="t-g">Nostr</span>: ${npub}`);
+    print(`<a href="https://njump.me/${npub}" target="_blank" rel="noopener">Open the profile</a> <span class="t-dim">· a profile with this key is me; anything else is not.</span>`);
+  };
+  C.dir = C.ls; C.ll = C.ls; C.quit = C.exit; C["?"] = C.help; C.cls = C.clear;
+
+  function run(line) {
+    line = line.trim();
+    echo(line);
+    if (!line) return;
+    hist.push(line); if (hist.length > 100) hist.shift(); hi = hist.length; SS.set("hist", hist);
+    const [cmd, ...args] = line.split(/\s+/);
+    const c = cmd.toLowerCase();
+    if (C[c]) return C[c](args);
+    const p = resolve(cmd);                       // typing a name opens it
+    if (p) { const n = nodeAt(p); return isDir(n) ? C.cd([cmd]) : go(n[1], n[0]); }
+    print(`${esc(cmd)}: command not found. Type <b>help</b>.`, "t-err");
+  }
+
+  function key(e) {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (hi > 0) inp.value = hist[--hi]; }
+    else if (e.key === "ArrowDown") { e.preventDefault(); hi = Math.min(hist.length, hi + 1); inp.value = hist[hi] || ""; }
+    else if (e.key === "Tab") {
+      e.preventDefault();
+      const parts = inp.value.split(/\s+/), last = parts.pop() || "";
+      const base = last.includes("/") ? last.slice(0, last.lastIndexOf("/") + 1) : "";
+      const dir = nodeAt(resolve(base || ".") || cwd);
+      const pool = parts.length ? (dir && isDir(dir) ? dir[3].map(n => base + n[0] + (isDir(n) ? "/" : "")) : []) : Object.keys(C).concat(dir[3].map(n => n[0]));
+      const hits = pool.filter(x => x.startsWith(last));
+      if (hits.length === 1) inp.value = [...parts, hits[0]].join(" ");
+      else if (hits.length > 1) print(hits.map(esc).join("   "), "t-dim");
+    }
+  }
+
+  /* ---------- open / close ---------- */
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== "`" && e.key !== "~") return;
+    const t = e.target;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) && !(box && box.contains(t))) return;
+    e.preventDefault();
+    box && box.classList.contains("on") ? close() : open();
+  });
+  document.querySelectorAll("[data-terminal]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); open(); }));
+  window.qrTerminal = { open, close };
+  if (SS.get("open", false)) open();
+})();

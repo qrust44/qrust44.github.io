@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — qRust44</title>
+  <meta name="description" content="How to reach me, how to check it's really me, and how to send a tip if you want to.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/contact.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Contact — qRust44">
+  <meta property="og:description" content="How to reach me, how to check it's really me, and how to send a tip if you want to.">
+  <meta property="og:url" content="https://qrust44.dev/contact.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="con" data-no-pager>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Contact">
+      <figure class="sec-art" aria-hidden="true"><img src="assets/px/con.png" width="1500" height="380" alt=""></figure>
+      <h1>Contact<span class="dot">.</span></h1>
+      <p class="lead">Need a website, want to work on something together, or have a question about anything here? Send me a message.</p>
+      <p class="intro-txt">Email is the best way to reach me, and I read everything. If it's about a website, tell me roughly what you have in mind and when you need it.</p>
+
+      <h2 id="email">Email &amp; profiles</h2>
+      <div class="con-perch" aria-hidden="true"><span class="kitty k-lying" style="--w:32;--d:2.2s" aria-hidden="true"><img src="assets/cat/lying.png" alt="" width="32" height="17"><img class="kb" src="assets/cat/lying-blink.png" alt="" width="32" height="17"><span class="zz fx-love"><i>♥</i><i>♥</i><i>♥</i></span></span></div>
+      <dl class="reach">
+        <div><dt>Email</dt><dd><a href="mailto:qrust44@proton.me" data-email>qrust44@proton.me</a> <span class="muted">· encrypted end to end from Proton, or with <a href="#verify">my PGP key</a></span></dd></div>
+        <div><dt>X</dt><dd><a href="https://x.com/qRust44" rel="noopener me">@qRust44</a></dd></div>
+        <div><dt>Mastodon</dt><dd><a href="https://defcon.social/@qRust44" rel="noopener me">@qRust44@defcon.social</a></dd></div>
+        <div><dt>Nostr</dt><dd><a href="https://njump.me/npub1f6ztfnp5f8c6qgrk39r4l4uh6dd0wnntpgklt3t2nmx0r9pd2tfsft9wxq" rel="noopener me">npub1f6zt…ft9wxq</a> <span class="muted">· full key under <a href="#verify">Verify it's me</a></span></dd></div>
+      </dl>
+
+      <h2 id="verify">Verify it's me</h2>
+      <p>Anyone can copy my name and profile picture, but nobody can fake my signature. With these keys you can check that something really came from me and <b class="hl">not from someone pretending to be me</b>.</p>
+      <div class="keys">
+        <section class="key-card">
+          <p class="key-k">PGP · email and files</p>
+          <div class="addr"><code id="pgp-fp">EFBB B165 E2D0 9BF0 A0CE  702F 5F9E 69B0 55BB AC9F</code><button class="btn small" type="button" data-copy="pgp-fp">Copy</button></div>
+          <p class="muted note">Fingerprint of my public key for qrust44@proton.me. <a href="assets/qrust44.asc" download>Download the public key (.asc)</a></p>
+        </section>
+        <section class="key-card">
+          <p class="key-k">Nostr · public profile</p>
+          <div class="addr"><code id="nostr-npub">npub1f6ztfnp5f8c6qgrk39r4l4uh6dd0wnntpgklt3t2nmx0r9pd2tfsft9wxq</code><button class="btn small" type="button" data-copy="nostr-npub">Copy</button></div>
+          <p class="muted note">Every Nostr post is signed. If a profile has this key, it's me. If it doesn't, it isn't. <a href="https://njump.me/npub1f6ztfnp5f8c6qgrk39r4l4uh6dd0wnntpgklt3t2nmx0r9pd2tfsft9wxq" rel="noopener">Open the profile</a></p>
+        </section>
+      </div>
+      <details class="verify-how">
+        <summary>How to check a message from me</summary>
+        <div class="body">
+          <ol>
+            <li><b>Import my key</b> (once): <code>gpg --import qrust44.asc</code>. If you'd rather click than type, Kleopatra (Linux) or GPG Suite (Mac) do the same.</li>
+            <li><b>Compare the fingerprint</b>: <code>gpg --fingerprint</code> has to show exactly the one above. Check it against my Nostr profile too, faking two places is a lot harder than one.</li>
+            <li><b>Verify a signed message</b>: <code>gpg --verify message.asc</code>. It should say <i>Good signature</i>.</li>
+            <li><b>Write to me encrypted</b>: <code>gpg --encrypt --armor -r EFBBB165E2D09BF0A0CE702F5F9E69B055BBAC9F message.txt</code> and email me what comes out. Only I can open it.</li>
+          </ol>
+        </div>
+      </details>
+
+      <h2 id="support">Support</h2>
+      <p><b class="hl">Everything here is free, and it will stay that way.</b> If something here helped you and you'd like to support it, I'd really appreciate it. You can send Bitcoin, Lightning, Monero, or pay by card through Liberapay.</p>
+      <div class="btn-row">
+        <button class="btn" type="button" data-open-support>Send a tip</button>
+      </div>
+
+      <h3 id="link-me" style="margin-top:2.2rem">Or just link to me</h3>
+      <p>A link from your website helps just as much as a donation. Here's my <b class="hl">88×31 button</b>, the small kind that personal websites used to link each other with in the 90s.</p>
+      <div class="badge-box">
+        <img src="assets/badge/qrust44-88x31.gif" alt="qRust44: peace, love, anarchy" width="88" height="31">
+        <img class="b1" src="assets/badge/qrust44-88x31.png" alt="qRust44: peace, love, anarchy (actual size)" width="88" height="31">
+        <a class="btn small ghost" href="assets/badge/qrust44-88x31.gif" download>GIF (blinks)</a>
+        <a class="btn small ghost" href="assets/badge/qrust44-88x31.png" download>PNG</a>
+        <p class="muted">Left: twice the size. Right: the real size.</p>
+      </div>
+      <div class="snippet"><pre id="badge-code">&lt;a href="https://qrust44.dev/"&gt;&lt;img src="qrust44-88x31.gif" width="88" height="31" alt="qRust44: peace, love, anarchy"&gt;&lt;/a&gt;</pre><button class="btn small" type="button" data-copy="badge-code">Copy</button></div>
+      <p class="muted">Please save the image to your own server instead of linking to mine. That way your visitors' browsers never have to talk to my server.</p>
+    </div>
+  </div>
+</main>
+
+<dialog id="support-dialog" aria-labelledby="support-title">
+  <div class="dlg-head">
+    <h3 id="support-title">Send a tip</h3>
+    <button class="btn ghost small" type="button" data-close>Close</button>
+  </div>
+  <div class="dlg-body">
+
+    <div class="pay coin-pay">
+      <svg class="coin" viewBox="0 0 1920 1920" role="img" aria-label="Bitcoin logo"><path fill='#f7931a' d='M924 1919C433 1900 37 1516 2 1026C-18 733 101 439 320 245C574 20 917 -56 1240 42C1452 106 1635 242 1758 427C1916 665 1961 958 1880 1232C1773 1597 1459 1864 1080 1912C1036 1918 967 1921 924 1919Z'/><path fill='#ffffff' fill-rule='evenodd' d='M878 1537C850 1530 827 1524 826 1524C825 1524 832 1498 847 1438C858 1390 868 1352 868 1352C868 1351 861 1350 852 1348C844 1346 826 1341 811 1337C797 1333 785 1330 784 1330C784 1330 774 1369 763 1416C751 1464 741 1502 741 1502C740 1503 637 1477 636 1477C636 1476 646 1437 657 1390C669 1342 679 1303 679 1302C679 1301 630 1289 532 1264C498 1256 469 1248 469 1248C468 1247 519 1128 520 1128C521 1128 530 1130 540 1133C590 1146 596 1147 608 1147C621 1148 625 1146 633 1138C643 1129 641 1136 679 985C707 872 714 846 715 846C716 846 716 846 715 845C714 844 717 830 738 745C763 646 763 645 762 638C760 613 746 597 719 588C709 585 679 577 652 571C645 569 638 567 638 567C637 567 664 456 665 455C666 455 803 489 811 492C816 493 874 507 876 507C877 507 886 474 899 421C913 363 921 335 922 335C923 335 1022 359 1025 360C1025 361 1018 390 1005 445C993 491 984 529 984 530C984 530 993 532 1003 535C1014 537 1033 542 1045 545C1057 548 1068 550 1068 550C1068 549 1078 512 1089 466C1100 420 1110 383 1110 382C1111 382 1213 407 1214 408C1215 408 1205 447 1194 495C1177 561 1173 581 1174 581C1174 582 1179 583 1184 585C1299 625 1365 683 1381 754C1392 804 1380 867 1351 911C1331 942 1294 967 1257 976C1253 977 1250 978 1250 978C1250 978 1254 981 1258 983C1352 1035 1382 1112 1350 1218C1322 1312 1267 1367 1182 1384C1133 1394 1077 1393 1000 1380C983 1377 975 1376 974 1377C974 1377 964 1417 952 1464C940 1511 930 1550 930 1550C929 1550 906 1544 878 1537ZM1037 1237C1095 1232 1130 1207 1142 1163C1162 1088 1107 1032 974 995C954 989 877 971 876 971C876 972 819 1202 819 1202C820 1203 821 1204 862 1214C940 1234 994 1241 1037 1237ZM1090 891C1145 884 1178 849 1178 796C1178 741 1133 702 1037 674C1019 669 956 655 955 655C954 656 903 864 904 865C905 866 961 880 977 883C1023 893 1058 896 1090 891Z'/></svg>
+      <div class="pay-main">
+        <h4>Bitcoin · on-chain</h4>
+        <div class="addr">
+          <code id="addr-btc">bc1qand2g4njvf9memk8cjxwwljurqg7avag6llsn8</code>
+          <button class="btn small" type="button" data-copy="addr-btc">Copy</button>
+        </div>
+        <p class="muted note">On-chain, native SegWit address.</p>
+      </div>
+    </div>
+
+    <div class="pay coin-pay">
+      <svg class="coin" viewBox="0 0 267 267" role="img" aria-label="Lightning logo"><path fill='#f7931a' d='M118 266C58 257 15 217 2 160C-0 148 -0 119 2 107C14 54 54 14 107 2C119 -0 148 -0 160 2C213 14 253 54 265 107C267 119 267 148 265 160C253 213 214 252 162 264C154 266 125 268 118 266Z'/><path fill='#ffffff' fill-rule='evenodd' d='M102 220C101 219 108 205 118 182C128 161 135 145 135 143L135 140L102 140L68 140L68 137C68 134 73 128 109 89C138 57 150 44 152 44C153 44 154 44 154 45C154 46 139 86 133 100C130 108 129 110 130 112C131 113 136 113 164 113C191 113 197 113 198 114C199 116 191 125 152 169C125 198 104 222 103 222C103 222 102 221 102 220Z'/></svg>
+      <div class="pay-main">
+        <h4>Bitcoin · Lightning</h4>
+        <div class="addr">
+          <code id="addr-ln">lno1zrxq8pjw7qjlm68mtp7e3yvxee4y5xrgjhhyf2fxhlphpckrvevh50u0qf8wf4dr6hkqmts2jhgcpwdnfqpcraqlqqwqqjk7s42kkpkn8n5jyqsrgzxysd2hzugpf3n3v3vj4zccx5nl9xp54lshmfzvna29kjn2gx5sqvchwf4kwq4lnlh5cn5zmdhherp30zje34wzvhm3252aty7mv6ly3sslpwxmreafwe9sgcw8uq2wy66mereeqtlxwj92lucxztn8hpph78mg3mka9cevx8ghneelfws8vq7c20qlkqqstprv3gz5ewcy5sage5cc05n9yq</code>
+          <button class="btn small" type="button" data-copy="addr-ln">Copy</button>
+        </div>
+        <p class="muted note">A reusable BOLT12 offer.</p>
+      </div>
+    </div>
+
+    <div class="pay coin-pay">
+      <svg class="coin" viewBox="0 0 1068 1070" role="img" aria-label="Monero logo"><path fill='#ffffff' d='M513 1069C343 1063 183 973 88 829C47 768 19 697 7 624C-1 575 -2 516 4 466C25 304 119 160 262 75C392 -3 556 -21 702 27C895 91 1036 261 1063 462C1070 514 1069 574 1061 624C1032 794 922 941 767 1016C687 1055 604 1072 513 1069Z'/><path fill='#f26822' fill-rule='evenodd' d='M27 703C25 701 16 667 13 652C-1 593 -4 527 4 466C22 324 99 193 214 107C340 13 498 -20 651 14C845 57 1001 207 1051 399C1064 449 1069 490 1068 545C1067 598 1060 640 1046 689L1041 704L961 704L881 704L881 479L881 255L707 428L534 601L360 428L187 255L187 479L187 704L107 704C63 704 27 704 27 703Z'/><path fill='#4d4d4d' fill-rule='evenodd' d='M513 1069C343 1063 183 973 88 829C82 821 78 814 78 813C78 812 108 812 190 812L302 812L302 671C302 593 302 530 303 530C303 530 355 582 419 645L534 760L649 645C713 582 765 530 765 530C766 530 766 593 766 671L766 812L878 812C960 812 990 812 990 813C990 814 986 821 980 829C914 929 816 1004 703 1042C641 1063 581 1071 513 1069Z'/></svg>
+      <div class="pay-main">
+        <h4>Monero (XMR)</h4>
+        <div class="addr">
+          <code id="addr-xmr">88o72i7Kh4nXmn4V6BA5sFc8zXgGzRp5CGmpEByrwvv6Dcmt3yEtfYXfVssFcgQpZRZvhoqNBDXdkYFj7MGzhfnjHdg49Rv</code>
+          <button class="btn small" type="button" data-copy="addr-xmr">Copy</button>
+        </div>
+        <p class="muted note">Private by default: amounts, addresses and who paid whom are all hidden and encrypted.</p>
+      </div>
+    </div>
+
+    <div class="pay coin-pay">
+      <svg class="coin" viewBox="0 0 24 24" role="img" aria-label="Liberapay logo" style="clip-path:circle(50%)"><path fill="#F6C915" d="M2.32 0A2.321 2.321 0 0 0 0 2.32v19.36A2.321 2.321 0 0 0 2.32 24h19.36A2.32 2.32 0 0 0 24 21.68V2.32A2.32 2.32 0 0 0 21.68 0zm9.208 3.98l-2.27 9.405a2.953 2.953 0 0 0-.073.539.853.853 0 0 0 .09.432.7.7 0 0 0 .334.302c.157.077.378.126.661.147l-.49 2.008c-.772 0-1.38-.1-1.82-.3-.441-.203-.757-.477-.947-.826a2.391 2.391 0 0 1-.278-1.2c.005-.452.068-.933.188-1.445l2.074-8.67zm3.9 3.888c.61 0 1.135.092 1.576.277.44.185.802.438 1.085.76.283.32.493.696.629 1.126.136.43.204.89.204 1.379v.001c0 .794-.13 1.52-.392 2.179a5.16 5.16 0 0 1-1.086 1.706 4.84 4.84 0 0 1-1.665 1.118c-.648.267-1.353.4-2.114.4-.37 0-.74-.033-1.11-.098l-.735 2.956H9.403l2.71-11.298c.435-.13.934-.248 1.494-.351a10.045 10.045 0 0 1 1.821-.155zm-.31 2.041a4.67 4.67 0 0 0-.98.098l-1.143 4.752c.185.044.413.065.685.065.425 0 .812-.079 1.16-.237a2.556 2.556 0 0 0 .89-.661c.244-.283.435-.623.571-1.02a4.03 4.03 0 0 0 .204-1.315c0-.468-.104-.865-.31-1.192-.207-.326-.566-.49-1.077-.49z"/></svg>
+      <div class="pay-main">
+        <h4>Card · Liberapay</h4>
+        <div class="btn-row" style="margin:6px 0 0"><a class="btn small" href="https://liberapay.com/qRust44/" rel="noopener" target="_blank" data-liberapay>Donate on Liberapay ↗</a></div>
+        <p class="muted note">Liberapay takes payments only through Stripe, which means an ordinary debit or credit card. I left PayPal out on purpose: it shows both sides each other's real names. Liberapay itself is open source.</p>
+        </div>
+    </div>
+  </div>
+</dialog>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+</body>
+</html>

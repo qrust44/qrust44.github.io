@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Badge maker — qRust44</title>
+  <meta name="description" content="Make a classic 88 × 31 website button, with the HTML to put it on your site.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/badge-maker.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Badge maker — qRust44">
+  <meta property="og:description" content="Make a classic 88 × 31 website button, with the HTML to put it on your site.">
+  <meta property="og:url" content="https://qrust44.dev/badge-maker.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="lab">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Badge maker">
+      <h1>Badge maker<span class="dot">.</span></h1>
+      <p class="lead">The 88 × 31 button: how small websites used to link to each other, before everyone moved onto the same five platforms. <b class="hl">Make one for your site.</b></p>
+
+      <h2 id="make">Make one</h2>
+      <div class="mk">
+        <div class="mk-stage">
+          <div class="bd-wrap"><canvas id="bd-big-cv" width="352" height="124" aria-label="Your badge, four times bigger"></canvas></div>
+          <p class="mk-hint">Real size: <canvas id="bd-cv" width="88" height="31" class="bd-real"></canvas></p>
+          <label class="mk-text">HTML for your site <textarea id="bd-code" rows="3" readonly spellcheck="false"></textarea></label>
+          <div class="mk-row"><button type="button" class="mk-b" id="bd-copy">Copy code</button></div>
+        </div>
+        <div class="mk-ctl">
+          <fieldset><legend>Start from</legend><div class="mk-row"><button type="button" class="mk-b" data-pre="mine">Mine</button><button type="button" class="mk-b" data-pre="linux">Linux</button><button type="button" class="mk-b" data-pre="btc">Bitcoin</button><button type="button" class="mk-b" data-pre="nocookie">No cookies</button><button type="button" class="mk-b" data-pre="retro">Retro</button></div></fieldset>
+          <fieldset><legend>Text</legend><label class="mk-text">Line 1 <input type="text" id="bd-l1" maxlength="20" spellcheck="false"></label><label class="mk-text">Line 2 <input type="text" id="bd-l2" maxlength="20" spellcheck="false"></label>
+            <div class="mk-row"><label class="mk-col">Line 1 <input type="color" id="bd-fg"></label><label class="mk-col">Line 2 <input type="color" id="bd-fg2"></label><label class="mk-chk"><input type="checkbox" id="bd-bigt"> Big line 1</label></div></fieldset>
+          <fieldset><legend>Icon</legend><div class="seg" data-seg="icon"><button type="button" data-v="none">None</button><button type="button" data-v="anarchy">Ⓐ</button><button type="button" data-v="peace">☮</button><button type="button" data-v="heart">♥</button><button type="button" data-v="cat">Cat</button><button type="button" data-v="bitcoin">₿</button><button type="button" data-v="key">Key</button></div><label class="mk-col">Icon colour <input type="color" id="bd-ic"></label></fieldset>
+          <fieldset><legend>Look</legend><div class="seg" data-seg="style"><button type="button" data-v="bevel">Bevel</button><button type="button" data-v="border">Border</button><button type="button" data-v="double">Double</button><button type="button" data-v="split">Split</button><button type="button" data-v="flat">Flat</button></div>
+            <div class="mk-row"><label class="mk-col">Background <input type="color" id="bd-bg"></label><label class="mk-chk"><input type="checkbox" id="bd-grad"> Fade</label><label class="mk-col">to <input type="color" id="bd-bg2"></label></div></fieldset>
+          <div class="mk-go"><button type="button" class="mk-b mk-main" id="bd-dl1">↓ badge.png</button><button type="button" class="mk-b" id="bd-dl2">↓ 2× for sharp screens</button></div>
+          <p class="muted mk-note">Everything happens in your browser. Nothing is uploaded.</p>
+        </div>
+      </div>
+
+      <h2 id="tips">Tips</h2>
+      <ul class="lc-list">
+        <li>Upload <code>badge.png</code> next to your page and paste the code where you want the button. Change the link in it to your own address.</li>
+        <li>The <code>image-rendering: pixelated</code> bit keeps it sharp when someone zooms in.</li>
+        <li>Want mine instead? It's on the <a href="contact.html#support">contact page</a>.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="badge-maker.js"></script>
+
+</body>
+</html>
