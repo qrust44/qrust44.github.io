@@ -1157,3 +1157,13 @@ html.alert .site-header .brand::after { content: "!"; position: absolute; left: 
 @keyframes alertpop { from { transform: translateY(8px) scale(.4); } to { transform: none; } }
 html body .site-footer .lap.purple b { color: #b04cff !important; }
 @media (prefers-reduced-motion: reduce) { html.god body::after, html.alert .site-header .brand::after { animation: none; } }
+/* QR code maker */
+.qr-kind { margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+.qr-kind button[aria-pressed="true"] { background: rgb(var(--grp)) !important; color: #000 !important; }
+.qr-grid { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+.qr-form label:not(.mk-chk) { display: grid; gap: 4px; margin: 0 0 12px; color: #cfcfcf; }
+.qr-form :is(input[type="text"], input[type="tel"], input[type="email"], input[type="url"], textarea, select) { padding: 9px 10px; width: 100%; }
+.qr-out canvas { display: block; width: 300px; height: 300px; image-rendering: pixelated; background: #0b0b0b; }
+.qr-k { margin: 18px 0 4px !important; color: rgb(var(--grp)) !important; font: 1rem var(--serif-35) !important; }
+#qr-raw { white-space: pre-wrap; word-break: break-all; }
+@media (max-width: 760px) { .qr-grid { grid-template-columns: 1fr; } .qr-out canvas { width: min(300px, 100%); height: auto; aspect-ratio: 1; } }

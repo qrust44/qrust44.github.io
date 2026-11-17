@@ -35,6 +35,7 @@
           T("Photo check", "photo-check", "photo-check.html", "See what your photos give away, like where you took them."),
           T("Document check", "doc-check", "doc-check.html", "See what your documents give away, and get a clean copy."),
           T("Link cleaner", "link-cleaner", "link-cleaner.html", "Removes tracking tags from links before you share them."),
+          T("QR code maker", "qr", "qr.html", "A QR code for a link, Wi-Fi, Bitcoin, Monero or a contact. Nothing hidden inside."),
           T("Account cleanup", "accounts", "accounts.html", "Find forgotten accounts and close the ones you don't need."),
           T("What sites see", "what-sites-see", "what-sites-see.html", "What your browser tells every website, and how to hide it."),
         ]),

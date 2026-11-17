@@ -39,6 +39,7 @@
     "photo-check": "photo foto fotka exif gps",
     "doc-check": "doc docs pdf dokument word",
     "link-cleaner": "link links odkaz odkazy utm",
+    "qr": "qrcode qr-code qr-kod kod wifi-qr",
     "accounts": "account ucty ucet",
     "what-sites-see": "wss fingerprint otisk browser prohlizec",
     "lock": "zamek verify overit",
