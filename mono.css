@@ -925,7 +925,8 @@ button.lg-img:hover, button.lg-img:focus-visible { background: #141414; outline:
 .lightbox img[src*="/logos/"] { image-rendering: pixelated; min-width: min(80vw, 600px); background: #0b0b0b; }
 @media screen {
 /* a terminal tab above every page title, in the colour of its part of the site */
-.pg-tab { display: inline-flex; align-items: center; gap: 8px; height: 30px; margin: 0 0 14px !important; padding: 0 12px; background: rgb(var(--grp)); color: #000 !important; font: 13px var(--dm) !important; letter-spacing: .03em; max-width: 100%; overflow: hidden; white-space: nowrap; }
+.pg-tab { display: inline-flex; align-items: center; gap: 8px; height: 30px; margin: 0 0 14px !important; padding: 0 12px; background: rgb(var(--grp)); color: #000 !important; font: 13px var(--dm) !important; letter-spacing: .03em; box-sizing: border-box; max-width: min(100%, calc(100vw - 40px)) !important; width: max-content; overflow: hidden; white-space: nowrap; }
+.pg-tab span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pg-tab b { display: inline !important; font-weight: 400 !important; color: #000 !important; background: none !important; padding: 0 !important; margin: 0 !important; opacity: .5; }
 .pg-tab i { flex: none; width: 7px; height: 14px; background: #000; animation: tab-blink 1.1s steps(1) infinite; }
 /* the mark under the title: pixel dashes in the section colour instead of a grey bar */

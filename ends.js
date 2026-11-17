@@ -180,6 +180,6 @@
   const path = "~/" + (page && page !== top && !(sec === "res" && page === "research") ? top + "/" + page : top);
   const tab = document.createElement("p");
   tab.className = "pg-tab"; tab.setAttribute("aria-hidden", "true"); tab.dataset.noI18n = "";
-  tab.innerHTML = "<b>$</b> cd " + path + " <i></i>";
+  tab.innerHTML = "<b>$</b><span>cd " + path + "</span><i></i>";
   h1.before(tab);
 })();
