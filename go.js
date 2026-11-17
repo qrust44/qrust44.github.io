@@ -81,7 +81,7 @@
     "this-site": "site web-o-webu about-site o-webu",
     "how-its-built": "colophon built jak-je-postaveny tech",
     "changelog": "log zmeny novinky news",
-    "mirrors": "mirror tor onion ipfs zrcadla",
+    "mirrors": "mirror zrcadla backup codeberg-pages",
     "download": "zip stahnout-web",
     "source": "src kod zdrojak codeberg git",
   };

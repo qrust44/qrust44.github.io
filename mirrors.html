@@ -52,23 +52,24 @@
 
     <div class="content" data-title="Mirrors">
       <h1>Mirrors<span class="dot">.</span></h1>
-      <p class="lead">This site lives in more than one place. If the main address ever goes down, <b class="hl">you can still get to it here</b>.</p>
+      <p class="lead">This site lives in more than one place. If one address ever goes down, <b class="hl">you can still get to it from another</b>.</p>
 
       <h2 id="why">Why mirrors</h2>
       <p>A normal website depends on a few companies: whoever sold me the domain, whoever hosts it, whoever runs the DNS. Any of them can switch it off. A mirror is just an exact copy somewhere else. And since you're free to copy everything here, <b class="hl">you can make one too</b>. <a href="#" data-download>Download the whole site</a> and put it wherever you like.</p>
 
-      <h2 id="tor">Tor</h2>
-      <!-- PLACEHOLDER: replace with the real .onion address once the hidden service runs -->
-      <div class="addr"><code id="mir-onion">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.onion</code><button class="btn small" type="button" data-copy="mir-onion">Copy</button></div>
-      <p>Open it in <b>Tor Browser</b>. There's no domain anyone could take away and no server address to track down. The connection stays encrypted inside the Tor network, and <b class="hl">neither of us knows where the other one is</b>. If you open the normal address in Tor Browser, it'll offer you the onion version on its own (“.onion available” in the address bar).</p>
+      <h2 id="codeberg">Codeberg Pages</h2>
+      <div class="addr"><code id="mir-pages">https://qrust44.codeberg.page</code><button class="btn small" type="button" data-copy="mir-pages">Copy</button></div>
+      <p>The same site, served straight from the public repository on Codeberg, a non-profit based in Germany. Whatever is in the repository is what you see there.</p>
 
-      <h2 id="ipfs">IPFS</h2>
-      <!-- PLACEHOLDER: replace with the real CID after pinning the site -->
-      <div class="addr"><code id="mir-ipfs">ipfs://bafy…</code><button class="btn small" type="button" data-copy="mir-ipfs">Copy</button></div>
-      <p>IPFS finds files by their fingerprint, not by where they're stored. Anyone with a copy can share it, and the address itself proves what's inside. <b class="hl">Change one letter and you get a different address.</b> Open it in Brave, or through a public gateway like <code>https://dweb.link/ipfs/…</code>.</p>
+      <h2 id="source">The source</h2>
+      <div class="addr"><code id="mir-src">https://codeberg.org/qRust44/pages</code><button class="btn small" type="button" data-copy="mir-src">Copy</button></div>
+      <p>Every file and every change since the start, in public. Anyone can <code>git clone</code> it and have a complete copy, with its whole history.</p>
+
+      <h2 id="later">Tor and IPFS</h2>
+      <p>Not yet. I'd like the site to have an .onion address and a copy on IPFS too, so it doesn't depend on any domain at all. When they're running, you'll find them here.</p>
 
       <h2 id="verify">Check that it's the real one</h2>
-      <p>A mirror is only worth something if you can trust it. The addresses on this page are signed with my PGP key, the same one that's on the <a href="contact.html#verify">contact page</a>. If a copy doesn't match the signature, it's not from me.</p>
+      <p>A mirror is only worth something if you can trust it. Every change to this site is public in the <a href="https://codeberg.org/qRust44/pages">repository</a>, so you can compare any copy with it. And if you want to be sure a message comes from me, my PGP key is on the <a href="contact.html#verify">contact page</a>.</p>
     </div>
   </div>
 </main>

@@ -58,7 +58,7 @@
     ["this-site", "site.html", "How the site is built, what changed, and where else it lives.", [
       ["how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."],
       ["changelog", "changelog.html", "What changed, newest first."],
-      ["mirrors", "mirrors.html", "This site on Tor and IPFS, in case the main address disappears."]]]
+      ["mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down."]]]
   ]];
   const isDir = n => Array.isArray(n[3]);
 

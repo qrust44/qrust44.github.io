@@ -886,8 +886,8 @@ html body .content .lead .hl, html body .content .lead b.hl { background: rgb(va
 .px-end canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 .px-end + .site-footer { margin-top: 0 !important; border-top: 0 !important; }
 @media print { .px-end { display: none !important; } }
-/* pages with the map on the left: the landscape starts where the content does, so the map never sits on top of it */
-@media screen and (min-width: 1100px) { html body.has-side .px-end { margin-left: calc(340px + clamp(30px, 3vw, 60px)); width: auto; } }
+/* pages with the map on the left: at the end of the page the map steps aside, so the landscape is whole */
+@media screen and (min-width: 1100px) { html body.has-side .qt { transition: opacity .5s, transform .5s; } html body.has-side.at-end .qt { opacity: 0 !important; transform: translateX(-12px); pointer-events: none; } }
 @media screen {
 /* the line under my name: a pixel sparkle that turns and changes colour with every new line */
 html body .hx .rotator { border-left: 0 !important; padding-left: 40px !important; }

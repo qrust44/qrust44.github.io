@@ -1,192 +1,310 @@
-/* ends.js: one small pixel world, drawn the same way everywhere on the site.
-   At the bottom of every page it is night: the home page and Digital Autonomy get the northern lights,
-   Web Development a little town of lit windows, Research a low harvest moon with birds, the Lab fireflies,
-   Contact paper planes, and the pages about this site a quiet sky. At the top of each section's main page
-   it is the same place at dusk, the sky in that section's colour. So a page starts in the evening and ends at night.
+/* ends.js: one small pixel world, drawn the same way everywhere on the site, a different place for each part of it.
+     home ............ the mountain from my window, under the northern lights, a village below
+     Digital Autonomy  a cabin off the grid: forest, a lake, a solar panel, smoke from the chimney
+     Web Development . a town of lit windows
+     Research ........ open fields, a road and one big tree to think under
+     Lab ............. an observatory on a hill and a hot-air balloon
+     Contact ......... a coast with a lighthouse, a little boat and paper planes carrying messages
+     This site ....... a house with the home server and a dish, power lines and a radio mast; a satellite goes over
+   At the bottom of every page it is night, across the whole width. At the top of each section's main page it is
+   the same place at dusk, the sky in that section's colour, and its edges dissolve into the page in dithered pixels.
    Drawn on a tiny canvas and scaled up, so every pixel is a real pixel. It stops when it's off screen,
    and stands still if you prefer less motion. */
 (function () {
   const sec = document.body.dataset.sec || "home";
-  const V = { home: "home", da: "aurora", web: "town", res: "harvest", lab: "fireflies", con: "planes", site: "quiet" }[sec] || "quiet";
+  const V = { home: "home", da: "forest", web: "town", res: "plains", lab: "observatory", con: "coast", site: "radio" }[sec] || "radio";
   const ACC = { home: [242, 196, 155], da: [127, 224, 168], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [242, 196, 155];
-  const LAND = { home: [150, 135, 210], da: [127, 224, 168] }[sec] || ACC;
+  const LAND = { home: [150, 135, 210] }[sec] || ACC;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const dith = (x, y, v) => v * 16 > BAYER[(y & 3) * 4 + (x & 3)];   // 1-bit dither, like the rest of the site
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  const rng = s => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
   const foot = document.querySelector(".site-footer");
-  if (foot) { const box = document.createElement("div"); box.className = "px-end"; foot.before(box); scene(box, false); }
+  if (foot) {
+    const box = document.createElement("div"); box.className = "px-end"; foot.before(box); scene(box, false);
+    // reaching the end of the page: the map on the left steps aside, so the whole landscape shows
+    new IntersectionObserver(e => document.body.classList.toggle("at-end", e[0].isIntersecting), { threshold: .35 }).observe(box);
+  }
   const art = document.querySelector(".sec-art");
   if (art) { const box = document.createElement("div"); box.className = "px-top"; art.prepend(box); art.classList.add("has-scene"); scene(box, true); }
 
 function scene(box, dusk) {
   box.dataset.v = V; box.setAttribute("aria-hidden", "true");
-  const cv = document.createElement("canvas"); box.appendChild(cv);
+  const cv = canvas(1, 1); box.appendChild(cv);
   const g = cv.getContext("2d");
+  let seed = dusk ? 7 : 0; for (const ch of V + location.pathname) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+  let W = 0, H = 0, P = 4, sky, land, mask, top, stars, wins, fx, body;
+  const dot = (c, x, y, col) => { c.fillStyle = css(col); c.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  const rect = (c, x, y, w, h, col) => { c.fillStyle = css(col); c.fillRect(Math.round(x), Math.round(y), w, h); };
 
-  // a seeded random, so the same page always gets the same hills
-    let seed = dusk ? 7 : 0; for (const ch of V + location.pathname) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
-    const rng = s => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-    const dith = (x, y, v) => v * 16 > BAYER[(y & 3) * 4 + (x & 3)];   // 1-bit dither, like the rest of the site
-    const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-    const css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  function build() {
+    P = innerWidth < 600 ? 3 : 4;
+    W = Math.max(60, Math.ceil(box.clientWidth / P));
+    H = dusk ? Math.max(44, Math.min(84, Math.round(W / 3.9))) : ({ home: 62, town: 56 }[V] || 58);
+    cv.width = W; cv.height = H; cv.style.height = H * P + "px";
+    const R = rng(seed), ph = () => R() * 6.28, S = (k, a, f, p) => a * Math.sin(k * f + p);
+    fx = { flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null };
+    wins = [];
 
-    let W = 0, H = 0, P = 4, sky, land, stars, wins, extras, ridgeY, groundY;
-    function build() {
-      P = innerWidth < 600 ? 3 : 4;
-      W = Math.ceil(box.clientWidth / P); H = dusk ? Math.max(44, Math.min(84, Math.round(W / 3.9))) : V === "town" ? 56 : (V === "home" || V === "aurora") ? 62 : 52;
-      cv.width = W; cv.height = H; cv.style.height = H * P + "px";
-      const R = rng(seed);
-      const S = (k, a, f, p) => a * Math.sin(k * f + p);
-      // the far ridge and the near hills, as height profiles
-      const fp = [R() * 6, R() * 6, R() * 6], np_ = [R() * 6, R() * 6];
-      ridgeY = []; groundY = [];
+    /* ---------- the sky ---------- */
+    sky = canvas(W, H); const s = sky.getContext("2d");
+    if (dusk) {   // bands from night at the top to the section's colour at the horizon, dithered where they meet
+      const B = [[10, 9, 22], mix(ACC, [28, 20, 58], .72), mix(ACC, [40, 26, 60], .3), ACC, mix(ACC, [255, 238, 205], .55)];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const f = Math.min(B.length - 1.001, Math.max(0, (y / (H * .66)) ** 1.15 * (B.length - 1))), i = Math.floor(f);
+        dot(s, x, y, dith(x, y, f - i) ? B[i + 1] : B[i]);
+      }
+    } else {      // night: a faint glow of colour low over the horizon
+      const glow = mix(mix(ACC, [40, 30, 70], .35), [0, 0, 0], .62);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (dith(x, y, Math.max(0, (y - H * .35) / (H * .45)) ** 2 * .32)) dot(s, x, y, glow);
+    }
+    // the sun at dusk; at night a moon where the place has one (the home page has the northern lights instead)
+    body = dusk ? { x: W * ({ town: .7, coast: .72, forest: .74, observatory: .3 }[V] || .28), y: H * .6, r: Math.round(H * .17), sun: true }
+      : ({ forest: { x: W * .8, y: H * .2, r: 5 }, plains: { x: W * .2, y: H * .6, r: Math.min(12, Math.round(H * .24)), big: true }, coast: { x: W * .7, y: H * .22, r: 5 }, observatory: { x: W * .2, y: H * .18, r: 4 } })[V] || null;
+    if (body) {
+      body.x = Math.round(body.x); body.y = Math.round(body.y);
+      const halo = body.big ? 1.35 : 1.3;
+      for (let y = -body.r - 4; y <= body.r + 4; y++) for (let x = -body.r - 4; x <= body.r + 4; x++) {
+        const d = Math.hypot(x, y) / body.r, X = body.x + x, Y = body.y + y;
+        if (d <= 1) dot(s, X, Y, body.sun ? (dith(X, Y, Math.max(0, y / body.r + .2)) ? mix(ACC, [255, 240, 215], .75) : [255, 246, 228])
+          : body.big ? mix([255, 226, 160], ACC, d * .6) : [255, 246, 222]);
+        else if (!body.sun && d < halo && dith(X, Y, body.big ? (halo - d) * 1.4 : .5)) dot(s, X, Y, mix([0, 0, 0], body.big ? ACC : [255, 246, 222], body.big ? .55 : .3));
+      }
+    }
+
+    /* ---------- the land ---------- */
+    land = canvas(W, H); const l = land.getContext("2d");
+    const far = dusk ? mix(ACC, [26, 18, 44], .7) : mix(LAND, [8, 8, 14], .8);
+    const near = dusk ? mix(ACC, [10, 8, 18], .88) : mix(LAND, [5, 5, 9], .9);
+    const dark = mix(near, [0, 0, 0], .35);
+    const rim = dusk ? mix(far, [255, 230, 200], .25) : mix(far, LAND, .3);
+    const fill = (ys, col, lit) => { for (let x = 0; x < W; x++) { rect(l, x, ys[x], 1, H - ys[x], col); if (lit) dot(l, x, ys[x], lit); } };
+    const prof = (base, amps) => { const p = amps.map(() => ph()); return [...Array(W)].map((_, x) => Math.round(base + amps.reduce((a, [A, f], i) => a + S(x, A, f, p[i]), 0))); };
+    const pine = (x, y, h, col = dark) => { for (let k = 0; k < h; k++) { const w = Math.floor((k + 1) / 2); rect(l, x - w, y - h + k, w * 2 + 1, 1, col); } dot(l, x, y, col); };
+    const house = (x, y, col = dark, on = .6) => {
+      rect(l, x, y - 5, 7, 6, col); for (let k = 0; k < 4; k++) rect(l, x - 1 + k, y - 6 - k, 9 - 2 * k, 1, col);
+      wins.push({ x: x + 1, y: y - 4, on: R() < (dusk ? on * .6 : on), w: 2 }, { x: x + 4, y: y - 4, on: R() < (dusk ? on * .4 : on * .7), w: 2 });
+    };
+    const ground = prof(H * .8, [[2.2, .06], [1, .17]]);
+    const flock = () => { fx.birds = [...Array(5)].map((_, i) => ({ dx: i * 5 - (i % 2) * 2, dy: Math.abs(i - 2) * 2 })); fx.birdX = R() * W; };
+
+    if (V === "home") {        // the lopsided peak from my window, a village and pines below
       const peakX = W * (.62 + R() * .1), peakW = Math.min(46, W * .16);
-      for (let x = 0; x < W; x++) {
-        let r = H * .62 + S(x, 3.2, .045, fp[0]) + S(x, 1.6, .11, fp[1]) + S(x, .8, .23, fp[2]);
-        if (V === "home" || V === "aurora") {           // a lopsided peak, like Kirkjufell out of my window
-          const d = (x - peakX) / peakW;
-          if (d > -1 && d < 1.4) r -= (d < 0 ? (1 + d) : Math.max(0, 1 - d / 1.4)) ** 1.15 * H * .4;
-        }
-        ridgeY.push(Math.round(r));
-        groundY.push(Math.round(H * .8 + S(x, 2.2, .06, np_[0]) + S(x, 1, .17, np_[1])));
-      }
-      // sky: a soft glow above the horizon in the colour of this part of the site
-      sky = document.createElement("canvas"); sky.width = W; sky.height = H;
-      const s = sky.getContext("2d"), glow = V === "harvest" ? ACC : mix(ACC, [40, 30, 70], .35);
-      if (dusk) {
-        // dusk: bands of colour from night at the top to the section's colour at the horizon, dithered where they meet
-        const B = [[10, 9, 22], mix(ACC, [28, 20, 58], .72), mix(ACC, [40, 26, 60], .3), ACC, mix(ACC, [255, 238, 205], .55)];
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-          const f = Math.min(B.length - 1.001, Math.max(0, (y / (H * .66)) ** 1.15 * (B.length - 1)));
-          const i = Math.floor(f);
-          s.fillStyle = css(dith(x, y, f - i) ? B[i + 1] : B[i]); s.fillRect(x, y, 1, 1);
-        }
-        // the sun, half set behind the far hills
-        const sx = Math.round(W * (V === "town" ? .7 : .28)), sy = Math.round(H * .6), r = Math.round(H * .17);
-        for (let y = -r - 3; y <= r + 3; y++) for (let x = -r - 3; x <= r + 3; x++) {
-          const d = Math.hypot(x, y) / r;
-          if (d <= 1) { s.fillStyle = css(dith(sx + x, sy + y, Math.max(0, (y / r + .2))) ? mix(ACC, [255, 240, 215], .75) : [255, 246, 228]); s.fillRect(sx + x, sy + y, 1, 1); }
-        }
-      } else for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const v = Math.max(0, (y - H * .35) / (H * .45)) ** 2 * .32;
-        if (dith(x, y, v)) { s.fillStyle = css(mix([0, 0, 0], glow, .38)); s.fillRect(x, y, 1, 1); }
-      }
-      // land: ridge, near hills, trees and little houses
-      land = document.createElement("canvas"); land.width = W; land.height = H;
-      const l = land.getContext("2d");
-      const far = dusk ? mix(ACC, [26, 18, 44], .7) : mix(LAND, [8, 8, 14], .8), near = dusk ? mix(ACC, [10, 8, 18], .88) : mix(LAND, [5, 5, 9], .9);
-      for (let x = 0; x < W; x++) {
-        l.fillStyle = css(far); l.fillRect(x, ridgeY[x], 1, H - ridgeY[x]);
-        // a lit rim on the ridge, dithered, as if the sky is catching it
-        l.fillStyle = css(dusk ? mix(far, [255, 230, 200], .25) : mix(far, LAND, .3)); l.fillRect(x, ridgeY[x], 1, 1);
-        l.fillStyle = css(near); l.fillRect(x, groundY[x], 1, H - groundY[x]);
-      }
-      wins = []; extras = { trees: [] };
-      const tree = (x, h) => { const y = groundY[Math.min(W - 1, x)]; l.fillStyle = css(mix(near, [0, 0, 0], .35));
-        for (let k = 0; k < h; k++) { const w = Math.max(0, Math.floor((k + 1) / 2)); l.fillRect(x - w, y - h + k, w * 2 + 1, 1); } l.fillRect(x, y, 1, 1); };
-      if (V === "town") {
-        // a skyline: blocks of different heights with a grid of windows
-        let x = 2;
-        while (x < W - 6) {
-          const bw = 6 + Math.floor(R() * 9), bh = 10 + Math.floor(R() * (H * (dusk ? .36 : .55))), top = groundY[x] - bh;
-          l.fillStyle = css(mix(near, ACC, .08)); l.fillRect(x, top, bw, bh + 6);
-          for (let wy = top + 2; wy < groundY[x] - 2; wy += 3) for (let wx = x + 1; wx < x + bw - 1; wx += 2) wins.push({ x: wx, y: wy, on: R() < (dusk ? .18 : .35), warm: R() < .75 });
-          if (bh > H * .48 && !extras.mast) extras.mast = { x: x + (bw >> 1), y: top - 4 };
-          if (extras.mast && extras.mast.x === x + (bw >> 1)) { l.fillRect(extras.mast.x, top - 3, 1, 3); }
-          x += bw + 1 + Math.floor(R() * 4);
-        }
-      } else {
-        // pines here and there, a few houses with windows that come on and off
-        for (let x = 3; x < W - 3; x += 4 + Math.floor(R() * 10)) if (R() < .55) tree(x, 4 + Math.floor(R() * 5));
-        const n = Math.max(2, Math.round(W / 70));
-        for (let i = 0; i < n; i++) {
-          const hx = Math.floor((i + .3 + R() * .4) * W / n), y = groundY[hx];
-          l.fillStyle = css(mix(near, [0, 0, 0], .3)); l.fillRect(hx, y - 5, 7, 6);
-          for (let k = 0; k < 4; k++) l.fillRect(hx - 1 + k, y - 6 - k, 9 - 2 * k, 1);
-          wins.push({ x: hx + 1, y: y - 4, on: R() < (dusk ? .4 : .7), warm: true, w: 2 }, { x: hx + 4, y: y - 4, on: R() < (dusk ? .25 : .5), warm: true, w: 2 });
-        }
-      }
-      // stars, only where the sky is
-      stars = [];
-      const ns = Math.round(W * H / (dusk ? 900 : 90));
-      for (let i = 0; i < ns; i++) { const x = Math.floor(R() * W), y = Math.floor(R() * (dusk ? H * .22 : ridgeY[x] - 3)); if (y > 0) stars.push({ x, y, p: R() * 6.28, s: .6 + R() * 1.6, b: R() < .12 }); }
-      const nf = dusk ? 0 : V === "fireflies" ? 22 : V === "home" ? 12 : 0;
-      extras.flies = [...Array(nf)].map(() => ({ x: R() * W, y: H * (.6 + R() * .35), p: R() * 6.28, s: .2 + R() * .5, c: V === "fireflies" && R() < .4 ? [255, 150, 200] : [225, 255, 140] }));
-      extras.planes = V === "planes" ? [...Array(Math.max(2, Math.round(W / 140)))].map((_, i) => ({ x: R() * W, y: 6 + R() * (H * .35), s: .25 + R() * .25, p: R() * 6.28 })) : [];
-      extras.birds = V === "harvest" || (dusk && V !== "planes") ? [...Array(5)].map((_, i) => ({ dx: i * 5 - (i % 2) * 2, dy: Math.abs(i - 2) * 2 })) : [];
-      extras.birdX = R() * W; extras.moon = { x: Math.round(W * (.18 + R() * .15)), y: Math.round(H * .62), r: Math.min(12, Math.round(H * .26)) };
-      extras.shoot = null; extras.nextShoot = 2 + R() * 6;
+      const ridge = prof(H * .62, [[3.2, .045], [1.6, .11], [.8, .23]]).map((r, x) => { const d = (x - peakX) / peakW; return d > -1 && d < 1.4 ? Math.round(r - (d < 0 ? 1 + d : Math.max(0, 1 - d / 1.4)) ** 1.15 * H * .4) : r; });
+      fill(ridge, far, rim); fill(ground, near);
+      for (let x = 3; x < W - 3; x += 4 + Math.floor(R() * 10)) if (R() < .55) pine(x, ground[x], 4 + Math.floor(R() * 5));
+      const n = Math.max(2, Math.round(W / 70)); for (let i = 0; i < n; i++) { const hx = Math.floor((i + .3 + R() * .4) * W / n); house(hx, ground[hx]); }
+      fx.flies = dusk ? [] : [...Array(12)].map(() => ({ x: R() * W, y: H * (.62 + R() * .3), p: ph(), s: .2 + R() * .5, c: [225, 255, 140] }));
     }
 
-    function drawPlane(x, y) { // a 6×3 paper plane
-      const px = [[0, 0], [1, 0], [2, 0], [3, 1], [4, 1], [5, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]];
-      g.fillStyle = "#fff"; for (const [a, b] of px) g.fillRect(Math.round(x) + a, Math.round(y) + b, 1, 1);
-      g.fillStyle = css(mix(ACC, [255, 255, 255], .3)); g.fillRect(Math.round(x) + 2, Math.round(y) + 1, 1, 1);
+    if (V === "forest") {      // a cabin of my own: jagged mountains, a wall of pines, a lake, a shore
+      const ridge = [...Array(W)].map((_, x) => Math.round(H * .5 + 4 * Math.abs(Math.sin(x * .07 + 1)) + 5 * Math.abs(Math.sin(x * .031 + 2)) - 3 * Math.abs(Math.sin(x * .13))));
+      fill(ridge, far, rim);
+      const shore = Math.round(H * .74), lakeEnd = Math.round(H * .9);
+      const treeLine = prof(shore - 2, [[1.5, .09], [.8, .3]]);
+      fill(treeLine, near);
+      // the cabin in a little clearing, a solar panel on the roof, smoke from the chimney
+      const cx = Math.round(W * .3), cy = treeLine[cx];
+      for (let x = 0; x < W; x += 2 + Math.floor(R() * 2)) if (x < cx - 5 || x > cx + 16) pine(x, treeLine[x] + 1, 6 + Math.floor(R() * 7), mix(near, [0, 0, 0], .2));
+      rect(l, cx, cy - 6, 11, 7, dusk ? [58, 40, 30] : [40, 28, 22]);
+      for (let k = 0; k < 4; k++) rect(l, cx - 1 + k, cy - 7 - k, 13 - 2 * k, 1, dark);
+      rect(l, cx + 7, cy - 12, 2, 4, dark); fx.chimney = { x: cx + 7.5, y: cy - 13 };
+      rect(l, cx + 1, cy - 8, 3, 1, [90, 130, 200]); rect(l, cx + 2, cy - 9, 3, 1, [120, 160, 220]);
+      wins.push({ x: cx + 2, y: cy - 4, on: true, w: 2, keep: true }, { x: cx + 7, y: cy - 4, on: !dusk, w: 2 });
+      // the lake: dark water with still lines, the near shore with reeds
+      const water = mix(dusk ? ACC : LAND, [6, 8, 14], dusk ? .55 : .86);
+      rect(l, 0, shore, W, lakeEnd - shore, water);
+      for (let y = shore + 2; y < lakeEnd; y += 3) for (let x = 0; x < W; x++) if (dith(x, y, .18)) dot(l, x, y, mix(water, [255, 255, 255], .12));
+      const front = prof(lakeEnd, [[1, .1]]); fill(front, near);
+      for (let x = 2; x < W; x += 3 + Math.floor(R() * 7)) if (R() < .5) rect(l, x, front[x] - 2 - Math.floor(R() * 2), 1, 3, dark);
+      fx.water = { y0: shore, y1: lakeEnd };
     }
 
-    let t = 0, last = 0, raf = 0, visible = false;
-    function frame(now) {
-      raf = 0;
-      if (!still && now - last < 80) { raf = requestAnimationFrame(frame); return; }   // ~12 frames a second is plenty for pixels
-      const dt = last ? Math.min(.2, (now - last) / 1000) : 0; last = now; t += dt;
-      g.clearRect(0, 0, W, H);
-      g.drawImage(sky, 0, 0);
-      for (const s of stars) {
-        const v = .5 + .5 * Math.sin(t * s.s + s.p);
-        if (v > .35) { g.fillStyle = s.b ? css(mix(ACC, [255, 255, 255], .5)) : v > .8 ? "#fff" : "#8a8a96"; g.fillRect(s.x, s.y, 1, 1); }
+    if (V === "town") {        // a skyline: blocks of different heights with a grid of windows
+      fill(ground, near);
+      let x = 2;
+      while (x < W - 6) {
+        const bw = 6 + Math.floor(R() * 9), bh = 10 + Math.floor(R() * (H * (dusk ? .36 : .55))), t0 = ground[x] - bh;
+        rect(l, x, t0, bw, bh + 6, mix(near, ACC, .08));
+        for (let wy = t0 + 2; wy < ground[x] - 2; wy += 3) for (let wx = x + 1; wx < x + bw - 1; wx += 2) wins.push({ x: wx, y: wy, on: R() < (dusk ? .18 : .35), cool: R() < .25 });
+        if (bh > H * .4 && !fx.mast) { fx.mast = { x: x + (bw >> 1), y: t0 - 4 }; rect(l, fx.mast.x, t0 - 3, 1, 3, near); }
+        x += bw + 1 + Math.floor(R() * 4);
       }
-      if (!dusk && (V === "home" || V === "aurora")) {   // the northern lights: dithered curtains that sway
-        for (let x = 0; x < W; x++) {
-          const y0 = Math.round(H * .14 + 3 * Math.sin(x * .045 + t * .3) + 1.5 * Math.sin(x * .12 - t * .55));
-          const len = 9 + Math.round(5 * Math.sin(x * .07 + t * .45));
-          const a = Math.max(0, .1 + .55 * Math.sin(x * .025 - t * .22) * Math.sin(x * .011 + t * .07));
-          for (let k = 0; k < len; k++) {
-            if (!dith(x, y0 + k, a * (1 - k / len) ** 1.4)) continue;
-            g.fillStyle = css(k < len * .4 ? [190, 255, 215] : mix([127, 224, 168], [180, 156, 240], Math.max(0, Math.sin(x * .02 + t * .2)))); g.fillRect(x, y0 + k, 1, 1);
-          }
-        }
-      }
-      if (!dusk && V === "harvest") {   // a big low moon, half behind the hills
-        const m = extras.moon;
-        for (let y = -m.r; y <= m.r; y++) for (let x = -m.r; x <= m.r; x++) {
-          const d = Math.hypot(x, y) / m.r;
-          if (d <= 1) { g.fillStyle = css(mix([255, 226, 160], [240, 160, 80], d * .6)); g.fillRect(m.x + x, m.y + y, 1, 1); }
-          else if (d < 1.35 && dith(m.x + x, m.y + y, (1.35 - d) * 1.4)) { g.fillStyle = css(mix([0, 0, 0], [240, 160, 80], .55)); g.fillRect(m.x + x, m.y + y, 1, 1); }
-        }
-      }
-      // a shooting star now and then
-      if (!still && !dusk) {
-        extras.nextShoot -= dt;
-        if (!extras.shoot && extras.nextShoot <= 0) extras.shoot = { x: W * (.3 + Math.random() * .65), y: 2 + Math.random() * H * .2, k: 0 };
-        if (extras.shoot) {
-          const s = extras.shoot; s.k += dt * 38;
-          for (let i = 0; i < 7; i++) { const x = Math.round(s.x - s.k + i), y = Math.round(s.y + (s.k - i) * .45); if (y < ridgeY[Math.max(0, Math.min(W - 1, x))]) { g.fillStyle = i < 2 ? "#fff" : i < 4 ? "#c8c8d8" : "#55556a"; g.fillRect(x, y, 1, 1); } }
-          if (s.k > 26) { extras.shoot = null; extras.nextShoot = 6 + Math.random() * 10; }
-        }
-      }
-      g.drawImage(land, 0, 0);
-      // windows: warm light, and now and then someone turns one on or off
-      if (!still && Math.random() < dt * (V === "town" ? 3 : .5) && wins.length) { const w = wins[(Math.random() * wins.length) | 0]; w.on = !w.on; }
-      for (const w of wins) if (w.on) { g.fillStyle = w.warm ? "#ffd27a" : css(mix(ACC, [255, 255, 255], .4)); g.fillRect(w.x, w.y, w.w || 1, 1); }
-      if (extras.mast) { g.fillStyle = Math.sin(t * 3) > 0 ? "#ff5a5a" : "#5a1e1e"; g.fillRect(extras.mast.x, extras.mast.y, 1, 1); }
-      for (const f of extras.flies) {
-        const x = Math.round(f.x + 6 * Math.sin(t * f.s + f.p)), y = Math.round(f.y + 3 * Math.sin(t * f.s * 1.7 + f.p));
-        if (Math.sin(t * 2 * f.s + f.p * 3) > -.2) { g.fillStyle = css(f.c); g.fillRect(((x % W) + W) % W, y, 1, 1); }
-      }
-      for (const p of extras.planes) { p.x += dt * 14 * p.s; if (p.x > W + 8) p.x = -8; drawPlane(p.x, p.y + 2 * Math.sin(t * .8 + p.p)); }
-      if (extras.birds.length) {
-        extras.birdX += dt * 6; if (extras.birdX > W + 30) extras.birdX = -30;
-        const flap = Math.sin(t * 6) > 0; g.fillStyle = css(dusk ? mix(ACC, [8, 6, 14], .8) : mix(ACC, [255, 255, 255], .25));
-        for (const b of extras.birds) { const x = Math.round(extras.birdX + b.dx), y = Math.round(H * .3 + b.dy + Math.sin(t + b.dx) * .6);
-          g.fillRect(x - 1, y - (flap ? 1 : 0), 1, 1); g.fillRect(x, y, 1, 1); g.fillRect(x + 1, y - (flap ? 1 : 0), 1, 1); }
-      }
-      if (!still && visible) raf = requestAnimationFrame(frame);
     }
-    const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
-    build(); requestAnimationFrame(frame);
-    new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(box);
-    let rw = innerWidth;
-    addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); go(); if (still) requestAnimationFrame(frame); });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) go(); });
+
+    if (V === "plains") {      // open fields, a road to the horizon, one big tree to think under
+      const hz = Math.round(H * .68);
+      fill(prof(hz - 3, [[1.4, .03], [.6, .09]]), far, rim);
+      rect(l, 0, hz, W, H - hz, near);
+      for (let y = hz + 1, gap = 1; y < H; y += gap, gap = Math.min(5, gap + .7)) for (let x = 0; x < W; x++) if (dith(x, Math.round(y), .35)) dot(l, x, y, mix(near, ACC, dusk ? .22 : .1));   // furrows, wider as they come closer
+      const rx = W * .44;   // the road
+      for (let y = hz; y < H; y++) { const k = (y - hz) / (H - hz), w = 1 + k * 16, c = rx + (1 - k) * W * .08; rect(l, c - w / 2, y, Math.ceil(w), 1, mix(near, ACC, dusk ? .4 : .2)); }
+      const tx = Math.round(W * .72), ty = hz + 2, r = Math.max(6, Math.round(H * .13));   // the tree
+      rect(l, tx, ty - r - 4, 2, r + 5, dark);
+      for (let y = -r; y <= r; y++) for (let x = -r - 3; x <= r + 3; x++) { const d = Math.hypot(x / 1.3, y) / r; if (d < .82 || (d < 1 && dith(tx + x, ty - r - 6 + y, (1 - d) * 5))) dot(l, tx + x, ty - r - 6 + y, dark); }
+      flock();
+    }
+
+    if (V === "observatory") { // a hill with an observatory, fireflies, a balloon drifting by
+      fill(prof(H * .62, [[2.5, .05], [1, .14]]), far, rim);
+      const hx = W * .62, hill = [...Array(W)].map((_, x) => Math.round(Math.min(H * .84 + S(x, 1.2, .08, 1), H * .5 + ((x - hx) / (W * .2)) ** 2 * H * .32)));
+      fill(hill, near);
+      const dx = Math.round(hx), dy = hill[dx], r = 6;
+      rect(l, dx - 6, dy - 5, 13, 6, [36, 34, 44]);
+      for (let y = -r; y <= 0; y++) for (let x = -r; x <= r; x++) if (Math.hypot(x, y) <= r) dot(l, dx + x, dy - 5 + y, [52, 50, 64]);
+      for (let k = 0; k < 7; k++) dot(l, dx + 2 + k, dy - 9 - k, [90, 88, 104]);          // the telescope, poking out
+      fx.slit = { x: dx + 1, y: dy - 10 };
+      for (let x = 3; x < W - 3; x += 5 + Math.floor(R() * 9)) if (R() < .5 && Math.abs(x - dx) > 12) pine(x, hill[x] + 1, 4 + Math.floor(R() * 4));
+      fx.flies = dusk ? [] : [...Array(20)].map(() => ({ x: R() * W, y: H * (.66 + R() * .3), p: ph(), s: .2 + R() * .5, c: R() < .4 ? [255, 150, 200] : [225, 255, 140] }));
+      fx.balloon = { x: R() * W, y: H * (dusk ? .3 : .26), s: .5 + R() * .3 };
+    }
+
+    if (V === "coast") {       // a cliff with a lighthouse, the sea, a boat, paper planes with messages
+      const sl = Math.round(H * .66), edge = Math.round(W * .3);
+      fill([...Array(W)].map((_, x) => x > W * .55 ? Math.round(sl - 1 - 2 * Math.max(0, Math.sin(x * .05))) : H), far);   // far islands
+      const sea = mix(dusk ? ACC : LAND, [6, 8, 16], dusk ? .55 : .86);
+      rect(l, 0, sl, W, H - sl, sea);
+      for (let y = sl + 2, gap = 2; y < H; y += gap, gap = Math.min(5, gap + .6)) for (let x = 0; x < W; x++) if (dith(x, Math.round(y), .16)) dot(l, x, y, mix(sea, [255, 255, 255], .16));
+      const cliff = [...Array(W)].map((_, x) => x <= edge ? Math.round(sl - 7 + S(x, 1.2, .09, 2)) : H);
+      fill(cliff, near); rect(l, edge - 1, cliff[edge - 1], 2, H, dark);
+      const lx = edge - 7, ly = cliff[lx];
+      for (let k = 0; k < 15; k++) { const w = k < 6 ? 5 : 4; rect(l, lx - (w >> 1), ly - k, w, 1, Math.floor(k / 3) % 2 ? mix(ACC, [255, 255, 255], .2) : [236, 232, 224]); }
+      rect(l, lx - 2, ly - 18, 5, 3, [40, 36, 48]); rect(l, lx - 3, ly - 16, 7, 1, dark); dot(l, lx, ly - 19, dark);
+      fx.beam = { x: lx, y: ly - 17 };
+      house(lx - 14, cliff[lx - 14], dark, .7);
+      fx.water = { y0: sl, y1: H };
+      fx.boat = { x: W * .6, y: sl + 4, s: .6 };
+      fx.planes = [...Array(Math.max(2, Math.round(W / 140)))].map(() => ({ x: R() * W, y: 5 + R() * (H * .3), s: .25 + R() * .25, p: ph() }));
+    }
+
+    if (V === "radio") {       // where the site lives: a house with the home server and a dish, power lines, a radio mast
+      fill(prof(H * .64, [[2, .04], [1, .12]]), far, rim);
+      fill(ground, near);
+      const line = dusk ? dark : mix(far, [255, 255, 255], .1);
+      const hx = Math.round(W * .24); house(hx, ground[hx], dark, .9);
+      wins.push({ x: hx + 1, y: ground[hx] - 2, on: true, w: 1, server: true });                 // the server's little light
+      rect(l, hx + 6, ground[hx] - 11, 1, 3, dark); rect(l, hx + 4, ground[hx] - 13, 4, 1, dark); dot(l, hx + 3, ground[hx] - 14, dark); dot(l, hx + 8, ground[hx] - 14, dark);   // the dish
+      const poles = []; for (let x = 6; x < W; x += 34) poles.push([x, ground[Math.min(W - 1, x)]]);
+      for (const [x, y] of poles) { rect(l, x, y - 12, 1, 12, line); rect(l, x - 2, y - 11, 5, 1, line); }
+      for (let i = 0; i < poles.length - 1; i++) { const [a, ya] = poles[i], [b, yb] = poles[i + 1];
+        for (let x = a; x <= b; x++) { const k = (x - a) / (b - a); dot(l, x, ya - 11 + (yb - ya) * k + 12 * k * (1 - k), mix(line, [120, 120, 130], .25)); } }
+      const mx = Math.round(W * .8), my = ground[mx], mh = Math.round(H * .55);
+      for (let k = 0; k < mh; k++) { const w = Math.max(1, Math.round((k / mh) * 5)); dot(l, mx - w, my - mh + k, line); dot(l, mx + w, my - mh + k, line); if (k % 4 === 0) rect(l, mx - w, my - mh + k, w * 2 + 1, 1, line); }
+      fx.mast = { x: mx, y: my - mh - 1 };
+      if (!dusk) fx.sat = { x: -5, y: 4 + R() * H * .2, v: 2.2, wait: 3 + R() * 5 };
+    }
+
+    // what's land and what's sky: the top of the land in each column, for the stars and the shooting stars
+    const id = l.getImageData(0, 0, W, H).data; top = new Array(W).fill(H);
+    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (id[(y * W + x) * 4 + 3]) { top[x] = y; break; }
+    stars = [];
+    const ns = Math.round(W * H / (dusk ? 900 : 90));
+    for (let i = 0; i < ns; i++) { const x = Math.floor(R() * W), y = Math.floor(R() * (dusk ? H * .22 : top[x] - 3)); if (y > 0 && !(body && Math.hypot(x - body.x, y - body.y) < body.r * 1.6)) stars.push({ x, y, p: ph(), s: .6 + R() * 1.6, b: R() < .12 }); }
+    if (dusk && V !== "coast" && !fx.birds.length) flock();
+
+    // the edges: at dusk the picture dissolves into the page on every side (at night the sky is already as dark as the page)
+    mask = canvas(W, H); const m = mask.getContext("2d"); m.fillStyle = "#000";
+    const fw = Math.max(10, W * .1), ft = H * .28, fb = H * .14;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const e = dusk ? Math.min(1, x / fw, (W - 1 - x) / fw, y / ft, (H - 1 - y) / fb) : 1;
+      if (!dith(x, y, e)) m.fillRect(x, y, 1, 1);
+    }
+  }
+
+  function plane(x, y) { // a 6×3 paper plane
+    for (const [a, b] of [[0, 0], [1, 0], [2, 0], [3, 1], [4, 1], [5, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]]) dot(g, x + a, y + b, [255, 255, 255]);
+    dot(g, x + 2, y + 1, mix(ACC, [255, 255, 255], .3));
+  }
+
+  let t = 0, last = 0, raf = 0, visible = false;
+  function frame(now) {
+    raf = 0;
+    if (!still && now - last < 80) { raf = requestAnimationFrame(frame); return; }   // ~12 frames a second is plenty for pixels
+    const dt = last ? Math.min(.2, (now - last) / 1000) : 0; last = now; t += dt;
+    g.globalCompositeOperation = "source-over";
+    g.clearRect(0, 0, W, H);
+    g.drawImage(sky, 0, 0);
+    for (const s of stars) { const v = .5 + .5 * Math.sin(t * s.s + s.p); if (v > .35) dot(g, s.x, s.y, s.b ? mix(ACC, [255, 255, 255], .5) : v > .8 ? [255, 255, 255] : [138, 138, 150]); }
+    if (V === "home" && !dusk) {   // the northern lights: dithered curtains that sway
+      for (let x = 0; x < W; x++) {
+        const y0 = Math.round(H * .14 + 3 * Math.sin(x * .045 + t * .3) + 1.5 * Math.sin(x * .12 - t * .55));
+        const len = 9 + Math.round(5 * Math.sin(x * .07 + t * .45)), a = Math.max(0, .1 + .55 * Math.sin(x * .025 - t * .22) * Math.sin(x * .011 + t * .07));
+        for (let k = 0; k < len; k++) if (dith(x, y0 + k, a * (1 - k / len) ** 1.4)) dot(g, x, y0 + k, k < len * .4 ? [190, 255, 215] : mix([127, 224, 168], [180, 156, 240], Math.max(0, Math.sin(x * .02 + t * .2))));
+      }
+    }
+    if (fx.sat && !still) {        // a satellite crossing the sky, blinking
+      const s = fx.sat; if (s.wait > 0) s.wait -= dt; else { s.x += dt * s.v; if (s.x > W + 5) { s.x = -5; s.wait = 8 + Math.random() * 10; } }
+      if (s.wait <= 0 && Math.sin(t * 6) > -.3) dot(g, s.x, s.y + s.x * .08, [255, 255, 255]);
+    }
+    if (!still && !dusk) {         // a shooting star now and then
+      fx.nextShoot -= dt;
+      if (!fx.shoot && fx.nextShoot <= 0) fx.shoot = { x: W * (.3 + Math.random() * .65), y: 2 + Math.random() * H * .2, k: 0 };
+      if (fx.shoot) {
+        const s = fx.shoot; s.k += dt * 38;
+        for (let i = 0; i < 7; i++) { const x = Math.round(s.x - s.k + i), y = Math.round(s.y + (s.k - i) * .45); if (x >= 0 && x < W && y < top[x]) dot(g, x, y, i < 2 ? [255, 255, 255] : i < 4 ? [200, 200, 216] : [85, 85, 106]); }
+        if (s.k > 26) { fx.shoot = null; fx.nextShoot = 6 + Math.random() * 10; }
+      }
+    }
+    if (fx.balloon) {              // a hot-air balloon, striped in the Lab's colour
+      const b = fx.balloon; if (!still) { b.x += dt * 1.6 * b.s; if (b.x > W + 8) b.x = -8; }
+      const bx = Math.round(b.x), by = Math.round(b.y + Math.sin(t * .7) * 1.2);
+      for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (Math.hypot(x, y * 1.1) <= 4.3) dot(g, bx + x, by + y, ((x + 8) >> 1) % 2 ? ACC : [250, 240, 230]);
+      dot(g, bx - 2, by + 5, [90, 80, 80]); dot(g, bx + 2, by + 5, [90, 80, 80]); rect(g, bx - 1, by + 6, 3, 2, [120, 84, 60]);
+    }
+    g.drawImage(land, 0, 0);
+    if (fx.water && body) {        // light on the water: a broken path under the sun or the moon
+      const w = fx.water;
+      for (let y = w.y0 + 1; y < w.y1; y += 2) if (still || Math.sin(t * 2.2 + y * 1.7) > -.2) {
+        const half = 1 + (y - w.y0) * .35 + Math.sin(t * 1.5 + y) * 1.2;
+        rect(g, body.x - half, y, Math.max(1, Math.round(half * 2)), 1, body.sun ? mix(ACC, [255, 240, 215], .6) : [230, 226, 210]);
+      }
+    }
+    if (fx.beam) {                 // the lighthouse sweeps the sea
+      const a = t * .9, c = Math.cos(a), dir = c > 0 ? 1 : -1, len = Math.abs(c) * W * .5;
+      for (let d = 2; d < len; d++) { const hh = d * .1; for (let y = -hh; y <= hh; y++) { const X = fx.beam.x + dir * d, Y = Math.round(fx.beam.y + y); if (X >= 0 && X < W && dith(X, Y, .45 * (1 - d / len) * Math.abs(c))) dot(g, X, Y, [255, 236, 180]); } }
+      dot(g, fx.beam.x, fx.beam.y, [255, 236, 180]); dot(g, fx.beam.x - 1, fx.beam.y, [255, 220, 150]); dot(g, fx.beam.x + 1, fx.beam.y, [255, 220, 150]);
+    }
+    if (fx.boat) {                 // a little sailing boat
+      const b = fx.boat; if (!still) { b.x += dt * 1.1 * b.s; if (b.x > W + 8) b.x = -8; }
+      const bx = Math.round(b.x), by = b.y + (Math.sin(t * 1.6) > .3 ? 1 : 0);
+      rect(g, bx - 3, by, 7, 1, [40, 30, 26]); rect(g, bx - 2, by + 1, 5, 1, [40, 30, 26]); rect(g, bx, by - 6, 1, 6, [40, 30, 26]);
+      for (let k = 0; k < 5; k++) rect(g, bx + 1, by - 6 + k, Math.ceil((k + 1) * .7), 1, [240, 236, 226]);
+    }
+    // windows: warm light, and now and then someone turns one on or off
+    if (!still && Math.random() < dt * (V === "town" ? 3 : .5) && wins.length) { const w = wins[(Math.random() * wins.length) | 0]; if (!w.server && !w.keep) w.on = !w.on; }
+    for (const w of wins) if (w.on) { g.fillStyle = w.server ? (Math.sin(t * 5) > 0 ? "#7fe0a8" : "#2c5a42") : w.cool ? css(mix(ACC, [255, 255, 255], .4)) : "#ffd27a"; g.fillRect(w.x, w.y, w.w || 1, 1); }
+    if (fx.slit) rect(g, fx.slit.x, fx.slit.y, 1, 3, Math.sin(t * .8) > -.6 ? [255, 214, 140] : [120, 96, 70]);
+    if (fx.mast) rect(g, fx.mast.x, fx.mast.y, 1, 1, Math.sin(t * 3) > 0 ? [255, 90, 90] : [90, 30, 30]);
+    if (fx.chimney) {              // smoke from the cabin
+      if (!still && Math.random() < dt * 3) fx.smoke.push({ x: fx.chimney.x, y: fx.chimney.y, a: 0 });
+      if (still && !fx.smoke.length) for (let k = 0; k < 8; k++) fx.smoke.push({ x: fx.chimney.x + k * .6, y: fx.chimney.y - k * 1.6, a: k * .5 });
+      fx.smoke = fx.smoke.filter(p => (p.a += still ? 0 : dt) < 4.5);
+      for (const p of fx.smoke) { if (!still) { p.y -= dt * 2.6; p.x += dt * (1.1 + Math.sin(p.a * 2) * .6); } if (dith(Math.round(p.x), Math.round(p.y), 1 - p.a / 4.5)) dot(g, p.x, p.y, dusk ? [235, 230, 240] : [150, 150, 160]); }
+    }
+    for (const f of fx.flies) {
+      const x = Math.round(f.x + 6 * Math.sin(t * f.s + f.p)), y = Math.round(f.y + 3 * Math.sin(t * f.s * 1.7 + f.p));
+      if (Math.sin(t * 2 * f.s + f.p * 3) > -.2) dot(g, ((x % W) + W) % W, y, f.c);
+    }
+    for (const p of fx.planes) { if (!still) p.x += dt * 14 * p.s; if (p.x > W + 8) p.x = -8; plane(Math.round(p.x), Math.round(p.y + 2 * Math.sin(t * .8 + p.p))); }
+    if (fx.birds.length) {
+      if (!still) { fx.birdX += dt * 6; if (fx.birdX > W + 30) fx.birdX = -30; }
+      const flap = Math.sin(t * 6) > 0, col = dusk ? mix(ACC, [8, 6, 14], .8) : mix(ACC, [255, 255, 255], .25);
+      for (const b of fx.birds) { const x = Math.round(fx.birdX + b.dx), y = Math.round(H * .3 + b.dy + Math.sin(t + b.dx) * .6);
+        dot(g, x - 1, y - (flap ? 1 : 0), col); dot(g, x, y, col); dot(g, x + 1, y - (flap ? 1 : 0), col); }
+    }
+    g.globalCompositeOperation = "destination-out"; g.drawImage(mask, 0, 0); g.globalCompositeOperation = "source-over";
+    if (!still && visible) raf = requestAnimationFrame(frame);
+  }
+  const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+  build(); requestAnimationFrame(frame);
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(box);
+  let rw = innerWidth;
+  addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); go(); if (still) requestAnimationFrame(frame); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) go(); });
 }
 })();

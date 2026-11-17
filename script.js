@@ -4,7 +4,7 @@
 const SITE = {
   nick: "qRust44",                  // <- your pseudonym; replaces every <span data-nick>
   email: "qrust44@proton.me",         // <- shown on the contact page
-  source: "https://codeberg.org/",  // <- link to your repository, e.g. https://codeberg.org/qRust44/site
+  source: "https://codeberg.org/qRust44/pages",  // the repository with this site
 };
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

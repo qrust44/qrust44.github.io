@@ -89,9 +89,9 @@
     T("This site", "this-site/", "site.html", "How the site is built, what changed, and where else it lives.", [
       T("How it's built", "how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."),
       T("Changelog", "changelog", "changelog.html", "What changed, newest first."),
-      T("Mirrors", "mirrors", "mirrors.html", "This site on Tor and IPFS, in case the main address goes down."),
+      T("Mirrors", "mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down."),
       X(T("Download this site", "download", "#", "The whole site as one file. Copy it, host it, change it."), { act: "download" }),
-      X(T("Source code", "source", "https://codeberg.org/", "Every line of this site, public."), { ext: true }),
+      X(T("Source code", "source", "https://codeberg.org/qRust44/pages", "Every line of this site, public."), { ext: true }),
     ], "site"),
   ];
   // extra words for "Find a page…", so people can search for what they want, not for my labels
@@ -121,7 +121,7 @@
     "email": "email mail x twitter mastodon nostr social",
     "verify": "pgp gpg key signature nostr npub",
     "support": "donate tip bitcoin lightning monero liberapay card stripe",
-    "mirrors": "tor onion ipfs mirror backup",
+    "mirrors": "mirror backup codeberg copy",
     "terminal": "terminal command line shell cli game",
     "avatar-maker": "avatar profile picture pfp cat make create pixel draw editor",
     "banner-maker": "banner header twitter x youtube nostr make create cover",
