@@ -35,7 +35,7 @@
   }
   backdrop();
   const art = document.querySelector(".sec-art");
-  if (art) { const box = document.createElement("div"); box.className = "px-top"; art.prepend(box); art.classList.add("has-scene"); scene(box, true); }
+  if (art && !art.classList.contains("hx-art")) { const box = document.createElement("div"); box.className = "px-top"; art.prepend(box); art.classList.add("has-scene"); scene(box, true); }
   // the chapter card: the title assembles itself out of the same dither as the pictures, once, as you arrive
   const title = art && art.parentElement.querySelector("h1");
   if (title && !still && "maskImage" in document.body.style || title && !still && "webkitMaskImage" in document.body.style) {
@@ -141,15 +141,15 @@ function scene(box, dusk) {
     if (V === "town") {        // a skyline: blocks of different heights with a grid of windows
       fill(ground, near);
       // a hill on the left with big white letters on it; one of them has fallen down
-      const hw = Math.max(46, Math.round(W * .2)), hy = Math.round(H * .42);
+      const hw = Math.max(46, Math.round(W * .2)), hy = Math.round(H * .42), x0 = dusk ? Math.round(W * .1) : 0;
       const hill = [...Array(hw + 10)].map((_, x) => Math.round(hy + ((x - hw * .45) / (hw * .55)) ** 2 * H * .2));
-      for (let x = 0; x < hill.length && x < W; x++) { rect(l, x, hill[x], 1, H, far); dot(l, x, hill[x], rim); }
+      for (let x = 0; x < hill.length && x0 + x < W; x++) { rect(l, x0 + x, hill[x], 1, H, far); dot(l, x0 + x, hill[x], rim); }
       const F = { Q: [7, 5, 5, 7, 1], R: [6, 5, 6, 5, 5], U: [5, 5, 5, 5, 7], S: [7, 4, 7, 1, 7], T: [7, 2, 2, 2, 2], 4: [5, 5, 7, 1, 1] };
       const sign = dusk ? [236, 230, 220] : [150, 150, 160];
-      [..."QRUST4"].forEach((ch, i) => { const lx = 4 + i * 5, ly = Math.max(...hill.slice(lx, lx + 3)) + 6; F[ch].forEach((row, r) => { for (let c = 0; c < 3; c++) if (row & (4 >> c)) dot(l, lx + c, ly - 5 + r, sign); }); });
+      [..."QRUST4"].forEach((ch, i) => { const lx = 4 + i * 5, ly = Math.max(...hill.slice(lx, lx + 3)) + 6; F[ch].forEach((row, r) => { for (let c = 0; c < 3; c++) if (row & (4 >> c)) dot(l, x0 + lx + c, ly - 5 + r, sign); }); });
       const fx4 = 4 + 6 * 5 + 2, fy4 = hill[fx4] + 9;   // the last 4, lying on its side further down the slope
-      F[4].forEach((row, r) => { for (let c = 0; c < 3; c++) if (row & (4 >> c)) dot(l, fx4 + r, fy4 + c - 2, sign); });
-      let x = hw + 6;
+      F[4].forEach((row, r) => { for (let c = 0; c < 3; c++) if (row & (4 >> c)) dot(l, x0 + fx4 + r, fy4 + c - 2, sign); });
+      let x = x0 + hw + 6;
       while (x < W - 6) {
         const bw = 6 + Math.floor(R() * 9), bh = 10 + Math.floor(R() * (H * (dusk ? .36 : .55))), t0 = ground[x] - bh;
         rect(l, x, t0, bw, bh + 6, mix(near, ACC, .08));

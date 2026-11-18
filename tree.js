@@ -9,7 +9,11 @@
   const T = (l, s, h, d, c, sec) => ({ l, s, h, d, c, sec });
   const X = (n, extra) => Object.assign(n, extra);
   const SITE = [
-    T("Home", "~", "index.html", "Start here: who I am and what this site is.", null, "home"),
+    T("Home", "~", "index.html", "Start here: who I am and what this site is.", [
+      T("Who I am", "me", "index.html#me", "A cat, a desk, and what I care about."),
+      T("Where to go", "where", "index.html#where", "The six parts of this site."),
+      T("Five minutes", "start", "index.html#start", "If you only have a moment: the most useful things here."),
+    ], "home"),
     T("Digital Autonomy", "digital-autonomy/", "digital-autonomy.html", "Open source, privacy and owning my data.", [
       T("Why Linux and Mac", "why", "digital-autonomy.html#why", "Why I use Linux and a Mac, and want to end up on Linux only."),
       T("My stack", "stack/", "digital-autonomy.html#stack", "Every app I actually use, grouped and searchable.", [

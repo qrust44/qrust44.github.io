@@ -173,7 +173,7 @@
 /* The sparkle next to the changing line: it pops with every new line.
    And the cat in the About me card blinks now and then. */
 (function () {
-  const rotator = document.querySelector(".hx .rotator"), bar = rotator && rotator.querySelector(".rot-bar");
+  const rotator = document.querySelector(".rotator"), bar = rotator && rotator.querySelector(".rot-bar");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (rotator) {
     const mark = document.createElement("span"); mark.className = "rot-mark"; mark.setAttribute("aria-hidden", "true");
@@ -201,13 +201,13 @@
     town:       ["....###....", "....#.#..##", ".##.###..##", ".##.#.#..##", ".##.###.###", "###.#.#.#.#", "#.#.###.###", "###.#.#.#.#", "#.#.###.###"],
     tree:       ["..#####..", ".#######.", "#########", "#########", ".#######.", "..#####..", "....#....", "....#....", "...###..."],
     dome:       ["........#", ".......#.", "...####..", "..######.", ".########", ".########", "#########", "#.#.#.#.#", "#########"],
-    coin:       ["..#####..", ".#.....#.", "#..###..#", "#..#....#", "#..###..#", "#....#..#", "#..###..#", ".#.....#.", "..#####.."],
+    coin:       ["..#####..", ".#.#.#.#.", "#.####..#", "#..#..#.#", "#..###..#", "#..#..#.#", "#.####..#", ".#.#.#.#.", "..#####.."],
     lighthouse: ["...#...", "..###..", "..#.#..", "..###..", "..###..", "..#.#..", ".#####.", ".#.#.#.", "#######"],
   };
-  document.querySelectorAll(".me-links li[data-ico]").forEach(li => {
+  document.querySelectorAll(".places li[data-ico]").forEach(li => {
     const rows = ICO[li.dataset.ico]; if (!rows) return;
     const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length; c.className = "me-ico"; c.setAttribute("aria-hidden", "true");
-    const g = c.getContext("2d"); g.fillStyle = "#c4e85c";
+    const g = c.getContext("2d"); g.fillStyle = `rgb(${getComputedStyle(li).getPropertyValue("--grp").trim() || "196, 232, 92"})`;
     rows.forEach((r, y) => [...r].forEach((ch, x) => ch === "#" && g.fillRect(x, y, 1, 1)));
     li.querySelector("a").prepend(c);
   });

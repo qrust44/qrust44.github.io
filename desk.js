@@ -22,18 +22,23 @@
   const cv = canvas(1, 1), g = cv.getContext("2d");
   cv.className = "hx-cv"; cv.setAttribute("role", "img");
   cv.setAttribute("aria-label", img ? img.alt : "My desk at night");
-  fig.prepend(cv); fig.classList.add("has-cv");
+  const box = document.createElement("div"); box.className = "px-top"; box.appendChild(cv);
+  fig.prepend(box); fig.classList.add("has-cv", "has-scene");
 
   const dot = (c, x, y, col) => { c.fillStyle = css(col); c.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const rect = (c, x, y, w, h, col) => { c.fillStyle = css(col); c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-  let W, H, P, room, lit, o, lampOn = true;
+  let W, H, P, room, lit, o, mask, lampOn = true;
 
   function build() {
     const cw = fig.clientWidth || 800;
-    P = Math.max(1, Math.floor(cw / 330));
-    W = Math.floor(cw / P); H = Math.round(W / 3.2);
-    cv.width = W; cv.height = H; cv.style.width = W * P + "px"; cv.style.height = H * P + "px";
+    P = Math.max(1, Math.floor(cw / 290));
+    W = Math.ceil(cw / P); H = Math.round(W / 3.1);
+    cv.width = W; cv.height = H; cv.style.height = H * P + "px";
+    // the edges dissolve into the page in dithered pixels, like the pictures at the top of the sections
+    mask = canvas(W, H); const m = mask.getContext("2d"); m.fillStyle = "#000";
+    const fw = Math.max(10, W * .08), ft = H * .09, fb = H * .16;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!dith(x, y, Math.min(1, x / fw, (W - 1 - x) / fw, y / ft, (H - 1 - y) / fb))) m.fillRect(x, y, 1, 1);
     const R = rng(44), cx = W >> 1, dy = Math.round(H * .64);
     o = { cx, dy };
 
@@ -70,15 +75,27 @@
       o.win = { x: wx + 2, y: wy + 2, w: ww - 4, h: wh - 4 };
       const frame = on ? [70, 66, 80] : [44, 42, 54];
       rect(c, wx, wy, ww, wh, frame); rect(c, wx - 3, wy + wh, ww + 6, 2, mix(frame, [255, 255, 255], .15)); rect(c, wx - 2, wy + wh + 2, ww + 4, 1, [20, 18, 24]);
+      // on the sill: a grey cube with a pink heart on its side
+      o.cube = { x: wx + 5, y: wy + wh - 6 };
+      // a little yellow triangle someone drew on the wall, with one eye
+      { const tx = Math.round(W * .1) + 13, ty = 31, yl = on ? [226, 200, 80] : [150, 134, 60];
+        for (let k = 0; k < 4; k++) rect(c, tx - k, ty + k, 1 + k * 2, 1, yl);
+        dot(c, tx, ty + 2, [20, 18, 14]); rect(c, tx - 1, ty - 2, 3, 1, [30, 28, 26]); dot(c, tx, ty - 3, [30, 28, 26]); }
       // a shelf with books and a trailing plant
       const sx = Math.round(W * .16), sw = 50, sy = 27;
       rect(c, sx, sy, sw, 2, [78, 54, 36]); rect(c, sx + 3, sy + 2, 1, 3, [50, 36, 26]); rect(c, sx + sw - 4, sy + 2, 1, 3, [50, 36, 26]);
       let bx = sx + 2;
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 7; i++) {
         const bw = 2 + (i % 3 === 0 ? 1 : 0), bh = 7 + Math.floor(R() * 5), col = mix(SEC[(i * 4) % 6], [10, 10, 14], on ? .55 : .7);
-        if (i === 6) { for (let k = 0; k < 9; k++) dot(c, bx + k * .35, sy - 1 - k, col); bx += 5; continue; }   // one leaning
+        if (i === 5) { for (let k = 0; k < 9; k++) dot(c, bx + k * .35, sy - 1 - k, col); bx += 5; continue; }   // one leaning
         rect(c, bx, sy - bh, bw, bh, col); dot(c, bx, sy - bh + 2, mix(col, [255, 255, 255], .3)); bx += bw + 1;
       }
+      // a toy rocket, red and white checks, ready for the moon
+      { const rx = bx + 2, red = on ? [210, 52, 48] : [140, 40, 40], wht = on ? [236, 232, 222] : [150, 148, 144];
+        dot(c, rx + 1, sy - 12, red); dot(c, rx + 1, sy - 11, red);
+        for (let y = sy - 10; y < sy - 2; y++) for (let x = 0; x < 3; x++) dot(c, rx + x, y, (x + (y >> 1)) % 2 ? red : wht);
+        for (let y = sy - 4; y < sy; y++) { dot(c, rx - 1, y, red); dot(c, rx + 3, y, red); }
+        dot(c, rx + 1, sy - 2, [60, 60, 70]); dot(c, rx + 1, sy - 1, [60, 60, 70]); }
       rect(c, sx + sw - 12, sy - 5, 7, 5, [120, 70, 50]); rect(c, sx + sw - 13, sy - 6, 9, 1, [140, 84, 60]);
       o.vine = { x: sx + sw - 9, y: sy - 6 };
       // the clock (hands are live)
@@ -111,6 +128,14 @@
       rect(c, kx + 22, dy + 1, 6, 8, [60, 70, 96]);
       [[1, [240, 200, 80]], [3, [230, 90, 80]], [4, [120, 180, 230]]].forEach(([dx, col], i) => { rect(c, kx + 22 + dx, dy - 4 - i, 1, 5 + i, col); dot(c, kx + 22 + dx, dy - 5 - i, [40, 30, 30]); });
       // the phone on its stand (its screen is live)
+      // an orange lambda, painted on the wall: something is hidden nearby
+      { const lx = cx - 70, ly = dy - 9, or = on ? [230, 130, 40] : [150, 86, 30];
+        [[0, 0], [1, 1], [1, 2], [2, 3], [0, 3], [2, 2]].forEach(([a, b]) => { if (dith(lx + a, ly + b, .8)) dot(c, lx + a, ly + b, or); }); }
+      // a ring someone left by the keyboard
+      o.ring = { x: mx + 40, y: dy + 10, hit: [mx + 37, dy + 7, mx + 45, dy + 15] };
+      { const gd = on ? [244, 204, 90] : [160, 134, 60]; rect(c, o.ring.x + 1, o.ring.y, 2, 1, gd); dot(c, o.ring.x, o.ring.y + 1, gd); dot(c, o.ring.x + 3, o.ring.y + 1, gd); rect(c, o.ring.x + 1, o.ring.y + 2, 2, 1, mix(gd, [0, 0, 0], .3)); }
+      // a little star on the floor in front of the desk (it twinkles, live)
+      o.star = { x: Math.round(W * .17), y: Math.min(H - 6, dy + 22), hit: [Math.round(W * .17) - 4, Math.min(H - 6, dy + 22) - 4, Math.round(W * .17) + 4, Math.min(H - 6, dy + 22) + 4] };
       o.phone = { x: cx - 14, y: dy - 6 };
       rect(c, cx - 15, dy + 5, 7, 2, [50, 50, 58]); rect(c, cx - 15, dy - 7, 7, 12, [26, 26, 32]);
       // the mug and the candle in a glass
@@ -192,6 +217,10 @@
       dot(g, b.x, b.y, mix([20, 20, 24], b.c, v2)); dot(g, b.x, b.y + 1, mix([20, 20, 24], b.c, v2 * .8));
       if (v2 > .7) for (const [a2, c2] of [[-1, 0], [1, 0], [0, 2], [-1, 1], [1, 1]]) if (dith(b.x + a2, b.y + c2, .5)) dot(g, b.x + a2, b.y + c2, mix([10, 10, 14], b.c, .35));
     }
+    // on the sill: a grey cube with a pink heart on its side
+    { const q = o.cube, gr = lampOn ? [150, 152, 158] : [96, 98, 104], dk = mix(gr, [0, 0, 0], .35);
+      rect(g, q.x, q.y, 6, 6, gr); rect(g, q.x, q.y, 6, 1, dk); rect(g, q.x, q.y + 5, 6, 1, dk); rect(g, q.x, q.y, 1, 6, dk); rect(g, q.x + 5, q.y, 1, 6, dk);
+      rect(g, q.x + 2, q.y + 2, 2, 2, [236, 110, 170]); }
     // the clock: your own time
     const d = new Date(), c = o.clock, hA = ((d.getHours() % 12) + d.getMinutes() / 60) / 12 * 6.283 - 1.571, mA = (d.getMinutes() + d.getSeconds() / 60) / 60 * 6.283 - 1.571;
     for (let k = 0; k <= 3; k++) dot(g, c.x + Math.round(Math.cos(mA) * k), c.y + Math.round(Math.sin(mA) * k), [230, 226, 214]);
@@ -230,6 +259,10 @@
       if (dith(x, y, a * (.85 + .15 * Math.sin(t * 3 + i + k)))) dot(g, x, y, lampOn ? [226, 222, 216] : [170, 168, 170]);
     }
 
+    // the star: a small yellow twinkle, the kind you save at
+    { const st = o.star, big = still || Math.sin(t * 2.6) > 0, yl = [255, 226, 90];
+      dot(g, st.x, st.y, [255, 250, 210]); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) dot(g, st.x + a, st.y + b, yl);
+      if (big) for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) dot(g, st.x + a, st.y + b, [200, 160, 50]); }
     // the candle: a flame that won't sit still
     const fl = o.flame, f = still ? 0 : Math.sin(t * 13) + Math.sin(t * 7.3), fx = f > 1.2 ? 1 : f < -1.4 ? -1 : 0;
     dot(g, fl.x, fl.y, [255, 150, 40]); dot(g, fl.x + fx, fl.y - 1, [255, 214, 90]); if (f > -.8) dot(g, fl.x + fx, fl.y - 2, [255, 244, 190]);
@@ -244,19 +277,29 @@
       // the light falling from the shade
       for (let y = L.y + 2; y < dy + 20; y++) { const k = (y - L.y) / 30, w = 3 + k * 26; for (let x = Math.round(L.x - w / 2); x < L.x + w / 2; x++) if (dith(x, y, .1 * (1 - k * .6))) dot(g, x, y, [255, 236, 190]); }
     }
+    g.globalCompositeOperation = "destination-out"; g.drawImage(mask, 0, 0); g.globalCompositeOperation = "source-over";
     if (!still && visible) raf = requestAnimationFrame(frame);
   }
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
 
-  // click the lamp
-  cv.addEventListener("click", e => {
-    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, [a, b, c2, d2] = o.lamp.hit;
-    if (x >= a && x <= c2 && y >= b && y <= d2) { lampOn = !lampOn; requestAnimationFrame(frame); go(); }
-  });
-  cv.addEventListener("mousemove", e => {
-    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, [a, b, c2, d2] = o.lamp.hit;
-    cv.style.cursor = x >= a && x <= c2 && y >= b && y <= d2 ? "pointer" : "";
-  });
+  // things you can click: the lamp, the ring, the star
+  const T = s => (window.qrT ? qrT(s) : s), toast = h => window.qrToast && qrToast(h);
+  const ACTS = {
+    lamp() { lampOn = !lampOn; requestAnimationFrame(frame); go(); },
+    ring() {
+      const h = document.documentElement; if (h.classList.contains("wraith")) return;
+      h.classList.add("wraith"); setTimeout(() => h.classList.remove("wraith"), 5200);
+      toast(`<b>${T("You put on the ring.")}</b> ${T("For a moment, nobody can see you. For longer, there is")} <a href="digital-autonomy.html#g-tor">Tor</a>.`);
+    },
+    star() { toast(`${T("* The hum of an old computer at night fills you with determination.")} <b>${T("File saved.")}</b>`); if (window.qrAch) qrAch.unlock("cheat"); },
+  };
+  const hit = e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    for (const k of ["star", "ring", "lamp"]) { const [a, b, c2, d2] = o[k].hit; if (x >= a && x <= c2 && y >= b && y <= d2) return k; }
+    return null;
+  };
+  cv.addEventListener("click", e => { const k = hit(e); if (k) ACTS[k](); });
+  cv.addEventListener("mousemove", e => { cv.style.cursor = hit(e) ? "pointer" : ""; });
 
   build(); requestAnimationFrame(frame);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(cv);

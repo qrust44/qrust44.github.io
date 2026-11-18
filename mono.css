@@ -701,7 +701,7 @@ html body .hx .rotator.copied { color: var(--muted) !important; }
   html body.has-side .site-footer .wrap { padding-left: calc(340px + clamp(50px, 6vw, 116px)) !important; }
 }
 html body .sec-art img { aspect-ratio: 1500 / 380 !important; height: auto !important; object-fit: cover; }
-html body .hx-art img:not(.hx-win) { aspect-ratio: 1440 / 452; }
+html body .hx-art img:not(.hx-win) { aspect-ratio: 1160 / 376; }
 @media screen {
 html body .ov a, html body .ov a * { text-decoration: none !important; }
 html body .hx .rotator { padding-left: .55em; }
@@ -1192,7 +1192,7 @@ html body .go input { min-width: 0; max-width: 100%; }
 
 /* the desk on the home page: a canvas drawn in the same pixels as the landscapes (desk.js); the picture stays as the fallback */
 .hx-art.has-cv > img { display: none !important; }
-.hx-cv { display: block; margin: 0 auto; image-rendering: pixelated; border-radius: var(--r); }
+.hx-cv { display: block; image-rendering: pixelated; }
 
 /* the terminal comes down from the top on ~, half the screen, its bar at the bottom edge */
 html body .term { top: 0; bottom: auto; height: min(50vh, 460px); transform: translateY(-110%); border-radius: 0 0 var(--r) var(--r) !important; border-top: 0 !important; }
@@ -1221,3 +1221,38 @@ html.detective :is(img, canvas, video, .px-top, .px-end, .backdrop) { filter: gr
 /* near a secret: the sign next to my name hums */
 @keyframes qr-hum { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-1px, 0) rotate(-4deg); } 50% { transform: translate(1px, -1px) rotate(3deg); } 75% { transform: translate(0, 1px) rotate(-2deg); } }
 html.hum body .site-header .brand::before { animation: qr-hum .14s steps(2) 6 !important; }
+
+/* ---------- the home page, built like the sections: the desk on top, plain text, no boxes ---------- */
+html body .content .rotator { position: relative; display: block; font: italic clamp(1.15rem, 1.8vw, 1.45rem)/1.4 var(--serif) !important; color: #d8d8d8 !important; padding: 0 0 12px 34px !important; margin: 18px 0 0 !important; min-height: 2.2em; max-width: 52ch; cursor: pointer; }
+html body .content .rotator .caret { display: none !important; }
+html body .content .rotator .rot-mark { left: 10px; }
+html body .content .rotator .rot-bar { left: 34px !important; bottom: 0 !important; height: 4px !important; background: repeating-linear-gradient(90deg, var(--mk, #c4e85c) 0 4px, transparent 4px 8px) !important; }
+html body .content .rotator.copied { color: var(--muted) !important; }
+
+.me-row { display: flex; gap: clamp(20px, 3vw, 36px); align-items: flex-start; }
+.me-row > div > p:first-child { margin-top: 0; }
+html body .me-row .me-av { flex: 0 0 auto; width: clamp(88px, 12vw, 132px); height: auto; image-rendering: pixelated; border: 0 !important; border-radius: 0 !important; box-shadow: 6px 6px 0 rgba(var(--grp), .55) !important; background: #0b0b0b; }
+
+html body .content ul.places { list-style: none; margin: 18px 0 0; padding: 0; }
+.places li { border-top: 1px solid #1e1e1e; }
+.places li:last-child { border-bottom: 1px solid #1e1e1e; }
+.places a { display: grid; grid-template-columns: 44px 1fr; column-gap: 18px; align-items: center; padding: 16px 0; text-decoration: none !important; color: inherit; border: 0 !important; background: none !important; }
+.places .me-ico { grid-row: span 2; width: 33px; height: auto; image-rendering: pixelated; justify-self: center; transition: transform .2s steps(3); }
+.places b { font: 400 clamp(1.4rem, 2.2vw, 1.8rem)/1.15 var(--serif-35) !important; color: rgb(var(--grp)) !important; }
+.places span { color: #a9a9a9; font-size: 1rem; line-height: 1.5; }
+.places a:hover b, .places a:focus-visible b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.places a:hover .me-ico { transform: translateY(-3px); }
+
+html body .content ul.quick { list-style: none; margin: 12px 0 28px; padding: 0; }
+.quick li { padding: 7px 0; }
+.quick li::before { content: "■"; display: inline-block; width: 1.4em; font-size: .7em; color: rgb(var(--grp)); vertical-align: .15em; }
+.quick a { font-size: 1.12rem; }
+.quick span { color: #8c8c8c; font-size: .95rem; margin-left: .35em; }
+.quick span::before { content: "· "; }
+@media (max-width: 600px) { .me-row { flex-direction: column; } .quick span { display: block; margin: 2px 0 0 1.95em; } .quick span::before { content: none; } }
+@media (prefers-reduced-motion: reduce) { .places .me-ico { transition: none; } .places a:hover .me-ico { transform: none; } }
+
+/* put on the ring: the world goes grey and blurry for a moment, and the edges darken */
+html.wraith main, html.wraith .site-header, html.wraith .site-footer, html.wraith .side { filter: grayscale(1) contrast(1.15) blur(.6px); transition: filter .6s; }
+html.wraith body::after { content: ""; position: fixed; inset: 0; z-index: 400; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, .75) 100%); animation: qr-wraith 5.2s ease both; }
+@keyframes qr-wraith { 0% { opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }

@@ -238,6 +238,7 @@
     sudo() { print("Nice try. There is no root here, and authority has to justify itself anyway.", "t-err"); },
     rm(a) { print(a.join(" ").includes("-rf") ? "I'm sorry, Dave. I'm afraid I can't do that. This site is copied in too many places to delete it anyway." : "rm: permission denied. Copy it instead.", "t-err"); },
     ytaudio(a) { print(`Downloading the best audio from ${esc(a[0] || "nowhere")}… just kidding. Set this up in your own terminal:`); setTimeout(() => go("digital-autonomy.html#g-ytdlp", "the yt-dlp guide"), 600); },
+    ping(a) { print(a[0] && !/tom/i.test(a[0]) ? "ping: this terminal never goes online. Nothing leaves this page." : "PING major-tom (Ground Control): Can you hear me, Major Tom? Can you hear me, Major Tom? Can you…", a[0] && !/tom/i.test(a[0]) ? "t-err" : ""); },
     vim() { print("You are now stuck in vim. Just kidding: type <b>exit</b>."); },
     emacs() { C.vim(); },
     windows() { print("command not found. On purpose.", "t-err"); },

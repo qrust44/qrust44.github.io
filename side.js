@@ -24,7 +24,7 @@
   }
   const aside = document.getElementById("site-map");
   const sec = document.body.dataset.sec;
-  if (!aside || !sec || sec === "home") return;
+  if (!aside || !sec) return;
   const cur = aside.querySelector(".qt-cur");
   if (!cur) return;
   // the top-level folder this page lives in
