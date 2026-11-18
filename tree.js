@@ -38,7 +38,6 @@
         T("Lock and verify", "lock/", "digital-autonomy.html#lock", "Strong secrets, private messages, files you can trust.", [
           T("Password generator", "password", "password.html", "Strong passphrases from random words."),
           T("Secret note", "secret-note", "secret-note.html", "Lock a message or a file with a passphrase."),
-          T("A letter for my heirs", "inheritance", "inheritance.html", "How your family gets to your bitcoin or Monero."),
           T("Checksum checker", "checksum", "checksum.html", "Checks that a download is really the file its makers put out."),
         ]),
         T("Find your way", "interactive/", "digital-autonomy.html#interactive", "A plan and a quiz.", [
@@ -48,6 +47,10 @@
         ]),
       ]),
     ], "da"),
+    T("Web Development", "web-development/", "web-development.html", "Good-looking, fast, functional websites.", [
+      T("Approach", "approach", "web-development.html#approach", "How I work: built around what the client needs."),
+      T("Projects", "projects", "web-development.html#projects", "What I've made so far."),
+    ], "web"),
     T("Bitcoin & Monero", "bitcoin-monero/", "bitcoin-monero.html", "Why Bitcoin and Monero, how to keep your own coins, and Czech tax rules.", [
       T("Why Bitcoin and Monero", "why-btc", "bitcoin-monero.html#why", "Money nobody can print or freeze, and money nobody can watch."),
       T("Self-custody", "custody/", "bitcoin-monero.html#custody", "Not your keys, not your coins: how to keep them yourself.", [
@@ -59,16 +62,15 @@
         T("Mistakes to avoid", "btc-mistakes", "bitcoin-monero.html#btc-mistakes", "How people lose their coins."),
       ]),
       T("Czech tax rules", "tax", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."),
-      T("Time-test planner", "planner", "bitcoin-monero.html#planner", "An app I'm building: which coins are tax-free, and when."),
+      T("Tools", "tools/", "bitcoin-monero.html#tools", "Tools for your own coins.", [
+        T("Time-test planner", "planner", "bitcoin-monero.html#planner", "An app I'm building: which coins are tax-free, and when."),
+        T("A letter for my heirs", "inheritance", "inheritance.html", "So your family can get to your coins if something happens to you."),
+      ]),
     ], "btc"),
-    T("Web Development", "web-development/", "web-development.html", "Good-looking, fast, functional websites.", [
-      T("Approach", "approach", "web-development.html#approach", "How I work: built around what the client needs."),
-      T("Projects", "projects", "web-development.html#projects", "What I've made so far."),
-    ], "web"),
     T("Research & Writing", "research/", "research.html", "Political philosophy, freedom and animal rights.", [
       T("What I think about", "texts", "research.html#texts", "Freedom, the state, property, privacy and animals."),
+      T("Texts", "writing", "writing.html", "My essays, reactions and reviews."),
       T("Bachelor's thesis", "thesis", "research.html#thesis", "Anarcho-capitalism and animal rights."),
-      T("Texts", "writing", "writing.html", "Everything I've written here, by topic: anarchy, animals, crypto, tech."),
       T("Bookshelf", "bookshelf", "research.html#bookshelf", "Books that changed how I think."),
     ], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
@@ -78,13 +80,13 @@
         T("Wallpaper maker", "wallpaper", "wallpaper.html", "A pixel wallpaper for your phone or computer."),
         T("Badge maker", "badge-maker", "badge-maker.html", "The classic 88 × 31 website button."),
         T("ASCII art", "ascii", "ascii.html", "Turns any picture into text."),
+        T("PromptCraft", "promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."),
       ]),
       T("Toys", "toys/", "lab.html#toys", "Little things that are just fun.", [
         T("Music", "music", "music.html", "Make your own 8-bit beat, or let the radio play."),
         T("Collection", "collection", "collection.html", "Every line from the home page you've seen, in six tiers of rarity."),
         T("Achievements", "achievements", "achievements.html", "Little things to find on this site. Some are secret."),
         X(T("Terminal", "terminal", "#", "Walk the site like a file system. Type help to start."), { act: "terminal" }),
-        T("PromptCraft", "promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."),
       ]),
       T("Free downloads", "downloads/", "lab.html#downloads", "My avatars, banners and logos, free to use.", [
         T("Avatars", "avatars", "lab.html#avatars", "35 profile pictures, in two zoom levels."),
@@ -96,7 +98,9 @@
     T("Contact", "contact/", "contact.html", "How to reach me, check it's me, or send a tip.", [
       T("Email & profiles", "email", "contact.html#email", "Email, X, Mastodon and Nostr."),
       T("Verify it's me", "verify", "contact.html#verify", "My PGP key and Nostr key."),
-      T("Support", "support", "contact.html#support", "Bitcoin, Lightning, Monero or a card."),
+      T("Support", "support", "contact.html#support", "Bitcoin, Lightning, Monero or a card.", [
+        T("Link to me", "link-me", "contact.html#link-me", "My 88×31 button for your website."),
+      ]),
     ], "con"),
     T("This site", "this-site/", "site.html", "How the site is built, what changed, and where else it lives.", [
       T("How it's built", "how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."),

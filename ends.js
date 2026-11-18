@@ -16,7 +16,7 @@
 (function () {
   const sec = document.body.dataset.sec || "home";
   const V = { home: "home", da: "forest", btc: "mine", web: "town", res: "plains", lab: "observatory", con: "coast", site: "radio" }[sec] || "radio";
-  const ACC = { home: [255, 107, 92], da: [127, 224, 168], btc: [247, 147, 26], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [255, 107, 92];
+  const ACC = { home: [240, 200, 72], da: [127, 224, 168], btc: [247, 147, 26], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [240, 200, 72];
   const LAND = { home: [150, 135, 210], btc: [200, 128, 60] }[sec] || ACC;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -393,16 +393,47 @@ function backdrop() {
       let v = 0, t = 0; for (const o of waves) { v += o.w * Math.sin((X * Math.cos(o.a) + Y * Math.sin(o.a)) * o.f + o.p); t += o.w; }
       return .5 + .5 * v / t;
     };
-    // clusters of tiny hex digits: dense and a touch brighter where the field is high, thinning out at the edges, nothing elsewhere
+    // faint technical drawings where the field is high: bundles of circuit traces, small network graphs, chips, a few hex digits
     const img = cv.getContext("2d").createImageData(W, H), d = img.data;
-    const C1 = mix([0, 0, 0], ACC, .058), C2 = mix([0, 0, 0], ACC, .034);
-    const GLYPH = [0x7b6f, 0x2c97, 0x73e7, 0x73cf, 0x5bc9, 0x79cf, 0x79ef, 0x7249, 0x7bef, 0x7bcf, 0x2bed, 0x6bae, 0x7927, 0x6b6e, 0x79a7, 0x79a4];   // 0-9, A-F, 3x5
-    const put = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
-    for (let gy = 0; gy < H; gy += 7) for (let gx = 0; gx < W; gx += 5) {
-      const n = field(gx + 2, gy + 3), core = Math.max(0, (n - .56) / .44);
-      if (core <= 0 || R() > core * 1.25) continue;
-      const g = GLYPH[(R() * (R() < .6 ? 2 : 16)) | 0], c = core > .45 ? C1 : C2;   // mostly 0 and 1, some hex
-      for (let k = 0; k < 15; k++) if (g & (1 << (14 - k))) put(gx + k % 3, gy + ((k / 3) | 0), c);
+    const C1 = mix([0, 0, 0], ACC, .11), C2 = mix([0, 0, 0], ACC, .065);
+    const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
+    const line = (x0, y0, x1, y1, c, dash) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let k = 0; k <= n; k++) if (!dash || k % 3 !== 2) put(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, c); };
+    const via = (x, y, c) => { for (const [a, b] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) put(x + a, y + b, c); };
+    const GLYPH = [0x7b6f, 0x2c97, 0x73e7, 0x73cf, 0x5bc9, 0x79cf, 0x79ef, 0x7249, 0x7bef, 0x7bcf, 0x2bed, 0x6bae, 0x7927, 0x6b6e, 0x79a7, 0x79a4];
+    const DIR = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+    const motifs = {
+      bus(x, y, c) {          // 3 to 6 parallel traces that bend by 45 degrees together and end in vias
+        let dir = (R() * 4 | 0) * 2; const n = 3 + (R() * 4 | 0), gap = 3, segs = 2 + (R() * 3 | 0);
+        let pts = [...Array(n)].map((_, i) => [x - DIR[(dir + 2) % 8][0] * i * gap, y - DIR[(dir + 2) % 8][1] * i * gap]);
+        for (let s = 0; s < segs; s++) {
+          const len = 8 + (R() * 22 | 0), [dx, dy] = DIR[dir];
+          pts = pts.map(([px, py], i) => { const l = len + (dir % 2 ? 0 : i * 0); line(px, py, px + dx * l, py + dy * l, c); return [px + dx * l, py + dy * l]; });
+          dir = (dir + (R() < .5 ? 1 : 7)) % 8;
+        }
+        pts.forEach(([px, py], i) => { if (i % 2 === 0 || R() < .5) via(px, py, c); });
+      },
+      graph(x, y, c) {        // a few nodes, each joined to the nearest ones
+        const nodes = [...Array(4 + (R() * 4 | 0))].map(() => [x + (R() - .5) * 60 | 0, y + (R() - .5) * 44 | 0]);
+        nodes.forEach((p, i) => { const near = nodes.map((q, j) => [Math.hypot(q[0] - p[0], q[1] - p[1]), j]).filter(v => v[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, 2); near.forEach(([, j]) => { if (j > i) line(p[0], p[1], nodes[j][0], nodes[j][1], c, true); }); });
+        nodes.forEach(([px, py]) => { put(px, py, C1); put(px + 1, py, C1); put(px, py + 1, C1); put(px + 1, py + 1, C1); });
+      },
+      chip(x, y, c) {         // a rectangle with pins on two sides and a notch
+        const w = 10 + (R() * 12 | 0), h = 7 + (R() * 7 | 0);
+        line(x, y, x + w, y, c); line(x, y + h, x + w, y + h, c); line(x, y, x, y + h, c); line(x + w, y, x + w, y + h, c);
+        put(x + 2, y + 2, c);
+        for (let k = 2; k < w - 1; k += 3) { put(x + k, y - 1, c); put(x + k, y - 2, c); put(x + k, y + h + 1, c); put(x + k, y + h + 2, c); }
+      },
+      hex(x, y, c) {          // a short block of hex, like a dump
+        for (let r = 0; r < 2 + (R() * 3 | 0); r++) for (let k = 0; k < 4 + (R() * 5 | 0); k++) {
+          const g = GLYPH[R() * 16 | 0]; for (let q = 0; q < 15; q++) if (g & (1 << (14 - q))) put(x + k * 4 + (k > 3 ? 2 : 0) + q % 3, y + r * 7 + (q / 3 | 0), c);
+        }
+      },
+    };
+    const kinds = ["bus", "bus", "bus", "graph", "graph", "chip", "hex"];
+    for (let gy = 10; gy < H; gy += 34) for (let gx = 10; gx < W; gx += 46) {
+      const x = gx + (R() * 24 | 0), y = gy + (R() * 16 | 0), n = field(x, y);
+      if (n < .52 || R() > (n - .45) * 2.4) continue;
+      motifs[kinds[R() * kinds.length | 0]](x, y, n > .66 ? C1 : C2);
     }
     cv.getContext("2d").putImageData(img, 0, 0);
   }

@@ -178,7 +178,7 @@
   if (rotator) {
     const mark = document.createElement("span"); mark.className = "rot-mark"; mark.setAttribute("aria-hidden", "true");
     rotator.prepend(mark);
-    const C = ["#ff6b5c"];   // one colour: the home page's own
+    const C = ["#f0c848"];   // one colour: the home page's own
     let i = Math.floor(Math.random() * C.length);
     const next = () => { i = (i + 1) % C.length; document.documentElement.style.setProperty("--mk", C[i]); if (!still) { mark.classList.remove("pop"); void mark.offsetWidth; mark.classList.add("pop"); } };
     next();
@@ -207,7 +207,7 @@
   document.querySelectorAll(".places li[data-ico]").forEach(li => {
     const rows = ICO[li.dataset.ico]; if (!rows) return;
     const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length; c.className = "me-ico"; c.setAttribute("aria-hidden", "true");
-    const g = c.getContext("2d"); g.fillStyle = `rgb(${getComputedStyle(li).getPropertyValue("--grp").trim() || "255, 107, 92"})`;
+    const g = c.getContext("2d"); g.fillStyle = `rgb(${getComputedStyle(li).getPropertyValue("--grp").trim() || "240, 200, 72"})`;
     rows.forEach((r, y) => [...r].forEach((ch, x) => ch === "#" && g.fillRect(x, y, 1, 1)));
     li.querySelector("a").prepend(c);
   });

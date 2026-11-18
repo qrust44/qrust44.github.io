@@ -9,7 +9,7 @@
   const fig = document.querySelector(".hx-art");
   if (!fig || !document.createElement("canvas").getContext) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ACC = [255, 107, 92];   // the home page's own colour
+  const ACC = [240, 200, 72];   // the home page's own colour
   const SEC = [[127, 224, 168], [247, 147, 26], [124, 196, 232], [240, 160, 80], [230, 122, 169], [180, 156, 240]];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const dith = (x, y, v) => v * 16 > BAYER[(y & 3) * 4 + (x & 3)];
@@ -132,17 +132,11 @@
       // a ring someone left by the keyboard
       o.ring = { x: mx + 40, y: dy + 10, hit: [mx + 37, dy + 7, mx + 45, dy + 15] };
       { const gd = on ? [244, 204, 90] : [160, 134, 60]; rect(c, o.ring.x + 1, o.ring.y, 2, 1, gd); dot(c, o.ring.x, o.ring.y + 1, gd); dot(c, o.ring.x + 3, o.ring.y + 1, gd); rect(c, o.ring.x + 1, o.ring.y + 2, 2, 1, mix(gd, [0, 0, 0], .3)); }
-      // a roast chicken on the floor, for whoever needs it
-      { const fx = Math.round(W * .17), fy = Math.min(H - 7, dy + 20);
-        o.chicken = { hit: [fx - 4, fy - 4, fx + 9, fy + 5] };
-        const br = on ? [176, 104, 50] : [112, 66, 34], hl = on ? [214, 150, 80] : [140, 96, 50], bone = on ? [236, 228, 210] : [150, 146, 136];
-        rect(c, fx, fy, 6, 3, br); rect(c, fx + 1, fy - 1, 4, 1, br); rect(c, fx + 1, fy - 1, 2, 1, hl); dot(c, fx + 1, fy, hl);
-        rect(c, fx + 6, fy + 1, 2, 1, bone); dot(c, fx + 8, fy, bone); dot(c, fx + 8, fy + 2, bone); rect(c, fx + 1, fy + 3, 4, 1, mix(br, [0, 0, 0], .4)); }
       o.phone = { x: cx - 14, y: dy - 6 };
       rect(c, cx - 15, dy + 5, 7, 2, [50, 50, 58]); rect(c, cx - 15, dy - 7, 7, 12, [26, 26, 32]);
       // the mug and the candle in a glass
       const ux = cx + 2, uy = dy + 4;
-      const mug = on ? [255, 107, 92] : [150, 66, 58];
+      const mug = on ? [240, 200, 72] : [140, 116, 46];
       rect(c, ux, uy - 9, 8, 10, mug); rect(c, ux + 8, uy - 7, 2, 1, mug); rect(c, ux + 9, uy - 7, 1, 5, mug); rect(c, ux + 8, uy - 3, 2, 1, mug);
       rect(c, ux, uy - 9, 8, 1, [60, 36, 26]); rect(c, ux + 1, uy - 9, 6, 1, [86, 52, 34]); rect(c, ux + 1, uy, 7, 1, mix(mug, [0, 0, 0], .3));
       dot(c, ux + 3, uy - 5, [230, 90, 110]); dot(c, ux + 5, uy - 5, [230, 90, 110]); dot(c, ux + 4, uy - 4, [230, 90, 110]); rect(c, ux + 3, uy - 6, 1, 1, [230, 90, 110]); dot(c, ux + 5, uy - 6, [230, 90, 110]);
@@ -285,7 +279,7 @@
   }
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
 
-  // things you can click: the lamp, the ring, the chicken
+  // things you can click: the lamp and the ring
   const T = s => (window.qrT ? qrT(s) : s), toast = h => window.qrToast && qrToast(h);
   const ACTS = {
     lamp() { lampOn = !lampOn; requestAnimationFrame(frame); go(); },
@@ -294,11 +288,10 @@
       h.classList.add("wraith"); setTimeout(() => h.classList.remove("wraith"), 5200);
       toast(`<b>${T("You put on the ring.")}</b> ${T("For a moment, nobody can see you. For longer, there is")} <a href="digital-autonomy.html#g-tor">Tor</a>.`);
     },
-    chicken() { toast(`<b>${T("Floor chicken.")}</b> ${T("+30 HP. Nobody asks why it was on the floor.")}`); if (window.qrAch) qrAch.unlock("cheat"); },
   };
   const hit = e => {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-    for (const k of ["chicken", "ring", "lamp"]) { const [a, b, c2, d2] = o[k].hit; if (x >= a && x <= c2 && y >= b && y <= d2) return k; }
+    for (const k of ["ring", "lamp"]) { const [a, b, c2, d2] = o[k].hit; if (x >= a && x <= c2 && y >= b && y <= d2) return k; }
     return null;
   };
   cv.addEventListener("click", e => { const k = hit(e); if (k) ACTS[k](); });

@@ -70,6 +70,12 @@
       ["changelog", "changelog.html", "What changed, newest first."],
       ["mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down."]]]
   ]];
+  // the folders come from the same tree as the map and the side index, so they always match
+  if (window.QR_SITE) {
+    const slug = l => l.toLowerCase().replace(/&/g, "and").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const conv = n => n.c && n.c.length ? [slug(n.l), n.h, n.d || "", n.c.map(conv)] : [slug(n.l), n.h, n.d || ""];
+    ROOT[3] = QR_SITE[0].c.map(conv).concat(QR_SITE.slice(1).map(conv));
+  }
   const isDir = n => Array.isArray(n[3]);
 
   /* ---------- state ---------- */
