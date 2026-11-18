@@ -22,6 +22,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- /share preview -->
   <meta name="theme-color" content="#0b0b0b">
+  <script>/* this chapter moved to its own page */ if (/^#(btc|btc-keys|btc-lightning|btc-privacy|monero|btc-spend|btc-mistakes)$/.test(location.hash)) location.replace("bitcoin-monero.html" + location.hash);</script>
   <script src="symbol.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="refresh.css">
@@ -37,6 +38,7 @@
       <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="digital-autonomy.html" aria-current="page">Digital Autonomy</a></li>
+        <li><a href="bitcoin-monero.html">Bitcoin &amp; Monero</a></li>
         <li><a href="web-development.html">Web Development</a></li>
         <li><a href="research.html">Research &amp; Writing</a></li>
         <li><a href="lab.html">Lab</a></li>
@@ -60,73 +62,7 @@
       <p>If you're thinking about switching to Linux or open-source apps, everything in <a href="#stack">my stack</a> runs on <b class="hl">Linux, Mac or both</b>. Don't know where to start? Make yourself an <a href="exit-plan.html">exit plan</a>, it takes a minute.</p>
 
       <h2 id="bitcoin-monero">Bitcoin &amp; Monero</h2>
-      <p>Money nobody can freeze, print or take from you, <b class="hl">if you hold the keys yourself</b>. Bitcoin for saving, Monero for paying in private. This is how I do it, step by step. It's what works for me, not financial advice.</p>
-
-      <h3 class="btc-h" id="btc">Bitcoin</h3>
-      <p>A bank account is a promise: the bank owes you money and lets you use it, until it doesn't. Bitcoin is different. Whoever has the keys has the coins, and there's no one to call, no one who can say no, and no one who can quietly make more of it. There will only ever be 21 million.</p>
-      <p>That only works if <b class="hl">you</b> hold the keys. Coins on an exchange are the exchange's coins, with your name on a list. Not your keys, not your coins.</p>
-      <p class="halving btc-now" data-halving aria-live="off"></p>
-
-      <h4 class="btc-sub" id="btc-keys">Your own keys, step by step</h4>
-      <ol class="btc-steps">
-        <li><b>Buy a hardware wallet</b> straight from the maker, never second-hand. It keeps the keys on a small device that never touches the internet. I use a <a href="#t-trezor">Trezor</a> rather than a Ledger: Trezor's firmware is open source, so anyone can check what the device does with your keys. Ledger's isn't, and in 2023 Ledger itself showed (with Ledger Recover) that its devices can be updated to send your keys out.</li>
-        <li><b>Write down the recovery words</b> (12 or 24) on paper, or stamp them into metal. Never type them into a computer or a phone, never photograph them. Anyone with these words has your coins.</li>
-        <li><b>Test the backup.</b> Wipe the device, restore it from your words, and check you get the same addresses. Do it now, while there's nothing on it.</li>
-        <li><b>Connect it to a good desktop app.</b> I use <a href="#t-sparrow">Sparrow</a>: it shows every coin you own separately and lets you label where it came from. <a href="#t-trezor">Trezor Suite</a> works too. Before you install either, <a href="checksum.html">check the download</a>.</li>
-        <li><b>Send a small amount first.</b> Receive a little, send it back out, and only then move the rest.</li>
-        <li><b>Use a new address every time</b> you receive. Your wallet does this for you. Reusing an address lets anyone see everything that ever went through it.</li>
-      </ol>
-      <p class="muted">Optional, for later: a passphrase (a “25th word”) turns your words into a different, hidden wallet. Powerful, but if you forget the passphrase, the coins are gone. Nobody can reset it.</p>
-
-      <h3 class="btc-h" id="btc-lightning">Lightning</h3>
-      <p>On-chain transactions are for saving: safe, final, and sometimes slow and expensive. For everyday amounts there's <b class="hl">Lightning</b>: payments that settle in a second and cost almost nothing.</p>
-      <dl class="reach">
-        <div><dt>Phoenix</dt><dd>The simplest: a phone wallet that handles the technical parts for you. Your keys, your phone. <a href="#t-lightning">In my stack</a>.</dd></div>
-        <div><dt>Zeus</dt><dd>More control, and it can connect to your own node later if you run one.</dd></div>
-        <div><dt>BOLT12</dt><dd>A reusable payment code. Put it on your site once and people can pay you any amount, any number of times. Mine is on the <a href="contact.html#support">contact page</a>.</dd></div>
-      </dl>
-      <p>Keep only spending money on Lightning, like cash in a wallet. The savings stay on the hardware wallet.</p>
-
-      <h3 class="btc-h" id="btc-privacy">Privacy</h3>
-      <p>Bitcoin is not anonymous. Every transaction is public forever, and if you bought on an exchange with your ID, those coins are linked to your name. You can't undo that, but you can be careful from here on.</p>
-      <ul class="lc-list">
-        <li><b>Label your coins</b> in <a href="#t-sparrow">Sparrow</a>: which came from an exchange with ID, which didn't. Don't mix them in one payment unless you have to, because a payment shows that all its coins belong to the same person.</li>
-        <li><b>Coin control:</b> choose by hand which coins a payment uses, instead of letting the wallet pick.</li>
-        <li><b>Coinjoin</b> mixes your coins with other people's in one big transaction. It's had a rough few years: Samourai's founders were prosecuted in the US, Wasabi shut its own coordinator in 2024 (it now connects to independent ones), and JoinMarket put out its final release in April 2026. It still exists, but read up before you use it.</li>
-        <li><b>PayJoin and silent payments</b> are newer, quieter tricks built into some wallets, like <a href="#t-cake">Cake Wallet</a>. They make it harder to tell what a payment was.</li>
-        <li><b>Monero</b> is private by default. For private payments I use it instead, more about it <a href="#monero">below</a>.</li>
-      </ul>
-
-      <h3 class="btc-h" id="monero">Monero</h3>
-      <p>Bitcoin shows everything to everyone. <b class="hl">Monero shows nothing to anyone</b> except the people in the payment. That's not a setting you turn on, it's how every transaction works:</p>
-      <dl class="reach">
-        <div><dt>Who receives</dt><dd>Every payment goes to a new one-time address (a stealth address), so nobody can see what lands in your wallet.</dd></div>
-        <div><dt>Who sends</dt><dd>Your payment is mixed with decoys (ring signatures), so an outsider can't tell which of them really paid.</dd></div>
-        <div><dt>How much</dt><dd>Amounts are encrypted (RingCT). The network checks that nobody made money out of thin air without ever seeing the numbers.</dd></div>
-      </dl>
-      <p>Because everyone's coins look the same, every monero is worth the same as any other, which is what money should be like. The flip side: some exchanges dropped it, because they can't see what's going on.</p>
-      <ol class="btc-steps">
-        <li><b>Pick a wallet.</b> I use <a href="#t-monero-one">Monero One</a> on the iPhone, <a href="#t-cake">Cake Wallet</a> on the phone for both coins, and <a href="#t-feather">Feather</a> on the computer. Same rule as with bitcoin: write the recovery words on paper.</li>
-        <li><b>Get some.</b> The easy way is to swap a little bitcoin inside <a href="#t-cake">Cake Wallet</a>. You can also buy it person to person, for example through <a href="#t-vexl">Vexl</a>.</li>
-        <li><b>Pay.</b> Scan the address and send. The only people who know about it are you and whoever you paid.</li>
-        <li><b>Later, if you want:</b> run your own node, or connect through <a href="#t-tor">Tor</a>, so not even the node you use sees your IP.</li>
-      </ol>
-      <p class="muted">My Monero address is on the <a href="contact.html#support">contact page</a>.</p>
-
-      <h3 class="btc-h" id="btc-spend">Spend it</h3>
-      <p>You don't need shops to accept bitcoin to live on it a bit. <a href="#t-bitrefill">Bitrefill</a> sells gift cards and phone top-ups for bitcoin, Lightning and Monero. Plenty of small sites and people take Lightning directly. And if you have something to sell, take it yourself: a BOLT12 code or an address on your page is enough.</p>
-
-      <h3 class="btc-h" id="btc-mistakes">Mistakes to avoid</h3>
-      <ul class="lc-list">
-        <li>Typing your recovery words into anything. No real wallet, website or support person will ever ask for them.</li>
-        <li>Leaving everything on an exchange “for now”.</li>
-        <li>No tested backup. Or one backup, in one place, that a fire can take.</li>
-        <li>Telling people how much you have.</li>
-        <li>Rushing. Anyone who says you must act now is selling something.</li>
-      </ul>
-      <p class="muted">Not financial advice. I'm not a financial advisor, just someone who keeps his own keys.</p>
-
-      <p class="grp-note">Keeping your own keys also means nobody else can hand them to your family. <a href="inheritance.html">Write them a letter</a> that says where everything is, without the secrets themselves.</p>
+      <p>Money nobody can freeze, print or take from you, if you hold the keys yourself. It has its own section now: <a href="bitcoin-monero.html">why Bitcoin and Monero, how to keep your own coins, and the Czech tax rules</a>.</p>
 
       <h2 id="stack">My stack</h2>
       <p class="muted">Everything I actually use, 43 apps in 12 groups. It changes now and then. In between are 13 apps marked <span class="tip-tag">tip</span>: I don't use them myself, but they're good picks. Click a group and then an app, or just search.</p>
@@ -352,6 +288,7 @@
           <summary><span class="cat">Crypto wallet</span><span class="name"><span class="icos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M17.858 5.569c0-3.044-2.643-5.569-5.86-5.569-3.216 0-5.856 2.525-5.856 5.569v1.78H3.731V20.15L11.998 24l8.271-3.849V7.403h-2.411zm-8.73 0c0-1.434 1.264-2.584 2.87-2.584 1.61 0 2.87 1.15 2.87 2.584v1.78h-5.74Zm7.81 12.516-4.94 2.298-4.937-2.298v-7.693h9.878z"/></svg></span>Trezor Suite</span><span class="oss" title="Open source">OSS</span><span class="plat">Mac · Linux · iOS · Android</span></summary>
           <div class="body">
             <p>The official app for my Trezor hardware wallet. The keys never leave the device. The app just shows balances and prepares transactions, and I confirm them on the Trezor itself. That's the main difference from an exchange: there, the coins belong to the exchange and you hold a promise. Here they're mine, and nobody can freeze them, lose them in a hack or go bankrupt with them.</p>
+            <p>How I recommend setting it up, step by step: <a href="bitcoin-monero.html#btc-keys">your own keys</a>.</p>
             <p class="get"><span class="muted">Get it:</span> <a href="https://trezor.io/trezor-suite" rel="noopener">trezor.io/trezor-suite</a></p>
             <div class="shots">
               <button type="button" class="shot-btn" data-full="assets/shots/trezor-suite-1.webp" data-alt="Trezor Suite dashboard with portfolio chart and assets" aria-label="Enlarge screenshot 1 of 3"><img src="assets/shots/trezor-suite-1.webp" alt="Trezor Suite dashboard with portfolio chart and assets" loading="lazy"></button>

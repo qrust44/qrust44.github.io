@@ -12,14 +12,6 @@
     T("Home", "~", "index.html", "Start here: who I am and what this site is.", null, "home"),
     T("Digital Autonomy", "digital-autonomy/", "digital-autonomy.html", "Open source, privacy and owning my data.", [
       T("Why Linux and Mac", "why", "digital-autonomy.html#why", "Why I use Linux and a Mac, and want to end up on Linux only."),
-      T("Bitcoin & Monero", "bitcoin-monero/", "digital-autonomy.html#bitcoin-monero", "My own keys, step by step: hardware wallet, Lightning, privacy and Monero.", [
-        T("Bitcoin", "btc", "digital-autonomy.html#btc", "Why bitcoin, and how to hold your own keys."),
-        T("Lightning", "btc-lightning", "digital-autonomy.html#btc-lightning", "Fast, cheap everyday payments."),
-        T("Privacy", "btc-privacy", "digital-autonomy.html#btc-privacy", "Bitcoin is public. How to be careful."),
-        T("Monero", "monero", "digital-autonomy.html#monero", "Private by default, and how to start."),
-        T("Spend it", "btc-spend", "digital-autonomy.html#btc-spend", "Living on it a bit."),
-        T("Mistakes to avoid", "btc-mistakes", "digital-autonomy.html#btc-mistakes", "How people lose their coins."),
-      ]),
       T("My stack", "stack/", "digital-autonomy.html#stack", "Every app I actually use, grouped and searchable.", [
         ["Operating systems", "sg-os"], ["Browsers", "sg-browsers"], ["Communication", "sg-comms"], ["Privacy & security", "sg-security"],
         ["Bitcoin & money", "bitcoin"], ["Phone", "sg-phone"], ["Notes, office & books", "sg-work"], ["Images & code", "sg-create"],
@@ -52,6 +44,19 @@
         ]),
       ]),
     ], "da"),
+    T("Bitcoin & Monero", "bitcoin-monero/", "bitcoin-monero.html", "Why Bitcoin and Monero, how to keep your own coins, and Czech tax rules.", [
+      T("Why Bitcoin and Monero", "why-btc", "bitcoin-monero.html#why", "Money nobody can print or freeze, and money nobody can watch."),
+      T("Self-custody", "custody/", "bitcoin-monero.html#custody", "Not your keys, not your coins: how to keep them yourself.", [
+        T("Your own keys", "btc-keys", "bitcoin-monero.html#btc-keys", "Exchange, hardware wallet, seed, passphrase, test, step by step."),
+        T("Monero wallet", "monero", "bitcoin-monero.html#monero", "Private by default, and how to start."),
+        T("Lightning", "btc-lightning", "bitcoin-monero.html#btc-lightning", "Fast, cheap everyday payments."),
+        T("Privacy", "btc-privacy", "bitcoin-monero.html#btc-privacy", "Bitcoin is public. How to be careful."),
+        T("Spend it", "btc-spend", "bitcoin-monero.html#btc-spend", "Living on it a bit."),
+        T("Mistakes to avoid", "btc-mistakes", "bitcoin-monero.html#btc-mistakes", "How people lose their coins."),
+      ]),
+      T("Czech tax rules", "tax", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."),
+      T("Time-test planner", "planner", "bitcoin-monero.html#planner", "An app I'm building: which coins are tax-free, and when."),
+    ], "btc"),
     T("Web Development", "web-development/", "web-development.html", "Good-looking, fast, functional websites.", [
       T("Approach", "approach", "web-development.html#approach", "How I work: built around what the client needs."),
       T("Projects", "projects", "web-development.html#projects", "What I've made so far."),

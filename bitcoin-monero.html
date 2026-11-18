@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bitcoin &amp; Monero — qRust44</title>
+  <meta name="description" content="Why Bitcoin and Monero, how to keep your own coins, and the Czech tax rules for selling them.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.dev/bitcoin-monero.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Bitcoin &amp; Monero — qRust44">
+  <meta property="og:description" content="Why Bitcoin and Monero, how to keep your own coins, and the Czech tax rules for selling them.">
+  <meta property="og:url" content="https://qrust44.dev/bitcoin-monero.html">
+  <meta property="og:image" content="https://qrust44.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="btc">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html">Digital Autonomy</a></li>
+        <li><a href="bitcoin-monero.html" aria-current="page">Bitcoin &amp; Monero</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Bitcoin &amp; Monero">
+      <figure class="sec-art" aria-hidden="true"></figure>
+      <h1>Bitcoin &amp; Monero<span class="dot">.</span></h1>
+      <p class="lead">Money nobody can freeze, print or take from you, if you hold the keys yourself. Why it matters to me, how I recommend keeping your own coins, and what Czech tax law says when you sell.</p>
+      <p class="muted">Not financial or tax advice. I'm not a financial advisor, just someone who keeps his own keys.</p>
+
+      <h2 id="why">Why Bitcoin and Monero</h2>
+      <h3 class="btc-h" id="btc">Bitcoin</h3>
+      <p>A bank account is a promise: the bank owes you money and lets you use it, until it doesn't. Bitcoin is different. Whoever has the keys has the coins, and there's no one to call, no one who can say no, and no one who can quietly make more of it. There will only ever be 21 million, and you can hold them yourself, without a bank.</p>
+      <p>The ledger is public, though. Every payment stays visible to anyone, forever. With bitcoin, privacy takes effort.</p>
+      <p class="halving btc-now" data-halving aria-live="off"></p>
+      <h3 class="btc-h" id="xmr">Monero</h3>
+      <p>Monero is private by default. Nobody outside a payment can see who sent it, who got it or how much. Because of that, every coin is equal to every other one, which is what money should be like. It's what cash used to be, only online.</p>
+      <p class="pull">That's why both: Bitcoin for saving, Monero for paying in private.</p>
+      <p>More on why: what I think about money and the state in <a href="research.html#texts">Research &amp; Writing</a>, a book about money on <a href="research.html#bookshelf">my bookshelf</a>, and <a href="hard-cases.html">a hard case</a> about printing it. The rest of my digital life is in <a href="digital-autonomy.html">Digital Autonomy</a>.</p>
+
+      <h2 id="custody">Self-custody: how to keep your coins</h2>
+      <p>Not your keys, not your coins. Coins on an exchange are the exchange's coins, with your name on a list. This is how I recommend keeping them yourself.</p>
+
+      <h3 class="btc-h" id="btc-keys">Your own keys, step by step</h3>
+      <ol class="btc-steps">
+        <li><b>Buy on an exchange, then withdraw</b> to your own wallet. In Czechia, for example on <a href="https://coinmate.io/" rel="noopener">Coinmate</a>, or through <a href="https://invity.io/" rel="noopener">Invity</a>, which compares offers from several exchanges. Don't leave the coins there: exchanges get hacked, go bankrupt and freeze accounts.</li>
+        <li><b>Use a hardware wallet</b>, bought straight from the maker, never second-hand. The private keys never leave the device, so even a computer full of malware can't take them. I recommend a <a href="digital-autonomy.html#t-trezor">Trezor</a> over a Ledger: Trezor's firmware is open source, so anyone can check what the device does with your keys. Ledger's isn't, and in 2023 Ledger itself showed (with Ledger Recover) that its devices can be updated to send your keys out.</li>
+        <li><b>Write down the recovery words</b>, the seed (12 or 24 words), on paper, or stamp them into metal. Never digitally: no photo, no cloud, no password manager. Anyone with these words has your coins.</li>
+        <li><b>Add a passphrase if you want</b>, a “25th word”. It turns your words into a different, hidden wallet, so whoever finds the words alone finds nothing. But if you forget the passphrase, the coins are gone. Nobody can reset it.</li>
+        <li><b>Test the recovery</b> before you put anything significant on it. Wipe the device, restore it from your words (and passphrase), and check you get the same addresses.</li>
+        <li><b>Connect it to a good desktop app.</b> I recommend <a href="digital-autonomy.html#t-sparrow">Sparrow</a>: it shows every coin you own separately and lets you label where it came from. <a href="digital-autonomy.html#t-trezor">Trezor Suite</a> works too. Before you install either, <a href="checksum.html">check the download</a>.</li>
+        <li><b>Send a small amount first.</b> Receive a little, send it back out, and only then move the rest.</li>
+        <li><b>Use a new address every time</b> you receive. Your wallet does this for you. Reusing an address lets anyone see everything that ever went through it.</li>
+      </ol>
+      <p>Spending money can live in a phone wallet, like cash in your pocket. The savings stay on the hardware wallet.</p>
+      <p class="grp-note">Someone you trust should know how to reach your coins if something happens to you. Keeping your own keys means nobody else can hand them over. <a href="inheritance.html">Write them a letter</a> that says where everything is, without the secrets themselves.</p>
+      <p>Setting up Trezor Suite, with screenshots: <a href="digital-autonomy.html#t-trezor">Trezor Suite in my stack</a>.</p>
+
+      <h3 class="btc-h" id="monero">Monero: your own wallet</h3>
+      <p>Bitcoin shows everything to everyone. Monero shows nothing to anyone except the people in the payment. That's not a setting you turn on, it's how every transaction works:</p>
+      <dl class="reach">
+        <div><dt>Who receives</dt><dd>Every payment goes to a new one-time address (a stealth address), so nobody can see what lands in your wallet.</dd></div>
+        <div><dt>Who sends</dt><dd>Your payment is mixed with decoys (ring signatures), so an outsider can't tell which of them really paid.</dd></div>
+        <div><dt>How much</dt><dd>Amounts are encrypted (RingCT). The network checks that nobody made money out of thin air without ever seeing the numbers.</dd></div>
+      </dl>
+      <ol class="btc-steps">
+        <li><b>Pick a wallet.</b> I recommend <a href="digital-autonomy.html#t-feather">Feather</a> on the computer and <a href="digital-autonomy.html#t-cake">Cake Wallet</a> on the phone, which does bitcoin too. <a href="digital-autonomy.html#t-monero-one">Monero One</a> is a good one for the iPhone. Same rule as with bitcoin: write the recovery words on paper.</li>
+        <li><b>Get some.</b> The easy way is to swap a little bitcoin inside <a href="digital-autonomy.html#t-cake">Cake Wallet</a>. You can also buy it person to person, for example through <a href="digital-autonomy.html#t-vexl">Vexl</a>.</li>
+        <li><b>Pay.</b> Scan the address and send. The only people who know about it are you and whoever you paid.</li>
+        <li><b>Later, if you want:</b> run your own node, or connect through <a href="digital-autonomy.html#t-tor">Tor</a>, so not even the node you use sees your IP.</li>
+      </ol>
+      <p>Every Monero wallet also has a view key. Whoever has it can see the payments coming in, but can never spend anything. It's for an accountant, or for watching a donation address from a second device.</p>
+      <p class="muted">The flip side of privacy: some exchanges dropped Monero, because they can't see what's going on.</p>
+
+      <h3 class="btc-h" id="btc-lightning">Lightning</h3>
+      <p>On-chain transactions are for saving: safe, final, and sometimes slow and expensive. For everyday amounts there's Lightning: payments that settle in a second and cost almost nothing.</p>
+      <dl class="reach">
+        <div><dt>Phoenix</dt><dd>The simplest: a phone wallet that handles the technical parts for you. Your keys, your phone. <a href="digital-autonomy.html#t-lightning">In my stack</a>.</dd></div>
+        <div><dt>Zeus</dt><dd>More control, and it can connect to your own node later if you run one.</dd></div>
+        <div><dt>BOLT12</dt><dd>A reusable payment code. Put it on your site once and people can pay you any amount, any number of times. Mine is on the <a href="contact.html#support">contact page</a>.</dd></div>
+      </dl>
+      <p>Keep only spending money on Lightning, like cash in a wallet. The savings stay on the hardware wallet.</p>
+
+      <h3 class="btc-h" id="btc-privacy">Privacy</h3>
+      <p>Bitcoin is not anonymous. Every transaction is public forever, and if you bought on an exchange with your ID, those coins are linked to your name. You can't undo that, but you can be careful from here on.</p>
+      <ul class="lc-list">
+        <li><b>Label your coins</b> in <a href="digital-autonomy.html#t-sparrow">Sparrow</a>: which came from an exchange with ID, which didn't. Don't mix them in one payment unless you have to, because a payment shows that all its coins belong to the same person.</li>
+        <li><b>Coin control:</b> choose by hand which coins a payment uses, instead of letting the wallet pick.</li>
+        <li><b>Coinjoin</b> mixes your coins with other people's in one big transaction. It's had a rough few years: Samourai's founders were prosecuted in the US, Wasabi shut its own coordinator in 2024 (it now connects to independent ones), and JoinMarket put out its final release in April 2026. It still exists, but read up before you use it.</li>
+        <li><b>PayJoin and silent payments</b> are newer, quieter tricks built into some wallets, like <a href="digital-autonomy.html#t-cake">Cake Wallet</a>. They make it harder to tell what a payment was.</li>
+        <li><b>Monero</b> is private by default. For private payments it's the better tool, see <a href="#monero">above</a>.</li>
+      </ul>
+
+      <h3 class="btc-h" id="btc-spend">Spend it</h3>
+      <p>You don't need shops to accept bitcoin to live on it a bit. <a href="digital-autonomy.html#t-bitrefill">Bitrefill</a> sells gift cards and phone top-ups for bitcoin, Lightning and Monero. Plenty of small sites and people take Lightning directly. And if you have something to sell, take it yourself: a BOLT12 code or an address on your page is enough.</p>
+
+      <h3 class="btc-h" id="btc-mistakes">Mistakes to avoid</h3>
+      <ul class="lc-list">
+        <li>Typing your recovery words into anything. No real wallet, website or support person will ever ask for them.</li>
+        <li>Leaving everything on an exchange “for now”.</li>
+        <li>No tested backup. Or one backup, in one place, that a fire can take.</li>
+        <li>Telling people how much you have.</li>
+        <li>Rushing. Anyone who says you must act now is selling something.</li>
+      </ul>
+
+      <h2 id="tax">Czech tax rules</h2>
+      <p class="muted">Rules as of November 2026, for private individuals in Czechia (not business assets). Not tax advice.</p>
+      <div class="en-only">
+        <p>This part is about Czech law, so it's written out in full in the Czech version of this page. In short: since 15 February 2025, a private individual in Czechia pays no income tax on selling crypto if they held it for more than three years (each purchase counts separately), or if all their crypto sales in a year bring in no more than CZK 100,000. Stablecoins don't count, and crypto held as a business asset is never exempt.</p>
+        <p>Keep a record of every purchase: the date, the amount and the price. Without it, you can't prove the three years.</p>
+      </div>
+      <div class="cs-only" lang="cs">
+        <p>Od 15. 2. 2025 platí pro fyzické osoby dvě osvobození od daně z příjmů:</p>
+        <dl class="reach">
+          <div><dt>Časový test</dt><dd>Prodej je osvobozený, když držba přesáhne 3 roky. Počítá se u každého nákupu zvlášť. Den třetího výročí se ještě daní.</dd></div>
+          <div><dt>Hodnotový test</dt><dd>Když příjmy z prodejů kryptoměn za rok nepřesáhnou 100 000 Kč, je osvobozené všechno. Počítá se příjem, ne zisk.</dd></div>
+        </dl>
+        <figure class="tt" aria-label="Časová osa časového testu: nákup 10. 5. 2023, třetí výročí 10. 5. 2026 se ještě daní, od 11. 5. 2026 bez daně">
+          <div class="tt-bar"><span class="tt-tax"></span><span class="tt-day"></span><span class="tt-free"></span></div>
+          <div class="tt-labels"><span class="tt-a"><b>10. 5. 2023</b>nákup</span><span class="tt-b"><b>10. 5. 2026</b>třetí výročí: ještě se daní</span><span class="tt-c"><b>11. 5. 2026</b>od tohoto dne bez daně</span></div>
+          <figcaption class="muted">Příklad. Každý nákup má své vlastní tři roky.</figcaption>
+        </figure>
+        <ul class="lc-list">
+          <li>U časového testu platí limit 40 mil. Kč ročně.</li>
+          <li>Stablecoiny (USDT, USDC…) se do testů nepočítají.</li>
+          <li>Krypto v obchodním majetku podnikatele se neosvobozuje nikdy.</li>
+          <li>Zdanitelné je i: směna kryptoměny za jinou kryptoměnu a platba kryptoměnou za zboží nebo služby.</li>
+          <li>Převod mezi vlastními peněženkami není prodej.</li>
+          <li><b>Veď si evidenci:</b> datum, množství a cenu každého nákupu. Bez ní časový test neprokážeš.</li>
+        </ul>
+      </div>
+      <p class="muted">Sources: <a href="https://divly.com/cs/guides/zdaneni-kryptomen-v-cesku" rel="noopener">Divly</a> · <a href="https://www.epravo.cz/top/clanky/danove-povinnosti-fyzickych-osob-pri-obchodovani-s-kryptomenami-119274.html" rel="noopener">epravo.cz</a> · <a href="https://advokatnidenik.cz/2026/04/28/kryptomeny-se-letos-poprve-dani-skoro-stejne-jako-akcie-na-co-si-dat-pozor/" rel="noopener">Advokátní deník</a> · <a href="https://www.banky.cz/clanky/jak-se-dani-bitcoin-vse-dulezite-v-otazkach-a-odpovedich/" rel="noopener">Banky.cz</a></p>
+
+      <h2 id="planner">Time-test planner</h2>
+      <p>An app I'm building for the Czech time test.</p>
+      <ul class="lc-list">
+        <li>Shows which coins are already tax-free, and when the rest will be.</li>
+        <li>Simulates a sale before you make it: how much is exempt, how much is taxable.</li>
+        <li>Local-first: your data never leaves your device. No account, no cloud.</li>
+        <li>Linux first, iPhone later.</li>
+      </ul>
+      <p><b>In development.</b> It will be open source. Coming soon.</p>
+
+      <p class="muted">Want to support this site? My addresses are on the <a href="contact.html#support">contact page</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <nav class="foot-nav" aria-label="This site"><a href="site.html">This site</a><a href="colophon.html">How it's made</a><a href="changelog.html">Changelog</a><a href="mirrors.html">Mirrors</a></nav>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="go.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="ends.js"></script>
+</body>
+</html>

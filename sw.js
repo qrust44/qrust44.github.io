@@ -126,6 +126,7 @@ const CORE = [
   "photo-check.html",
   "prefs.js",
   "ends.js",
+  "bitcoin-monero.html",
   "qr.html",
   "qr.js",
   "vendor/qrcode.js",

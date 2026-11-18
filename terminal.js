@@ -10,7 +10,6 @@
       ["why-linux-and-mac", "digital-autonomy.html#why", "Why Linux and a Mac, and why I want to end up on Linux only."],
       ["my-stack", "digital-autonomy.html#stack", "The software I actually use, 53 apps in 12 groups."],
       ["guides", "digital-autonomy.html#guides", "Sixteen how-tos: backups, signatures, email aliases, iPhone, Signal, Linux from a USB stick, Tor, a home server, music…"],
-      ["bitcoin-and-monero", "digital-autonomy.html#bitcoin-monero", "My own keys, step by step: hardware wallet, Lightning, privacy and Monero."],
       ["tools", "digital-autonomy.html#tools", "Little tools I made. They all run in your browser.", [
         ["clean-up-what-you-share", "digital-autonomy.html#clean", "See what a photo, document or link says about you.", [
           ["photo-check", "photo-check.html", "See what your photos give away and download a clean copy."],
@@ -27,6 +26,17 @@
           ["exit-plan", "exit-plan.html", "Leaving Windows and big tech, as a step-by-step checklist."],
           ["google-photos-fixed", "takeout.html", "Puts the dates back into photos from Google Takeout."],
           ["which-linux", "linux-quiz.html", "A quiz in three levels: 10, 18 or 26 questions."]]]]]]],
+    ["bitcoin-and-monero", "bitcoin-monero.html", "Why Bitcoin and Monero, how to keep your own coins, and Czech tax rules.", [
+      ["why", "bitcoin-monero.html#why", "Money nobody can print or freeze, and money nobody can watch."],
+      ["self-custody", "bitcoin-monero.html#custody", "Not your keys, not your coins: how to keep them yourself.", [
+        ["your-own-keys", "bitcoin-monero.html#btc-keys", "Exchange, hardware wallet, seed, passphrase, test, step by step."],
+        ["monero-wallet", "bitcoin-monero.html#monero", "Private by default, and how to start."],
+        ["lightning", "bitcoin-monero.html#btc-lightning", "Fast, cheap everyday payments."],
+        ["privacy", "bitcoin-monero.html#btc-privacy", "Bitcoin is public. How to be careful."],
+        ["spend-it", "bitcoin-monero.html#btc-spend", "Living on it a bit."],
+        ["mistakes-to-avoid", "bitcoin-monero.html#btc-mistakes", "How people lose their coins."]]],
+      ["czech-tax-rules", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."],
+      ["time-test-planner", "bitcoin-monero.html#planner", "An app I'm building: which coins are tax-free, and when."]]],
     ["web-development", "web-development.html", "Good-looking, fast, functional websites.", [
       ["approach", "web-development.html#approach", "Built around what the client needs. AI for drafts, me for the details."],
       ["projects", "web-development.html#projects", "What I've made so far.", [
