@@ -398,7 +398,8 @@ function backdrop() {
     // the same brightness on every page: purple and pink look darker than green at the same strength, so scale each colour to a set luminance
     const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], tone = L => ACC.map(v => Math.min(255, Math.round(v * L / lum(ACC))));
     const C1 = tone(25), C2 = tone(15);
-    const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
+    let clipX = W;   // drawings that start in the left column stay in it
+    const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= clipX || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
     const line = (x0, y0, x1, y1, c, dash) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let k = 0; k <= n; k++) if (!dash || k % 3 !== 2) put(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, c); };
     const via = (x, y, c) => { for (const [a, b] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) put(x + a, y + b, c); };
     const GLYPH = [0x7b6f, 0x2c97, 0x73e7, 0x73cf, 0x5bc9, 0x79cf, 0x79ef, 0x7249, 0x7bef, 0x7bcf, 0x2bed, 0x6bae, 0x7927, 0x6b6e, 0x79a7, 0x79a4];
@@ -439,10 +440,11 @@ function backdrop() {
     const content = document.querySelector(".page > .content"), art = document.querySelector(".sec-art");
     const colX = content && innerWidth >= 1100 ? content.getBoundingClientRect().left / S : 0;
     const artB = art ? (art.getBoundingClientRect().bottom + scrollY) / S : 0;
-    const chance = (x, y) => colX && x < colX - 8 ? .85 : (y < artB && x > colX - 4 ? .04 : colX ? .2 : .42);
+    const chance = (x, y) => colX && x < colX - 8 ? .6 : (y < artB && x > colX - 4 ? .04 : colX ? .2 : .42);
     for (let gy = 8; gy < H; gy += 24) for (let gx = 6; gx < W; gx += 30) {
       const x = gx + (R() * 18 | 0), y = gy + (R() * 12 | 0);
       if (R() > chance(x, y)) continue;
+      clipX = colX && x < colX - 8 ? colX - 6 : W;
       motifs[kinds[R() * kinds.length | 0]](x, y, field(x, y) > .5 ? C1 : C2);
     }
     cv.getContext("2d").putImageData(img, 0, 0);

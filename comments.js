@@ -77,7 +77,7 @@
         <header><b>${who(ev.pubkey)}</b>${mine ? ` <span class="nc-me">${esc(T("author"))}</span>` : ""}<span class="nc-t">${esc(when(ev.created_at))}</span></header>
         ${pe ? `<p class="nc-re">↳ ${esc(T("reply to"))} <a href="#c-${pe.id.slice(0, 12)}">${who(pe.pubkey)}</a></p>` : ""}
         <div class="nc-body">${link(ev.content)}</div>
-        <footer><button type="button" class="nc-reply" data-id="${ev.id}" data-pk="${ev.pubkey}">${esc(T("Reply"))}</button><a href="https://njump.me/${N.nip19.neventEncode({ id: ev.id })}" rel="noopener">${esc(T("on Nostr"))}</a></footer>
+        <footer><button type="button" class="nc-reply" data-id="${ev.id}" data-pk="${ev.pubkey}">${esc(T("Reply"))}</button><a href="https://primal.net/e/${N.nip19.neventEncode({ id: ev.id })}" rel="noopener">${esc(T("on Nostr"))}</a></footer>
       </article>`;
     }).join("");
   }
