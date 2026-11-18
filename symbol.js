@@ -10,7 +10,7 @@
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1714 1565'><path fill-rule='evenodd' d='M835 1545C736 1452 654 1379 505 1249C366 1128 333 1099 280 1049C115 894 43 777 14 614C1 544 -3 443 4 385C30 177 188 23 397 3C576 -15 745 73 849 238L857 251L862 243C966 75 1136 -15 1317 3C1526 23 1684 177 1710 386C1717 441 1713 534 1701 606C1675 762 1610 876 1465 1020C1412 1072 1367 1112 1226 1234C1064 1374 981 1449 885 1539C870 1553 857 1565 857 1565C857 1565 847 1556 835 1545Z'/></svg>"
   ];
   /* the mark gets one of the section colours, a different one on every page load */
-  var COLS = ["#f2c49b", "#7fe0a8", "#7cc4e8", "#f0a050", "#e67aa9", "#b49cf0", "#a9bba0"];
+  var COLS = ["#c4e85c", "#7fe0a8", "#7cc4e8", "#f0a050", "#e67aa9", "#b49cf0", "#a9bba0"];
   var lc = -1; try { lc = parseInt(localStorage.getItem("logoCol"), 10); } catch (e) {}
   var ci; do { ci = Math.floor(Math.random() * COLS.length); } while (ci === lc);
   try { localStorage.setItem("logoCol", String(ci)); } catch (e) {}

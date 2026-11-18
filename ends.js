@@ -16,7 +16,7 @@
 (function () {
   const sec = document.body.dataset.sec || "home";
   const V = { home: "home", da: "forest", btc: "mine", web: "town", res: "plains", lab: "observatory", con: "coast", site: "radio" }[sec] || "radio";
-  const ACC = { home: [242, 196, 155], da: [127, 224, 168], btc: [247, 147, 26], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [242, 196, 155];
+  const ACC = { home: [196, 232, 92], da: [127, 224, 168], btc: [247, 147, 26], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [196, 232, 92];
   const LAND = { home: [150, 135, 210], btc: [200, 128, 60] }[sec] || ACC;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
