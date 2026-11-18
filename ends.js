@@ -435,10 +435,69 @@ function backdrop() {
           const g = GLYPH[R() * 16 | 0]; for (let q = 0; q < 15; q++) if (g & (1 << (14 - q))) put(x + k * 4 + (k > 3 ? 2 : 0) + q % 3, y + r * 7 + (q / 3 | 0), c);
         }
       },
+      /* drawings that belong to one section */
+      sprite(x, y, c, rows) { rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === "#") put(x + i, y + j, c); })); },
+      lock(x, y, c) { motifs.sprite(x, y, c, ["..###..", ".#...#.", ".#...#.", "#######", "#.....#", "#..#..#", "#..#..#", "#.....#", "#######"]); },
+      key(x, y, c) { motifs.sprite(x, y, c, [".###.......", "#...#......", "#...#######", "#...#..#.#.", ".###...#.#."]); },
+      prompt(x, y, c) {       // a terminal window: a title bar, a prompt and a few lines
+        const w = 26 + (R() * 14 | 0), h = 14 + (R() * 6 | 0);
+        line(x, y, x + w, y, c); line(x, y + h, x + w, y + h, c); line(x, y, x, y + h, c); line(x + w, y, x + w, y + h, c); line(x, y + 2, x + w, y + 2, c);
+        put(x + 3, y + 6, c); put(x + 4, y + 7, c); put(x + 3, y + 8, c); line(x + 6, y + 8, x + 8, y + 8, c);
+        for (let r = y + 11; r < y + h - 1; r += 3) line(x + 3, r, x + 3 + 4 + (R() * (w - 10) | 0), r, c, true);
+      },
+      files(x, y, c) {        // a file tree, like the output of tree
+        let yy = y; for (let i = 0; i < 4 + (R() * 4 | 0); i++) { const d = R() < .4 ? 1 : 0; line(x + 1 + d * 5, yy, x + 1 + d * 5, yy + 4, c); line(x + 1 + d * 5, yy + 4, x + 4 + d * 5, yy + 4, c); line(x + 6 + d * 5, yy + 4, x + 10 + d * 5 + (R() * 10 | 0), yy + 4, c, true); yy += 5; }
+      },
+      browser(x, y, c) {      // a browser window with a page wireframe inside
+        const w = 30 + (R() * 16 | 0), h = 20 + (R() * 10 | 0);
+        line(x, y, x + w, y, c); line(x, y + h, x + w, y + h, c); line(x, y, x, y + h, c); line(x + w, y, x + w, y + h, c); line(x, y + 4, x + w, y + 4, c);
+        put(x + 2, y + 2, c); put(x + 4, y + 2, c); put(x + 6, y + 2, c); line(x + 10, y + 2, x + w - 3, y + 2, c, true);
+        line(x + 3, y + 7, x + w - 3, y + 7, c); for (let r = y + 10; r < y + h - 2; r += 3) line(x + 3, r, x + 3 + (R() * (w - 8) | 0), r, c, true);
+        const bx = x + w - 10; line(bx, y + 10, bx + 6, y + 10, c); line(bx, y + 15, bx + 6, y + 15, c); line(bx, y + 10, bx, y + 15, c); line(bx + 6, y + 10, bx + 6, y + 15, c);
+      },
+      tag(x, y, c) { motifs.sprite(x, y, c, ["...#......#...", "..#...#...#..", ".#....#....#.", "#....#......#", ".#...#.....#.", "..#.#.....#..", "...##....#..."]); },
+      blocks(x, y, c) {       // a chain of blocks, each linked to the one before
+        const n = 3 + (R() * 3 | 0); let bx = x;
+        for (let i = 0; i < n; i++) { line(bx, y, bx + 9, y, c); line(bx, y + 9, bx + 9, y + 9, c); line(bx, y, bx, y + 9, c); line(bx + 9, y, bx + 9, y + 9, c); line(bx + 2, y + 3, bx + 7, y + 3, c, true); line(bx + 2, y + 6, bx + 5, y + 6, c, true); if (i < n - 1) line(bx + 10, y + 5, bx + 14, y + 5, c); bx += 15; }
+      },
+      coin(x, y, c) { motifs.sprite(x, y, c, ["...#####...", "..#.....#..", ".#..#.#..#.", "#..#####..#", "#...#...#.#", "#...####..#", "#...#...#.#", "#..#####..#", ".#..#.#..#.", "..#.....#..", "...#####..."]); },
+      merkle(x, y, c) {       // a little hash tree: four leaves, two branches, a root
+        const L = [0, 8, 16, 24].map(i => [x + i, y + 16]), M = [[x + 4, y + 8], [x + 20, y + 8]], T = [x + 12, y];
+        L.forEach(([a, b], i) => { line(a, b, M[i >> 1][0], M[i >> 1][1], c, true); put(a, b, c); put(a + 1, b, c); });
+        M.forEach(([a, b]) => { line(a, b, T[0], T[1], c, true); put(a, b, c); put(a + 1, b, c); }); put(T[0], T[1], c); put(T[0] + 1, T[1], c);
+      },
+      page(x, y, c) {         // a column of text: lines of different length, a gap between paragraphs
+        let yy = y; for (let i = 0; i < 6 + (R() * 5 | 0); i++) { if (R() < .18) { yy += 3; continue; } line(x, yy, x + 14 + (R() * 18 | 0), yy, c, true); yy += 3; }
+      },
+      quote(x, y, c) { motifs.sprite(x, y, c, [".##..##.", "#...#...", "##..##..", "##..##..", ".#...#.."]); },
+      book(x, y, c) { motifs.sprite(x, y, c, ["####.####", "#..#.#..#", "#.##.##.#", "#..#.#..#", "#.##.##.#", "#..#.#..#", "####.####", "....#...."]); },
+      envelope(x, y, c) { motifs.sprite(x, y, c, ["#############", "##.........##", "#.#.......#.#", "#..#.....#..#", "#...#.#.#...#", "#....#.#....#", "#...........#", "#############"]); },
+      waves(x, y, c) {        // a signal going out: arcs from a small mast
+        line(x, y + 12, x, y + 4, c); put(x - 1, y + 12, c); put(x + 1, y + 12, c);
+        for (let r = 3; r <= 9; r += 3) for (let a = -0.9; a <= 0.9; a += 0.12) put(x + Math.round(Math.cos(a) * r), y + 4 + Math.round(Math.sin(a) * r), c);
+      },
+      finger(x, y, c) {       // a key fingerprint: groups of four hex digits
+        for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) for (let n = 0; n < 4; n++) { const g = GLYPH[R() * 16 | 0]; for (let q = 0; q < 15; q++) if (g & (1 << (14 - q))) put(x + k * 18 + n * 4 + q % 3, y + r * 7 + (q / 3 | 0), c); }
+      },
+      invader(x, y, c) {      // a small mirrored pixel creature, different every time
+        for (let j = 0; j < 6; j++) for (let i = 0; i < 3; i++) if (R() < .55) { put(x + i, y + j, c); put(x + 6 - i, y + j, c); }
+        put(x + 3, y + 1, c); put(x + 3, y + 3, c);
+      },
+      note(x, y, c) { motifs.sprite(x, y, c, ["...#####", "...#...#", "...#...#", "...#...#", ".###.###", "####.###", ".##..##."]); },
     };
-    // each page leans towards different drawings, so no two look alike; the amount and the spread stay the same everywhere
+    // each section draws its own things, mixed with the plain circuitry; the home page keeps the mix it has
+    const THEME = {
+      da: ["lock", "key", "prompt", "files", "bus"],
+      web: ["browser", "tag", "browser", "chip", "bus"],
+      btc: ["blocks", "coin", "merkle", "hex", "bus"],
+      res: ["page", "quote", "book", "graph", "page"],
+      lab: ["invader", "note", "chip", "invader", "bus"],
+      con: ["envelope", "waves", "finger", "graph", "bus"],
+    }[sec];
     const all = ["bus", "graph", "chip", "hex"], fav = all[(seed >>> 3) % 4], fav2 = all[(seed >>> 7) % 4];
-    const kinds = [fav, fav, fav, fav2, fav2, ...all];
+    const kinds = THEME ? [...THEME, ...THEME, "bus", "graph", "chip", "hex"] : [fav, fav, fav, fav2, fav2, ...all];
+    // how much: the home page as it is; the others tuned page by page
+    const more = y => ({ da: y < H / 2 ? 1.45 : 1, web: y > H / 2 ? 1.35 : 1, btc: 1.12, res: 1.15, con: 1.15 }[sec] || 1);
     // where they go: in clumps and gaps (the field decides), a little more often in the empty column on the left,
     // a few among the text, and never behind the picture at the top, where they couldn't be seen
     const content = document.querySelector(".page > .content");
@@ -450,7 +509,7 @@ function backdrop() {
     const chance = (x, y) => {
       if (hit(x, y, 10)) return 0;
       const m = Math.max(0, (field(x, y) - .3) / .7);
-      return (colX ? (x < colX - 8 ? .22 : .09) : .16) * (.15 + 1.7 * m * m);
+      return (colX ? (x < colX - 8 ? .22 : .09) : .16) * (.15 + 1.7 * m * m) * more(y);
     };
     for (let gy = 8; gy < H; gy += 24) for (let gx = 6; gx < W; gx += 30) {
       const x = gx + (R() * 18 | 0), y = gy + (R() * 12 | 0);
