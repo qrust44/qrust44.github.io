@@ -2,7 +2,7 @@
    so the site opens without internet too. Everything tries the network first, so you see the newest
    version when you're online; the copy is only used when you're not.
    Nothing here talks to any other server. Clear this site's data in your browser to remove the copy. */
-const V = "qr-9529d35bd4";
+const V = "qr-3de729b090";
 const CORE = [
   "./",
   "404.html",
@@ -69,7 +69,6 @@ const CORE = [
   "fonts/LICENSE-Redaction.txt",
   "fonts/LICENSE-ibm-plex-mono.txt",
   "fonts/LICENSE-ibm-plex-sans.txt",
-  "fonts/LICENSE-pixelify-sans.txt",
   "fonts/LICENSE-tiny5.txt",
   "fonts/departure-mono-400.woff2",
   "fonts/ibm-plex-mono-latin-400-italic.woff2",
@@ -85,8 +84,6 @@ const CORE = [
   "fonts/ibm-plex-sans-latin-ext-400-italic.woff2",
   "fonts/ibm-plex-sans-latin-ext-400-normal.woff2",
   "fonts/ibm-plex-sans-latin-ext-600-normal.woff2",
-  "fonts/pixelify-sans-latin-600-normal.woff2",
-  "fonts/pixelify-sans-latin-ext-600-normal.woff2",
   "fonts/pixelify-sans-latin-ext-wght-normal.woff2",
   "fonts/pixelify-sans-latin-wght-normal.woff2",
   "fonts/redaction-10-latin-400-italic.woff2",

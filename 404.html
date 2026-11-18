@@ -73,8 +73,11 @@
     .scene, .cat-only { display: none !important; }
     @media (max-width: 520px) { body { padding-left: 22px; } main { padding: 0 18px 22px; }  }
   </style>
+  <meta name="description" content="This page isn't here.">
+  <script>try { if (localStorage.getItem("qr:lang") === "cs") document.documentElement.setAttribute("lang", "cs"); } catch (e) {}</script>
 </head>
 <body>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Page not found</h1>
 <main>
   <p class="big">4<span>0</span>4</p>
   <div class="win">
@@ -84,9 +87,10 @@
     <ul>
       <li><span class="m">$</span> cd <a href="/">~</a></li>
       <li><span class="m">$</span> cd <a href="/digital-autonomy.html">digital-autonomy/</a></li>
-      <li><span class="m">$</span> cd <a href="/bitcoin-monero.html">bitcoin-and-monero/</a></li>
       <li><span class="m">$</span> cd <a href="/web-development.html">web-development/</a></li>
+      <li><span class="m">$</span> cd <a href="/bitcoin-monero.html">bitcoin-and-monero/</a></li>
       <li><span class="m">$</span> cd <a href="/research.html">research-and-writing/</a></li>
+      <li><span class="m">$</span> cd <a href="/lab.html">lab/</a></li>
       <li><span class="m">$</span> cd <a href="/contact.html">contact/</a></li>
     </ul>
     <p style="margin-top:14px"><span class="g">qrust44</span>:<span style="color:#6fb7ff">~</span>$ <span class="caret" aria-hidden="true"></span></p>
@@ -105,5 +109,8 @@
     sc.addEventListener("click", function () { sc.classList.remove("play"); void sc.offsetWidth; sc.classList.add("play"); });
   })();
 </script>
+<script>if (document.documentElement.lang === "cs") document.write('<script src="/cs.js"><\/script>');</script>
+<script src="/i18n.js"></script>
+<script src="/i18n-run.js"></script>
 </body>
 </html>

@@ -39,6 +39,12 @@
       if (unit(el)) {
         const key = norm(el.innerHTML), t = look(key);
         if (t) { if (norm(t) !== key) { if (el.children.length) el.innerHTML = t; else el.textContent = t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"); } el.dataset.i18n = "1"; continue; }
+        // a small label in front (like "new" in the changelog), then the sentence: translate both parts
+        const f = el.firstElementChild;
+        if (f && f.tagName === "SPAN" && el.firstChild === f) {
+          const rest = norm(el.innerHTML.slice(f.outerHTML.length)), t2 = look(rest);
+          if (t2) { const lab = look(norm(f.innerHTML)); if (lab) f.textContent = lab; f.dataset.i18n = "1"; el.innerHTML = f.outerHTML + " " + t2; el.dataset.i18n = "1"; continue; }
+        }
       }
       // no whole-sentence match: try its own bits of text one by one (e.g. "Next →" + a chapter name)
       for (const n of el.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) { const t = look(norm(n.nodeValue)); if (t) { const v = n.nodeValue.replace(n.nodeValue.trim(), t.replace(/&amp;/g, "&")); if (v !== n.nodeValue) n.nodeValue = v; } }
