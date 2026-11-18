@@ -497,7 +497,7 @@ function backdrop() {
     const all = ["bus", "graph", "chip", "hex"], fav = all[(seed >>> 3) % 4], fav2 = all[(seed >>> 7) % 4];
     const kinds = THEME ? [...THEME, ...THEME, "bus", "graph", "chip", "hex"] : [fav, fav, fav, fav2, fav2, ...all];
     // how much: the home page as it is; the others tuned page by page
-    const more = y => ({ da: y < H / 2 ? 1.57 : 1.08, web: y > H / 2 ? 1.35 : 1, btc: 1.12, res: 1.6, lab: 1.05, con: y < 330 ? 1.75 : y < H / 2 ? 1.46 : 1.2 }[sec] || 1);
+    const more = y => ({ da: y < H / 2 ? 1.57 : 1.08, web: y > H / 2 ? 1.35 : 1, btc: 1.12, res: 1.68, lab: 1.05, con: y < 330 ? 1.75 : y < H / 2 ? 1.46 : 1.2 }[sec] || 1);
     // where they go: in clumps and gaps (the field decides), a little more often in the empty column on the left,
     // a few among the text, and never behind the picture at the top, where they couldn't be seen
     const content = document.querySelector(".page > .content");
