@@ -129,7 +129,7 @@ html body .map-btn .map-ic { color: #000 !important; }
 html body .map-btn:hover { background: #000 !important; color: #fff !important; }
 html body .map-btn:hover .map-ic { color: #fff !important; }
 html body .progress { background: #fff !important; height: 2px; }
-@media (max-width: 1020px) { html body.has-map .site-header nav { display: none !important; } html body .hdr-tools { margin-left: auto; } }
+@media (max-width: 1180px) { html body.has-map .site-header nav { display: none !important; } html body .hdr-tools { margin-left: auto; } }
 @media (max-width: 480px) { html body .site-header .brand { font-size: 1.4rem !important; } html body .site-header .wrap { gap: 10px; padding: 0 14px !important; } }
 
 /* ---------- the index (the old tree): a drawer on every screen ---------- */
@@ -1169,7 +1169,7 @@ html body .site-footer .lap.purple b { color: #b04cff !important; }
 @media (max-width: 760px) { .qr-grid { grid-template-columns: 1fr; } .qr-out canvas { width: min(300px, 100%); height: auto; aspect-ratio: 1; } }
 
 /* Bitcoin & Monero: a section of its own, dressed like Digital Autonomy */
-body[data-sec="btc"], .sec-btc { --grp: 127, 224, 168; }
+body[data-sec="btc"], .sec-btc { --grp: 247, 147, 26; }
 /* parts written for one language only (the Czech tax rules) */
 html:not([lang="cs"]) .cs-only { display: none !important; }
 html[lang="cs"] .en-only { display: none !important; }
@@ -1183,3 +1183,9 @@ html[lang="cs"] .en-only { display: none !important; }
 .tt-labels b { display: block; font-weight: 400; color: #fff; font-family: var(--serif-35); }
 .tt-b { text-align: center; } .tt-c { text-align: right; } .tt-c b { color: rgb(var(--grp)); }
 .tt figcaption { margin-top: 8px; }
+/* six sections in the menu: the menu never wraps, the address next to the name gives way (and ends in …) */
+html body.has-map .site-header nav { flex-shrink: 0; }
+html body .site-header nav ul { flex-wrap: nowrap; }
+html body .site-header nav a { white-space: nowrap; }
+html body .go { flex: 0 1 auto; min-width: 0; }
+html body .go input { min-width: 0; max-width: 100%; }

@@ -5,6 +5,7 @@
      Research ........ open fields, a road and one big tree to think under
      Lab ............. an observatory on a hill and a hot-air balloon
      Contact ......... a coast with a lighthouse, a little boat and paper planes carrying messages
+     Bitcoin & Monero  a mine in the hills: a timbered entrance, rails, a cart bringing out orange ore, a lantern
      This site ....... a house with the home server and a dish, power lines and a radio mast; a satellite goes over
    Behind every page there is a very quiet map of that place: soft fields of the section's colour and contour lines,
    dithered like everything else and only a few percent bright, so the text always stays in front.
@@ -14,9 +15,9 @@
    and stands still if you prefer less motion. */
 (function () {
   const sec = document.body.dataset.sec || "home";
-  const V = { home: "home", da: "forest", btc: "forest", web: "town", res: "plains", lab: "observatory", con: "coast", site: "radio" }[sec] || "radio";
-  const ACC = { home: [242, 196, 155], da: [127, 224, 168], btc: [127, 224, 168], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [242, 196, 155];
-  const LAND = { home: [150, 135, 210] }[sec] || ACC;
+  const V = { home: "home", da: "forest", btc: "mine", web: "town", res: "plains", lab: "observatory", con: "coast", site: "radio" }[sec] || "radio";
+  const ACC = { home: [242, 196, 155], da: [127, 224, 168], btc: [247, 147, 26], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [242, 196, 155];
+  const LAND = { home: [150, 135, 210], btc: [200, 128, 60] }[sec] || ACC;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -60,7 +61,7 @@ function scene(box, dusk) {
     H = window.qrSceneH ? window.qrSceneH : dusk ? Math.max(48, Math.min(96, Math.round(W / 3.3))) : ({ home: 62, town: 56 }[V] || 58);
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
     const R = rng(seed), ph = () => R() * 6.28, S = (k, a, f, p) => a * Math.sin(k * f + p);
-    fx = { flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null };
+    fx = { flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null, cart: null, lamp: null, wheel: null };
     wins = [];
 
     /* ---------- the sky ---------- */
@@ -76,15 +77,15 @@ function scene(box, dusk) {
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (dith(x, y, Math.max(0, (y - H * .35) / (H * .45)) ** 2 * .32)) dot(s, x, y, glow);
     }
     // the sun at dusk; at night a moon where the place has one (the home page has the northern lights instead)
-    body = dusk ? { x: W * ({ town: .7, coast: .72, forest: .74, observatory: .3 }[V] || .28), y: H * .6, r: Math.round(H * .17), sun: true }
-      : ({ forest: { x: W * .8, y: H * .2, r: 5 }, plains: { x: W * .2, y: H * .6, r: Math.min(12, Math.round(H * .24)), big: true }, coast: { x: W * .7, y: H * .22, r: 5 }, observatory: { x: W * .2, y: H * .18, r: 4 } })[V] || null;
+    body = dusk ? { x: W * ({ town: .7, coast: .72, forest: .74, observatory: .3, mine: .8 }[V] || .28), y: H * .6, r: Math.round(H * .17), sun: true }
+      : ({ forest: { x: W * .8, y: H * .2, r: 5 }, plains: { x: W * .2, y: H * .6, r: Math.min(12, Math.round(H * .24)), big: true }, coast: { x: W * .7, y: H * .22, r: 5 }, observatory: { x: W * .2, y: H * .18, r: 4 }, mine: { x: W * .78, y: H * .22, r: 6, coin: true } })[V] || null;
     if (body) {
       body.x = Math.round(body.x); body.y = Math.round(body.y);
       const halo = body.big ? 1.35 : 1.3;
       for (let y = -body.r - 4; y <= body.r + 4; y++) for (let x = -body.r - 4; x <= body.r + 4; x++) {
         const d = Math.hypot(x, y) / body.r, X = body.x + x, Y = body.y + y;
         if (d <= 1) dot(s, X, Y, body.sun ? (dith(X, Y, Math.max(0, y / body.r + .2)) ? mix(ACC, [255, 240, 215], .75) : [255, 246, 228])
-          : body.big ? mix([255, 226, 160], ACC, d * .6) : [255, 246, 222]);
+          : body.big ? mix([255, 226, 160], ACC, d * .6) : body.coin ? (d > .78 ? [255, 214, 150] : [255, 240, 214]) : [255, 246, 222]);
         else if (!body.sun && d < halo && dith(X, Y, body.big ? (halo - d) * 1.4 : .5)) dot(s, X, Y, mix([0, 0, 0], body.big ? ACC : [255, 246, 222], body.big ? .55 : .3));
       }
     }
@@ -194,6 +195,29 @@ function scene(box, dusk) {
       fx.planes = [...Array(Math.max(2, Math.round(W / 140)))].map(() => ({ x: R() * W, y: 5 + R() * (H * .3), s: .25 + R() * .25, p: ph() }));
     }
 
+    if (V === "mine") {        // a mine in the hills: rock, a timbered entrance, a headframe with a turning wheel, rails, a cart bringing out ore
+      fill(prof(H * .56, [[2.4, .04], [1.2, .11]]), far, rim);
+      const hx = W * .34, hw = Math.max(44, W * .2), ey = Math.round(H * .8);
+      const hill = [...Array(W)].map((_, x) => { const d = Math.abs(x - hx) / hw; return Math.round(Math.min(ey + 1, H * .42 + (d < 1 ? (1 - Math.cos(d * Math.PI)) / 2 : 1 + (d - 1) * .3) * (ey - H * .42) + S(x, 1.6, .17, 1) + S(x, .8, .41, 2))); });
+      fill(hill, near, mix(near, ACC, .25));
+      for (let i = 0; i < W * 1.2; i++) { const x = Math.floor(R() * W), y = hill[x] + 2 + Math.floor(R() * 12); if (y < ey - 1) dot(l, x, y, mix(near, ACC, .12 + R() * .1)); }   // ore glints in the rock
+      const ex = Math.round(hx + hw * .22);                // the entrance: a dark arch in timber
+      for (let y = -8; y <= 0; y++) for (let x = -4; x <= 4; x++) if (y > -5 || Math.hypot(x, (y + 5) * 1.2) <= 4.4) dot(l, ex + x, ey + y, [4, 3, 6]);
+      const wood = dusk ? [92, 60, 34] : [64, 42, 26];
+      rect(l, ex - 5, ey - 8, 2, 9, wood); rect(l, ex + 4, ey - 8, 2, 9, wood); rect(l, ex - 6, ey - 10, 13, 2, mix(wood, [255, 255, 255], .1));
+      fx.lamp = { x: ex + 7, y: ey - 7 }; rect(l, ex + 6, ey - 8, 3, 1, dark);
+      const tx = Math.round(hx - hw * .24), ty = (() => { let lo = 0; for (const x of [tx - 4, tx + 4]) { const c = l.getImageData(x, 0, 1, H).data; let y = Math.round(H * .3); while (y < H && c[y * 4 + 3] === 0) y++; lo = Math.max(lo, y); } return lo + 1; })(), th = Math.max(9, Math.min(Math.round(H * .26), ty - Math.round(H * .3)));   // the headframe up on the shoulder
+      for (let k = 0; k < th; k++) { const w = Math.round(1 + (k / th) * 4); dot(l, tx - w, ty - th + k, wood); dot(l, tx + w, ty - th + k, wood); if (k % 4 === 2) rect(l, tx - w, ty - th + k, w * 2 + 1, 1, wood); }
+      for (let k = 0; k < th * .8; k++) dot(l, tx + 2 + k * .55, ty - th + 1 + k, wood);   // the back leg
+      fx.wheel = { x: tx, y: ty - th - 3, r: 3 };
+      rect(l, 0, ey + 1, W, H - ey - 1, near);
+      for (let x = ex - 3; x < W; x++) { dot(l, x, ey, [96, 92, 100]); if (x % 3 === 0) dot(l, x, ey + 1, wood); }   // the rails and their sleepers
+      for (let x = 3; x < W - 3; x += 4 + Math.floor(R() * 9)) if (R() < .55 && Math.abs(x - hx) > hw * 1.1) pine(x, Math.min(hill[x], ey) + 1, 4 + Math.floor(R() * 5));
+      const px = Math.round(W * .66), pr = 7;              // the heap of what came out, glowing a little
+      for (let y = -pr; y <= 0; y++) for (let x = -pr * 2; x <= pr * 2; x++) if (Math.hypot(x / 2, y) <= pr) dot(l, px + x, ey + y, R() < .14 ? mix(ACC, [255, 230, 170], .3) : mix(near, ACC, .18 + (-y / pr) * .1));
+      fx.cart = { x0: ex, x1: px - pr * 2 - 5, y: ey - 1, k: R() };
+      house(Math.round(W * .84), ey + 1, dark, .7);
+    }
     if (V === "radio") {       // where the site lives: a house with the home server and a dish, power lines, a radio mast
       fill(prof(H * .64, [[2, .04], [1, .12]]), far, rim);
       fill(ground, near);
@@ -296,6 +320,21 @@ function scene(box, dusk) {
     // windows: warm light, and now and then someone turns one on or off
     if (!still && Math.random() < dt * (V === "town" ? 3 : .5) && wins.length) { const w = wins[(Math.random() * wins.length) | 0]; if (!w.server && !w.keep) w.on = !w.on; }
     for (const w of wins) if (w.on) { g.fillStyle = w.server ? (Math.sin(t * 5) > 0 ? "#7fe0a8" : "#2c5a42") : w.cool ? css(mix(ACC, [255, 255, 255], .4)) : "#ffd27a"; g.fillRect(w.x, w.y, w.w || 1, 1); }
+    if (fx.cart) {                 // the cart: out of the mine with ore, empty back in
+      const c = fx.cart; if (!still) c.k = (c.k + dt / 14) % 1;
+      const ph = c.k < .5 ? c.k * 2 : 2 - c.k * 2, full = c.k < .5, x = Math.round(c.x0 + (c.x1 - c.x0) * (ph < .1 ? 0 : (ph - .1) / .9));
+      if (x > c.x0 + 3) {
+        rect(g, x - 3, c.y - 4, 7, 4, [58, 54, 62]); rect(g, x - 4, c.y - 5, 9, 1, [96, 92, 100]);
+        dot(g, x - 2, c.y, [20, 20, 24]); dot(g, x + 2, c.y, [20, 20, 24]);
+        if (full) { rect(g, x - 3, c.y - 6, 7, 1, ACC); dot(g, x - 1, c.y - 7, mix(ACC, [255, 236, 190], .5)); dot(g, x + 1, c.y - 7, ACC); }
+      }
+    }
+    if (fx.wheel) {                // the winding wheel turns while the cart is moving
+      const w = fx.wheel, a = still ? 0 : t * 1.4, col = dusk ? [92, 60, 34] : [96, 70, 46];
+      for (let k = 0; k < 16; k++) { const q = k / 16 * 6.283; dot(g, w.x + Math.round(Math.cos(q) * w.r), w.y + Math.round(Math.sin(q) * w.r), col); }
+      for (let k = 0; k < 2; k++) { const q = a + k * 1.571; for (let r = -w.r; r <= w.r; r++) dot(g, w.x + Math.round(Math.cos(q) * r), w.y + Math.round(Math.sin(q) * r), col); }
+    }
+    if (fx.lamp) { const on = Math.sin(t * 7) > -.85; dot(g, fx.lamp.x, fx.lamp.y, on ? [255, 214, 120] : [150, 110, 60]); if (on && !dusk) for (const [a, b] of [[-1, 0], [1, 0], [0, 1]]) if (dith(fx.lamp.x + a, fx.lamp.y + b, .5)) dot(g, fx.lamp.x + a, fx.lamp.y + b, [120, 84, 40]); }
     if (fx.slit) rect(g, fx.slit.x, fx.slit.y, 1, 3, Math.sin(t * .8) > -.6 ? [255, 214, 140] : [120, 96, 70]);
     if (fx.mast) rect(g, fx.mast.x, fx.mast.y, 1, 1, Math.sin(t * 3) > 0 ? [255, 90, 90] : [90, 30, 30]);
     if (fx.chimney) {              // smoke from the cabin
