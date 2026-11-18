@@ -1270,3 +1270,25 @@ html body .content ul.texts { list-style: none; margin: 8px 0 0; padding: 0; }
 .texts a:hover b, .texts a:focus-visible b { color: rgb(var(--grp)) !important; }
 .tx-k { font: 12px var(--dm); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: rgb(var(--grp)); }
 .texts li[hidden] { display: none !important; }
+
+/* comments under texts (Nostr) */
+.nc { margin-top: 64px; }
+.nc-status.bad { color: #ff8a7a !important; }
+.nc-list { margin: 18px 0 8px; }
+.nc-c { border-top: 1px solid #1e1e1e; padding: 14px 0; }
+.nc-c:last-child { border-bottom: 1px solid #1e1e1e; }
+.nc-c header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.nc-c header b { font-weight: 400; color: rgb(var(--grp)); }
+.nc-me { font: 11px var(--dm); letter-spacing: .06em; text-transform: uppercase; background: rgb(var(--grp)); color: #000; padding: 0 5px; }
+.nc-t { font: 12px var(--dm); color: #7a7a7a; }
+.nc-re { margin: 4px 0 0 !important; font-size: .9rem; color: #8c8c8c; }
+.nc-body { margin-top: 6px; line-height: 1.6; overflow-wrap: anywhere; }
+.nc-c footer { display: flex; gap: 16px; margin-top: 6px; font-size: .85rem; }
+.nc-c footer a { color: #8c8c8c; }
+.nc-reply, .nc-mini { background: none; border: 0; padding: 0; color: #8c8c8c; font: inherit; text-decoration: underline; cursor: pointer; }
+.nc-reply:hover, .nc-mini:hover, .nc-c footer a:hover { color: #fff; }
+.nc-form textarea { width: 100%; box-sizing: border-box; margin-top: 8px; }
+.nc-new { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nc-name { flex: 1 1 200px; }
+.tx-meta { font: 13px var(--dm) !important; letter-spacing: .02em; }
+.nc [hidden] { display: none !important; }
