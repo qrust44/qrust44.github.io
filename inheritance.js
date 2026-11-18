@@ -62,6 +62,10 @@
     const txt = out.innerText.replace(/\n{3,}/g, "\n\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt + "\n"], { type: "text/plain" }));
     a.download = L("letter-for-my-heirs.txt", "dopis-pro-dedice.txt"); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    // saved, the old way: a typewriter, no ink ribbon needed
+    const btn = document.getElementById("ih-save"), was = btn.textContent;
+    btn.textContent = L("Saved. No ink ribbon needed.", "Uloženo. Inkoustová páska nebyla potřeba."); btn.disabled = true;
+    setTimeout(() => { btn.textContent = was; btn.disabled = false; }, 2600);
   });
   build();
   addEventListener("qr:i18n", build);

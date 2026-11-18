@@ -236,7 +236,7 @@
     uname() { print("qRust44-OS 1.0 (definitely not Windows)"); },
     man(a) { const h = HELP.find(x => x[0].split(" ")[0] === a[0]); print(h ? `<b>${esc(h[0])}</b>: ${esc(h[1])}` : `No manual entry for ${esc(a[0] || "nothing")}. Try <b>help</b>.`); },
     sudo() { print("Nice try. There is no root here, and authority has to justify itself anyway.", "t-err"); },
-    rm(a) { print(a.join(" ").includes("-rf") ? "rm: refusing. This site is copied in too many places to delete it anyway." : "rm: permission denied. Copy it instead.", "t-err"); },
+    rm(a) { print(a.join(" ").includes("-rf") ? "I'm sorry, Dave. I'm afraid I can't do that. This site is copied in too many places to delete it anyway." : "rm: permission denied. Copy it instead.", "t-err"); },
     ytaudio(a) { print(`Downloading the best audio from ${esc(a[0] || "nowhere")}… just kidding. Set this up in your own terminal:`); setTimeout(() => go("digital-autonomy.html#g-ytdlp", "the yt-dlp guide"), 600); },
     vim() { print("You are now stuck in vim. Just kidding: type <b>exit</b>."); },
     emacs() { C.vim(); },

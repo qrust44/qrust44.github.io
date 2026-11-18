@@ -213,7 +213,7 @@
   const shortPath = p => { if (!p) return "~"; const a = p.split("/"); return a.length > 2 ? "…/" + a.slice(-2).join("/") : p; };
   function render() {
     list.innerHTML = res.length ? res.map((x, i) => `<li role="option" id="go-o${i}" aria-selected="${i === sel}" data-i="${i}"><b>${esc(T(x.n.l))}</b><span>${esc(shortPath(x.path))}</span>${x.n.d ? `<small>${esc(T(x.n.d))}</small>` : ""}</li>`).join("")
-      : `<li class="go-none">${esc(T("Nothing like that here. Try a shorter word, or open the map."))}</li>`;
+      : `<li class="go-none">${esc(T("* But nobody came. Try a shorter word, or open the map."))}</li>`;
     list.hidden = false; inp.setAttribute("aria-expanded", "true");
     if (res.length) inp.setAttribute("aria-activedescendant", "go-o" + sel); else inp.removeAttribute("aria-activedescendant");
   }

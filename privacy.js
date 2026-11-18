@@ -1,6 +1,7 @@
 /* Photo check + What every site sees.
    Everything runs locally. No network requests, nothing stored. */
 (function () {
+  const T = s => (window.qrT ? qrT(s) : s);
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   /* =====================================================================
@@ -364,6 +365,11 @@
       ["Privacy signal", dnt],
     ];
     fpList.innerHTML = rows.map(([k, v, h]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}${h ? `<small>${esc(h)}</small>` : ""}</dd></div>`).join("");
+    // how easy you are to follow, out of five: each thing that gives a lot away, or that few people have, adds a star
+    const common = ["1920×1080", "1366×768", "1536×864", "1440×900", "1280×720", "2560×1440", "390×844", "393×873", "414×896", "375×667", "360×800"];
+    const stars = Math.min(5, [fl.length >= 6, !/Hidden/.test(g), cv !== "blocked", (navigator.languages || []).length > 1, !common.includes(screen.width + "×" + screen.height) || ![1, 2, 3].includes(window.devicePixelRatio || 1), dnt !== "Off"].filter(Boolean).length);
+    const wb = document.getElementById("fp-wanted");
+    if (wb) { wb.innerHTML = [...Array(5)].map((_, i) => `<i class="${i < stars ? "on" : ""}">★</i>`).join(""); wb.setAttribute("aria-label", T(`${stars} out of 5`)); }
     document.getElementById("fp-hash").textContent = hash([s.ua, langs, tz, scr, cores, mem, touch, g, cv, fl.join(), prefs].join("|"));
   }
   document.getElementById("fp-again").addEventListener("click", run);

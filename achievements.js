@@ -41,6 +41,7 @@
     got[id] = Date.now(); put("qr:ach", got);
     if (!quiet && window.qrToast) setTimeout(() => qrToast(`<b>${a.icon} ${T("Achievement")}: ${T(a.name)}</b> ${T(a.d)} <a href="achievements.html">${T("See all")}</a>`), 400);
     dispatchEvent(new CustomEvent("qr:ach", { detail: id }));
+    if (!quiet && window.qrToast && LIST.every(x => got[x.id])) setTimeout(() => qrToast(`<b>${T("Amaze, amaze, amaze!")}</b> ${T("Every achievement. Fist my bump.")}`), 4600);
   }
   window.qrAch = { unlock, got: () => Object.assign({}, got), PAGES };
 
@@ -51,6 +52,9 @@
   if (MAIN.every(p => seen.includes(p))) unlock("tour");
   if (PAGES.every(p => seen.includes(p))) unlock("all");
   const h = new Date().getHours(); if (h < 5) unlock("night");
+  /* back after a long time away: someone wakes you up and points at what changed */
+  const lastV = get("qr:last", 0); put("qr:last", Date.now());
+  if (lastV && Date.now() - lastV > 30 * 864e5 && page !== "changelog" && window.qrToast) setTimeout(() => qrToast(`<b>${T("Rise and… shine.")}</b> ${T("Much has changed since you were last here.")} <a href="changelog.html">${T("See what")}</a>`), 1800);
 
   /* lines from the home page */
   function lines() {

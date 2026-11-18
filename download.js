@@ -47,7 +47,7 @@
       a.href = URL.createObjectURL(blob); a.download = "qrust44-site.zip";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      note("<b>Copied.</b> The whole site is in your downloads. No rights reserved.");
+      note("<b>Delivery complete.</b> Cargo condition: 100 %. The whole site is in your downloads. No rights reserved.");
     } catch (e) {
       const r = repo();
       note(r ? `Your browser blocked zipping here. Get the whole site from the <a href="${r}" rel="noopener">repository</a> instead.` : "Your browser blocked zipping here.");

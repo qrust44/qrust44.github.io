@@ -1193,3 +1193,31 @@ html body .go input { min-width: 0; max-width: 100%; }
 /* the desk on the home page: a canvas drawn in the same pixels as the landscapes (desk.js); the picture stays as the fallback */
 .hx-art.has-cv > img { display: none !important; }
 .hx-cv { display: block; margin: 0 auto; image-rendering: pixelated; border-radius: var(--r); }
+
+/* the terminal comes down from the top on ~, half the screen, its bar at the bottom edge */
+html body .term { top: 0; bottom: auto; height: min(50vh, 460px); transform: translateY(-110%); border-radius: 0 0 var(--r) var(--r) !important; border-top: 0 !important; }
+html body .term.on { transform: none; }
+html body .term .term-bar { order: 2; border-bottom: 0 !important; border-top: 1px solid var(--edge) !important; border-radius: 0 0 var(--r) var(--r); }
+@media (max-width: 640px) { html body .term { height: 62vh; } }
+
+/* the very end of the changelog: a line in code, like the end of the credits */
+.credits-cipher { margin: 72px 0 0 !important; text-align: center; font: 12px/1.6 var(--code) !important; letter-spacing: .18em; color: #5c5c5c !important; user-select: all; }
+
+/* how easy you are to follow: five stars, filled ones white with a black edge, the rest just an outline */
+.wanted b { display: flex; gap: 3px; font: 22px/1 var(--serif) !important; }
+.wanted i { font-style: normal; color: transparent; -webkit-text-stroke: 1px #6a6a6a; }
+.wanted i.on { color: #fff; -webkit-text-stroke: 1.5px #000; text-shadow: 0 0 0 #000, 1px 1px 0 #000; }
+
+/* v: detective mode. Cold blue, the structure outlined, everything you can click or type into in orange */
+html.detective body { background: #04080f !important; }
+html.detective body::after { content: ""; position: fixed; inset: 0; z-index: 400; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(90, 170, 220, .05) 0 1px, transparent 1px 3px); }
+html.detective :is(main, .site-header, .site-footer, .side) :is(p, li, dd, dt, span, h1, h2, h3, h4, b, i, em, strong, small, figcaption, label, code, td, th, blockquote) { color: #6fb2d8 !important; text-shadow: none !important; }
+html.detective :is(main, .site-footer) :is(section, article, div, ul, ol, dl, figure, form, table, h1, h2, h3, p) { outline: 1px dashed rgba(111, 178, 216, .26) !important; outline-offset: -1px; }
+html.detective :is(main, .site-header, .site-footer, .side) :is(a, button, input, select, textarea, summary, [role="tab"]),
+html.detective :is(main, .site-header, .site-footer, .side) :is(a, button) * { color: #ffa94a !important; }
+html.detective :is(main, .site-header, .site-footer, .side) :is(a, button, input, select, textarea, summary, [role="tab"]) { outline: 1px solid #ffa94a !important; outline-offset: 1px; box-shadow: 0 0 10px rgba(255, 150, 50, .45) !important; }
+html.detective :is(img, canvas, video, .px-top, .px-end, .backdrop) { filter: grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.2) brightness(.65) !important; }
+
+/* near a secret: the sign next to my name hums */
+@keyframes qr-hum { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-1px, 0) rotate(-4deg); } 50% { transform: translate(1px, -1px) rotate(3deg); } 75% { transform: translate(0, 1px) rotate(-2deg); } }
+html.hum body .site-header .brand::before { animation: qr-hum .14s steps(2) 6 !important; }
