@@ -430,11 +430,12 @@ function backdrop() {
       },
     };
     const kinds = ["bus", "bus", "bus", "graph", "graph", "chip", "hex"];
-    for (let gy = 8; gy < H; gy += 26) for (let gx = 8; gx < W; gx += 34) {
-      const x = gx + (R() * 20 | 0), y = gy + (R() * 14 | 0), n = field(x, y);
-      if (n < .36 || R() > .25 + (n - .36) * 2.2) continue;
-      motifs[kinds[R() * kinds.length | 0]](x, y, n > .66 ? C1 : C2);
-    }
+    // the same amount on every page: rank the spots by the field and fill the top part of them, wherever they fall
+    const spots = [];
+    for (let gy = 8; gy < H; gy += 26) for (let gx = 8; gx < W; gx += 34) { const x = gx + (R() * 20 | 0), y = gy + (R() * 14 | 0); spots.push({ x, y, n: field(x, y) + R() * .12 }); }
+    spots.sort((a, b) => b.n - a.n);
+    const take = Math.round(spots.length * .42);
+    spots.slice(0, take).forEach((p, i) => motifs[kinds[R() * kinds.length | 0]](p.x, p.y, i < take * .45 ? C1 : C2));
     cv.getContext("2d").putImageData(img, 0, 0);
   }
   make();
