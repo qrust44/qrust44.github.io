@@ -1013,8 +1013,8 @@ html body .me-k { margin-bottom: 10px !important; }
 }
 
 /* the quiet map behind every page (ends.js) */
-.px-back { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.px-back canvas { display: block; width: 100vw; height: auto; min-height: 100vh; image-rendering: pixelated; image-rendering: crisp-edges; }
+.px-back { position: absolute; top: 0; left: 0; width: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
+.px-back canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
 html { background: #000 !important; }
 html body { background: transparent !important; }
 @media print { .px-back { display: none !important; } }

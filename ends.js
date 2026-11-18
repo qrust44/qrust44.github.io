@@ -31,7 +31,8 @@
   if (foot) {
     const box = document.createElement("div"); box.className = "px-end"; foot.before(box); scene(box, false);
     // reaching the end of the page: the map on the left steps aside, so the whole landscape shows
-    new IntersectionObserver(e => document.body.classList.toggle("at-end", e[0].isIntersecting), { threshold: .35 }).observe(box);
+    // (only on pages long enough to scroll through; on a short page the index would vanish right away)
+    new IntersectionObserver(e => document.body.classList.toggle("at-end", e[0].isIntersecting && document.documentElement.scrollHeight > innerHeight * 1.6 && scrollY > 200), { threshold: .35 }).observe(box);
   }
   backdrop();
   const art = document.querySelector(".sec-art");
@@ -382,14 +383,16 @@ function backdrop() {
   const cv = canvas(1, 1); box.appendChild(cv); document.body.prepend(box);
   let made = "";
   function make() {
-    const S = 3, W = Math.ceil(innerWidth / S), H = Math.ceil(Math.max(innerHeight, screen.height || 0) / S);
+    // the drawing covers the whole page and scrolls with it, so empty places further down get their share too
+    box.style.height = "0px"; const sh = Math.max(innerHeight, document.documentElement.scrollHeight); box.style.height = sh + "px";   // the page's own height, not grown by this drawing
+    const S = 3, W = Math.ceil(document.documentElement.clientWidth / S), H = Math.ceil(sh / S);
     if (made === W + "x" + H) return; made = W + "x" + H;
     cv.width = W; cv.height = H;
     let seed = 99; for (const ch of V) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
-    const R = rng(seed), waves = [...Array(5)].map(() => ({ a: R() * 6.28, f: (.6 + R() * 1.6) / Math.max(W, H) * 6.28, p: R() * 6.28, w: .5 + R() }));
-    const warp = [R() * 6.28, R() * 6.28], k = 1 / Math.max(W, H);
+    const R = rng(seed), U = Math.max(W, 260), waves = [...Array(5)].map(() => ({ a: R() * 6.28, f: (.7 + R() * 1.6) / U * 6.28, p: R() * 6.28, w: .5 + R() }));
+    const warp = [R() * 6.28, R() * 6.28], k = 1 / U;
     const field = (x, y) => {   // smooth hills of value, gently warped so they read as shapes, not stripes
-      const X = x + Math.max(W, H) * .06 * Math.sin(y * k * 9 + warp[0]), Y = y + Math.max(W, H) * .06 * Math.sin(x * k * 7 + warp[1]);
+      const X = x + U * .08 * Math.sin(y * k * 5 + warp[0]), Y = y + U * .08 * Math.sin(x * k * 7 + warp[1]);
       let v = 0, t = 0; for (const o of waves) { v += o.w * Math.sin((X * Math.cos(o.a) + Y * Math.sin(o.a)) * o.f + o.p); t += o.w; }
       return .5 + .5 * v / t;
     };
@@ -399,7 +402,8 @@ function backdrop() {
     const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], tone = L => ACC.map(v => Math.min(255, Math.round(v * L / lum(ACC))));
     const C1 = tone(25), C2 = tone(15);
     let clipX = W;   // drawings that start in the left column stay in it
-    const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= clipX || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
+    let inPic = () => false;
+    const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= clipX || y >= H || inPic(x, y)) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
     const line = (x0, y0, x1, y1, c, dash) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let k = 0; k <= n; k++) if (!dash || k % 3 !== 2) put(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, c); };
     const via = (x, y, c) => { for (const [a, b] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) put(x + a, y + b, c); };
     const GLYPH = [0x7b6f, 0x2c97, 0x73e7, 0x73cf, 0x5bc9, 0x79cf, 0x79ef, 0x7249, 0x7bef, 0x7bcf, 0x2bed, 0x6bae, 0x7927, 0x6b6e, 0x79a7, 0x79a4];
@@ -435,22 +439,33 @@ function backdrop() {
     // each page leans towards different drawings, so no two look alike; the amount and the spread stay the same everywhere
     const all = ["bus", "graph", "chip", "hex"], fav = all[(seed >>> 3) % 4], fav2 = all[(seed >>> 7) % 4];
     const kinds = [fav, fav, fav, fav2, fav2, ...all];
-    // where they go: mostly the empty column on the left, top to bottom (beside and below the index);
-    // sparingly over the rest; almost never behind the picture at the top, where nobody would see them
-    const content = document.querySelector(".page > .content"), art = document.querySelector(".sec-art");
+    // where they go: in clumps and gaps (the field decides), a little more often in the empty column on the left,
+    // a few among the text, and never behind the picture at the top, where they couldn't be seen
+    const content = document.querySelector(".page > .content");
     const colX = content && innerWidth >= 1100 ? content.getBoundingClientRect().left / S : 0;
-    const artB = art ? (art.getBoundingClientRect().bottom + scrollY) / S : 0;
-    const chance = (x, y) => colX && x < colX - 8 ? .6 : (y < artB && x > colX - 4 ? .04 : colX ? .2 : .42);
+    // the pictures (the one at the top and the landscape at the bottom) stay clean
+    const zones = [...document.querySelectorAll(".sec-art, .px-end")].map(el => { const r = el.getBoundingClientRect(); return { l: r.left / S - 4, r: r.right / S + 4, t: (r.top + scrollY) / S - 6, b: (r.bottom + scrollY) / S + 6 }; });
+    const hit = (x, y, m = 0) => zones.find(z => x > z.l - m && x < z.r + m && y > z.t - m && y < z.b + m);
+    inPic = (x, y) => !!hit(x, y);
+    const chance = (x, y) => {
+      if (hit(x, y, 10)) return 0;
+      const m = Math.max(0, (field(x, y) - .3) / .7);
+      return (colX ? (x < colX - 8 ? .22 : .09) : .16) * (.15 + 1.7 * m * m);
+    };
     for (let gy = 8; gy < H; gy += 24) for (let gx = 6; gx < W; gx += 30) {
       const x = gx + (R() * 18 | 0), y = gy + (R() * 12 | 0);
       if (R() > chance(x, y)) continue;
-      clipX = colX && x < colX - 8 ? colX - 6 : W;
-      motifs[kinds[R() * kinds.length | 0]](x, y, field(x, y) > .5 ? C1 : C2);
+      // a drawing never runs into a picture: it stops at the nearest edge
+      const z = zones.find(q => y > q.t - 30 && y < q.b + 30);
+      clipX = z && x < z.l ? z.l : W;
+      motifs[kinds[R() * kinds.length | 0]](x, y, field(x, y) > .55 ? C1 : C2);
     }
     cv.getContext("2d").putImageData(img, 0, 0);
   }
   make();
-  let tm = 0; addEventListener("resize", () => { clearTimeout(tm); tm = setTimeout(make, 250); });
+  let tm = 0; const again = () => { clearTimeout(tm); tm = setTimeout(make, 300); };
+  addEventListener("resize", again); addEventListener("load", again);
+  if (window.ResizeObserver) new ResizeObserver(again).observe(document.body);   // the page grew or shrank (fonts, opened sections)
 }
 })();
 
