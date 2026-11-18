@@ -430,9 +430,9 @@ function backdrop() {
       },
     };
     const kinds = ["bus", "bus", "bus", "graph", "graph", "chip", "hex"];
-    for (let gy = 10; gy < H; gy += 34) for (let gx = 10; gx < W; gx += 46) {
-      const x = gx + (R() * 24 | 0), y = gy + (R() * 16 | 0), n = field(x, y);
-      if (n < .52 || R() > (n - .45) * 2.4) continue;
+    for (let gy = 8; gy < H; gy += 26) for (let gx = 8; gx < W; gx += 34) {
+      const x = gx + (R() * 20 | 0), y = gy + (R() * 14 | 0), n = field(x, y);
+      if (n < .36 || R() > .25 + (n - .36) * 2.2) continue;
       motifs[kinds[R() * kinds.length | 0]](x, y, n > .66 ? C1 : C2);
     }
     cv.getContext("2d").putImageData(img, 0, 0);
