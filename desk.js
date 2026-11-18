@@ -3,13 +3,13 @@
    Through the window, the mountain from home under the northern lights. On the wall, a shelf, a clock that
    shows your own time and six sticky notes in the colours of the six sections. On the desk, an old computer
    typing away, a cactus, books and pencils, a phone that lights up now and then, a mug that steams,
-   a candle that flickers and a lamp with a moth. Click the lamp to switch it off and on.
+   a lamp with a moth. Click the lamp to switch it off and on.
    It stops when it's off screen and stands still if you prefer less motion. */
 (function () {
   const fig = document.querySelector(".hx-art");
   if (!fig || !document.createElement("canvas").getContext) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ACC = [196, 232, 92];   // the home page's own colour
+  const ACC = [255, 107, 92];   // the home page's own colour
   const SEC = [[127, 224, 168], [247, 147, 26], [124, 196, 232], [240, 160, 80], [230, 122, 169], [180, 156, 240]];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const dith = (x, y, v) => v * 16 > BAYER[(y & 3) * 4 + (x & 3)];
@@ -42,7 +42,7 @@
     const R = rng(44), cx = W >> 1, dy = Math.round(H * .64);
     o = { cx, dy };
 
-    // two versions of the room, drawn once: with the lamp on and with only the screen and the candle
+    // two versions of the room, drawn once: with the lamp on and with only the screen
     room = canvas(W, H); lit = canvas(W, H);
     for (const [c, on] of [[room.getContext("2d"), false], [lit.getContext("2d"), true]]) {
       const wall = mix(ACC, [6, 6, 10], .93), wall2 = mix(ACC, [10, 9, 16], .86);
@@ -64,8 +64,6 @@
           let col = top;
           if ((y * 7 + (x >> 3)) % 11 === 0 && dith(x, y, .5)) col = mix(top, [0, 0, 0], .25);   // the grain
           if (on) { const d = Math.hypot((x - W * .78) / 2.2, (y - (dy + (H - dy) * .62))) / 26; if (d < 1 && dith(x, y, (1 - d) * 1.1)) col = mix(col, [255, 210, 150], .35 * (1 - d) + .12); }
-          const dc = Math.hypot((x - (cx + 20)) / 1.8, y - (dy + 13)) / 12;
-          if (dc < 1 && dith(x, y, (1 - dc) * .7)) col = mix(col, [255, 170, 80], .25);
           dot(c, x, y, col);
         }
         if (y === dy) rect(c, Math.round(W * .1), y, Math.round(W * .8), 1, edge);
@@ -129,25 +127,26 @@
       [[1, [240, 200, 80]], [3, [230, 90, 80]], [4, [120, 180, 230]]].forEach(([dx, col], i) => { rect(c, kx + 22 + dx, dy - 4 - i, 1, 5 + i, col); dot(c, kx + 22 + dx, dy - 5 - i, [40, 30, 30]); });
       // the phone on its stand (its screen is live)
       // an orange lambda, painted on the wall: something is hidden nearby
-      { const lx = cx - 70, ly = dy - 9, or = on ? [230, 130, 40] : [150, 86, 30];
-        [[0, 0], [1, 1], [1, 2], [2, 3], [0, 3], [2, 2]].forEach(([a, b]) => { if (dith(lx + a, ly + b, .8)) dot(c, lx + a, ly + b, or); }); }
+      { const lx = cx - 76, ly = dy - 15, or = on ? [236, 132, 40] : [160, 90, 30];
+        ["##....", ".##...", "..#...", "..##..", ".#.#..", ".#..#.", "#...##"].forEach((r, b) => [...r].forEach((ch, a) => { if (ch === "#" && dith(lx + a, ly + b, .92)) dot(c, lx + a, ly + b, or); })); }
       // a ring someone left by the keyboard
       o.ring = { x: mx + 40, y: dy + 10, hit: [mx + 37, dy + 7, mx + 45, dy + 15] };
       { const gd = on ? [244, 204, 90] : [160, 134, 60]; rect(c, o.ring.x + 1, o.ring.y, 2, 1, gd); dot(c, o.ring.x, o.ring.y + 1, gd); dot(c, o.ring.x + 3, o.ring.y + 1, gd); rect(c, o.ring.x + 1, o.ring.y + 2, 2, 1, mix(gd, [0, 0, 0], .3)); }
-      // a little star on the floor in front of the desk (it twinkles, live)
-      o.star = { x: Math.round(W * .17), y: Math.min(H - 6, dy + 22), hit: [Math.round(W * .17) - 4, Math.min(H - 6, dy + 22) - 4, Math.round(W * .17) + 4, Math.min(H - 6, dy + 22) + 4] };
+      // a roast chicken on the floor, for whoever needs it
+      { const fx = Math.round(W * .17), fy = Math.min(H - 7, dy + 20);
+        o.chicken = { hit: [fx - 4, fy - 4, fx + 9, fy + 5] };
+        const br = on ? [176, 104, 50] : [112, 66, 34], hl = on ? [214, 150, 80] : [140, 96, 50], bone = on ? [236, 228, 210] : [150, 146, 136];
+        rect(c, fx, fy, 6, 3, br); rect(c, fx + 1, fy - 1, 4, 1, br); rect(c, fx + 1, fy - 1, 2, 1, hl); dot(c, fx + 1, fy, hl);
+        rect(c, fx + 6, fy + 1, 2, 1, bone); dot(c, fx + 8, fy, bone); dot(c, fx + 8, fy + 2, bone); rect(c, fx + 1, fy + 3, 4, 1, mix(br, [0, 0, 0], .4)); }
       o.phone = { x: cx - 14, y: dy - 6 };
       rect(c, cx - 15, dy + 5, 7, 2, [50, 50, 58]); rect(c, cx - 15, dy - 7, 7, 12, [26, 26, 32]);
       // the mug and the candle in a glass
       const ux = cx + 2, uy = dy + 4;
-      const mug = on ? [196, 232, 92] : [118, 140, 60];
+      const mug = on ? [255, 107, 92] : [150, 66, 58];
       rect(c, ux, uy - 9, 8, 10, mug); rect(c, ux + 8, uy - 7, 2, 1, mug); rect(c, ux + 9, uy - 7, 1, 5, mug); rect(c, ux + 8, uy - 3, 2, 1, mug);
       rect(c, ux, uy - 9, 8, 1, [60, 36, 26]); rect(c, ux + 1, uy - 9, 6, 1, [86, 52, 34]); rect(c, ux + 1, uy, 7, 1, mix(mug, [0, 0, 0], .3));
       dot(c, ux + 3, uy - 5, [230, 90, 110]); dot(c, ux + 5, uy - 5, [230, 90, 110]); dot(c, ux + 4, uy - 4, [230, 90, 110]); rect(c, ux + 3, uy - 6, 1, 1, [230, 90, 110]); dot(c, ux + 5, uy - 6, [230, 90, 110]);
       o.steam = { x: ux + 4, y: uy - 10 };
-      const gx = cx + 18, gy = dy + 6;
-      rect(c, gx - 3, gy - 6, 7, 7, [60, 70, 80]); rect(c, gx - 2, gy - 4, 5, 4, [230, 222, 200]); rect(c, gx - 3, gy - 6, 1, 7, [120, 140, 160]);
-      o.flame = { x: gx, y: gy - 6 };
       // the lamp: a heavy base, two arms, a shade pointing at the desk
       const lb = { x: Math.round(W * .9), y: dy + 16 }, j = { x: Math.round(W * .925), y: dy - 22 }, sh = { x: Math.round(W * .8), y: dy - 13 };
       const lampC = on ? [210, 190, 110] : [110, 100, 64];
@@ -159,22 +158,36 @@
       o.lamp = { x: sh.x, y: sh.y, hit: [sh.x - 10, sh.y - 8, lb.x + 8, lb.y + 4] };
     }
 
-    // the view: sky, the mountain from home, a village, a lake of light (aurora and stars are live)
+    // the view: a calm night. Sky, the moon, two ridges with the lopsided peak from home, pines, a few lit windows
     const v = o.win, vc = canvas(v.w, v.h), vg = vc.getContext("2d");
-    const SK = [[6, 6, 18], [14, 12, 34], [30, 24, 62], [58, 44, 96]];
-    for (let y = 0; y < v.h; y++) for (let x = 0; x < v.w; x++) { const f = Math.min(2.999, (y / (v.h * .66)) * 3), i = Math.floor(f); dot(vg, x, y, dith(x, y, f - i) ? SK[Math.min(3, i + 1)] : SK[i]); }
-    o.moon = { x: v.w - 14, y: 10, r: 5 };
-    for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const d = Math.hypot(x, y) / o.moon.r; if (d <= 1) dot(vg, o.moon.x + x, o.moon.y + y, d > .7 && x < 0 ? [236, 226, 200] : [255, 248, 226]); else if (d < 1.4 && dith(x, y, .4)) dot(vg, o.moon.x + x, o.moon.y + y, [60, 58, 72]); }
-    const peak = v.w * .38, base = Math.round(v.h * .7);
-    const far = [...Array(v.w)].map((_, x) => Math.round(v.h * .6 + 2 * Math.sin(x * .2) + 1.5 * Math.sin(x * .07 + 1)));
-    for (let x = 0; x < v.w; x++) { rect(vg, x, far[x], 1, v.h, [36, 30, 60]); dot(vg, x, far[x], [86, 76, 124]); }
-    o.skyTop = far.slice();
-    for (let x = 0; x < v.w; x++) { const d = (x - peak) / 18, top = d > -1 && d < 1.5 ? Math.round(base - (d < 0 ? 1 + d : Math.max(0, 1 - d / 1.5)) ** 1.1 * v.h * .5) : base; rect(vg, x, top, 1, v.h, [16, 14, 26]); o.skyTop[x] = Math.min(o.skyTop[x], top); if (top < base - 3) { dot(vg, x, top, [214, 218, 240]); if (top < base - 10 && dith(x, top + 1, .5)) dot(vg, x, top + 1, [150, 154, 186]); if (top < base - 16 && dith(x, top + 2, .3)) dot(vg, x, top + 2, [110, 112, 146]); } }
-    for (let x = 1; x < v.w; x += 3 + (x % 5)) { const h = 2 + (x * 7) % 4; for (let k = 0; k < h; k++) rect(vg, x - (k >> 1), base + 2 - h + k, (k >> 1) * 2 + 1, 1, [10, 9, 18]); }
-    o.village = [...Array(7)].map((_, i) => ({ x: Math.round(v.w * (.5 + i * .07)), y: base + 1 + (i % 2), on: i % 3 !== 1 }));
-    rect(vg, 0, base + 4, v.w, v.h, [12, 12, 26]);
-    o.view = vc; o.water = base + 5;
-    o.stars = [...Array(26)].map(() => ({ x: Math.floor(R() * v.w), y: Math.floor(R() * v.h * .45), p: R() * 6.28, s: .6 + R() * 1.5 }));
+    const SK = [[5, 6, 16], [10, 11, 30], [22, 22, 54], [40, 36, 82]];
+    for (let y = 0; y < v.h; y++) for (let x = 0; x < v.w; x++) { const f = Math.min(2.999, (y / (v.h * .62)) * 3), i = Math.floor(f); dot(vg, x, y, dith(x, y, f - i) ? SK[Math.min(3, i + 1)] : SK[i]); }
+    o.moon = { x: Math.round(v.w * .78), y: 9, r: 4 };
+    for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) {
+      const d = Math.hypot(x, y) / o.moon.r, X = o.moon.x + x, Y = o.moon.y + y;
+      if (d <= 1) dot(vg, X, Y, x + y > 2 ? [232, 226, 206] : [255, 250, 232]);
+      else if (d < 2.2 && dith(X, Y, (2.2 - d) * .32)) dot(vg, X, Y, [70, 70, 104]);
+    }
+    const ridge = (base, amp, f, p) => [...Array(v.w)].map((_, x) => Math.round(base + amp * Math.sin(x * f + p) + amp * .5 * Math.sin(x * f * 2.3 + p * 2)));
+    const far = ridge(v.h * .56, 1.6, .09, 1);
+    for (let x = 0; x < v.w; x++) { rect(vg, x, far[x], 1, v.h, [26, 25, 50]); dot(vg, x, far[x], [64, 60, 104]); }
+    // the peak: steep on the left, a long shoulder on the right, snow on the top third
+    const px = Math.round(v.w * .34), top = Math.round(v.h * .3), foot = Math.round(v.h * .66);
+    const near = [...Array(v.w)].map((_, x) => { const d = x - px; const y = d < 0 ? top + (-d) ** 1.18 * 1.05 : top + d ** 1.06 * .62; return Math.min(foot + Math.round(Math.sin(x * .3)), Math.round(y)); });
+    for (let x = 0; x < v.w; x++) {
+      rect(vg, x, near[x], 1, v.h, [38, 36, 64]);
+      const snow = top + (foot - top) * .42 + Math.sin(x * .7) * 1.5;
+      for (let y = near[x]; y < snow; y++) dot(vg, x, y, y === near[x] ? [236, 240, 252] : dith(x, y, 1 - (y - near[x]) / (snow - near[x] + 1) * .7) ? [176, 182, 214] : [38, 36, 64]);
+      if (x > px && x % 9 === 3) for (let y = near[x] + 3; y < foot; y += 1) if (dith(x, y, .5)) dot(vg, x, y, [28, 26, 48]);   // ribs on the long shoulder
+    }
+    o.skyTop = far.map((f, x) => Math.min(f, near[x]));
+    // pines along the bottom, and houses with warm windows between them
+    const tl = Math.round(v.h * .8);
+    rect(vg, 0, tl, v.w, v.h, [9, 9, 18]);
+    for (let x = 0; x < v.w; x += 2 + (x * 7) % 3) { const h = 3 + (x * 13) % 4; for (let k = 0; k < h; k++) rect(vg, x - (k >> 1), tl - h + k + 1, (k >> 1) * 2 + 1, 1, [9, 9, 18]); }
+    o.village = [Math.round(v.w * .18), Math.round(v.w * .55), Math.round(v.w * .84)].map((x, i) => { rect(vg, x - 2, tl - 3, 5, 4, [14, 13, 24]); rect(vg, x - 3, tl - 4, 7, 1, [14, 13, 24]); return { x, y: tl - 2, on: i !== 1 }; });
+    o.view = vc;
+    o.stars = [...Array(22)].map(() => ({ x: Math.floor(R() * v.w), y: Math.floor(R() * v.h * .45), p: R() * 6.28, s: .6 + R() * 1.5 }));
     // a string of fairy lights across the wall, sagging between hooks, from the corner to the window
     o.bulbs = []; o.wire = [];
     const hooks = [2, Math.round(W * .17), Math.round(W * .33), v.x - 3].map((x, i) => [x, i % 2 ? 4 : 2]);
@@ -193,18 +206,16 @@
     const { cx, dy, win: v } = o;
     g.drawImage(lampOn ? lit : room, 0, 0);
 
-    // the view, with stars, the northern lights, lit windows in the village and their light on the water
+    // the view: stars, a slow ribbon of northern lights behind the peak, lit windows
     g.save(); g.beginPath(); g.rect(v.x, v.y, v.w, v.h); g.clip();
     g.drawImage(o.view, v.x, v.y);
-    for (const s of o.stars) if (s.y < o.skyTop[s.x] - 1 && .5 + .5 * Math.sin(t * s.s + s.p) > .35 && Math.hypot(s.x - o.moon.x, s.y - o.moon.y) > 8) dot(g, v.x + s.x, v.y + s.y, Math.sin(t * s.s + s.p) > .7 ? [255, 255, 255] : [140, 140, 160]);
+    for (const s of o.stars) if (s.y < o.skyTop[s.x] - 1 && .5 + .5 * Math.sin(t * s.s + s.p) > .35 && Math.hypot(s.x - o.moon.x, s.y - o.moon.y) > 7) dot(g, v.x + s.x, v.y + s.y, Math.sin(t * s.s + s.p) > .7 ? [255, 255, 255] : [140, 140, 160]);
     for (let x = 0; x < v.w; x++) {
-      const y0 = Math.round(v.h * .1 + 2.5 * Math.sin(x * .09 + t * .3) + 1.2 * Math.sin(x * .2 - t * .55));
-      const len = 8 + Math.round(4 * Math.sin(x * .12 + t * .45)), a = Math.max(0, .15 + .6 * Math.sin(x * .05 - t * .22) * Math.sin(x * .021 + t * .07));
-      for (let k = 0; k < len; k++) if (y0 + k < o.skyTop[x] - 1 && dith(v.x + x, v.y + y0 + k, a * (1 - k / len) ** 1.4) && Math.hypot(x - o.moon.x, y0 + k - o.moon.y) > 7) dot(g, v.x + x, v.y + y0 + k, k < len * .4 ? [190, 255, 215] : mix([127, 224, 168], [180, 156, 240], Math.max(0, Math.sin(x * .04 + t * .2))));
+      const y0 = Math.round(v.h * .08 + 2 * Math.sin(x * .07 + t * .25) + Math.sin(x * .16 - t * .4)), a = Math.max(0, .35 + .4 * Math.sin(x * .045 - t * .18));
+      for (let k = 0; k < 6; k++) { const y = y0 + k; if (y < o.skyTop[x] - 1 && Math.hypot(x - o.moon.x, y - o.moon.y) > 6 && dith(v.x + x, v.y + y, a * (1 - k / 6) * (k ? .7 : 1))) dot(g, v.x + x, v.y + y, k < 2 ? [170, 250, 200] : mix([110, 210, 160], [150, 130, 230], Math.max(0, Math.sin(x * .03 + t * .15)))); }
     }
-    for (const h of o.village) if (h.on) { dot(g, v.x + h.x, v.y + h.y, [255, 210, 120]); for (let y = o.water + 1; y < v.h; y += 2) if (Math.sin(t * 2 + y + h.x) > 0) dot(g, v.x + h.x + (y % 3 === 0 ? 1 : 0), v.y + y, [150, 120, 70]); }
-    for (let y = o.water + 1; y < v.h; y += 2) if (Math.sin(t * 2.2 + y * 1.7) > -.2) { const half = 1 + (y - o.water) * .4; rect(g, v.x + o.moon.x - half, v.y + y, Math.max(1, Math.round(half * 2)), 1, [200, 196, 190]); }
-    if (!still && Math.random() < dt * .4) { const h = o.village[(Math.random() * o.village.length) | 0]; h.on = !h.on; }
+    for (const h of o.village) if (h.on) { dot(g, v.x + h.x - 1, v.y + h.y, [255, 206, 120]); dot(g, v.x + h.x + 1, v.y + h.y, [255, 206, 120]); }
+    if (!still && Math.random() < dt * .25) { const h = o.village[(Math.random() * o.village.length) | 0]; h.on = !h.on; }
     g.restore();
     // the window bars over the view
     const bar = lampOn ? [70, 66, 80] : [44, 42, 54];
@@ -259,14 +270,6 @@
       if (dith(x, y, a * (.85 + .15 * Math.sin(t * 3 + i + k)))) dot(g, x, y, lampOn ? [226, 222, 216] : [170, 168, 170]);
     }
 
-    // the star: a small yellow twinkle, the kind you save at
-    { const st = o.star, big = still || Math.sin(t * 2.6) > 0, yl = [255, 226, 90];
-      dot(g, st.x, st.y, [255, 250, 210]); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) dot(g, st.x + a, st.y + b, yl);
-      if (big) for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) dot(g, st.x + a, st.y + b, [200, 160, 50]); }
-    // the candle: a flame that won't sit still
-    const fl = o.flame, f = still ? 0 : Math.sin(t * 13) + Math.sin(t * 7.3), fx = f > 1.2 ? 1 : f < -1.4 ? -1 : 0;
-    dot(g, fl.x, fl.y, [255, 150, 40]); dot(g, fl.x + fx, fl.y - 1, [255, 214, 90]); if (f > -.8) dot(g, fl.x + fx, fl.y - 2, [255, 244, 190]);
-    dot(g, fl.x, fl.y + 1, [40, 30, 20]);
 
     // a moth that found the lamp
     if (lampOn) {
@@ -282,7 +285,7 @@
   }
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
 
-  // things you can click: the lamp, the ring, the star
+  // things you can click: the lamp, the ring, the chicken
   const T = s => (window.qrT ? qrT(s) : s), toast = h => window.qrToast && qrToast(h);
   const ACTS = {
     lamp() { lampOn = !lampOn; requestAnimationFrame(frame); go(); },
@@ -291,11 +294,11 @@
       h.classList.add("wraith"); setTimeout(() => h.classList.remove("wraith"), 5200);
       toast(`<b>${T("You put on the ring.")}</b> ${T("For a moment, nobody can see you. For longer, there is")} <a href="digital-autonomy.html#g-tor">Tor</a>.`);
     },
-    star() { toast(`${T("* The hum of an old computer at night fills you with determination.")} <b>${T("File saved.")}</b>`); if (window.qrAch) qrAch.unlock("cheat"); },
+    chicken() { toast(`<b>${T("Floor chicken.")}</b> ${T("+30 HP. Nobody asks why it was on the floor.")}`); if (window.qrAch) qrAch.unlock("cheat"); },
   };
   const hit = e => {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-    for (const k of ["star", "ring", "lamp"]) { const [a, b, c2, d2] = o[k].hit; if (x >= a && x <= c2 && y >= b && y <= d2) return k; }
+    for (const k of ["chicken", "ring", "lamp"]) { const [a, b, c2, d2] = o[k].hit; if (x >= a && x <= c2 && y >= b && y <= d2) return k; }
     return null;
   };
   cv.addEventListener("click", e => { const k = hit(e); if (k) ACTS[k](); });

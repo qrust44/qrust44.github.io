@@ -10,9 +10,9 @@
   const X = (n, extra) => Object.assign(n, extra);
   const SITE = [
     T("Home", "~", "index.html", "Start here: who I am and what this site is.", [
-      T("Who I am", "me", "index.html#me", "A cat, a desk, and what I care about."),
+      T("Who I am", "me", "index.html#me", "Political science, Linux, my own keys, and too many games."),
       T("Where to go", "where", "index.html#where", "The six parts of this site."),
-      T("Five minutes", "start", "index.html#start", "If you only have a moment: the most useful things here."),
+      T("Most useful", "useful", "index.html#useful", "The tools and pages people actually use."),
     ], "home"),
     T("Digital Autonomy", "digital-autonomy/", "digital-autonomy.html", "Open source, privacy and owning my data.", [
       T("Why Linux and Mac", "why", "digital-autonomy.html#why", "Why I use Linux and a Mac, and want to end up on Linux only."),
@@ -68,7 +68,7 @@
     T("Research & Writing", "research/", "research.html", "Political philosophy, freedom and animal rights.", [
       T("What I think about", "texts", "research.html#texts", "Freedom, the state, property, privacy and animals."),
       T("Bachelor's thesis", "thesis", "research.html#thesis", "Anarcho-capitalism and animal rights."),
-      T("Hard cases", "hard-cases", "hard-cases.html", "Short dilemmas. Pick a side, then read the best argument against it."),
+      T("Texts", "writing", "writing.html", "Everything I've written here, by topic: anarchy, animals, crypto, tech."),
       T("Bookshelf", "bookshelf", "research.html#bookshelf", "Books that changed how I think."),
     ], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [

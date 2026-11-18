@@ -2,7 +2,7 @@
    so the site opens without internet too. Everything tries the network first, so you see the newest
    version when you're online; the copy is only used when you're not.
    Nothing here talks to any other server. Clear this site's data in your browser to remove the copy. */
-const V = "qr-21fe8c06fb";
+const V = "qr-9287de1474";
 const CORE = [
   "./",
   "404.html",
@@ -131,8 +131,8 @@ const CORE = [
   "qr.html",
   "qr.js",
   "vendor/qrcode.js",
-  "cases.js",
-  "hard-cases.html",
+  "writing.html",
+  "writing.js",
   "go.js",
   "privacy.js",
   "promptcraft.html",

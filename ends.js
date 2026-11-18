@@ -16,7 +16,7 @@
 (function () {
   const sec = document.body.dataset.sec || "home";
   const V = { home: "home", da: "forest", btc: "mine", web: "town", res: "plains", lab: "observatory", con: "coast", site: "radio" }[sec] || "radio";
-  const ACC = { home: [196, 232, 92], da: [127, 224, 168], btc: [247, 147, 26], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [196, 232, 92];
+  const ACC = { home: [255, 107, 92], da: [127, 224, 168], btc: [247, 147, 26], web: [124, 196, 232], res: [240, 160, 80], lab: [230, 122, 169], con: [180, 156, 240], site: [169, 187, 160] }[sec] || [255, 107, 92];
   const LAND = { home: [150, 135, 210], btc: [200, 128, 60] }[sec] || ACC;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -140,16 +140,17 @@ function scene(box, dusk) {
 
     if (V === "town") {        // a skyline: blocks of different heights with a grid of windows
       fill(ground, near);
-      // a hill on the left with big white letters on it; one of them has fallen down
-      const hw = Math.max(46, Math.round(W * .2)), hy = Math.round(H * .42), x0 = dusk ? Math.round(W * .1) : 0;
-      const hill = [...Array(hw + 10)].map((_, x) => Math.round(hy + ((x - hw * .45) / (hw * .55)) ** 2 * H * .2));
-      for (let x = 0; x < hill.length && x0 + x < W; x++) { rect(l, x0 + x, hill[x], 1, H, far); dot(l, x0 + x, hill[x], rim); }
+      // a long hill on the left, rising out of the ground and running on behind the town, with big white letters on it; one has fallen
+      const hw = Math.max(46, Math.round(W * .2)), x0 = dusk ? Math.round(W * .1) : 0, hc = x0 + hw * .45, hy = Math.round(H * .42);
+      const hill = [...Array(W)].map((_, x) => { const d = (x - hc) / (hw * (x < hc ? .9 : 1.5)); return Math.min(ground[x], Math.round(hy + (1 - Math.cos(Math.min(1, Math.abs(d)) * Math.PI)) / 2 * (ground[x] - hy) + S(x, .8, .3, 1))); });
+      for (let x = 0; x < W; x++) if (hill[x] < ground[x]) { rect(l, x, hill[x], 1, ground[x] - hill[x], far); dot(l, x, hill[x], rim); }
+      for (let x = 2; x < W; x += 4 + Math.floor(R() * 6)) if (hill[x] < ground[x] - 3 && R() < .5 && Math.abs(x - hc) > 22) pine(x, hill[x] + 2, 3 + Math.floor(R() * 3), mix(far, [0, 0, 0], .3));
       const F = { Q: [7, 5, 5, 7, 1], R: [6, 5, 6, 5, 5], U: [5, 5, 5, 5, 7], S: [7, 4, 7, 1, 7], T: [7, 2, 2, 2, 2], 4: [5, 5, 7, 1, 1] };
       const sign = dusk ? [236, 230, 220] : [150, 150, 160];
-      [..."QRUST4"].forEach((ch, i) => { const lx = 4 + i * 5, ly = Math.max(...hill.slice(lx, lx + 3)) + 6; F[ch].forEach((row, r) => { for (let c = 0; c < 3; c++) if (row & (4 >> c)) dot(l, x0 + lx + c, ly - 5 + r, sign); }); });
-      const fx4 = 4 + 6 * 5 + 2, fy4 = hill[fx4] + 9;   // the last 4, lying on its side further down the slope
-      F[4].forEach((row, r) => { for (let c = 0; c < 3; c++) if (row & (4 >> c)) dot(l, x0 + fx4 + r, fy4 + c - 2, sign); });
-      let x = x0 + hw + 6;
+      [..."QRUST4"].forEach((ch, i) => { const lx = Math.round(hc) - 16 + i * 5, ly = Math.round((Math.max(...hill.slice(lx, lx + 3)) + hill[Math.round(hc)]) / 2) + 6; F[ch].forEach((row, r) => { for (let c = 0; c < 3; c++) if (row & (4 >> c)) dot(l, lx + c, ly - 5 + r, sign); }); });
+      const fx4 = Math.round(hc) + 16, fy4 = hill[fx4] + 8;   // the last 4, lying on its side further down the slope
+      F[4].forEach((row, r) => { for (let c = 0; c < 3; c++) if (row & (4 >> c)) dot(l, fx4 + r, fy4 + c - 2, sign); });
+      let x = Math.round(x0 + hw * .9);
       while (x < W - 6) {
         const bw = 6 + Math.floor(R() * 9), bh = 10 + Math.floor(R() * (H * (dusk ? .36 : .55))), t0 = ground[x] - bh;
         rect(l, x, t0, bw, bh + 6, mix(near, ACC, .08));
@@ -392,16 +393,16 @@ function backdrop() {
       let v = 0, t = 0; for (const o of waves) { v += o.w * Math.sin((X * Math.cos(o.a) + Y * Math.sin(o.a)) * o.f + o.p); t += o.w; }
       return .5 + .5 * v / t;
     };
+    // clusters of tiny hex digits: dense and a touch brighter where the field is high, thinning out at the edges, nothing elsewhere
     const img = cv.getContext("2d").createImageData(W, H), d = img.data;
-    const C1 = mix([0, 0, 0], ACC, .08), C2 = mix([0, 0, 0], ACC, .045), LINE = mix([0, 0, 0], ACC, .1);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const n = field(x, y), i = (y * W + x) * 4;
-      let c = null;
-      const band = n * 11 % 1;
-      if (band < .05 && dith(x, y, .7)) c = LINE;                          // contour lines
-      else if (dith(x, y, Math.max(0, (n - .55) / .45) ** 1.6 * .6)) c = C1; // the brighter fields
-      else if (dith(x, y, Math.max(0, (n - .3) / .7) * .22)) c = C2;        // and a faint wash around them
-      if (c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+    const C1 = mix([0, 0, 0], ACC, .058), C2 = mix([0, 0, 0], ACC, .034);
+    const GLYPH = [0x7b6f, 0x2c97, 0x73e7, 0x73cf, 0x5bc9, 0x79cf, 0x79ef, 0x7249, 0x7bef, 0x7bcf, 0x2bed, 0x6bae, 0x7927, 0x6b6e, 0x79a7, 0x79a4];   // 0-9, A-F, 3x5
+    const put = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
+    for (let gy = 0; gy < H; gy += 7) for (let gx = 0; gx < W; gx += 5) {
+      const n = field(gx + 2, gy + 3), core = Math.max(0, (n - .56) / .44);
+      if (core <= 0 || R() > core * 1.25) continue;
+      const g = GLYPH[(R() * (R() < .6 ? 2 : 16)) | 0], c = core > .45 ? C1 : C2;   // mostly 0 and 1, some hex
+      for (let k = 0; k < 15; k++) if (g & (1 << (14 - k))) put(gx + k % 3, gy + ((k / 3) | 0), c);
     }
     cv.getContext("2d").putImageData(img, 0, 0);
   }

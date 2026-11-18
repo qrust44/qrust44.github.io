@@ -62,7 +62,7 @@
     "texts": "texty essays clanky co-si-myslim",
     "thesis": "bp bakalarka bakalarska-prace prace",
     "bookshelf": "books knihy police knihovnicka",
-    "hard-cases": "cases dilemmas dilemata tezke-pripady hc argument",
+    "writing": "texts texty writing essays clanky eseje psani articles",
     "lab": "laborator",
     "makers": "make tvorba generatory",
     "avatar-maker": "avatar am",

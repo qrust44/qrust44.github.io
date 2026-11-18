@@ -604,7 +604,7 @@ html body.reading main .content .pull { font-family: "Redaction", Georgia, serif
    faintly: in its pictures and in its index.
    ===================================================================== */
 :root { --wide: 1440px; --r: 0px; --r-s: 0px; }
-body[data-sec="home"] { --grp: 196, 232, 92; }
+body[data-sec="home"] { --grp: 255, 107, 92; }
 body[data-sec="da"],   .sec-da   { --grp: 127, 224, 168; }
 body[data-sec="web"],  .sec-web  { --grp: 124, 196, 232; }
 body[data-sec="res"],  .sec-res  { --grp: 240, 160, 80; }
@@ -725,7 +725,7 @@ html body .hx h1 { margin-bottom: .3em !important; }
    Clearer pages: more kinds of type, and the section colour, softly,
    wherever it helps you find your way.
    ===================================================================== */
-:root { --grp: 196, 232, 92; }
+:root { --grp: 255, 107, 92; }
 @media screen {
 :root { --tone: color-mix(in srgb, rgb(var(--grp)) 55%, #fff); --tone-2: color-mix(in srgb, rgb(var(--grp)) 30%, #fff); }
 body { --tone: color-mix(in srgb, rgb(var(--grp)) 55%, #fff); --tone-2: color-mix(in srgb, rgb(var(--grp)) 30%, #fff); }
@@ -842,10 +842,10 @@ html body .content .intro-txt { color: #d6d6d6; }
 .me-card { position: relative; margin: 56px 0 30px; border: 1px solid #2a2a2a; background: linear-gradient(135deg, #0d0d10, #0a0a0a 60%); }
 .me-band { display: grid; grid-template-columns: repeat(6, 1fr); height: 8px; }
 .me-band span:nth-child(1) { background: #7fe0a8; } .me-band span:nth-child(2) { background: #7cc4e8; } .me-band span:nth-child(3) { background: #f0a050; }
-.me-band span:nth-child(4) { background: #e67aa9; } .me-band span:nth-child(5) { background: #b49cf0; } .me-band span:nth-child(6) { background: #c4e85c; }
+.me-band span:nth-child(4) { background: #e67aa9; } .me-band span:nth-child(5) { background: #b49cf0; } .me-band span:nth-child(6) { background: #ff6b5c; }
 .me-head { display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center; padding: 34px clamp(20px, 3vw, 44px) 28px; border-bottom: 1px dashed #2a2a2a; }
 .me-av { width: clamp(120px, 14vw, 190px); height: auto; image-rendering: pixelated; border: 1px solid #fff; background: #111; box-shadow: 8px 8px 0 rgba(180, 156, 240, .55); }
-.me-k { font: 12px var(--dm) !important; letter-spacing: .08em; text-transform: uppercase; color: #c4e85c !important; margin: 0 0 8px !important; }
+.me-k { font: 12px var(--dm) !important; letter-spacing: .08em; text-transform: uppercase; color: #ff6b5c !important; margin: 0 0 8px !important; }
 html body .me-card .me-name { font: clamp(2.6rem, 5vw, 4.2rem)/1 var(--serif-50) !important; margin: 0 0 12px !important; padding: 0 !important; border: 0 !important; background: none !important; }
 html body .me-card .me-name::before { content: none !important; }
 .me-role { font: clamp(1.25rem, 1.8vw, 1.55rem)/1.4 var(--serif) !important; color: #fff !important; margin: 0 0 10px !important; max-width: 46ch !important; }
@@ -974,20 +974,20 @@ html body .sec-art.has-scene { border: 0 !important; background: none !important
 @media screen { html body .site-header .brand::before { background: rgb(var(--grp)) !important; } }
 @media screen {
 /* the home page: one colour, the warm one from the drawing; the parts of the site are told apart by their names */
-.me-card { background: radial-gradient(70% 90% at 0% 0%, rgba(196, 232, 92, .07), transparent 60%), #0a0a0c !important; }
-.me-card .me-links li { --grp: 196, 232, 92; }
+.me-card { background: radial-gradient(70% 90% at 0% 0%, rgba(255, 107, 92, .07), transparent 60%), #0a0a0c !important; }
+.me-card .me-links li { --grp: 255, 107, 92; }
 .me-links a { border-left: 2px solid #2e2e2e !important; }
-.me-links a:hover { border-left-color: rgb(var(--grp)) !important; background: rgba(196, 232, 92, .07) !important; }
+.me-links a:hover { border-left-color: rgb(var(--grp)) !important; background: rgba(255, 107, 92, .07) !important; }
 .me-links b { color: #fff !important; }
 .me-links a:hover b { color: rgb(var(--grp)) !important; }
 .me-tags a, .me-tags li:nth-child(n) a { border-color: #3a3a3a !important; color: #e6e6e6 !important; }
 .me-tags a:hover { border-color: rgb(var(--grp)) !important; background: rgb(var(--grp)) !important; color: #000 !important; }
-.me-av { box-shadow: 8px 8px 0 rgba(196, 232, 92, .55) !important; }
+.me-av { box-shadow: 8px 8px 0 rgba(255, 107, 92, .55) !important; }
 .me-grid { grid-template-columns: 1.6fr 1fr !important; }
-.me-role { color: rgb(196, 232, 92) !important; }
+.me-role { color: rgb(255, 107, 92) !important; }
 .me-hire { margin: 0 !important; padding: 18px clamp(20px, 3vw, 44px) 22px; border-top: 1px dashed #2a2a2a; color: #bdbdbd !important; font-size: 1rem; }
-.me-hire a { color: #fff; text-decoration-color: rgba(196, 232, 92, .7); }
-.me-hire a:hover { color: rgb(196, 232, 92); }
+.me-hire a { color: #fff; text-decoration-color: rgba(255, 107, 92, .7); }
+.me-hire a:hover { color: rgb(255, 107, 92); }
 @media (max-width: 1100px) { .me-grid { grid-template-columns: 1fr !important; } .me-useful { border-top: 1px dashed #2a2a2a; } }
 }
 /* one way to type where you want to go: the line in the header. The map keeps its tree, without a second search. */
@@ -1036,7 +1036,7 @@ html body .me-links a > :is(b, span) { grid-column: 2; }
 .me-ico { grid-row: 1 / span 2; width: 33px; height: auto; margin-top: 6px; image-rendering: pixelated; opacity: .85; }
 html body .me-links a:hover .me-ico { opacity: 1; }
 .me-five { margin: 0 0 8px !important; color: #bdbdbd !important; font: 1.05rem/1.5 var(--serif) !important; }
-html body .me-role { font: clamp(1.5rem, 2.2vw, 2rem)/1.25 var(--serif-35) !important; color: rgb(196, 232, 92) !important; }
+html body .me-role { font: clamp(1.5rem, 2.2vw, 2rem)/1.25 var(--serif-35) !important; color: rgb(255, 107, 92) !important; }
 }
 @media screen {
 /* the title of a section sits in its landscape, like the card at the start of a chapter */
@@ -1226,7 +1226,7 @@ html.hum body .site-header .brand::before { animation: qr-hum .14s steps(2) 6 !i
 html body .content .rotator { position: relative; display: block; font: italic clamp(1.15rem, 1.8vw, 1.45rem)/1.4 var(--serif) !important; color: #d8d8d8 !important; padding: 0 0 12px 34px !important; margin: 18px 0 0 !important; min-height: 2.2em; max-width: 52ch; cursor: pointer; }
 html body .content .rotator .caret { display: none !important; }
 html body .content .rotator .rot-mark { left: 10px; }
-html body .content .rotator .rot-bar { left: 34px !important; bottom: 0 !important; height: 4px !important; background: repeating-linear-gradient(90deg, var(--mk, #c4e85c) 0 4px, transparent 4px 8px) !important; }
+html body .content .rotator .rot-bar { left: 34px !important; bottom: 0 !important; height: 4px !important; background: repeating-linear-gradient(90deg, var(--mk, #ff6b5c) 0 4px, transparent 4px 8px) !important; }
 html body .content .rotator.copied { color: var(--muted) !important; }
 
 .me-row { display: flex; gap: clamp(20px, 3vw, 36px); align-items: flex-start; }
@@ -1256,3 +1256,17 @@ html body .content ul.quick { list-style: none; margin: 12px 0 28px; padding: 0;
 html.wraith main, html.wraith .site-header, html.wraith .site-footer, html.wraith .side { filter: grayscale(1) contrast(1.15) blur(.6px); transition: filter .6s; }
 html.wraith body::after { content: ""; position: fixed; inset: 0; z-index: 400; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, .75) 100%); animation: qr-wraith 5.2s ease both; }
 @keyframes qr-wraith { 0% { opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* the logo next to the name: a 16 × 16 pixel mark, shown at 32 px so every pixel is a clean 2 × 2 */
+html body .site-header .brand::before { width: 32px !important; height: 32px !important; -webkit-mask: var(--logo) center / 32px 32px no-repeat !important; mask: var(--logo) center / 32px 32px no-repeat !important; image-rendering: pixelated; }
+
+/* the texts page: one list, filtered by topic */
+html body .content ul.texts { list-style: none; margin: 8px 0 0; padding: 0; }
+.texts li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 16px; border-top: 1px solid #1e1e1e; }
+.texts li:last-child { border-bottom: 1px solid #1e1e1e; }
+.texts a { display: block; padding: 14px 0; text-decoration: none !important; border: 0 !important; background: none !important; }
+.texts b { display: block; font: 400 clamp(1.2rem, 1.9vw, 1.5rem)/1.2 var(--serif-35) !important; color: #fff !important; }
+.texts span { display: block; margin-top: 4px; color: #a9a9a9; font-size: 1rem; line-height: 1.5; }
+.texts a:hover b, .texts a:focus-visible b { color: rgb(var(--grp)) !important; }
+.tx-k { font: 12px var(--dm); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: rgb(var(--grp)); }
+.texts li[hidden] { display: none !important; }
