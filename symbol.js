@@ -11,7 +11,7 @@
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path d='M2 2h4v1h-4zM10 2h4v1h-4zM1 3h6v1h-6zM9 3h6v1h-6zM0 4h16v1h-16zM0 5h16v1h-16zM0 6h16v1h-16zM0 7h16v1h-16zM1 8h14v1h-14zM2 9h12v1h-12zM3 10h10v1h-10zM4 11h8v1h-8zM5 12h6v1h-6zM6 13h4v1h-4zM7 14h2v1h-2z'/></svg>"
   ];
   /* the mark gets one of the section colours, a different one on every page load */
-  var COLS = ["#f0c848", "#7fe0a8", "#7cc4e8", "#f0a050", "#e67aa9", "#b49cf0", "#a9bba0"];
+  var COLS = ["#f0c848", "#7fe0a8", "#7cc4e8", "#ec685a", "#e67aa9", "#b49cf0", "#a9bba0"];
   var lc = -1; try { lc = parseInt(localStorage.getItem("logoCol"), 10); } catch (e) {}
   var ci; do { ci = Math.floor(Math.random() * COLS.length); } while (ci === lc);
   try { localStorage.setItem("logoCol", String(ci)); } catch (e) {}

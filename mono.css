@@ -607,7 +607,7 @@ html body.reading main .content .pull { font-family: "Redaction", Georgia, serif
 body[data-sec="home"] { --grp: 240, 200, 72; }
 body[data-sec="da"],   .sec-da   { --grp: 127, 224, 168; }
 body[data-sec="web"],  .sec-web  { --grp: 124, 196, 232; }
-body[data-sec="res"],  .sec-res  { --grp: 240, 160, 80; }
+body[data-sec="res"],  .sec-res  { --grp: 236, 104, 90; }
 body[data-sec="lab"],  .sec-lab  { --grp: 236, 106, 72; }
 body[data-sec="con"],  .sec-con  { --grp: 180, 156, 240; }
 body[data-sec="site"], .sec-site { --grp: 169, 187, 160; }
@@ -841,7 +841,7 @@ html body .content .intro-txt { color: #d6d6d6; }
 @media screen {
 .me-card { position: relative; margin: 56px 0 30px; border: 1px solid #2a2a2a; background: linear-gradient(135deg, #0d0d10, #0a0a0a 60%); }
 .me-band { display: grid; grid-template-columns: repeat(6, 1fr); height: 8px; }
-.me-band span:nth-child(1) { background: #7fe0a8; } .me-band span:nth-child(2) { background: #7cc4e8; } .me-band span:nth-child(3) { background: #f0a050; }
+.me-band span:nth-child(1) { background: #7fe0a8; } .me-band span:nth-child(2) { background: #7cc4e8; } .me-band span:nth-child(3) { background: #ec685a; }
 .me-band span:nth-child(4) { background: #e67aa9; } .me-band span:nth-child(5) { background: #b49cf0; } .me-band span:nth-child(6) { background: #f0c848; }
 .me-head { display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center; padding: 34px clamp(20px, 3vw, 44px) 28px; border-bottom: 1px dashed #2a2a2a; }
 .me-av { width: clamp(120px, 14vw, 190px); height: auto; image-rendering: pixelated; border: 1px solid #fff; background: #111; box-shadow: 8px 8px 0 rgba(180, 156, 240, .55); }
@@ -862,7 +862,7 @@ html body .me-work h3 { font: 2rem/1.1 var(--serif-35) !important; color: #7cc4e
 .me-links span { font: .95rem/1.4 var(--serif); color: #b8b8b8; }
 .me-links a:hover { background: rgba(var(--grp), .14); }
 .me-tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.me-tags a { display: inline-block; padding: 7px 11px; border: 1px solid #f0a050; color: #ffd2a0; font: 14px var(--dm); text-decoration: none !important; }
+.me-tags a { display: inline-block; padding: 7px 11px; border: 1px solid #ec685a; color: #ffd2a0; font: 14px var(--dm); text-decoration: none !important; }
 .me-tags li:nth-child(2n) a { border-color: #7fe0a8; color: #b8f5d0; } .me-tags li:nth-child(3n) a { border-color: #e67aa9; color: #ffc0dc; }
 .me-tags a:hover { background: #fff; color: #000; }
 @media (max-width: 1100px) { .me-grid { grid-template-columns: 1fr 1fr; } .me-useful { grid-column: 1 / -1; border-top: 1px dashed #2a2a2a; } }

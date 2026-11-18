@@ -10,7 +10,7 @@
   if (!fig || !document.createElement("canvas").getContext) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ACC = [240, 200, 72];   // the home page's own colour
-  const SEC = [[127, 224, 168], [247, 147, 26], [124, 196, 232], [240, 160, 80], [230, 122, 169], [180, 156, 240]];
+  const SEC = [[127, 224, 168], [247, 147, 26], [124, 196, 232], [236, 104, 90], [230, 122, 169], [180, 156, 240]];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const dith = (x, y, v) => v * 16 > BAYER[(y & 3) * 4 + (x & 3)];
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
