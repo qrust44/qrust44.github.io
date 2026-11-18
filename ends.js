@@ -395,7 +395,9 @@ function backdrop() {
     };
     // faint technical drawings where the field is high: bundles of circuit traces, small network graphs, chips, a few hex digits
     const img = cv.getContext("2d").createImageData(W, H), d = img.data;
-    const C1 = mix([0, 0, 0], ACC, .11), C2 = mix([0, 0, 0], ACC, .065);
+    // the same brightness on every page: purple and pink look darker than green at the same strength, so scale each colour to a set luminance
+    const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], tone = L => ACC.map(v => Math.min(255, Math.round(v * L / lum(ACC))));
+    const C1 = tone(19), C2 = tone(12);
     const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
     const line = (x0, y0, x1, y1, c, dash) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let k = 0; k <= n; k++) if (!dash || k % 3 !== 2) put(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, c); };
     const via = (x, y, c) => { for (const [a, b] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) put(x + a, y + b, c); };
@@ -429,13 +431,15 @@ function backdrop() {
         }
       },
     };
-    const kinds = ["bus", "bus", "bus", "graph", "graph", "chip", "hex"];
-    // the same amount on every page: rank the spots by the field and fill the top part of them, wherever they fall
-    const spots = [];
-    for (let gy = 8; gy < H; gy += 26) for (let gx = 8; gx < W; gx += 34) { const x = gx + (R() * 20 | 0), y = gy + (R() * 14 | 0); spots.push({ x, y, n: field(x, y) + R() * .12 }); }
-    spots.sort((a, b) => b.n - a.n);
-    const take = Math.round(spots.length * .42);
-    spots.slice(0, take).forEach((p, i) => motifs[kinds[R() * kinds.length | 0]](p.x, p.y, i < take * .45 ? C1 : C2));
+    // each page leans towards different drawings, so no two look alike; the amount and the spread stay the same everywhere
+    const all = ["bus", "graph", "chip", "hex"], fav = all[(seed >>> 3) % 4], fav2 = all[(seed >>> 7) % 4];
+    const kinds = [fav, fav, fav, fav2, fav2, ...all];
+    // spots spread evenly over the whole screen (a jittered grid), about half of them used; the field only decides how bright
+    for (let gy = 8; gy < H; gy += 26) for (let gx = 8; gx < W; gx += 34) {
+      if (R() > .5) continue;
+      const x = gx + (R() * 20 | 0), y = gy + (R() * 14 | 0);
+      motifs[kinds[R() * kinds.length | 0]](x, y, field(x, y) > .5 ? C1 : C2);
+    }
     cv.getContext("2d").putImageData(img, 0, 0);
   }
   make();
