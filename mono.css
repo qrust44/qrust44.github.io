@@ -1296,3 +1296,4 @@ html body .content ul.texts { list-style: none; margin: 8px 0 0; padding: 0; }
 html body.has-side .qt-solo .qt-this > .qt-row, html body.has-side .qt-solo .qt-this > .qt-row .qt-a { overflow: visible !important; }
 html body.has-side .qt-solo .qt-this > .qt-row .qt-l { padding-top: .18em; line-height: 1.2 !important; overflow: visible !important; }
 html body.has-side .qt-solo .qt-nav { padding-top: 12px !important; margin-top: -12px !important; }
+#ih-form [hidden] { display: none !important; }

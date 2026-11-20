@@ -8,7 +8,7 @@
   const ROOT = ["~", "index.html", "Home.", [
     ["digital-autonomy", "digital-autonomy.html", "Open source and owning your data: my apps, guides and tools.", [
       ["why-linux-and-mac", "digital-autonomy.html#why", "Why Linux and a Mac, and why I want to end up on Linux only."],
-      ["my-stack", "digital-autonomy.html#stack", "The software I actually use, 53 apps in 12 groups."],
+      ["my-stack", "digital-autonomy.html#stack", "The software I actually use, 43 apps in 12 groups."],
       ["guides", "digital-autonomy.html#guides", "Sixteen how-tos: backups, signatures, email aliases, iPhone, Signal, Linux from a USB stick, Tor, a home server, music…"],
       ["tools", "digital-autonomy.html#tools", "Little tools I made. They all run in your browser.", [
         ["clean-up-what-you-share", "digital-autonomy.html#clean", "See what a photo, document or link says about you.", [
@@ -57,7 +57,7 @@
         ["collection", "collection.html", "Every line from the home page you've seen."],
         ["achievements", "achievements.html", "Little things to find on this site."],
         ["promptcraft", "promptcraft.html", "Builds a precise study prompt for any AI assistant."]]],
-      ["free-downloads", "lab.html#downloads", "My avatars, banners and logos, free to use.", [
+      ["free-downloads", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
         ["avatars", "lab.html#avatars", "35 profile pictures, in two zoom levels."],
         ["banners", "lab.html#banners", "11 headers for X, Nostr and YouTube."],
         ["logos", "lab.html#logos", "Peace, love, anarchy."]]]]],

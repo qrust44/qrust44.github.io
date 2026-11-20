@@ -254,7 +254,7 @@
     paintTo(c.getContext("2d"), render(), N, scale);
     c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
   }
-  $("#av-png").onclick = () => exportPng(Math.max(1, Math.round(1008 / S.size)), `qrust44-avatar-${S.size}px.png`);
+  $("#av-png").onclick = () => { const k = Math.max(1, Math.round(1008 / S.size)), n = S.size * k; exportPng(k, `qrust44-avatar-${n}x${n}.png`); }
   $("#av-cat").onchange = e => { S.cat = e.target.checked; draw(); };
   $("#av-mirror").onchange = e => { S.mirror = e.target.checked; };
   document.querySelectorAll(".av-pal button").forEach(b => b.onclick = () => { S.color = b.dataset.c; S.tool = S.tool === "fill" ? "fill" : "paint"; sync(); });

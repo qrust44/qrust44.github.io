@@ -88,9 +88,9 @@
         T("Achievements", "achievements", "achievements.html", "Little things to find on this site. Some are secret."),
         X(T("Terminal", "terminal", "#", "Walk the site like a file system. Type help to start."), { act: "terminal" }),
       ]),
-      T("Free downloads", "downloads/", "lab.html#downloads", "My avatars, banners and logos, free to use.", [
+      T("Free downloads", "downloads/", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
         T("Avatars", "avatars", "lab.html#avatars", "35 profile pictures, in two zoom levels."),
-        T("Landscapes", "landscapes", "lab.html#landscapes", "The seven places at dusk and at night, still and animated."),
+        T("Landscapes", "landscapes", "lab.html#landscapes", "The eight places at dusk and at night, still and animated."),
         T("Banners", "banners", "lab.html#banners", "11 headers for X, Nostr and YouTube."),
         T("Logos", "logos", "lab.html#logos", "Peace, love, anarchy, on black or see-through."),
       ]),

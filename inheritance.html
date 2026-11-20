@@ -63,6 +63,7 @@
           <label><input type="checkbox" name="btc" checked> Bitcoin</label> <label><input type="checkbox" name="ln"> Lightning</label> <label><input type="checkbox" name="xmr"> Monero</label>
           <input type="text" name="other" placeholder="Something else">
         </fieldset>
+        <label class="ih-xmr" hidden>Monero: which wallet, and roughly when you made it<input type="text" name="xmrinfo" placeholder="e.g. Feather on my laptop, since spring 2024"></label>
         <label>Hardware wallet: which one, and where it's kept<textarea name="device" rows="2" placeholder="e.g. Trezor Safe 3, in the top drawer of my desk"></textarea></label>
         <label>Where the backup of the recovery words is<textarea name="backup" rows="2" placeholder="e.g. a steel plate in the safe at my parents’ house"></textarea></label>
         <label>Where to find the PIN or passphrase (a hint, not the thing itself)<textarea name="pass" rows="2" placeholder="e.g. sealed envelope with the notary"></textarea></label>
@@ -83,6 +84,7 @@
       <ul>
         <li><strong>Keep the letter and the backup apart.</strong> The letter says where the backup is; whoever finds only one of them can't do anything.</li>
         <li><strong>A multi-share backup</strong> splits the recovery into several parts, and any two or three of them are enough. Trezor supports it when you create the wallet.</li>
+        <li><strong>Monero has its own words.</strong> A Trezor backup covers the Monero on it too. A Monero wallet in an app (Feather, Cake) has a separate set of recovery words: keep them the same way, apart from the letter.</li>
         <li><strong>Multisig</strong> (for example 2 of 3 in <a href="digital-autonomy.html#t-sparrow">Sparrow</a>) needs two keys to move anything. Safer, but harder for your family, so only if someone near them understands it.</li>
       </ul>
       <p class="muted">Not legal or financial advice. Inheritance law and taxes depend on your country; a notary can tell you how to make it official.</p>

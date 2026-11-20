@@ -18,6 +18,7 @@
     form.querySelectorAll(".ih-bad").forEach(el => el.classList.remove("ih-bad"));
     bad.forEach(el => el.classList.add("ih-bad"));
     warn.hidden = !bad.length;
+    form.querySelector(".ih-xmr").hidden = !on("xmr");
     const coins = [on("btc") && "bitcoin", on("ln") && L("bitcoin on Lightning", "bitcoin na Lightningu"), on("xmr") && "Monero", v("other")].filter(Boolean);
     const name = v("name"), date = new Date().toLocaleDateString(cs() ? "cs-CZ" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
     const S = [];
@@ -32,6 +33,7 @@
       v("device") && L(`<b>Hardware wallet:</b> ${para(v("device"))}`, `<b>Hardwarová peněženka:</b> ${para(v("device"))}`),
       v("backup") && L(`<b>Backup of the recovery words:</b> ${para(v("backup"))}`, `<b>Záloha slov pro obnovu:</b> ${para(v("backup"))}`),
       v("pass") && L(`<b>Passphrase / PIN hint:</b> ${para(v("pass"))}`, `<b>Nápověda k heslu / PINu:</b> ${para(v("pass"))}`),
+      on("xmr") && v("xmrinfo") && L(`<b>Monero wallet:</b> ${para(v("xmrinfo"))}`, `<b>Monero peněženka:</b> ${para(v("xmrinfo"))}`),
       v("apps") && L(`<b>Apps I use:</b> ${para(v("apps"))}`, `<b>Aplikace, které používám:</b> ${para(v("apps"))}`),
       v("exch") && L(`<b>Exchange accounts (these work like a bank, ask them about inheritance):</b> ${para(v("exch"))}`, `<b>Účty na burzách (fungují jako banka, zeptej se jich na dědictví):</b> ${para(v("exch"))}`),
       v("amount") && L(`<b>Roughly how much:</b> ${para(v("amount"))}`, `<b>Přibližně kolik:</b> ${para(v("amount"))}`),
@@ -43,7 +45,8 @@
     li([
       L("Find the hardware wallet and the backup. Don't take a photo of the backup and don't type it anywhere yet.", "Najdi hardwarovou peněženku a zálohu. Zálohu nefoť a zatím ji nikam nepiš."),
       on("btc") || on("ln") ? L("For bitcoin: install the wallet's official app (for a Trezor that's Trezor Suite, from trezor.io) or Sparrow Wallet (sparrowwallet.com) on a computer, and connect the device.", "Pro bitcoin: nainstaluj na počítač oficiální aplikaci peněženky (u Trezoru je to Trezor Suite z trezor.io) nebo Sparrow Wallet (sparrowwallet.com) a připoj zařízení.") : "",
-      on("xmr") ? L("For Monero: use Feather Wallet (featherwallet.org) on a computer or Cake Wallet on a phone, and choose to restore a wallet.", "Pro Monero: použij Feather Wallet (featherwallet.org) na počítači nebo Cake Wallet na telefonu a zvol obnovení peněženky.") : "",
+      on("xmr") ? L("For Monero: install Feather Wallet (featherwallet.org) on a computer, or Cake Wallet on a phone, and choose to restore a wallet. Monero has its own recovery words, usually 25 of them (16 in newer Feather wallets). The app asks when the wallet was made (the \u201crestore height\u201d): if you don't know, pick a date safely before, it only takes longer. If the Monero is on a Trezor, Trezor Suite won't show it: connect the Trezor in Feather instead.",
+        "Pro Monero: nainstaluj na počítač Feather Wallet (featherwallet.org) nebo do telefonu Cake Wallet a zvol obnovení peněženky. Monero má vlastní slova pro obnovu, obvykle 25 (v novějších peněženkách Feather 16). Aplikace se zeptá, kdy byla peněženka vytvořená (\u201erestore height\u201c): když to nevíš, zadej datum s rezervou dřív, obnova jen potrvá déle. Pokud je Monero na Trezoru, Trezor Suite ho neukáže: připoj Trezor ve Featheru.") : "",
       L("If the device doesn't work or the PIN is unknown, the recovery words restore everything in a new wallet. Type them only into the hardware wallet itself or into one of the apps above, never into a website.", "Pokud zařízení nefunguje nebo neznáš PIN, slova pro obnovu vrátí všechno do nové peněženky. Zadávej je jen do samotné hardwarové peněženky nebo do jedné z aplikací výš, nikdy na web."),
       L("Send a small amount first and check it arrived, then move the rest.", "Nejdřív pošli malou částku a ověř, že dorazila, teprve pak zbytek."),
     ]);
