@@ -75,7 +75,7 @@
     render(ctx);
     const big = $("#bd-big-cv"); if (big) { const g = big.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, big.width, big.height); g.drawImage(cv, 0, 0, big.width, big.height); }
     try { localStorage.setItem("qr:badge", JSON.stringify(S)); } catch (e) {}
-    const url = location.origin && location.protocol.startsWith("http") ? location.origin + "/" : "https://qrust44.dev/";
+    const url = location.origin && location.protocol.startsWith("http") ? location.origin + "/" : "https://qrust44.codeberg.page/";
     $("#bd-code").value = `<a href="${url}"><img src="badge.png" width="88" height="31" alt="${(S.l1 + " " + S.l2).trim()}" style="image-rendering: pixelated"></a>`;
   }
   function sync() {
