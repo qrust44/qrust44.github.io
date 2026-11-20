@@ -89,11 +89,7 @@
         rect(c, bx, sy - bh, bw, bh, col); dot(c, bx, sy - bh + 2, mix(col, [255, 255, 255], .3)); bx += bw + 1;
       }
       // a toy rocket, red and white checks, ready for the moon
-      { const rx = bx + 2, red = on ? [210, 52, 48] : [140, 40, 40], wht = on ? [236, 232, 222] : [150, 148, 144];
-        dot(c, rx + 1, sy - 12, red); dot(c, rx + 1, sy - 11, red);
-        for (let y = sy - 10; y < sy - 2; y++) for (let x = 0; x < 3; x++) dot(c, rx + x, y, (x + (y >> 1)) % 2 ? red : wht);
-        for (let y = sy - 4; y < sy; y++) { dot(c, rx - 1, y, red); dot(c, rx + 3, y, red); }
-        dot(c, rx + 1, sy - 2, [60, 60, 70]); dot(c, rx + 1, sy - 1, [60, 60, 70]); }
+      o.rocket = { x: bx + 2, y: sy, hit: [bx - 1, sy - 14, bx + 6, sy] };   // drawn live: it can take off
       rect(c, sx + sw - 12, sy - 5, 7, 5, [120, 70, 50]); rect(c, sx + sw - 13, sy - 6, 9, 1, [140, 84, 60]);
       o.vine = { x: sx + sw - 9, y: sy - 6 };
       // the clock (hands are live)
@@ -111,10 +107,10 @@
       rect(c, mx + 4, my + 3, 32, 21, [14, 16, 12]);
       rect(c, mx + 13, my + 28, 14, 3, shade); rect(c, mx + 8, my + 31, 24, 2, beige);
       dot(c, mx + 34, my + 25, [255, 120, 60]);   // the power light
-      rect(c, mx + 6, dy + 8, 30, 5, beige); rect(c, mx + 6, dy + 12, 30, 1, shade);   // the keyboard
+      o.kb = { hit: [mx + 5, dy + 7, mx + 37, dy + 14] }; rect(c, mx + 6, dy + 8, 30, 5, beige); rect(c, mx + 6, dy + 12, 30, 1, shade);   // the keyboard
       for (let y = 0; y < 2; y++) for (let x = 0; x < 13; x++) dot(c, mx + 8 + x * 2, dy + 9 + y * 2, shade);
       // the cactus
-      const px = cx - 84, py = dy + 4;
+      const px = cx - 84, py = dy + 4; o.cactus = { x: px, y: py, hit: [px - 6, py - 21, px + 7, py + 1] };
       rect(c, px - 4, py - 5, 9, 6, [150, 80, 54]); rect(c, px - 5, py - 6, 11, 1, [170, 96, 66]);
       const cac = on ? [70, 150, 90] : [44, 96, 62];
       rect(c, px - 1, py - 18, 4, 12, cac); rect(c, px - 4, py - 13, 2, 4, cac); rect(c, px - 4, py - 15, 1, 2, cac); rect(c, px + 4, py - 15, 2, 5, cac); rect(c, px + 5, py - 17, 1, 2, cac);
@@ -218,7 +214,7 @@
     // the fairy lights: each bulb breathes on its own
     for (const [x, y] of o.wire) dot(g, x, y, [30, 30, 34]);
     for (const b of o.bulbs) {
-      const v2 = still ? .8 : .55 + .45 * Math.sin(t * 1.6 + b.p);
+      const i = o.bulbs.indexOf(b), v2 = o.lights === 2 ? 0 : o.lights === 1 ? ((Math.floor(t * 8) - i) % 7 + 7) % 7 < 2 ? 1 : .15 : still ? .8 : .55 + .45 * Math.sin(t * 1.6 + b.p);
       dot(g, b.x, b.y, mix([20, 20, 24], b.c, v2)); dot(g, b.x, b.y + 1, mix([20, 20, 24], b.c, v2 * .8));
       if (v2 > .7) for (const [a2, c2] of [[-1, 0], [1, 0], [0, 2], [-1, 1], [1, 1]]) if (dith(b.x + a2, b.y + c2, .5)) dot(g, b.x + a2, b.y + c2, mix([10, 10, 14], b.c, .35));
     }
@@ -227,18 +223,25 @@
       rect(g, q.x, q.y, 6, 6, gr); rect(g, q.x, q.y, 6, 1, dk); rect(g, q.x, q.y + 5, 6, 1, dk); rect(g, q.x, q.y, 1, 6, dk); rect(g, q.x + 5, q.y, 1, 6, dk);
       rect(g, q.x + 2, q.y + 2, 2, 2, [236, 110, 170]); }
     // the clock: your own time
-    const d = new Date(), c = o.clock, hA = ((d.getHours() % 12) + d.getMinutes() / 60) / 12 * 6.283 - 1.571, mA = (d.getMinutes() + d.getSeconds() / 60) / 60 * 6.283 - 1.571;
+    const spin = o.spin > t ? (1.6 - (o.spin - t)) ** 2 * 12 : 0;
+    const d = new Date(), c = o.clock, hA = ((d.getHours() % 12) + d.getMinutes() / 60) / 12 * 6.283 - 1.571 + spin / 12, mA = (d.getMinutes() + d.getSeconds() / 60) / 60 * 6.283 - 1.571 + spin;
     for (let k = 0; k <= 3; k++) dot(g, c.x + Math.round(Math.cos(mA) * k), c.y + Math.round(Math.sin(mA) * k), [230, 226, 214]);
     for (let k = 0; k <= 2; k++) dot(g, c.x + Math.round(Math.cos(hA) * k), c.y + Math.round(Math.sin(hA) * k), ACC);
 
     // the plant on the shelf: leaves on a vine, swaying a little
-    for (let k = 0; k < 14; k++) { const sw = Math.round(Math.sin(t * .8 + k * .4) * (k / 14) * 1.5), x = o.vine.x + 2 + sw + (k > 7 ? 1 : 0), y = o.vine.y + 7 + k; dot(g, x, y, [60, 120, 70]); if (k % 3 === 1) { dot(g, x - 1, y, [90, 170, 96]); dot(g, x - 2, y + 1, [70, 140, 80]); } if (k % 3 === 2) dot(g, x + 1, y, [90, 170, 96]); }
+    const shake = o.shake > t ? 1 + (o.shake - t) * 2 : 1;
+    for (let k = 0; k < 14; k++) { const sw = Math.round(Math.sin(t * (shake > 1 ? 4 : .8) + k * .4) * (k / 14) * 1.5 * shake), x = o.vine.x + 2 + sw + (k > 7 ? 1 : 0), y = o.vine.y + 7 + k; dot(g, x, y, [60, 120, 70]); if (k % 3 === 1) { dot(g, x - 1, y, [90, 170, 96]); dot(g, x - 2, y + 1, [70, 140, 80]); } if (k % 3 === 2) dot(g, x + 1, y, [90, 170, 96]); }
     for (let k = 0; k < 6; k++) { const x = o.vine.x - 1 - Math.round(Math.sin(t * .7 + k) * .6), y = o.vine.y + 2 + k; if (k % 2) dot(g, x, y, [80, 160, 90]); }
 
     // the computer: lines of text type themselves out, then scroll; a cursor blinks
     const s = o.scr;
+    if (o.mode === 2) { rect(g, s.x, s.y, s.w, s.h, [8, 9, 8]); dot(g, s.x + 3, s.y + 2, [40, 44, 40]); dot(g, s.x + 4, s.y + 2, [30, 32, 30]); }
+    else if (o.mode === 1) {   // a screensaver: stars flying out of the middle
+      rect(g, s.x, s.y, s.w, s.h, [4, 5, 6]);
+      for (let i = 0; i < 26; i++) { const a = i * 2.39, z = ((t * .6 + i * .37) % 1), r = z * z * s.w * .7, x = s.x + s.w / 2 + Math.cos(a) * r, y = s.y + s.h / 2 + Math.sin(a) * r * .7; if (x > s.x && x < s.x + s.w - 1 && y > s.y && y < s.y + s.h - 1) dot(g, x, y, z > .6 ? [255, 255, 255] : mix(ACC, [30, 30, 30], .4)); }
+    } else {
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (dith(s.x + x, s.y + y, .14)) dot(g, s.x + x, s.y + y, mix(ACC, [10, 12, 8], .8));
-    if (!still) { o.typed += dt * 26; if (o.typed > o.lines[o.lines.length - 1] + 30) { o.lines.shift(); o.lines.push(3 + Math.floor(Math.random() * 22)); o.typed = 0; } }
+    if (!still) { o.typed += dt * (o.fast > t ? 140 : 26); if (o.typed > o.lines[o.lines.length - 1] + 30) { o.lines.shift(); o.lines.push(3 + Math.floor(Math.random() * 22)); o.typed = 0; } }
     let cur = null;
     o.lines.forEach((n, i) => {
       const y = s.y + 1 + i * 2, last = i === o.lines.length - 1, len = last ? Math.min(n, Math.floor(still ? n : o.typed)) : n;
@@ -249,6 +252,7 @@
       if (last) cur = { x: s.x + (prompt ? 3 : 1) + len + 1, y };
     });
     if (cur && (still || Math.sin(t * 8) > 0)) rect(g, cur.x, cur.y - 1, 2, 2, ACC);
+    }
     for (let y = s.y; y < s.y + s.h; y += 2) for (let x = s.x; x < s.x + s.w; x++) if (dith(x, y, .12)) dot(g, x, y, [0, 0, 0]);   // scanlines
 
     // the phone: now and then a message lights it up
@@ -259,11 +263,30 @@
     if (onP) { rect(g, ph.x + 1, ph.y + 3, 3, 1, [240, 240, 230]); rect(g, ph.x + 1, ph.y + 5, 2, 1, [180, 190, 170]); }
 
     // steam from the mug
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) {
+    const brew = o.brew > t;
+    for (let k = 0; k < (brew ? 3 : 2); k++) for (let i = 0; i < (brew ? 14 : 9); i++) {
       const y = o.steam.y - i, x = o.steam.x - 1 + k * 3 + Math.round(Math.sin(t * 2.4 + i * .7 + k * 2) * 1.2), a = 1 - i / 9;
       if (dith(x, y, a * (.85 + .15 * Math.sin(t * 3 + i + k)))) dot(g, x, y, lampOn ? [226, 222, 216] : [170, 168, 170]);
     }
 
+
+    // the rocket on the shelf: click it and it goes to the moon, then comes back
+    { const r = o.rocket, red = lampOn ? [210, 52, 48] : [140, 40, 40], wht = lampOn ? [236, 232, 222] : [150, 148, 144];
+      let up = 0; if (r.t0 != null) { const k = t - r.t0; up = k < 0 ? 0 : k * k * 26; if (k > 5) { r.t0 = null; up = 0; } }
+      const by = r.y - Math.round(up);
+      if (by > -14) {
+        dot(g, r.x + 1, by - 12, red); dot(g, r.x + 1, by - 11, red);
+        for (let y = by - 10; y < by - 2; y++) for (let x = 0; x < 3; x++) dot(g, r.x + x, y, (x + (y >> 1)) % 2 ? red : wht);
+        for (let y = by - 4; y < by; y++) { dot(g, r.x - 1, y, red); dot(g, r.x + 3, y, red); }
+        dot(g, r.x + 1, by - 2, [60, 60, 70]); dot(g, r.x + 1, by - 1, [60, 60, 70]);
+        if (up > 0) for (let k = 0; k < 4; k++) if (Math.random() < .8) dot(g, r.x + 1 + Math.round((Math.random() - .5) * 2), by + k, k < 2 ? [255, 220, 120] : [255, 140, 50]);
+      }
+    }
+    // the cactus in bloom
+    if (o.bloom) { const c2 = o.cactus; for (const [a2, b2] of [[-4, -16], [5, -18], [-4, -14], [1, -20]]) { dot(g, c2.x + a2, c2.y + b2, [255, 150, 190]); dot(g, c2.x + a2, c2.y + b2 - 1, [255, 200, 220]); } }
+    // a shooting star in the window, where you clicked
+    if (o.vs) { const v3 = o.win, q = o.vs; q.k += still ? 6 : dt * 34; g.save(); g.beginPath(); g.rect(v3.x, v3.y, v3.w, v3.h); g.clip();
+      for (let i = 0; i < 6; i++) dot(g, q.x - q.k + i, q.y + (q.k - i) * .45, i < 2 ? [255, 255, 255] : [160, 160, 190]); g.restore(); if (q.k > 22) o.vs = null; }
 
     // a moth that found the lamp
     if (lampOn) {
@@ -279,7 +302,7 @@
   }
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
 
-  // things you can click: the lamp and the ring
+  // things you can click: the lamp, the ring, and most of what's on the desk
   const T = s => (window.qrT ? qrT(s) : s), toast = h => window.qrToast && qrToast(h);
   const ACTS = {
     lamp() { lampOn = !lampOn; requestAnimationFrame(frame); go(); },
@@ -289,15 +312,38 @@
       toast(`<b>${T("You put on the ring.")}</b> ${T("For a moment, nobody can see you. For longer, there is")} <a href="digital-autonomy.html#g-tor">Tor</a>.`);
     },
   };
+  Object.assign(ACTS, {
+    rocket() { if (o.rocket.t0 == null) o.rocket.t0 = t; },
+    cactus() { o.bloom = !o.bloom; },
+    kb() { o.fast = t + 2.5; },
+    screen() { o.mode = ((o.mode || 0) + 1) % 3; },
+    clock() { o.spin = t + 1.6; },
+    lights() { o.lights = ((o.lights || 0) + 1) % 3; },
+    mug() { o.brew = t + 4; },
+    phone() { o.ping = -0.01; },
+    vine() { o.shake = t + 2; },
+    sky(x, y) { o.vs = { x: x + 6, y: Math.max(o.win.y + 1, y - 2), k: 0 }; },
+  });
+  const inside = ([a, b, c2, d2], x, y) => x >= a && x <= c2 && y >= b && y <= d2;
+  let hitAt = [0, 0];
   const hit = e => {
-    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-    for (const k of ["ring", "lamp"]) { const [a, b, c2, d2] = o[k].hit; if (x >= a && x <= c2 && y >= b && y <= d2) return k; }
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; hitAt = [x, y];
+    for (const k of ["ring", "lamp", "rocket", "cactus", "kb"]) if (inside(o[k].hit, x, y)) return k;
+    const s2 = o.scr, ph = o.phone, st = o.steam, c3 = o.clock, v4 = o.win;
+    if (inside([s2.x - 1, s2.y - 1, s2.x + s2.w, s2.y + s2.h], x, y)) return "screen";
+    if (Math.hypot(x - c3.x, y - c3.y) < 7.5) return "clock";
+    if (inside([ph.x - 1, ph.y - 1, ph.x + 6, ph.y + 11], x, y)) return "phone";
+    if (inside([st.x - 5, st.y - 2, st.x + 7, st.y + 12], x, y)) return "mug";
+    if (inside([o.vine.x - 4, o.vine.y, o.vine.x + 6, o.vine.y + 22], x, y)) return "vine";
+    if (o.wire.some(([wx, wy]) => Math.abs(wx - x) < 2 && Math.abs(wy - y) < 3)) return "lights";
+    if (inside([v4.x, v4.y, v4.x + v4.w, v4.y + v4.h * .45], x, y)) return "sky";
     return null;
   };
-  cv.addEventListener("click", e => { const k = hit(e); if (k) ACTS[k](); });
+  cv.addEventListener("click", e => { const k = hit(e); if (k) { ACTS[k](...hitAt); if (still) requestAnimationFrame(frame); else go(); } });
   cv.addEventListener("mousemove", e => { cv.style.cursor = hit(e) ? "pointer" : ""; });
 
   build(); requestAnimationFrame(frame);
+  if (/[?&]desktest/.test(location.search)) window.__desk = () => ({ o, W, H, t });   // only for automated tests
   new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(cv);
   let rw = innerWidth;
   addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); requestAnimationFrame(frame); go(); });

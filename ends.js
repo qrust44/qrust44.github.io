@@ -289,9 +289,9 @@ function scene(box, dusk) {
       if (s.wait <= 0 && Math.sin(t * 6) > -.3) dot(g, s.x, s.y + s.x * .08, [255, 255, 255]);
     }
     if (!dusk && fx.shower > t && !fx.shoot && Math.random() < .5) fx.nextShoot = 0;   // starman: one after another
-    if (!still && !dusk) {         // a shooting star now and then
-      fx.nextShoot -= dt;
-      if (!fx.shoot && fx.nextShoot <= 0) fx.shoot = { x: W * (.3 + Math.random() * .65), y: 2 + Math.random() * H * .2, k: 0 };
+    if (!still && (!dusk || fx.shoot)) {   // a shooting star now and then (and wherever you click the sky)
+      if (!dusk) fx.nextShoot -= dt;
+      if (!dusk && !fx.shoot && fx.nextShoot <= 0) fx.shoot = { x: W * (.3 + Math.random() * .65), y: 2 + Math.random() * H * .2, k: 0 };
       if (fx.shoot) {
         const s = fx.shoot; s.k += dt * 38;
         for (let i = 0; i < 7; i++) { const x = Math.round(s.x - s.k + i), y = Math.round(s.y + (s.k - i) * .45); if (x >= 0 && x < W && y < top[x]) dot(g, x, y, i < 2 ? [255, 255, 255] : i < 4 ? [200, 200, 216] : [85, 85, 106]); }
@@ -299,7 +299,7 @@ function scene(box, dusk) {
       }
     }
     if (fx.balloon) {              // a hot-air balloon, striped in the Lab's colour
-      const b = fx.balloon; if (!still) { b.x += dt * 1.6 * b.s; if (b.x > W + 8) b.x = -8; }
+      const b = fx.balloon; if (!still) { b.x += dt * 1.6 * b.s; if (b.x > W + 8) b.x = -8; if (b.lift > 0) { b.y -= dt * 6; b.lift -= dt; } else if (b.y < b.y0) b.y += dt * 1.5; }
       const bx = Math.round(b.x), by = Math.round(b.y + Math.sin(t * .7) * 1.2);
       for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (Math.hypot(x, y * 1.1) <= 4.3) dot(g, bx + x, by + y, ((x + 8) >> 1) % 2 ? ACC : [250, 240, 230]);
       dot(g, bx - 2, by + 5, [90, 80, 80]); dot(g, bx + 2, by + 5, [90, 80, 80]); rect(g, bx - 1, by + 6, 3, 2, [120, 84, 60]);
@@ -318,12 +318,12 @@ function scene(box, dusk) {
       }
     }
     if (fx.beam) {                 // the lighthouse sweeps the sea
-      const a = t * .9, c = Math.cos(a), dir = c > 0 ? 1 : -1, len = Math.abs(c) * W * .5;
+      if (fx.fast > t && !still) fx.beamT = (fx.beamT || 0) + dt * 3; const a = (t + (fx.beamT || 0)) * .9, c = Math.cos(a), dir = c > 0 ? 1 : -1, len = Math.abs(c) * W * .5;
       for (let d = 2; d < len; d++) { const hh = d * .1; for (let y = -hh; y <= hh; y++) { const X = fx.beam.x + dir * d, Y = Math.round(fx.beam.y + y); if (X >= 0 && X < W && dith(X, Y, .45 * (1 - d / len) * Math.abs(c))) dot(g, X, Y, [255, 236, 180]); } }
       dot(g, fx.beam.x, fx.beam.y, [255, 236, 180]); dot(g, fx.beam.x - 1, fx.beam.y, [255, 220, 150]); dot(g, fx.beam.x + 1, fx.beam.y, [255, 220, 150]);
     }
     if (fx.boat) {                 // a little sailing boat
-      const b = fx.boat; if (!still) { b.x += dt * 1.1 * b.s; if (b.x > W + 8) b.x = -8; }
+      const b = fx.boat; if (!still) { b.x += dt * 1.1 * b.s * (fx.fast > t ? 6 : 1); if (b.x > W + 8) b.x = -8; }
       const bx = Math.round(b.x), by = b.y + (Math.sin(t * 1.6) > .3 ? 1 : 0);
       rect(g, bx - 3, by, 7, 1, [40, 30, 26]); rect(g, bx - 2, by + 1, 5, 1, [40, 30, 26]); rect(g, bx, by - 6, 1, 6, [40, 30, 26]);
       for (let k = 0; k < 5; k++) rect(g, bx + 1, by - 6 + k, Math.ceil((k + 1) * .7), 1, [240, 236, 226]);
@@ -332,7 +332,7 @@ function scene(box, dusk) {
     if (!still && Math.random() < dt * (V === "town" ? 3 : .5) && wins.length) { const w = wins[(Math.random() * wins.length) | 0]; if (!w.server && !w.keep) w.on = !w.on; }
     for (const w of wins) if (w.on) { g.fillStyle = w.server ? (Math.sin(t * 5) > 0 ? "#7fe0a8" : "#2c5a42") : w.cool ? css(mix(ACC, [255, 255, 255], .4)) : "#ffd27a"; g.fillRect(w.x, w.y, w.w || 1, 1); }
     if (fx.cart) {                 // the cart: out of the mine with ore, empty back in
-      const c = fx.cart; if (!still) c.k = (c.k + dt / 14) % 1;
+      const c = fx.cart; if (!still) c.k = (c.k + dt / (fx.fast > t ? 3 : 14)) % 1;
       const ph = c.k < .5 ? c.k * 2 : 2 - c.k * 2, full = c.k < .5, x = Math.round(c.x0 + (c.x1 - c.x0) * (ph < .1 ? 0 : (ph - .1) / .9));
       if (x > c.x0 + 3) {
         rect(g, x - 3, c.y - 4, 7, 4, [58, 54, 62]); rect(g, x - 4, c.y - 5, 9, 1, [96, 92, 100]);
@@ -341,13 +341,13 @@ function scene(box, dusk) {
       }
     }
     if (fx.wheel) {                // the winding wheel turns while the cart is moving
-      const w = fx.wheel, a = still ? 0 : t * 1.4, col = dusk ? [92, 60, 34] : [96, 70, 46];
+      if (fx.fast > t && !still) fx.wheelT = (fx.wheelT || 0) + dt * 6; const w = fx.wheel, a = still ? 0 : t * 1.4 + (fx.wheelT || 0), col = dusk ? [92, 60, 34] : [96, 70, 46];
       for (let k = 0; k < 16; k++) { const q = k / 16 * 6.283; dot(g, w.x + Math.round(Math.cos(q) * w.r), w.y + Math.round(Math.sin(q) * w.r), col); }
       for (let k = 0; k < 2; k++) { const q = a + k * 1.571; for (let r = -w.r; r <= w.r; r++) dot(g, w.x + Math.round(Math.cos(q) * r), w.y + Math.round(Math.sin(q) * r), col); }
     }
     if (fx.lamp) { const on = Math.sin(t * 7) > -.85; dot(g, fx.lamp.x, fx.lamp.y, on ? [255, 214, 120] : [150, 110, 60]); if (on && !dusk) for (const [a, b] of [[-1, 0], [1, 0], [0, 1]]) if (dith(fx.lamp.x + a, fx.lamp.y + b, .5)) dot(g, fx.lamp.x + a, fx.lamp.y + b, [120, 84, 40]); }
-    if (fx.slit) rect(g, fx.slit.x, fx.slit.y, 1, 3, Math.sin(t * .8) > -.6 ? [255, 214, 140] : [120, 96, 70]);
-    if (fx.mast) rect(g, fx.mast.x, fx.mast.y, 1, 1, Math.sin(t * 3) > 0 ? [255, 90, 90] : [90, 30, 30]);
+    if (fx.slit) rect(g, fx.slit.x, fx.slit.y, 1, 3, Math.sin(t * (fx.fast > t ? 9 : .8)) > -.6 ? [255, 214, 140] : [120, 96, 70]);
+    if (fx.mast) rect(g, fx.mast.x, fx.mast.y, 1, 1, Math.sin(t * (fx.fast > t ? 16 : 3)) > 0 ? [255, 90, 90] : [90, 30, 30]);
     if (fx.chimney) {              // smoke from the cabin
       if (!still && Math.random() < dt * 3) fx.smoke.push({ x: fx.chimney.x, y: fx.chimney.y, a: 0 });
       if (still && !fx.smoke.length) for (let k = 0; k < 8; k++) fx.smoke.push({ x: fx.chimney.x + k * .6, y: fx.chimney.y - k * 1.6, a: k * .5 });
@@ -371,6 +371,34 @@ function scene(box, dusk) {
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
   if (!dusk) addEventListener("qr:scene", ev => { if (ev.detail === "monolith") fx.monolith = t + 40; if (ev.detail === "starman") fx.shower = t + 7; go(); });
   build(); requestAnimationFrame(frame);
+  /* things you can click: the sky (a shooting star), lit windows (on and off), and whatever lives in this place */
+  const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+  const near = (o, x, y, d) => o && Math.hypot(o.x - x, o.y - y) < d;
+  const target = (x, y) => {
+    if (near(fx.chimney, x, y, 7)) return "smoke";
+    if (fx.beam && near(fx.beam, x, y, 7)) return "beam";
+    if (fx.balloon && near(fx.balloon, x, y, 7)) return "balloon";
+    if (fx.boat && near(fx.boat, x, y, 7)) return "boat";
+    if ((fx.wheel && near(fx.wheel, x, y, 8)) || (fx.cart && Math.abs(y - fx.cart.y) < 6 && x > fx.cart.x0 - 6 && x < fx.cart.x1 + 6) || near(fx.lamp, x, y, 5)) return "mine";
+    if ((fx.mast && near(fx.mast, x, y, 6)) || (fx.slit && near(fx.slit, x, y, 6))) return "fast";
+    if (wins.some(w => Math.abs(w.x - x) < 2.5 && Math.abs(w.y - y) < 2.5)) return "window";
+    if (fx.birds.length && Math.abs(fx.birdX + 10 - x) < 16 && Math.abs(H * .3 - y) < 6) return "birds";
+    const c = Math.max(0, Math.min(W - 1, Math.round(x)));
+    if (y < top[c] - 2) return "sky";
+    return null;
+  };
+  cv.style.pointerEvents = "auto";
+  cv.addEventListener("mousemove", e => { const [x, y] = at(e), k = target(x, y); cv.style.cursor = k && k !== "sky" ? "pointer" : k === "sky" ? "crosshair" : ""; });
+  cv.addEventListener("click", e => {
+    const [x, y] = at(e), k = target(x, y); if (!k) return;
+    if (k === "sky") fx.shoot = { x: x + 8, y: Math.max(1, y - 3), k: 0 };
+    if (k === "smoke") for (let i = 0; i < 14; i++) fx.smoke.push({ x: fx.chimney.x + Math.random() * 2, y: fx.chimney.y - Math.random() * 3, a: Math.random() * .6 });
+    if (k === "beam" || k === "boat" || k === "mine" || k === "fast") fx.fast = t + 3;
+    if (k === "balloon") { fx.balloon.y0 = fx.balloon.y0 || fx.balloon.y; fx.balloon.lift = 1.2; }
+    if (k === "window") { const w = wins.filter(w => Math.abs(w.x - x) < 2.5 && Math.abs(w.y - y) < 2.5)[0]; if (w && !w.server) w.on = !w.on; }
+    if (k === "birds") fx.birdX += 40;
+    if (still) requestAnimationFrame(frame); else go();
+  });
   new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(box);
   let rw = innerWidth;
   addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); go(); if (still) requestAnimationFrame(frame); });
