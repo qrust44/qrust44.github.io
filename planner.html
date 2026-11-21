@@ -57,29 +57,37 @@
       <div class="ih-stop" role="note"><strong>Everything stays in this browser.</strong> No account, nothing is sent anywhere. If you clear your browser data, it's gone, so export a backup now and then.</div>
       <p class="muted">First version. Rules as of November 2026, for private individuals, not business assets. Not tax advice: check anything big with a tax advisor.</p>
 
-      <h2 id="buys">Your purchases</h2>
-      <p>One line for every purchase. Each one has its own three years, so don't merge them.</p>
-      <form id="pl-add" class="pl-form" autocomplete="off">
+      <div class="pl-lockscreen" id="pl-lockscreen" hidden>
+        <h3 id="unlock">Locked</h3>
+        <p>Your purchases are saved encrypted on this device. Type the password to open them.</p>
+        <form id="pl-unlock" class="pl-form pl-pw" autocomplete="off"><label>Password<input type="password" name="pw" autocomplete="current-password" required></label><p class="pl-act"><button class="btn" type="submit">Unlock</button></p></form>
+        <p class="pl-err" id="pl-unlock-err" role="alert" hidden></p>
+        <p class="muted">Forgot it? Nobody can open the data without the password, not even me. If you have a backup, you can <button type="button" class="linkish" id="pl-forget">delete the locked data and start again</button>.</p>
+      </div>
+      <h2 data-app id="buys">Your purchases</h2>
+      <p data-app>One line for every purchase. Each one has its own three years, so don't merge them.</p>
+      <form data-app id="pl-add" class="pl-form" autocomplete="off">
         <label>Date<input type="date" name="date" required></label>
-        <label>Coin<select name="coin"><option value="BTC">Bitcoin (BTC)</option><option value="XMR">Monero (XMR)</option><option value="other">Another coin</option><option value="stable">Stablecoin</option></select></label>
-        <label class="pl-name" hidden>Which one<input type="text" name="name" placeholder="e.g. ETH, USDT"></label>
+        <label>Coin<select name="coin"><option value="BTC">Bitcoin (BTC)</option><option value="XMR">Monero (XMR)</option><option value="other">Another coin</option><option value="stable">E-money token (USDC, EURC…)</option></select></label>
+        <label class="pl-name" hidden>Which one<input type="text" name="name" placeholder="e.g. ETH, USDC"></label>
         <label>Amount<input type="text" name="amt" inputmode="decimal" placeholder="0.015" required></label>
         <label>Paid in CZK (optional)<input type="text" name="paid" inputmode="decimal" placeholder="for the gain"></label>
         <label>Note (optional)<input type="text" name="note" placeholder="e.g. which exchange"></label>
         <p class="pl-act"><button class="btn" type="submit">Add purchase</button></p>
       </form>
-      <p class="pl-err" id="pl-err" role="alert" hidden></p>
-      <div id="pl-lots" data-doc data-no-i18n aria-live="polite"></div>
-      <div class="btn-row" id="pl-x"></div>
-      <p class="btn-row pl-data"><label class="btn ghost pl-file">Import<input type="file" id="pl-import" accept=".json,.csv,text/csv,application/json" hidden></label> <button class="btn ghost" type="button" id="pl-demo">Try it with made-up data</button> <button class="btn ghost" type="button" id="pl-wipe">Delete everything</button></p>
-      <p class="muted">Download a backup (.json) to move your data to another browser. Import takes that backup, or a CSV with the columns date, coin, amount and paid in CZK. Most exchanges let you download your history in something close to that.</p>
+      <p data-app class="pl-err" id="pl-err" role="alert" hidden></p>
+      <div data-app id="pl-lots" data-doc data-no-i18n aria-live="polite"></div>
+      <div data-app class="btn-row" id="pl-x"></div>
+      <p data-app class="btn-row pl-data"><label class="btn ghost pl-file">Import<input type="file" id="pl-import" accept=".json,.csv,text/csv,application/json" hidden></label> <button class="btn ghost" type="button" id="pl-demo">Try it with made-up data</button> <button class="btn ghost" type="button" id="pl-wipe">Delete everything</button></p>
+      <p data-app class="muted">Download a backup (.json) to move your data to another browser. Import takes that backup, or a CSV with the columns date, coin, amount and paid in CZK. Most exchanges let you download your history in something close to that.</p>
+      <div class="pl-lockbox" id="pl-lockbox" data-app data-no-i18n aria-live="polite"></div>
 
-      <h2 id="when">When they're tax-free</h2>
-      <div id="pl-when" data-doc data-no-i18n aria-live="polite"></div>
+      <h2 data-app id="when">When they're tax-free</h2>
+      <div data-app id="pl-when" data-doc data-no-i18n aria-live="polite"></div>
 
-      <h2 id="sell">Simulate a sale</h2>
-      <p>Before you sell, try it here first. Nothing changes until you record it.</p>
-      <form id="pl-sim" class="pl-form" autocomplete="off">
+      <h2 data-app id="sell">Simulate a sale</h2>
+      <p data-app>Before you sell, try it here first. Nothing changes until you record it.</p>
+      <form data-app id="pl-sim" class="pl-form" autocomplete="off">
         <label>Coin<select name="coin"></select></label>
         <label>Amount to sell<input type="text" name="amt" inputmode="decimal" placeholder="0.01"></label>
         <label>You'd get, in CZK<input type="text" name="got" inputmode="decimal" placeholder="the whole sale"></label>
@@ -87,19 +95,19 @@
         <label>Which purchases go first<select name="order"><option value="fifo">The oldest ones</option><option value="free">The tax-free ones</option></select></label>
         <label>Other crypto sales this year, not recorded here (CZK)<input type="text" name="other" inputmode="decimal" placeholder="0"></label>
       </form>
-      <div id="pl-out" data-doc data-no-i18n aria-live="polite"></div>
+      <div data-app id="pl-out" data-doc data-no-i18n aria-live="polite"></div>
 
-      <h2 id="sales">Sales you recorded</h2>
-      <div id="pl-sales" data-doc data-no-i18n aria-live="polite"></div>
+      <h2 data-app id="sales">Sales you recorded</h2>
+      <div data-app id="pl-sales" data-doc data-no-i18n aria-live="polite"></div>
 
       <h2 id="how">How it counts</h2>
       <ul>
         <li><strong>Three years, for each purchase.</strong> The day of the third anniversary is still taxed, so a purchase from 10 May 2023 is tax-free from 11 May 2026. Bought on 29 February? The anniversary is the last day of February.</li>
-        <li><strong>The value test.</strong> If all your crypto sales in a year bring in no more than CZK 100,000, all of it is tax-free. It counts what you got, not the profit. The planner adds up every sale you record in that year, plus the number you type in.</li>
+        <li><strong>The value test.</strong> If all your crypto sales in a year bring in no more than CZK 100,000, all of it is tax-free. It counts what you got, not the profit, and it counts every sale, including the ones the time test already covers: that's how the law reads, and it's how the tax office explains the same rule for shares. The planner adds up every sale you record in that year, plus the number you type in.</li>
         <li><strong>Which purchases you sell.</strong> The planner can sell the oldest first, or the tax-free ones first. Pick one way and stick to it, and keep the records that prove it. If you're not sure which way you're allowed to use, ask a tax advisor.</li>
-        <li><strong>Stablecoins don't count</strong> for either test, so the planner never marks them as tax-free.</li>
+        <li><strong>E-money tokens</strong> (stablecoins tied to one currency, like USDC or EURC) are left out of the value test. The time test applies to them like to any other coin.</li>
         <li><strong>The tax figure is rough:</strong> 15 % of the gain on the taxed part. It leaves out losses, other income and the higher rate for big incomes.</li>
-        <li><strong>The time test has a limit</strong> of CZK 40 million a year. Above that, the rest is taxed.</li>
+        <li><strong>The time test has a limit</strong> of CZK 40 million a year. Above it, a proportional part of every time-test sale that year is taxed.</li>
         <li><strong>Moving coins between your own wallets isn't a sale.</strong> Swapping one coin for another, or paying with it, is.</li>
       </ul>
       <p>More on the rules: <a href="bitcoin-monero.html#tax">Czech tax rules</a>. The code is open, like the rest of this site: <a href="https://codeberg.org/qRust44/pages" rel="noopener">codeberg.org/qRust44/pages</a>.</p>

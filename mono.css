@@ -1358,3 +1358,29 @@ html body .content a.tool-btn:is(:hover, :focus-visible)::after { transform: tra
 #as-x { display: inline-flex; }
 @media (max-width: 520px) { .xbar .xbar-dl { flex: 1 1 100%; } .xbar .xbar-dl select { flex: 1; } .gp-dl { margin: 10px 0 0; display: flex; } }
 @media print { .xbar, .gp-dl, .gp-x { display: none !important; } }
+/* planner: the lock and the charts */
+#pl.pl-locked [data-app] { display: none !important; }
+.pl-lockscreen { border: 1px solid rgba(var(--grp), .6); padding: 4px 20px 10px; margin: 18px 0 30px; max-width: 760px; }
+.pl-pw { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
+.pl-pw input[type="password"] { width: 100%; font: inherit; font-size: .95rem; color: var(--white); background: rgba(11, 11, 11, .8); border: 1px solid var(--line); padding: 9px 10px; }
+.pl-lockbox { border-left: 3px solid rgba(var(--grp), .6); padding: 2px 0 2px 14px; margin: 10px 0 18px; max-width: 760px; }
+.pl-lockbox .btn { margin: 4px 8px 4px 0; }
+.linkish { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.pl-charts { display: grid; gap: 22px; margin: 10px 0 8px; max-width: 980px; }
+.pl-chart { margin: 0; }
+.pl-chart figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font: 13px var(--dm); color: #d8d8d8; margin-bottom: 6px; }
+.pl-chart figcaption b { font-size: 16px; color: #f0f0f0; }
+.pl-key, .pl-ch-tip span { display: inline-flex; align-items: center; gap: 6px; }
+.pl-key i, .pl-ch-tip i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.k-free { background: #2fa06a; } .k-wait { background: #d06f0c; }
+.pl-ch-wrap { position: relative; }
+.pl-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.pl-chart svg text { font: 11px var(--dm); fill: #9a9a9a; }
+.pl-ch-free { fill: #2fa06a; } .pl-ch-wait { fill: #d06f0c; stroke: #0b0b0b; stroke-width: 1.5; }
+.pl-ch-grid { stroke: #262626; stroke-width: 1; } .pl-ch-axis { stroke: #555; stroke-width: 1; }
+.pl-ch-today { stroke: #e6e6e6; stroke-width: 1; stroke-dasharray: 3 3; } .pl-chart svg .pl-ch-tl { fill: #e6e6e6; }
+.pl-ch-cross { stroke: #e6e6e6; stroke-width: 1; pointer-events: none; }
+.pl-ch-tip { position: absolute; top: 0; display: grid; gap: 3px; padding: 7px 10px; background: #111; border: 1px solid #333; font: 12px var(--dm); color: #e6e6e6; pointer-events: none; white-space: nowrap; z-index: 2; }
+@media print { .pl-ch-tip, .pl-ch-cross { display: none; } }
+.pl-ch-tip[hidden] { display: none !important; }
+.pl-lockscreen h3 { margin-top: 14px !important; }
