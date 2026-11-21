@@ -1384,3 +1384,7 @@ html body .content a.tool-btn:is(:hover, :focus-visible)::after { transform: tra
 @media print { .pl-ch-tip, .pl-ch-cross { display: none; } }
 .pl-ch-tip[hidden] { display: none !important; }
 .pl-lockscreen h3 { margin-top: 14px !important; }
+/* the "where to go" list: a quiet highlight on hover, so the coloured titles stay readable */
+html body .content .places a:is(:hover, :focus-visible) { background: rgba(255, 255, 255, .05) !important; color: inherit !important; box-shadow: inset 3px 0 0 rgb(var(--grp)); }
+html body .content .places a:is(:hover, :focus-visible) span { color: #d6d6d6 !important; }
+.oss-why { border-left: 2px solid rgba(var(--grp), .5); padding-left: 12px; }
