@@ -69,13 +69,13 @@
         <p class="pl-act"><button class="btn" type="submit">Add purchase</button></p>
       </form>
       <p class="pl-err" id="pl-err" role="alert" hidden></p>
-      <div id="pl-lots" data-no-i18n aria-live="polite"></div>
+      <div id="pl-lots" data-doc data-no-i18n aria-live="polite"></div>
       <div class="btn-row" id="pl-x"></div>
       <p class="btn-row pl-data"><label class="btn ghost pl-file">Import<input type="file" id="pl-import" accept=".json,.csv,text/csv,application/json" hidden></label> <button class="btn ghost" type="button" id="pl-demo">Try it with made-up data</button> <button class="btn ghost" type="button" id="pl-wipe">Delete everything</button></p>
       <p class="muted">Download a backup (.json) to move your data to another browser. Import takes that backup, or a CSV with the columns date, coin, amount and paid in CZK. Most exchanges let you download your history in something close to that.</p>
 
       <h2 id="when">When they're tax-free</h2>
-      <div id="pl-when" data-no-i18n aria-live="polite"></div>
+      <div id="pl-when" data-doc data-no-i18n aria-live="polite"></div>
 
       <h2 id="sell">Simulate a sale</h2>
       <p>Before you sell, try it here first. Nothing changes until you record it.</p>
@@ -87,10 +87,10 @@
         <label>Which purchases go first<select name="order"><option value="fifo">The oldest ones</option><option value="free">The tax-free ones</option></select></label>
         <label>Other crypto sales this year, not recorded here (CZK)<input type="text" name="other" inputmode="decimal" placeholder="0"></label>
       </form>
-      <div id="pl-out" data-no-i18n aria-live="polite"></div>
+      <div id="pl-out" data-doc data-no-i18n aria-live="polite"></div>
 
       <h2 id="sales">Sales you recorded</h2>
-      <div id="pl-sales" data-no-i18n aria-live="polite"></div>
+      <div id="pl-sales" data-doc data-no-i18n aria-live="polite"></div>
 
       <h2 id="how">How it counts</h2>
       <ul>

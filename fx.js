@@ -9,7 +9,8 @@
   const busy = new WeakSet();
   const rnd = () => CIPHER[(Math.random() * CIPHER.length) | 0];
   function run(el) {
-    if (busy.has(el) || el.querySelector(".ch, input, svg, img")) return;
+    // previews of documents you can download stay still: they show the final text
+    if (busy.has(el) || el.closest("[data-doc]") || el.querySelector(".ch, input, svg, img")) return;
     busy.add(el);
     const html = el.innerHTML, label = el.textContent.trim();
     const setLabel = !el.hasAttribute("aria-label") && el.tagName !== "A";
