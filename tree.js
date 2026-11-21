@@ -63,7 +63,7 @@
       ]),
       T("Czech tax rules", "tax", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."),
       T("Tools", "tools/", "bitcoin-monero.html#tools", "Tools for your own coins.", [
-        T("Time-test planner", "planner", "bitcoin-monero.html#planner", "An app I'm building: which coins are tax-free, and when."),
+        T("Time-test planner", "planner", "planner.html", "Which of your coins are tax-free, and when."),
         T("A letter for my heirs", "inheritance", "inheritance.html", "So your family can get to your coins if something happens to you."),
       ]),
     ], "btc"),
@@ -122,6 +122,7 @@
     "promptcraft": "ai chatgpt claude study prompt school university",
     "checksum": "checksum hash sha256 iso download verify",
     "accounts": "accounts delete close account cleanup footprint email alias",
+    "planner": "planner time test tax czech dane danovy casovy test bitcoin monero sell sale exempt",
     "inheritance": "inheritance heirs bitcoin monero death family letter seed backup",
     "takeout": "google takeout photos dates exif json fix",
     "secret-note": "encrypt message secret password note",

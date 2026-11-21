@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Time-test planner — qRust44</title>
+  <meta name="description" content="See which of your coins are already tax-free under the Czech time test, when the rest will be, and what a sale would mean. Runs in your browser, nothing is sent anywhere.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.codeberg.page/planner.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="qRust44">
+  <meta property="og:title" content="Time-test planner — qRust44">
+  <meta property="og:description" content="See which of your coins are already tax-free under the Czech time test, when the rest will be, and what a sale would mean. Runs in your browser, nothing is sent anywhere.">
+  <meta property="og:url" content="https://qrust44.codeberg.page/planner.html">
+  <meta property="og:image" content="https://qrust44.codeberg.page/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm qRust44. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="qRust44">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="btc">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>qRust44</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="bitcoin-monero.html" aria-current="page">Bitcoin &amp; Monero</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="Time-test planner" id="pl">
+      <h1>Time-test planner<span class="dot">.</span></h1>
+      <p class="lead">In Czechia, a coin you've held for more than three years is tax-free when you sell it. <b class="hl">This shows which of yours already are, and when the rest will be.</b> And before you sell, it tells you how much of the sale would be exempt.</p>
+      <div class="ih-stop" role="note"><strong>Everything stays in this browser.</strong> No account, nothing is sent anywhere. If you clear your browser data, it's gone, so export a backup now and then.</div>
+      <p class="muted">First version. Rules as of November 2026, for private individuals, not business assets. Not tax advice: check anything big with a tax advisor.</p>
+
+      <h2 id="buys">Your purchases</h2>
+      <p>One line for every purchase. Each one has its own three years, so don't merge them.</p>
+      <form id="pl-add" class="pl-form" autocomplete="off">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Coin<select name="coin"><option value="BTC">Bitcoin (BTC)</option><option value="XMR">Monero (XMR)</option><option value="other">Another coin</option><option value="stable">Stablecoin</option></select></label>
+        <label class="pl-name" hidden>Which one<input type="text" name="name" placeholder="e.g. ETH, USDT"></label>
+        <label>Amount<input type="text" name="amt" inputmode="decimal" placeholder="0.015" required></label>
+        <label>Paid in CZK (optional)<input type="text" name="paid" inputmode="decimal" placeholder="for the gain"></label>
+        <label>Note (optional)<input type="text" name="note" placeholder="e.g. which exchange"></label>
+        <p class="pl-act"><button class="btn" type="submit">Add purchase</button></p>
+      </form>
+      <p class="pl-err" id="pl-err" role="alert" hidden></p>
+      <div id="pl-lots" data-no-i18n aria-live="polite"></div>
+      <p class="btn-row pl-data"><button class="btn ghost" type="button" id="pl-export">Export backup</button> <button class="btn ghost" type="button" id="pl-csv">Export as CSV</button> <label class="btn ghost pl-file">Import<input type="file" id="pl-import" accept=".json,.csv,text/csv,application/json" hidden></label> <button class="btn ghost" type="button" id="pl-demo">Try it with made-up data</button> <button class="btn ghost" type="button" id="pl-wipe">Delete everything</button></p>
+      <p class="muted">Import takes a backup from here, or a CSV with the columns date, coin, amount and paid in CZK. Most exchanges let you download your history in something close to that.</p>
+
+      <h2 id="when">When they're tax-free</h2>
+      <div id="pl-when" data-no-i18n aria-live="polite"></div>
+
+      <h2 id="sell">Simulate a sale</h2>
+      <p>Before you sell, try it here first. Nothing changes until you record it.</p>
+      <form id="pl-sim" class="pl-form" autocomplete="off">
+        <label>Coin<select name="coin"></select></label>
+        <label>Amount to sell<input type="text" name="amt" inputmode="decimal" placeholder="0.01"></label>
+        <label>You'd get, in CZK<input type="text" name="got" inputmode="decimal" placeholder="the whole sale"></label>
+        <label>Date of the sale<input type="date" name="date"></label>
+        <label>Which purchases go first<select name="order"><option value="fifo">The oldest ones</option><option value="free">The tax-free ones</option></select></label>
+        <label>Other crypto sales this year, not recorded here (CZK)<input type="text" name="other" inputmode="decimal" placeholder="0"></label>
+      </form>
+      <div id="pl-out" data-no-i18n aria-live="polite"></div>
+
+      <h2 id="sales">Sales you recorded</h2>
+      <div id="pl-sales" data-no-i18n aria-live="polite"></div>
+
+      <h2 id="how">How it counts</h2>
+      <ul>
+        <li><strong>Three years, for each purchase.</strong> The day of the third anniversary is still taxed, so a purchase from 10 May 2023 is tax-free from 11 May 2026. Bought on 29 February? The anniversary is the last day of February.</li>
+        <li><strong>The value test.</strong> If all your crypto sales in a year bring in no more than CZK 100,000, all of it is tax-free. It counts what you got, not the profit. The planner adds up every sale you record in that year, plus the number you type in.</li>
+        <li><strong>Which purchases you sell.</strong> The planner can sell the oldest first, or the tax-free ones first. Pick one way and stick to it, and keep the records that prove it. If you're not sure which way you're allowed to use, ask a tax advisor.</li>
+        <li><strong>Stablecoins don't count</strong> for either test, so the planner never marks them as tax-free.</li>
+        <li><strong>The tax figure is rough:</strong> 15 % of the gain on the taxed part. It leaves out losses, other income and the higher rate for big incomes.</li>
+        <li><strong>The time test has a limit</strong> of CZK 40 million a year. Above that, the rest is taxed.</li>
+        <li><strong>Moving coins between your own wallets isn't a sale.</strong> Swapping one coin for another, or paying with it, is.</li>
+      </ul>
+      <p>More on the rules: <a href="bitcoin-monero.html#tax">Czech tax rules</a>. The code is open, like the rest of this site: <a href="https://codeberg.org/qRust44/pages" rel="noopener">codeberg.org/qRust44/pages</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>qRust44</span> · No rights reserved</span></span>
+    <nav class="foot-nav" aria-label="This site"><a href="site.html">This site</a><a href="colophon.html">How it's made</a><a href="changelog.html">Changelog</a><a href="mirrors.html">Mirrors</a></nav>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="lines.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="go.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="ends.js"></script>
+<script src="planner.js"></script>
+</body>
+</html>

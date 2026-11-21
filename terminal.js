@@ -36,7 +36,7 @@
         ["spend-it", "bitcoin-monero.html#btc-spend", "Living on it a bit."],
         ["mistakes-to-avoid", "bitcoin-monero.html#btc-mistakes", "How people lose their coins."]]],
       ["czech-tax-rules", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."],
-      ["time-test-planner", "bitcoin-monero.html#planner", "An app I'm building: which coins are tax-free, and when."]]],
+      ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."]]],
     ["web-development", "web-development.html", "Good-looking, fast, functional websites.", [
       ["approach", "web-development.html#approach", "Built around what the client needs. AI for drafts, me for the details."],
       ["projects", "web-development.html#projects", "What I've made so far.", [
