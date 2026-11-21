@@ -1336,3 +1336,13 @@ html body .content table.pl-t { min-width: 560px; font: 14px/1.45 var(--dm); }
 .pl-dl dd { margin: 2px 0 0; font: 18px var(--dm); font-variant-numeric: tabular-nums; }
 .pl-tip { border: 1px dashed rgba(var(--grp), .6); padding: 8px 12px; max-width: 760px; }
 .pl-which { margin: 10px 0; }
+/* a tool mentioned in the text: a clear button under the paragraph */
+.tool-go { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 4px 0 26px !important; }
+html body .content a.tool-btn { display: inline-flex; align-items: center; gap: 12px; padding: 12px 18px; background: rgb(var(--grp)); color: #0b0b0b !important; border: 2px solid rgb(var(--grp)); box-shadow: 4px 4px 0 rgba(var(--grp), .3); font: 600 15px var(--dm); text-decoration: none !important; background-image: none !important; transition: transform .15s, box-shadow .15s; }
+html body .content a.tool-btn::before { content: "Open the tool"; font: 11px var(--dm); letter-spacing: .08em; text-transform: uppercase; opacity: .7; padding-right: 12px; border-right: 1px solid rgba(0, 0, 0, .35); }
+html[lang="cs"] body .content a.tool-btn::before { content: "Otevřít nástroj"; }
+html body .content a.tool-btn::after { content: "→"; font-size: 18px; line-height: 1; transition: transform .15s; }
+html body .content a.tool-btn:is(:hover, :focus-visible) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 rgba(var(--grp), .45); }
+html body .content a.tool-btn:is(:hover, :focus-visible)::after { transform: translateX(4px); }
+@media (max-width: 520px) { html body .content a.tool-btn { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; } html body .content a.tool-btn::before { flex-basis: 100%; border-right: 0; padding-right: 0; } }
+@media print { .tool-go { display: none !important; } }

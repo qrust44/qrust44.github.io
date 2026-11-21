@@ -53,13 +53,14 @@
     <div class="content" data-title="Digital Autonomy">
       <figure class="sec-art" aria-hidden="true"></figure>
       <h1>Digital Autonomy<span class="dot">.</span></h1>
-      <p class="lead">Open source, privacy and <b class="hl">control over my own data</b>. Here you'll find the apps I use, practical guides and a few tools I made. Want out of Windows or big tech? Start with an <a href="exit-plan.html">exit plan</a>.</p>
+      <p class="lead">Open source, privacy and <b class="hl">control over my own data</b>. Here you'll find the apps I use, practical guides and a few tools I made. Want out of Windows or big tech? Start with an exit plan.</p>
       <p class="intro-txt">I'm not a security expert. I just got tired of renting my whole digital life from a few big companies. Most of what's here I use every day; where I only recommend something, I say so. I try to explain it so you don't have to be technical.</p>
 
       <h2 id="why">Why Linux and Mac</h2>
       <p>I use Linux and a Mac. Eventually <b class="hl">I want to be on Linux only</b>, but for now the Mac is a nice middle step. It's clean, fast, and it just works. Windows is the opposite for me. It's slow, ugly, and the hardest system I've ever tried to work in.</p>
       <p class="pull">I just don't want to depend on one corporation for everything. I'd rather trust the people who build Linux in their free time.</p>
-      <p>If you're thinking about switching to Linux or open-source apps, everything in <a href="#stack">my stack</a> runs on <b class="hl">Linux, Mac or both</b>. Don't know where to start? Make yourself an <a href="exit-plan.html">exit plan</a>, it takes a minute.</p>
+      <p>If you're thinking about switching to Linux or open-source apps, everything in <a href="#stack">my stack</a> runs on <b class="hl">Linux, Mac or both</b>. Don't know where to start? Make yourself an exit plan, it takes a minute.</p>
+      <p class="tool-go"><a class="tool-btn" href="exit-plan.html">Exit plan</a></p>
 
       <p id="bitcoin-monero" class="muted">Bitcoin and Monero have their own section: <a href="bitcoin-monero.html">why both, how to keep your own coins, and the Czech tax rules</a>.</p>
 
@@ -114,7 +115,8 @@
           <summary><span class="cat">Flashing</span><span class="name"><span class="icos"><span class="ico mono" aria-hidden="true">E</span></span>balenaEtcher</span><span class="oss" title="Open source">OSS</span><span class="plat">Mac · Linux</span></summary>
           <div class="body">
             <p>I use this every time I want to try a new distro. You pick the ISO, pick the USB stick, click flash, done. It's an Electron app and it used to have optional usage stats, so have a look in the settings and turn that off.</p>
-            <p>If you'd rather use something else, <strong>Fedora Media Writer</strong> and <strong>Raspberry Pi Imager</strong> do the same thing and are open source too. Or just use <code>dd</code> in the terminal if you're comfortable with it. Not sure which distro to put on the stick? <a href="linux-quiz.html">Take the quiz.</a></p>
+            <p>If you'd rather use something else, <strong>Fedora Media Writer</strong> and <strong>Raspberry Pi Imager</strong> do the same thing and are open source too. Or just use <code>dd</code> in the terminal if you're comfortable with it. Not sure which distro to put on the stick? Take the quiz.</p>
+            <p class="tool-go"><a class="tool-btn" href="linux-quiz.html">Which Linux?</a></p>
             <p class="get"><span class="muted">Get it:</span> <a href="https://etcher.balena.io/" rel="noopener">etcher.balena.io</a></p>
             <div class="shot" role="img" aria-label="Screenshot placeholder"><span>Screenshot · coming soon</span></div>
           </div>
@@ -697,10 +699,12 @@
           <p>Never done anything like this? Start with these three. Each takes about ten minutes, costs nothing and helps more than anything else on this site.</p>
           <ol>
             <li><strong>Switch your browser.</strong> Install <a href="#t-brave">Brave</a>, let it import your bookmarks and make it your default browser. It blocks ads and trackers on its own, there's nothing to set up.</li>
-            <li><strong>Get a password manager.</strong> Install <a href="#t-bitwarden">Bitwarden</a>, choose one long passphrase you'll remember (<a href="password.html">make one here</a>) and let it remember all the others. Change your email password first, because whoever has your email can reset everything else.</li>
+            <li><strong>Get a password manager.</strong> Install <a href="#t-bitwarden">Bitwarden</a>, choose one long passphrase you'll remember (the generator below makes one) and let it remember all the others. Change your email password first, because whoever has your email can reset everything else.</li>
             <li><strong>Move your chats to Signal.</strong> Install <a href="#t-signal">Signal</a> and invite the two or three people you write to most. It works like WhatsApp, but nobody, not even Signal, can read your messages.</li>
           </ol>
-          <p class="muted">Done? For everything else, <a href="exit-plan.html">make an exit plan</a> and go at your own pace.</p>
+          <p class="tool-go"><a class="tool-btn" href="password.html">Password generator</a></p>
+          <p class="muted">Done? For everything else, make an exit plan and go at your own pace.</p>
+          <p class="tool-go"><a class="tool-btn" href="exit-plan.html">Exit plan</a></p>
         </div>
       </details>
 
@@ -725,7 +729,8 @@
       <details id="g-gpg" data-topic="keys">
         <summary><span class="gt-name">Check a signature with GPG</span><span class="gtag gt-keys"><i aria-hidden="true">⚿</i>Keys</span></summary>
         <div class="body">
-          <p>A <a href="checksum.html">checksum</a> tells you the file isn't broken. A <strong>signature</strong> tells you who made it: only the holder of the project's secret key can produce it. That matters most for things you'll trust with everything, like an operating system or a wallet.</p>
+          <p>A checksum tells you the file isn't broken. A <strong>signature</strong> tells you who made it: only the holder of the project's secret key can produce it. That matters most for things you'll trust with everything, like an operating system or a wallet.</p>
+          <p class="tool-go"><a class="tool-btn" href="checksum.html">Checksum checker</a></p>
           <p><strong>1. Install GnuPG</strong></p>
           <p class="muted">macOS (with <a href="https://brew.sh" rel="noopener">Homebrew</a>):</p>
 <pre><code>brew install gnupg</code></pre>
@@ -796,7 +801,8 @@ unset sk</code></pre>
             <li><strong>Lock screen.</strong> In <em>Notifications</em>, set <em>Show Previews</em> to <em>When Unlocked</em>, so messages don't show to anyone holding your phone.</li>
             <li><strong>iCloud.</strong> If you use it, turn on <em>Advanced Data Protection</em> (tap your name → iCloud). Most of your iCloud data is then end-to-end encrypted, and Apple can't read it. It isn't offered in every country.</li>
           </ol>
-          <p class="muted">Sharing a photo? Tap <em>Options</em> at the top of the share sheet and turn off <em>Location</em>, or check it with <a href="photo-check.html">Photo check</a> first.</p>
+          <p class="muted">Sharing a photo? Tap <em>Options</em> at the top of the share sheet and turn off <em>Location</em>, or check it with Photo check first.</p>
+          <p class="tool-go"><a class="tool-btn" href="photo-check.html">Photo check</a></p>
         </div>
       </details>
 
@@ -821,14 +827,16 @@ unset sk</code></pre>
         <div class="body">
           <p>You can run Linux straight from a USB stick and see how it feels on your own computer. Nothing on your disk changes until you decide to install. You'll need a stick with at least 8 GB, and everything on it will be erased.</p>
           <p><strong>1. Download a distro</strong></p>
-          <p>For a first try, <a href="https://zorin.com/os/" rel="noopener">Zorin OS</a> or <a href="https://linuxmint.com/" rel="noopener">Linux Mint</a> feel the most familiar. Not sure? <a href="linux-quiz.html">The quiz</a> picks one for you. Get the ISO from the official site only, and <a href="checksum.html">check its checksum</a>.</p>
+          <p>For a first try, <a href="https://zorin.com/os/" rel="noopener">Zorin OS</a> or <a href="https://linuxmint.com/" rel="noopener">Linux Mint</a> feel the most familiar. Not sure? The quiz picks one for you. Get the ISO from the official site only, and check its checksum.</p>
+          <p class="tool-go"><a class="tool-btn" href="linux-quiz.html">Which Linux?</a> <a class="tool-btn" href="checksum.html">Checksum checker</a></p>
           <p><strong>2. Write it to the stick</strong></p>
           <p>Open <a href="#t-etcher">balenaEtcher</a>, pick the ISO, pick the stick, click <em>Flash</em>. On Windows, Rufus does the same.</p>
           <p><strong>3. Start from it</strong></p>
           <p>Restart with the stick plugged in and open the boot menu. On most PCs it's <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>Esc</kbd> or <kbd>F2</kbd>, pressed right after you turn it on. On an Intel Mac, hold <kbd>Option</kbd>. Macs with Apple chips (M1 and newer) can't start these sticks, there the way is <a href="https://asahilinux.org/" rel="noopener">Asahi Linux</a>.</p>
           <p><strong>4. Try it, then decide</strong></p>
           <p>Choose <em>Try</em> (or <em>Start Linux Mint</em>, the name varies). Check the Wi-Fi, sound, the touchpad and an external screen. It runs slower from a stick than it will from a disk. Like it? The installer is on the desktop, and it can install Linux next to your current system, so you choose which one starts.</p>
-          <p class="muted">Back up your files before installing anything. Next step: my <a href="exit-plan.html">exit plan</a>, so you know what to move over.</p>
+          <p class="muted">Back up your files before installing anything. Next step: my exit plan, so you know what to move over.</p>
+          <p class="tool-go"><a class="tool-btn" href="exit-plan.html">Exit plan</a></p>
         </div>
       </details>
 
