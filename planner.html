@@ -70,8 +70,9 @@
       </form>
       <p class="pl-err" id="pl-err" role="alert" hidden></p>
       <div id="pl-lots" data-no-i18n aria-live="polite"></div>
-      <p class="btn-row pl-data"><button class="btn ghost" type="button" id="pl-export">Export backup</button> <button class="btn ghost" type="button" id="pl-csv">Export as CSV</button> <label class="btn ghost pl-file">Import<input type="file" id="pl-import" accept=".json,.csv,text/csv,application/json" hidden></label> <button class="btn ghost" type="button" id="pl-demo">Try it with made-up data</button> <button class="btn ghost" type="button" id="pl-wipe">Delete everything</button></p>
-      <p class="muted">Import takes a backup from here, or a CSV with the columns date, coin, amount and paid in CZK. Most exchanges let you download your history in something close to that.</p>
+      <div class="btn-row" id="pl-x"></div>
+      <p class="btn-row pl-data"><label class="btn ghost pl-file">Import<input type="file" id="pl-import" accept=".json,.csv,text/csv,application/json" hidden></label> <button class="btn ghost" type="button" id="pl-demo">Try it with made-up data</button> <button class="btn ghost" type="button" id="pl-wipe">Delete everything</button></p>
+      <p class="muted">Download a backup (.json) to move your data to another browser. Import takes that backup, or a CSV with the columns date, coin, amount and paid in CZK. Most exchanges let you download your history in something close to that.</p>
 
       <h2 id="when">When they're tax-free</h2>
       <div id="pl-when" data-no-i18n aria-live="polite"></div>
@@ -134,6 +135,7 @@
 <script src="achievements.js"></script>
 <script src="prefs.js"></script>
 <script src="ends.js"></script>
+<script src="export.js"></script>
 <script src="planner.js"></script>
 </body>
 </html>

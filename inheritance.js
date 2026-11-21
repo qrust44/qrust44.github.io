@@ -60,15 +60,13 @@
     out.innerHTML = S.join("");
   }
   form.addEventListener("input", build);
-  document.getElementById("ih-print").addEventListener("click", () => { document.body.classList.add("print-letter"); print(); setTimeout(() => document.body.classList.remove("print-letter"), 500); });
-  document.getElementById("ih-save").addEventListener("click", () => {
-    const txt = out.innerText.replace(/\n{3,}/g, "\n\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt + "\n"], { type: "text/plain" }));
-    a.download = L("letter-for-my-heirs.txt", "dopis-pro-dedice.txt"); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const printLetter = () => { document.body.classList.add("print-letter"); print(); setTimeout(() => document.body.classList.remove("print-letter"), 500); };
+  window.QRX && QRX.bar(document.getElementById("ih-x"), {
+    id: "letter", name: () => L("letter-for-my-heirs", "dopis-pro-dedice"), title: () => L("A letter for my heirs", "Dopis pro dědice"),
+    blocks: () => [{ k: "h", lvl: 1, runs: [{ t: L("A letter for my heirs", "Dopis pro dědice") }] }, ...QRX.fromDOM(out)],
+    print: printLetter,
     // saved, the old way: a typewriter, no ink ribbon needed
-    const btn = document.getElementById("ih-save"), was = btn.textContent;
-    btn.textContent = L("Saved. No ink ribbon needed.", "Uloženo. Inkoustová páska nebyla potřeba."); btn.disabled = true;
-    setTimeout(() => { btn.textContent = was; btn.disabled = false; }, 2600);
+    done: btn => { const was = btn.innerHTML; btn.textContent = L("Saved. No ink ribbon needed.", "Uloženo. Inkoustová páska nebyla potřeba."); btn.disabled = true; setTimeout(() => { btn.innerHTML = was; btn.disabled = false; }, 2600); },
   });
   build();
   addEventListener("qr:i18n", build);

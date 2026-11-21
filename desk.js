@@ -90,7 +90,11 @@
       }
       // a toy rocket, red and white checks, ready for the moon
       o.rocket = { x: bx + 2, y: sy, hit: [bx - 1, sy - 14, bx + 6, sy] };   // drawn live: it can take off
-      rect(c, sx + sw - 12, sy - 5, 7, 5, [120, 70, 50]); rect(c, sx + sw - 13, sy - 6, 9, 1, [140, 84, 60]);
+      // a terracotta pot, a bit narrower at the bottom, with soil on top (the plant in it is drawn live)
+      const ppx = sx + sw - 12;
+      for (let k = 0; k < 5; k++) rect(c, ppx + (k > 2 ? 1 : 0), sy - 5 + k, k > 2 ? 5 : 7, 1, mix([156, 88, 58], [78, 42, 30], k / 5));
+      rect(c, ppx - 1, sy - 6, 9, 1, [182, 108, 72]); rect(c, ppx, sy - 7, 7, 1, [48, 34, 26]);
+      dot(c, ppx, sy - 4, [184, 110, 74]); dot(c, ppx, sy - 3, [166, 96, 64]);
       o.vine = { x: sx + sw - 9, y: sy - 6 };
       // the clock (hands are live)
       o.clock = { x: Math.round(W * .1), y: 17, r: 6 };
@@ -228,10 +232,26 @@
     for (let k = 0; k <= 3; k++) dot(g, c.x + Math.round(Math.cos(mA) * k), c.y + Math.round(Math.sin(mA) * k), [230, 226, 214]);
     for (let k = 0; k <= 2; k++) dot(g, c.x + Math.round(Math.cos(hA) * k), c.y + Math.round(Math.sin(hA) * k), ACC);
 
-    // the plant on the shelf: leaves on a vine, swaying a little
-    const shake = o.shake > t ? 1 + (o.shake - t) * 2 : 1;
-    for (let k = 0; k < 14; k++) { const sw = Math.round(Math.sin(t * (shake > 1 ? 4 : .8) + k * .4) * (k / 14) * 1.5 * shake), x = o.vine.x + 2 + sw + (k > 7 ? 1 : 0), y = o.vine.y + 7 + k; dot(g, x, y, [60, 120, 70]); if (k % 3 === 1) { dot(g, x - 1, y, [90, 170, 96]); dot(g, x - 2, y + 1, [70, 140, 80]); } if (k % 3 === 2) dot(g, x + 1, y, [90, 170, 96]); }
-    for (let k = 0; k < 6; k++) { const x = o.vine.x - 1 - Math.round(Math.sin(t * .7 + k) * .6), y = o.vine.y + 2 + k; if (k % 2) dot(g, x, y, [80, 160, 90]); }
+    // the plant on the shelf: a pothos, a crown of leaves over the pot and two trails that sway a little
+    const shake = o.shake > t ? 1 + (o.shake - t) * 2 : 1, sp = shake > 1 ? 4 : .8;
+    const G = [[30, 74, 44], [52, 118, 64], [84, 160, 84], [140, 202, 112]];
+    const leaf = (x, y, dir, big) => {   // dark underneath, lighter on top, a bright edge where the lamp catches it
+      dot(g, x, y, G[1]); dot(g, x + dir, y, G[2]); dot(g, x, y + 1, G[0]);
+      if (big) { dot(g, x + dir, y - 1, G[2]); dot(g, x + 2 * dir, y, G[3]); dot(g, x + dir, y + 1, G[1]); } else dot(g, x + dir, y - 1, G[3]);
+    };
+    const vx = o.vine.x, vy = o.vine.y;
+    for (const [x0, len, side, ph] of [[vx - 4, 16, -1, 0], [vx + 3, 10, 1, 1.7]]) {   // the trails, behind the crown
+      for (let k = 0; k <= len; k++) {
+        const sw = Math.round(Math.sin(t * sp + k * .45 + ph) * (k / len) * 1.4 * shake), x = x0 + sw + (k > len * .6 ? side : 0), y = vy + 1 + k;
+        dot(g, x, y, G[0]);
+        if (k > 1 && k % 3 === 0) { const d = k % 6 ? 1 : -1; leaf(x + d, y, d, k < 6); }
+        if (k === len) leaf(x, y + 1, side, false);
+      }
+    }
+    for (const [dx, dy, dir, big] of [[-5, -1, -1, 0], [5, -1, 1, 0], [-3, -2, -1, 1], [3, -3, 1, 1], [1, -2, -1, 1], [-2, -4, 1, 0], [0, -5, 1, 1], [-1, -7, -1, 0], [2, -7, 1, 0]]) {
+      const s2 = dy < -4 ? Math.round(Math.sin(t * sp * .7 + dx) * .5 * shake) : 0;
+      leaf(vx + dx + s2, vy + dy, dir, big);
+    }
 
     // the computer: lines of text type themselves out, then scroll; a cursor blinks
     const s = o.scr;
@@ -334,7 +354,7 @@
     if (Math.hypot(x - c3.x, y - c3.y) < 7.5) return "clock";
     if (inside([ph.x - 1, ph.y - 1, ph.x + 6, ph.y + 11], x, y)) return "phone";
     if (inside([st.x - 5, st.y - 2, st.x + 7, st.y + 12], x, y)) return "mug";
-    if (inside([o.vine.x - 4, o.vine.y, o.vine.x + 6, o.vine.y + 22], x, y)) return "vine";
+    if (inside([o.vine.x - 7, o.vine.y - 9, o.vine.x + 7, o.vine.y + 18], x, y)) return "vine";
     if (o.wire.some(([wx, wy]) => Math.abs(wx - x) < 2 && Math.abs(wy - y) < 3)) return "lights";
     if (inside([v4.x, v4.y, v4.x + v4.w, v4.y + v4.h * .45], x, y)) return "sky";
     return null;

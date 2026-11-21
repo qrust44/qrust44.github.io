@@ -107,11 +107,13 @@
     st.mine.push({ name, url: e.target.url.value.trim(), note: e.target.note.value.trim() });
     st.marks["mine-" + (st.mine.length - 1)] = "have"; save(); e.target.reset(); render();
   });
-  $("#ac-export").addEventListener("click", () => {
-    const word = { have: ["not decided", "nerozhodnuto"], close: ["to close", "zrušit"], gone: ["closed", "zrušeno"], keep: ["keep", "nechat"], alias: ["behind an alias", "za aliasem"] };
-    const lines = picked().map(it => `${it.name}: ${L(...word[st.marks[it.id]])}`);
-    const blob = new Blob([lines.join("\n") + "\n"], { type: "text/plain" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = L("my-accounts.txt", "moje-ucty.txt"); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const word = { have: ["not decided", "nerozhodnuto"], close: ["to close", "zrušit"], gone: ["closed", "zrušeno"], keep: ["keep", "nechat"], alias: ["behind an alias", "za aliasem"] };
+  window.QRX && QRX.bar($("#ac-x"), {
+    id: "accounts", small: true, formats: ["xlsx", "ods", "csv", "pdf", "docx", "odt", "md", "txt"],
+    name: () => L("my-accounts", "moje-ucty"), title: () => L("My accounts", "Moje účty"),
+    blocks: () => [{ k: "h", lvl: 1, runs: [{ t: L("My accounts", "Moje účty") }] },
+      { k: "table", title: L("Accounts", "Účty"), head: [L("Account", "Účet"), L("What to do", "Co s ním"), L("Delete page", "Stránka pro smazání"), L("Note", "Poznámka")],
+        rows: picked().map(it => [it.name, L(...word[st.marks[it.id]]), it.url || "", it.cat === "mine" ? it.en : ""]) }],
   });
   $("#ac-reset").addEventListener("click", () => { if (!confirm(L("Forget everything you marked on this device?", "Zapomenout vše, co jsi na tomhle zařízení označil?"))) return; st = { marks: {}, mine: [], step: 1 }; save(); go(1); });
   // copy the search words for your mailbox
@@ -162,6 +164,9 @@
   f.addEventListener("input", build); f.addEventListener("change", build);
   if (document.documentElement.lang === "cs") f.querySelector('[name="lang"][value="cs"]').checked = true;
   document.getElementById("gd-copy").addEventListener("click", e => { navigator.clipboard && navigator.clipboard.writeText(out.textContent); const b = e.currentTarget, o = b.textContent; b.textContent = document.documentElement.lang === "cs" ? "Zkopírováno" : "Copied"; setTimeout(() => b.textContent = o, 1200); });
-  document.getElementById("gd-dl").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.textContent + "\n"], { type: "text/plain" })); a.download = "gdpr-request.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+  window.QRX && QRX.bar(document.getElementById("gd-x"), {
+    id: "gdpr", name: "gdpr-request", title: () => "GDPR",
+    blocks: () => out.textContent.trim().split(/\n{2,}/).map(par => ({ k: "p", runs: [{ t: par }] })),
+  });
   build();
 })();

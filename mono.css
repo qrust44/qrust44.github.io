@@ -1346,3 +1346,15 @@ html body .content a.tool-btn:is(:hover, :focus-visible) { transform: translate(
 html body .content a.tool-btn:is(:hover, :focus-visible)::after { transform: translateX(4px); }
 @media (max-width: 520px) { html body .content a.tool-btn { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; } html body .content a.tool-btn::before { flex-basis: 100%; border-right: 0; padding-right: 0; } }
 @media print { .tool-go { display: none !important; } }
+/* Print · Download · [format] */
+.xbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.xbar .xbar-dl { display: inline-flex; align-items: stretch; }
+.xbar .xbar-dl .btn { border-right: 0 !important; }
+.xbar select { width: auto !important; min-width: 0; padding: 0 30px 0 10px !important; font: 13px var(--dm) !important; border: 1px solid rgba(var(--grp), .7) !important; background-color: #0b0b0b !important; color: #e6e6e6 !important; border-radius: 0 !important; cursor: pointer; }
+.xbar select:focus-visible { outline: 2px solid rgb(var(--grp)); outline-offset: 1px; }
+.xbar .btn i { font-style: normal; }
+.gp-dl { display: inline-flex; margin-left: 10px; vertical-align: middle; }
+.gp-x { margin-top: 18px; }
+#as-x { display: inline-flex; }
+@media (max-width: 520px) { .xbar .xbar-dl { flex: 1 1 100%; } .xbar .xbar-dl select { flex: 1; } .gp-dl { margin: 10px 0 0; display: flex; } }
+@media print { .xbar, .gp-dl, .gp-x { display: none !important; } }

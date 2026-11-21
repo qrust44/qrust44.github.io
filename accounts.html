@@ -95,7 +95,7 @@
           <div class="acw-bar" aria-hidden="true"><i></i></div>
           <p class="ac-sum" id="ac-sum" aria-live="polite"></p>
           <div id="ac-close"></div>
-          <p class="btn-row"><button type="button" class="btn ghost" data-go="2">← Back</button> <button class="btn small ghost" type="button" id="ac-export">Download my list</button> <button class="btn small ghost" type="button" id="ac-reset">Forget everything</button></p>
+          <p class="btn-row"><button type="button" class="btn ghost" data-go="2">← Back</button> <span id="ac-x"></span> <button class="btn small ghost" type="button" id="ac-reset">Forget everything</button></p>
         </div>
       </div>
       <p class="muted">Links and menus change. If one doesn't work, search the service's help for “delete account”. What you pick stays in this browser.</p>
@@ -118,7 +118,7 @@
         </fieldset>
       </form>
       <div class="gd-out"><div id="gd-text" class="gd-text" aria-live="polite"></div>
-        <p class="btn-row"><button type="button" class="btn" id="gd-copy">Copy</button> <a class="btn ghost" id="gd-mail" href="#">Open in my email app</a> <button type="button" class="btn ghost" id="gd-dl">↓ .txt</button></p></div>
+        <p class="btn-row"><button type="button" class="btn" id="gd-copy">Copy</button> <a class="btn ghost" id="gd-mail" href="#">Open in my email app</a></p><div class="btn-row" id="gd-x"></div></div>
       <p class="muted">Not an answer after a month, or a refusal? You can complain to your country's data protection authority. In Czechia that's the <a href="https://uoou.gov.cz/" rel="noopener">ÚOOÚ</a>. This page writes the letter; it doesn't send anything anywhere.</p>
 
       <h2 id="how">How to close an account well</h2>
@@ -161,6 +161,7 @@
 <script src="achievements.js"></script>
 <script src="prefs.js"></script>
 <script src="ends.js"></script>
+<script src="export.js"></script>
 <script src="accounts.js"></script>
 </body>
 </html>

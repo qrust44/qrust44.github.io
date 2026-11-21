@@ -74,7 +74,7 @@
       const name = g.querySelector(".gt-name"), tag = g.querySelector(".gtag");
       art.innerHTML = `<h2>${esc(name ? name.textContent : g.querySelector("summary").textContent)}</h2>${tag ? `<p class="ps-tag">${esc(tag.textContent)}</p>` : ""}`;
       const body = g.querySelector(".body").cloneNode(true);
-      body.querySelectorAll("button, .gp-one, script").forEach(x => x.remove());
+      body.querySelectorAll("button, .gp-one, .gp-x, .xbar, script").forEach(x => x.remove());
       art.appendChild(body); s.appendChild(art);
     });
     s.insertAdjacentHTML("beforeend", `<p class="ps-foot">No rights reserved. Copy, print and share freely.</p>`);
@@ -89,10 +89,28 @@
   }
   const esc = s => String(s).trim().replace(/&/g, "&amp;").replace(/</g, "&lt;");
   all.addEventListener("click", () => print(visible()));
+  // the same guides as a file: PDF, Word, LibreOffice, Markdown, text or HTML
+  const asBlocks = list => {
+    const cz = document.documentElement.lang === "cs", out = [];
+    if (list.length > 1) out.push({ k: "h", lvl: 1, runs: [{ t: cz ? "Návody" : "Guides" }] }, { k: "p", small: true, runs: [{ t: "qRust44 · " + location.href.split("#")[0] }] });
+    list.forEach(g => {
+      const name = g.querySelector(".gt-name"), tag = g.querySelector(".gtag");
+      out.push({ k: "h", lvl: list.length > 1 ? 2 : 1, runs: [{ t: (name ? name.textContent : g.querySelector("summary").textContent).trim() }] });
+      if (tag) out.push({ k: "p", small: true, runs: [{ t: tag.textContent.trim() }] });
+      QRX.fromDOM(g.querySelector(".body")).forEach(b => { if (b.k === "h" && list.length > 1) b.lvl = 3; out.push(b); });
+    });
+    return out;
+  };
+  const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+  if (window.QRX) {
+    const host = document.createElement("span"); host.className = "gp-dl";
+    all.after(host);
+    QRX.bar(host, { id: "guides", small: true, print: false, name: () => (visible().length === 1 ? slug(visible()[0].querySelector(".gt-name, summary").textContent) : "qrust44-guides"), title: () => "qRust44", blocks: () => asBlocks(visible()) });
+  }
   guides.forEach(g => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "gp-one"; b.innerHTML = `<i aria-hidden="true">⎙</i> Print this guide`;
-    b.addEventListener("click", () => print([g]));
-    g.querySelector(".body").appendChild(b);
+    const host = document.createElement("div"); host.className = "gp-x";
+    g.querySelector(".body").appendChild(host);
+    if (window.QRX) QRX.bar(host, { id: "guides", small: true, name: () => slug((g.querySelector(".gt-name") || g.querySelector("summary")).textContent), title: () => (g.querySelector(".gt-name") || g.querySelector("summary")).textContent.trim(), blocks: () => asBlocks([g]), print: () => print([g]) });
+    else { host.innerHTML = `<button type="button" class="btn small ghost"><i aria-hidden="true">⎙</i> Print this guide</button>`; host.firstChild.addEventListener("click", () => print([g])); }
   });
 })();

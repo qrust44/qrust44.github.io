@@ -59,7 +59,13 @@
   document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => { load(b.dataset.sample); $("#as-name").textContent = b.textContent.trim(); }));
   function save(name, data, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
   $("#as-copy").addEventListener("click", () => { const t = out.dataset.txt || ""; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $("#as-copy").textContent = "Copied"; setTimeout(() => $("#as-copy").textContent = "Copy text", 1500); }).catch(() => {}); });
-  $("#as-txt").addEventListener("click", () => save("ascii-art.txt", out.dataset.txt || "", "text/plain"));
-  $("#as-html").addEventListener("click", () => save("ascii-art.html", `<!doctype html><meta charset="utf-8"><title>ASCII art</title><body style="margin:0;background:${S.invert ? "#f1efe8" : "#0b0b0b"}"><pre style="font:10px/10px monospace;color:${S.invert ? "#111" : "#f1efe8"};margin:16px">${S.colour ? out.innerHTML : (out.dataset.txt || "").replace(/[<>&]/g, esc)}</pre>`, "text/html"));
+  window.QRX && QRX.bar($("#as-x"), {
+    id: "ascii", small: true, print: false, formats: ["txt", "html", "md"], name: "ascii-art",
+    extra: {
+      txt: { label: () => (document.documentElement.lang === "cs" ? "Prostý text (.txt)" : "Plain text (.txt)"), make: async () => ({ blob: new Blob([out.dataset.txt || ""], { type: "text/plain;charset=utf-8" }), ext: "txt" }) },
+      html: { label: () => (document.documentElement.lang === "cs" ? "Webová stránka (.html)" : "Web page (.html)"), make: async () => ({ blob: new Blob([`<!doctype html><meta charset="utf-8"><title>ASCII art</title><body style="margin:0;background:${S.invert ? "#f1efe8" : "#0b0b0b"}"><pre style="font:10px/10px monospace;color:${S.invert ? "#111" : "#f1efe8"};margin:16px">${S.colour ? out.innerHTML : (out.dataset.txt || "").replace(/[<>&]/g, esc)}</pre>`], { type: "text/html" }), ext: "html" }) },
+      md: { label: () => "Markdown (.md)", make: async () => ({ blob: new Blob(["```\n" + (out.dataset.txt || "") + "\n```\n"], { type: "text/markdown" }), ext: "md" }) },
+    },
+  });
   sync(); load("assets/lab/avatars/close-up/01-black.png");
 })();

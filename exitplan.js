@@ -271,16 +271,20 @@
     const o = copyBtn.textContent; copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = o), 1400);
   });
 
-  document.getElementById("ep-dl").addEventListener("click", () => {
-    const url = URL.createObjectURL(new Blob([asText()], { type: "text/plain" }));
-    const a = document.createElement("a"); a.href = url; a.download = "exit-plan.txt";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-
-  document.getElementById("ep-print").addEventListener("click", () => {
-    document.body.classList.add("ep-printing");
-    window.print();
+  const doPrint = () => { document.body.classList.add("ep-printing"); window.print(); };
+  window.QRX && QRX.bar(document.getElementById("ep-x"), {
+    id: "exit-plan", small: true, name: () => (document.documentElement.lang === "cs" ? "plan-odchodu" : "exit-plan"), title: () => (document.documentElement.lang === "cs" ? "Můj plán odchodu" : "My exit plan"),
+    blocks: () => {
+      const cz = document.documentElement.lang === "cs", B = [{ k: "h", lvl: 1, runs: [{ t: cz ? "Můj plán odchodu" : "My exit plan" }] }, { k: "p", small: true, runs: [{ t: "qRust44 · Digital Autonomy" }] }];
+      current().forEach((p, n) => {
+        B.push({ k: "h", lvl: 2, runs: [{ t: `${n + 1}. ${p.using.join(", ")} → ${p.to}` }] });
+        B.push({ k: "p", small: true, runs: [{ t: p.effort }] });
+        B.push({ k: "ul", items: p.list.map(s => ({ lvl: 0, check: state.done.includes(s.key), runs: [{ t: s.t }] })) });
+      });
+      B.push({ k: "p", runs: [{ t: cz ? "Nejdřív účty a data, operační systém nakonec." : "Accounts and data first, the operating system last." }] });
+      return B;
+    },
+    print: doPrint,
   });
   window.addEventListener("afterprint", () => document.body.classList.remove("ep-printing"));
 

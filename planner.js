@@ -224,11 +224,19 @@
 
   /* ---------- backup, import, demo, wipe ---------- */
   const download = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
-  $("#pl-export").addEventListener("click", () => download(`time-test-planner-${today()}.json`, JSON.stringify({ app: "qrust44-planner", v: 1, ...S }, null, 1), "application/json"));
-  $("#pl-csv").addEventListener("click", () => {
-    const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s;
-    const lines = ["date,coin,amount,amount_left,paid_czk,tax_free_from,stablecoin,note", ...[...S.lots].sort((a, b) => a.date.localeCompare(b.date)).map(l => [l.date, l.coin, l.amt, l.left, l.paid == null ? "" : l.paid, l.stable ? "" : freeFrom(l.date), l.stable ? "yes" : "", q(l.note || "")].join(","))];
-    download(`time-test-planner-${today()}.csv`, lines.join("\n") + "\n", "text/csv");
+  window.QRX && QRX.bar($("#pl-x"), {
+    id: "planner", formats: ["xlsx", "ods", "csv", "pdf", "json"],
+    name: () => L(`time-test-planner-${today()}`, `planovac-casoveho-testu-${today()}`), title: () => L("Time-test planner", "Plánovač časového testu"),
+    extra: { json: { label: () => L("Backup for this planner (.json)", "Záloha pro tenhle plánovač (.json)"), make: async () => ({ blob: new Blob([JSON.stringify({ app: "qrust44-planner", v: 1, ...S }, null, 1)], { type: "application/json" }), ext: "json" }) } },
+    blocks: () => {
+      const t = today();
+      return [{ k: "h", lvl: 1, runs: [{ t: L("Time-test planner", "Plánovač časového testu") }] },
+        { k: "p", small: true, runs: [{ t: L(`As of ${fmtDate(t)}. Not tax advice.`, `Stav k ${fmtDate(t)}. Není to daňové poradenství.`) }] },
+        { k: "table", title: L("Purchases", "Nákupy"), head: [L("Bought", "Nákup"), L("Coin", "Mince"), L("Amount", "Množství"), L("Left", "Zbývá"), L("Paid (CZK)", "Cena (Kč)"), L("Tax-free from", "Bez daně od"), L("Status", "Stav"), L("Note", "Poznámka")],
+          rows: [...S.lots].sort((a, b) => a.date.localeCompare(b.date)).map(l => [l.date, l.coin, l.amt, l.left, l.paid == null ? "" : l.paid, l.stable ? "" : freeFrom(l.date), l.left <= EPS ? L("sold", "prodáno") : status(l, t).txt, l.note || ""]) },
+        S.sales.length ? { k: "table", title: L("Sales", "Prodeje"), head: [L("Sold", "Prodej"), L("Coin", "Mince"), L("Amount", "Množství"), L("Got (CZK)", "Příjem (Kč)"), L("Tax-free by the time test (CZK)", "Bez daně časovým testem (Kč)")],
+          rows: [...S.sales].sort((a, b) => a.date.localeCompare(b.date)).map(s => [s.date, s.coin, s.amt, Math.round(s.got), Math.round(s.timeFree || 0)]) } : { k: "p", small: true, runs: [{ t: L("No sales recorded yet.", "Zatím žádné zapsané prodeje.") }] }];
+    },
   });
   function fromCSV(text) {
     const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
