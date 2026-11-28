@@ -2,7 +2,7 @@
    so the site opens without internet too. Everything tries the network first, so you see the newest
    version when you're online; the copy is only used when you're not.
    Nothing here talks to any other server. Clear this site's data in your browser to remove the copy. */
-const V = "qr-8934b82662";
+const V = "qr-380e970264";
 const CORE = [
   "./",
   "404.html",
@@ -177,6 +177,9 @@ self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;   /* other servers (radio, ListenBrainz) are left alone */
   /* always the network first, so you see the newest version when you're online; the saved copy only when you're not */
-  e.respondWith(fetch(r).then(res => { if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); } return res; })
+  /* pages, scripts and styles always ask the server whether they changed (Codeberg would otherwise let the browser
+     show an old copy for up to an hour); when nothing changed the answer is tiny */
+  const fresh = r.mode === "navigate" || ["document", "script", "style", ""].includes(r.destination) && !r.headers.get("range");
+  e.respondWith((fresh ? fetch(r.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(r)).then(res => { if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); } return res; })
     .catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || (r.mode === "navigate" ? caches.match("404.html") : Response.error()))));
 });
