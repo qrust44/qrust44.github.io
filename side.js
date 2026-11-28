@@ -43,18 +43,26 @@
         art0.dataset.maxh = base();
         if (!wide.matches || !map) { intro.style.removeProperty("--shift"); intro.style.removeProperty("--iw"); document.body.classList.remove("intro-wide"); return; }
         const vw = document.documentElement.clientWidth, g = Math.max(40, Math.min(map.offsetLeft || 40, 120));
-        const w = Math.min(vw - 2 * g, 1480), L = Math.round((vw - w) / 2), c = content.getBoundingClientRect();
+        const w = Math.min(vw - 2 * g, Math.max(1480, Math.round(innerHeight * 1.5))), L = Math.round((vw - w) / 2), c = content.getBoundingClientRect();
         intro.style.setProperty("--shift", Math.round(c.left - L) + "px");
         intro.style.setProperty("--iw", Math.round(w) + "px");
         document.body.classList.add("intro-wide");
       };
-      // and it fits on one screen: if it runs past the bottom, the picture gets lower (down to a point)
+      // and it fills one screen: if it runs past the bottom the picture gets lower (down to a point),
+      // if there's room left the picture grows into it (up to its own natural height), so there's no empty gap
       let tries = 0;
       const fit = () => {
-        if (!wide.matches || tries > 3) return;
-        const over = intro.getBoundingClientRect().bottom + scrollY - innerHeight + 14;
-        const now = +art0.dataset.maxh || base();
-        if (over > 4 && now > 170) { tries++; art0.dataset.maxh = Math.max(170, Math.round(now - over)); dispatchEvent(new Event("qr:refit")); requestAnimationFrame(() => setTimeout(fit, 60)); }
+        if (!wide.matches) return;
+        const free = innerHeight - 14 - (intro.getBoundingClientRect().bottom + scrollY);
+        const now = +art0.dataset.maxh || base(), hasPic = art0.querySelector("canvas");
+        const picH = hasPic ? hasPic.getBoundingClientRect().height : now;
+        let next = now;
+        const floor = innerHeight < 820 ? 120 : 170;
+        if (free < -4 && now > floor) next = Math.max(floor, Math.round(picH + free));
+        else if (free > 24) next = Math.round(picH + free);
+        if (tries < 5 && Math.abs(next - now) > 6 && !(free > 24 && picH + 2 < now)) {   // grown as far as it goes: stop
+          tries++; art0.dataset.maxh = next; dispatchEvent(new Event("qr:refit")); requestAnimationFrame(() => setTimeout(fit, 60));
+        } else dispatchEvent(new Event("qr:pad"));
       };
       addEventListener("load", () => setTimeout(fit, 50));
       if (document.fonts) document.fonts.ready.then(() => setTimeout(fit, 80));
@@ -65,7 +73,7 @@
       io.observe(menu);
     }
   }
-  if (content && content.querySelector(":scope > .sec-art")) {
+  if (content && content.querySelector(":scope > .sec-art, :scope > .sec-intro")) {
     const h2 = content.querySelector("h2");
     let first = h2; while (first && first.parentElement !== content) first = first.parentElement;
     if (first && first.previousElementSibling) {
@@ -77,7 +85,7 @@
         const want = innerHeight - end + 10;
         first.style.setProperty("margin-top", Math.max(base, want) + "px", "important");
       };
-      pad(); addEventListener("resize", pad); addEventListener("qr:i18n", pad);
+      pad(); addEventListener("resize", pad); addEventListener("qr:i18n", pad); addEventListener("qr:pad", pad);
       if (document.fonts) document.fonts.ready.then(pad);
       addEventListener("load", pad);
     }

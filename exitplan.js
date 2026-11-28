@@ -250,7 +250,7 @@
   /* ---------- export ---------- */
   function asText() {
     const plan = current();
-    const out = ["MY EXIT PLAN", "From qRust44 · Digital Autonomy", ""];
+    const out = ["MY EXIT PLAN", "From Hrot · Digital Autonomy", ""];
     plan.forEach((p, n) => {
       out.push(`${n + 1}. ${p.using.join(", ")} -> ${p.to}  (${p.effort})`);
       p.list.forEach(s => out.push(`   [${state.done.includes(s.key) ? "x" : " "}] ${s.t}`));
@@ -275,7 +275,7 @@
   window.QRX && QRX.bar(document.getElementById("ep-x"), {
     id: "exit-plan", small: true, name: () => (document.documentElement.lang === "cs" ? "plan-odchodu" : "exit-plan"), title: () => (document.documentElement.lang === "cs" ? "Můj plán odchodu" : "My exit plan"),
     blocks: () => {
-      const cz = document.documentElement.lang === "cs", B = [{ k: "h", lvl: 1, runs: [{ t: cz ? "Můj plán odchodu" : "My exit plan" }] }, { k: "p", small: true, runs: [{ t: "qRust44 · Digital Autonomy" }] }];
+      const cz = document.documentElement.lang === "cs", B = [{ k: "h", lvl: 1, runs: [{ t: cz ? "Můj plán odchodu" : "My exit plan" }] }, { k: "p", small: true, runs: [{ t: "Hrot · Digital Autonomy" }] }];
       current().forEach((p, n) => {
         B.push({ k: "h", lvl: 2, runs: [{ t: `${n + 1}. ${p.using.join(", ")} → ${p.to}` }] });
         B.push({ k: "p", small: true, runs: [{ t: p.effort }] });

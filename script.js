@@ -2,7 +2,7 @@
    CONFIG – edit these in one place
    ========================================================== */
 const SITE = {
-  nick: "qRust44",                  // <- your pseudonym; replaces every <span data-nick>
+  nick: "Hrot",                     // <- your pseudonym; replaces every <span data-nick>
   email: "qrust44@proton.me",         // <- shown on the contact page
   source: "https://codeberg.org/qRust44/pages",  // the repository with this site
 };

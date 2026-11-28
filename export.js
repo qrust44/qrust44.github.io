@@ -161,7 +161,7 @@
 <style>body{font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;color:#141414;background:#fff;max-width:46em;margin:40px auto;padding:0 20px}h1{font-size:1.9em;line-height:1.2;margin:0 0 .6em}h2{font-size:1.35em;margin:1.6em 0 .4em}h3{font-size:1.1em;margin:1.3em 0 .3em}p.small{color:#555;font-size:.9em}a{color:#1a4fd6}li.chk{list-style:none;margin-left:-1.2em}table{border-collapse:collapse;width:100%;margin:.6em 0 1.2em;font-size:.92em}th,td{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f0f0f0}td.n{text-align:right;font-variant-numeric:tabular-nums}pre,code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}pre{background:#f4f4f4;padding:10px 12px;white-space:pre-wrap}.src{margin-top:3em;color:#777;font-size:.8em}@media print{body{margin:0;max-width:none}a{color:inherit}}</style>
 </head><body>
 ${body}
-<p class="src">qRust44 · ${xml(location.href.split("#")[0])}</p>
+<p class="src">Hrot · ${xml(location.href.split("#")[0])}</p>
 </body></html>
 `;
   }
@@ -211,7 +211,7 @@ ${st("Title", "Title", '<w:b/><w:sz w:val="44"/>', '<w:spacing w:after="240"/>')
     z.file("mimetype", mime, { compression: "STORE" });
     z.file("META-INF/manifest.xml", `<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3"><manifest:file-entry manifest:full-path="/" manifest:media-type="${mime}"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/></manifest:manifest>`);
     z.file("content.xml", content); z.file("styles.xml", styles);
-    z.file("meta.xml", `<?xml version="1.0" encoding="UTF-8"?><office:document-meta ${ODF_NS}><office:meta><dc:title>${xml(title || "")}</dc:title><meta:generator>qRust44</meta:generator></office:meta></office:document-meta>`);
+    z.file("meta.xml", `<?xml version="1.0" encoding="UTF-8"?><office:document-meta ${ODF_NS}><office:meta><dc:title>${xml(title || "")}</dc:title><meta:generator>Hrot</meta:generator></office:meta></office:document-meta>`);
     return z.generateAsync({ type: "blob", mimeType: mime, compression: "DEFLATE" });
   }
 
@@ -303,7 +303,7 @@ ${[0, 1, 2, 3].map(lst).join("")}
     doc.addFileToVFS("pr.ttf", fontsB64[0]); doc.addFont("pr.ttf", "Plex", "normal");
     doc.addFileToVFS("pb.ttf", fontsB64[1]); doc.addFont("pb.ttf", "Plex", "bold");
     doc.addFileToVFS("pi.ttf", fontsB64[2]); doc.addFont("pi.ttf", "Plex", "italic");
-    doc.setProperties({ title: title || "", creator: "qRust44" });
+    doc.setProperties({ title: title || "", creator: "Hrot" });
     const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 56, R = PW - M, BOT = PH - M;
     let y = M;
     const face = r => (r.b ? "bold" : r.i ? "italic" : "normal");
@@ -384,7 +384,7 @@ ${[0, 1, 2, 3].map(lst).join("")}
         y += 6;
       }
     }
-    const pages = doc.getNumberOfPages(), src = "qRust44 · " + location.host;
+    const pages = doc.getNumberOfPages(), src = "Hrot · " + location.host;
     for (let i = 1; i <= pages; i++) { doc.setPage(i); font("normal", 8); doc.setTextColor(130, 130, 130); doc.text(src, M, PH - 28); doc.text(`${i} / ${pages}`, R, PH - 28, { align: "right" }); }
     return doc.output("blob");
   }

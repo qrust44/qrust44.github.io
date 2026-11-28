@@ -60,7 +60,7 @@ function scene(box, dusk) {
     P = innerWidth < 600 ? 3 : 4;
     W = Math.max(60, Math.ceil(box.clientWidth / P));
     const cap = dusk && box.parentElement && +box.parentElement.dataset.maxh ? Math.floor(+box.parentElement.dataset.maxh / P) : 96;
-    H = window.qrSceneH ? window.qrSceneH : dusk ? Math.max(40, Math.min(96, cap, Math.round(W / 3.3))) : ({ home: 62, town: 56 }[V] || 58);
+    H = window.qrSceneH ? window.qrSceneH : dusk ? Math.max(30, Math.min(240, cap, Math.round(W / (cap > 96 ? 2.3 : 3.3)))) : ({ home: 62, town: 56 }[V] || 58);
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
     const R = rng(seed), ph = () => R() * 6.28, S = (k, a, f, p) => a * Math.sin(k * f + p);
     fx = { flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null, cart: null, lamp: null, wheel: null };

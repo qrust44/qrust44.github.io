@@ -313,7 +313,7 @@
       const c = document.createElement("canvas"); c.width = 280; c.height = 60;
       const x = c.getContext("2d");
       x.textBaseline = "top"; x.font = "16px Arial"; x.fillStyle = "#f60"; x.fillRect(120, 5, 70, 22);
-      x.fillStyle = "#069"; x.fillText("qRust44 fingerprint ✓ 😀", 4, 8);
+      x.fillStyle = "#069"; x.fillText("Hrot fingerprint ✓ 😀", 4, 8);
       x.fillStyle = "rgba(102,204,0,.7)"; x.font = "18px Georgia"; x.fillText("Own your tools.", 8, 30);
       x.globalCompositeOperation = "multiply"; x.fillStyle = "#f0f"; x.beginPath(); x.arc(240, 30, 20, 0, 7); x.fill();
       return hash(c.toDataURL());

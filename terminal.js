@@ -1,7 +1,7 @@
 /* Terminal mode: press ` or ~ (or "Terminal" in the footer) and walk the site like a file system.
    Everything is local; history and the current folder live in sessionStorage for this tab only. */
 (function () {
-  const NICK = (typeof SITE !== "undefined" && SITE.nick) || "qRust44";
+  const NICK = (typeof SITE !== "undefined" && SITE.nick) || "Hrot", USER = "qrust44";   // Hrot is the name, qrust44 the username
 
   /* ---------- the site as a file system ---------- */
   // [name, href, description, children]
@@ -104,7 +104,7 @@
     box.className = "term";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", "Terminal");
-    box.innerHTML = `<div class="term-bar"><span>${NICK.toLowerCase()}@site: terminal</span><button type="button" class="term-x" aria-label="Close terminal">✕</button></div>
+    box.innerHTML = `<div class="term-bar"><span>${USER}@site: terminal</span><button type="button" class="term-x" aria-label="Close terminal">✕</button></div>
       <div class="term-out" aria-live="polite"></div>
       <form class="term-line"><label class="term-ps"></label><input class="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></form>`;
     document.body.appendChild(box);
@@ -114,10 +114,10 @@
     box.addEventListener("click", e => { if (!e.target.closest("a, button") && !window.getSelection().toString()) inp.focus(); });
     inp.addEventListener("keydown", key);
     prompt();
-    print(`<span class="t-g">${esc(NICK)} terminal</span>. Type <b>help</b> to see what you can do, <b>exit</b> or Esc to leave.`);
+    print(`<span class="t-g">${esc(NICK)}'s terminal</span>. Type <b>help</b> to see what you can do, <b>exit</b> or Esc to leave.`);
   }
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  function prompt() { ps.innerHTML = `<span class="t-g">${esc(NICK.toLowerCase())}</span>:<span class="t-b">${esc(pathStr(cwd))}</span>$`; }
+  function prompt() { ps.innerHTML = `<span class="t-g">${USER}</span>:<span class="t-b">${esc(pathStr(cwd))}</span>$`; }
   function print(html, cls) { const d = document.createElement("div"); d.className = "t-row" + (cls ? " " + cls : ""); d.innerHTML = html; out.appendChild(d); out.scrollTop = out.scrollHeight; }
   function echo(cmd) { print(`<span class="t-dim">${ps.innerHTML}</span> ${esc(cmd)}`); }
   const link = n => `<a href="${n[1]}" class="${isDir(n) ? "t-dir" : "t-file"}">${esc(n[0])}${isDir(n) ? "/" : ""}</a>`;
@@ -207,7 +207,7 @@
       lines.push(`<br><span class="t-dim">${d} directories, ${f} files</span>`);
       print(`<pre class="t-pre">${lines.join("\n")}</pre>`);
     },
-    whoami() { print(`hrot <span class="t-dim">(${esc(NICK)} online)</span>. Linux, privacy, bitcoin, anarchy. I don't trust, I verify.`); },
+    whoami() { print(`${USER} <span class="t-dim">(that's the username; the name is ${esc(NICK)})</span>. Linux, privacy, bitcoin, anarchy. I don't trust, I verify.`); },
     neofetch() {
       const logo = [
         "   ▄▄████▄▄   ", "  ██▀    ▀██  ", " ██   ▄▄   ██ ", " ██  ████  ██ ", " ██   ▀▀   ██ ", "  ██▄    ▄██  ", "   ▀▀████▀▀▄▄ ", "            ▀▀"];
@@ -229,7 +229,7 @@
     exit() { close(); },
     date() { print(esc(new Date().toString())); },
     echo(a) { print(esc(a.join(" "))); },
-    uname() { print("qRust44-OS 1.0 (definitely not Windows)"); },
+    uname() { print("HrotOS 1.0 (definitely not Windows)"); },
     man(a) { const h = HELP.find(x => x[0].split(" ")[0] === a[0]); print(h ? `<b>${esc(h[0])}</b>: ${esc(h[1])}` : `No manual entry for ${esc(a[0] || "nothing")}. Try <b>help</b>.`); },
     sudo() { print("Nice try. There is no root here, and authority has to justify itself anyway.", "t-err"); },
     rm(a) { print(a.join(" ").includes("-rf") ? "I'm sorry, Dave. I'm afraid I can't do that. This site is copied in too many places to delete it anyway." : "rm: permission denied. Copy it instead.", "t-err"); },

@@ -12,6 +12,7 @@
     T("Home", "~", "index.html", "Start here: who I am and what this site is.", [
       T("Who I am", "me", "index.html#me", "Political science, Linux, my own keys, and too many games."),
       T("Most useful", "useful", "index.html#useful", "The tools and pages people actually use."),
+      T("What's new", "new", "index.html#new", "The latest changes on the site."),
     ], "home"),
     T("Digital Autonomy", "digital-autonomy/", "digital-autonomy.html", "Open source, privacy and owning my data.", [
       T("Why Linux and Mac", "why", "digital-autonomy.html#why", "Why I use Linux and a Mac, and want to end up on Linux only."),

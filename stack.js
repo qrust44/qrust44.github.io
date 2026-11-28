@@ -68,7 +68,7 @@
     const old = document.getElementById("print-sheet"); if (old) old.remove();
     const s = document.createElement("div"); s.id = "print-sheet";
     const day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    s.innerHTML = `<header class="ps-head"><p class="ps-k">qRust44 · ${list.length === 1 ? "Guide" : "Guides"}</p><p class="ps-src">${esc(location.href.split("#")[0])} · printed ${day}</p></header>`;
+    s.innerHTML = `<header class="ps-head"><p class="ps-k">Hrot · ${list.length === 1 ? "Guide" : "Guides"}</p><p class="ps-src">${esc(location.href.split("#")[0])} · printed ${day}</p></header>`;
     list.forEach(g => {
       const art = document.createElement("article"); art.className = "ps-guide";
       const name = g.querySelector(".gt-name"), tag = g.querySelector(".gtag");
@@ -92,7 +92,7 @@
   // the same guides as a file: PDF, Word, LibreOffice, Markdown, text or HTML
   const asBlocks = list => {
     const cz = document.documentElement.lang === "cs", out = [];
-    if (list.length > 1) out.push({ k: "h", lvl: 1, runs: [{ t: cz ? "Návody" : "Guides" }] }, { k: "p", small: true, runs: [{ t: "qRust44 · " + location.href.split("#")[0] }] });
+    if (list.length > 1) out.push({ k: "h", lvl: 1, runs: [{ t: cz ? "Návody" : "Guides" }] }, { k: "p", small: true, runs: [{ t: "Hrot · " + location.href.split("#")[0] }] });
     list.forEach(g => {
       const name = g.querySelector(".gt-name"), tag = g.querySelector(".gtag");
       out.push({ k: "h", lvl: list.length > 1 ? 2 : 1, runs: [{ t: (name ? name.textContent : g.querySelector("summary").textContent).trim() }] });
