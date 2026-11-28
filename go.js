@@ -72,7 +72,6 @@
     "ascii": "ascii-art aa",
     "toys": "hracky",
     "music": "hudba beat radio studio",
-    "collection": "sbirka lines hlasky",
     "achievements": "ach trophies uspechy",
     "terminal": "term shell konzole",
     "promptcraft": "prompt ai pc",

@@ -34,6 +34,7 @@
     const cw = fig.clientWidth || 800;
     P = Math.max(1, Math.floor(cw / 290));
     W = Math.ceil(cw / P); H = Math.round(W / 3.1);
+    if (+fig.dataset.maxh) H = Math.max(72, Math.min(H, Math.floor(+fig.dataset.maxh / P)));   // a wide picture stays low enough for the intro to fit
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
     // the edges dissolve into the page in dithered pixels, like the pictures at the top of the sections
     mask = canvas(W, H); const m = mask.getContext("2d"); m.fillStyle = "#000";
@@ -85,7 +86,7 @@
       let bx = sx + 2;
       for (let i = 0; i < 7; i++) {
         const bw = 2 + (i % 3 === 0 ? 1 : 0), bh = 7 + Math.floor(R() * 5), col = mix(SEC[(i * 4) % 6], [10, 10, 14], on ? .55 : .7);
-        if (i === 5) { for (let k = 0; k < 9; k++) dot(c, bx + k * .35, sy - 1 - k, col); bx += 5; continue; }   // one leaning
+        if (i === 5) { for (let k = 0; k < 9; k++) rect(c, bx + Math.round(k * .35), sy - 1 - k, 2, 1, col); dot(c, bx + 3, sy - 9, mix(col, [255, 255, 255], .3)); bx += 5; continue; }   // one leaning on its neighbour
         rect(c, bx, sy - bh, bw, bh, col); dot(c, bx, sy - bh + 2, mix(col, [255, 255, 255], .3)); bx += bw + 1;
       }
       // a toy rocket, red and white checks, ready for the moon
@@ -122,7 +123,8 @@
       dot(c, px + 1, py - 19, [240, 110, 150]); dot(c, px, py - 19, [240, 110, 150]); dot(c, px + 2, py - 19, [240, 110, 150]); dot(c, px + 1, py - 20, [255, 170, 200]);
       // books lying down, and a cup of pencils
       const kx = cx - 118;
-      [[18, 3, SEC[5]], [16, 3, SEC[2]], [19, 2, SEC[0]]].forEach(([w, h, col], i) => { rect(c, kx + i, dy + 6 - i * 3, w, h, mix(col, [8, 8, 12], on ? .5 : .68)); rect(c, kx + i + w - 1, dy + 6 - i * 3, 1, h, [200, 196, 180]); });
+      { let by = dy + 9;   // each book lies right on the one below
+        [[18, 3, SEC[5]], [16, 3, SEC[2]], [19, 2, SEC[0]]].forEach(([w, h, col], i) => { by -= h; rect(c, kx + i, by, w, h, mix(col, [8, 8, 12], on ? .5 : .68)); rect(c, kx + i + w - 1, by, 1, h, [200, 196, 180]); }); }
       rect(c, kx + 22, dy + 1, 6, 8, [60, 70, 96]);
       [[1, [240, 200, 80]], [3, [230, 90, 80]], [4, [120, 180, 230]]].forEach(([dx, col], i) => { rect(c, kx + 22 + dx, dy - 4 - i, 1, 5 + i, col); dot(c, kx + 22 + dx, dy - 5 - i, [40, 30, 30]); });
       // the phone on its stand (its screen is live)

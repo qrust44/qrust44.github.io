@@ -59,7 +59,8 @@ function scene(box, dusk) {
   function build() {
     P = innerWidth < 600 ? 3 : 4;
     W = Math.max(60, Math.ceil(box.clientWidth / P));
-    H = window.qrSceneH ? window.qrSceneH : dusk ? Math.max(48, Math.min(96, Math.round(W / 3.3))) : ({ home: 62, town: 56 }[V] || 58);
+    const cap = dusk && box.parentElement && +box.parentElement.dataset.maxh ? Math.floor(+box.parentElement.dataset.maxh / P) : 96;
+    H = window.qrSceneH ? window.qrSceneH : dusk ? Math.max(40, Math.min(96, cap, Math.round(W / 3.3))) : ({ home: 62, town: 56 }[V] || 58);
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
     const R = rng(seed), ph = () => R() * 6.28, S = (k, a, f, p) => a * Math.sin(k * f + p);
     fx = { flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null, cart: null, lamp: null, wheel: null };
@@ -457,12 +458,12 @@ function backdrop() {
       if (R() < a * a * .22) put(x, y, bright(x, mix([10, 10, 14], NEB, .5 + .5 * a)));
     }
     // stars: most of them dim, some brighter, a few with a little cross of light
-    const STARS = [[255, 255, 255], [196, 220, 255], [255, 232, 196], [255, 214, 214], lumTo(ACC, 140)];
+    const STARS = [ACC, mix(ACC, [255, 255, 255], .35), mix(ACC, [255, 255, 255], .6), ACC, mix(ACC, [255, 255, 255], .2)];
     const n = Math.round(W * H / 260);
     for (let i = 0; i < n; i++) {
-      const x = R() * W | 0, y = R() * H | 0, r = R(), base = STARS[R() < .15 ? 4 : R() * 4 | 0];
+      const x = R() * W | 0, y = R() * H | 0, r = R(), base = STARS[R() * STARS.length | 0];
       const L = r < .78 ? 18 + R() * 22 : r < .97 ? 45 + R() * 30 : 85 + R() * 35;
-      const c = bright(x, lumTo(base, L));
+      const c = bright(x, lumTo(base, L));   // every star in the section's colour
       put(x, y, c);
       if (L > 85 && !inText(x)) { const c2 = mix([0, 0, 0], c, .45); put(x - 1, y, c2); put(x + 1, y, c2); put(x, y - 1, c2); put(x, y + 1, c2); }
     }
@@ -499,7 +500,7 @@ function backdrop() {
       }
       put(cx, cy, bright(cx, lumTo(col, 70)));
     };
-    const PLANET = [ACC, [210, 120, 80], [90, 170, 190], [170, 140, 220], [200, 180, 130], [120, 190, 120]];
+    const PLANET = [ACC, mix(ACC, [255, 255, 255], .25), mix(ACC, [0, 0, 0], .25), mix(ACC, [255, 255, 255], .45)];
     // bigger things go where there's room: in the empty column on the left, at the edges, or between paragraphs on a phone
     const bodies = Math.max(3, Math.round(H / 230));
     for (let i = 0; i < bodies; i++) {
@@ -514,8 +515,8 @@ function backdrop() {
         if (ringed) ring(x, y, r, col, true);
       } else if (kind < .78) {
         const r = 3 + R() * 5 | 0, cr2 = [...Array(3)].map(() => [(R() - .5) * r, (R() - .5) * r, Math.max(1, r / 3 | 0)]);
-        disc(x, y, r, [180, 180, 190], { craters: cr2, L: 30 });
-      } else galaxy(x, y, 6 + R() * 6 | 0, R() < .5 ? ACC : [200, 190, 255]);
+        disc(x, y, r, mix(ACC, [200, 200, 200], .35), { craters: cr2, L: 30 });
+      } else galaxy(x, y, 6 + R() * 6 | 0, R() < .5 ? ACC : mix(ACC, [255, 255, 255], .4));
     }
     cv.getContext("2d").putImageData(img, 0, 0);
   }

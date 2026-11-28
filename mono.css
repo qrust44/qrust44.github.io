@@ -27,7 +27,7 @@
   --accent: #fff; --accent-rgb: 255, 255, 255; --accent-dim: #fff;
   --tint-rgb: 255, 255, 255; --sec: #fff; --sec-rgb: 255, 255, 255;
   --c-da: #fff; --c-web: #fff; --c-res: #fff; --c-con: #fff;
-  --serif: "Redaction 10", Georgia, "Times New Roman", serif;
+  --serif: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* running text: a clean sans; the headings keep Redaction through --serif-20/35/50 */
   --serif-20: "Redaction 20", var(--serif);
   --serif-35: "Redaction 35", var(--serif);
   --serif-50: "Redaction 50", var(--serif);
@@ -61,7 +61,7 @@ body[data-sec="site"], .sec-site { --pat: var(--p-cross); }
 
 /* ---------- ground ---------- */
 html, html:has(body[data-sec]) { background: #000 !important; }
-body { background: #000 !important; color: var(--text-c); font: 19px/1.6 var(--serif); font-family: var(--serif) !important; image-rendering: auto; }
+body { background: #000 !important; color: var(--text-c); font: 18px/1.6 var(--serif); font-family: var(--serif) !important; image-rendering: auto; }
 body::before, body::after, body[data-sec]::before, body:not([data-sec])::before, main::before { display: none !important; }
 ::selection { background: #fff; color: #000; }
 .hero-bg, .pxd, .page-art, .room, .room-here, .room-cap { display: none !important; }
@@ -969,7 +969,7 @@ html body .sec-art.has-scene { border: 0 !important; background: none !important
    and only two of them: 50 for page titles, 35 for everything else.
    Departure Mono stays for the small labels and buttons.
    ===================================================================== */
-:root { --serif: "Redaction", Georgia, "Times New Roman", serif; --serif-20: "Redaction 35", Georgia, serif; }
+:root { --serif: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --serif-20: "Redaction 35", Georgia, serif; }
 /* the mark next to my name takes the colour of the part of the site you're in */
 @media screen { html body .site-header .brand::before { background: rgb(var(--grp)) !important; } }
 @media screen {
@@ -1024,7 +1024,7 @@ html body { background: transparent !important; }
    Redaction too; the mono face is kept only for what really is code:
    code, keys, addresses, the address line and file paths.
    ===================================================================== */
-:root { --dm: "Redaction 35", Georgia, serif; --code: "Departure Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:root { --dm: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --code: "Departure Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 html body :is(code, kbd, pre, samp, tt, textarea, .go, .go input, .go-list li span, .addr code, .hp-in, .term, .term *, .as-out, .mono, .fp, .hash) { font-family: var(--code) !important; }
 /* Redaction's letters are smaller than the mono's at the same size: a touch larger, so labels stay readable */
 html body .site-footer :is(.foot-me, .kbd-hint) { font-size: 15px !important; }
@@ -1410,3 +1410,41 @@ html body .content .ch-menu a:is(:hover, :focus-visible) span { color: #d6d6d6; 
 @media (max-width: 700px) { html body .content nav.ch-menu { grid-template-columns: 1fr; } }
 @media print { .ch-menu { display: none !important; } }
 .legend-n { white-space: nowrap; }
+/* achievements wear their rarity */
+html body .ac { filter: none !important; }
+html body .ac .ac-i { filter: grayscale(1); }
+.ac .ac-t { display: inline-block; font: 11px var(--dm); font-style: normal; letter-spacing: .08em; text-transform: uppercase; margin: 2px 0 4px; }
+.ac.got.t-epic, .ac.got.t-legendary, .ac.got.t-mythic { box-shadow: 0 0 18px rgba(242, 204, 92, .12); }
+.ac.got.t-mythic { border-color: var(--t-mythic) !important; }
+/* a section's first screen: picture, title, intro and its chapters, across the whole width */
+@media (min-width: 1100px) {
+  body.intro-wide .sec-intro { margin-left: calc(-1 * var(--shift, 0px)); width: calc(100% + var(--shift, 0px)); display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  body.intro-wide .sec-intro > :is(.sec-art, h1, nav.ch-menu, .places) { grid-column: 1 / -1; }
+  body.intro-wide .sec-intro > .sec-art { margin-bottom: 20px !important; }
+  body.intro-wide .sec-intro > h1 { margin-bottom: 14px !important; }
+  body.intro-wide .sec-intro > p { max-width: none !important; margin-top: 0 !important; }
+  body.intro-wide[data-sec="home"] .sec-intro > .lead { grid-column: 1 / -1; }
+  body.intro-wide .sec-intro > nav.ch-menu { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 22px; max-width: none; }
+  body.intro-wide[data-sec="home"] .sec-intro { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
+  body.intro-wide[data-sec="home"] .sec-intro > .intro-txt { font-size: .93em; }
+  body.intro-wide .sec-intro > .places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; margin-top: 22px !important; border-top: 1px solid #1e1e1e; }
+  body.intro-wide .sec-intro > .places li:last-child { border-bottom: 0; }
+  body.intro-wide .sec-intro > .places li { border-top: 0; border-bottom: 1px solid #1e1e1e; }
+  body.intro-wide .sec-intro > .places a { padding-top: 12px; padding-bottom: 12px; }
+}
+@media (min-width: 1100px) {
+  body.intro-wide[data-sec="home"] .sec-intro > h1 { position: relative; z-index: 2; margin-top: -78px !important; margin-left: 28px !important; text-shadow: 0 2px 0 #000, 0 0 18px rgba(0, 0, 0, .8); }
+  body.intro-wide[data-sec="home"] .sec-intro > .lead { margin-bottom: 16px !important; }
+  body.intro-wide[data-sec="home"] .sec-intro > .intro-txt { color: #d8d8d8 !important; }
+}
+@media (min-width: 1100px) {
+  body.intro-wide[data-sec="home"] .sec-intro > .intro-txt { font-size: .88em; line-height: 1.55; margin-bottom: 0 !important; }
+  body.intro-wide[data-sec="home"] .sec-intro > .places { margin-top: 14px !important; }
+  body.intro-wide[data-sec="home"] .sec-intro > .places a { padding-top: 9px; padding-bottom: 9px; }
+  body.intro-wide[data-sec="home"] .sec-intro > .places span { font-size: .9rem; }
+}
+@media (min-width: 1100px) { body.intro-wide .sec-intro > .lead { font-size: 1.22rem !important; } }
+html body .ac .ac-t.tier-common { color: var(--t-common) !important; } html body .ac .ac-t.tier-uncommon { color: var(--t-uncommon) !important; }
+html body .ac .ac-t.tier-rare { color: var(--t-rare) !important; } html body .ac .ac-t.tier-epic { color: var(--t-epic) !important; }
+html body .ac .ac-t.tier-legendary { color: var(--t-legendary) !important; } html body .ac .ac-t.tier-mythic { color: var(--t-mythic) !important; }
+html body .egg-toast .tier-common { color: var(--t-common); } html body .egg-toast :is(.tier-uncommon, .tier-rare, .tier-epic, .tier-legendary, .tier-mythic) { font-weight: 600; }

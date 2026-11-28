@@ -106,23 +106,6 @@ if (toc) {
   spy();
 }
 
-/* Typewriter: types random lines from lines.js, never the same one twice in a row.
-   Lines come from a shuffled deck, so every line shows once before any repeats.
-   Click a line to skip to the next one, double-click to copy it.
-   Every line you have seen is remembered in this browser (type "lines" in the terminal). */
-const qrLines = (function () {
-  const KEY = "qr:seen";
-  let seen = []; try { seen = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
-  function mark(l) {
-    if (!l || seen.includes(l)) return;
-    seen.push(l); try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {}
-    const t = window.qrTierOf ? qrTierOf(l) : null;
-    if (t && window.qrToast && ["epic", "legendary", "mythic"].includes(t.id))
-      qrToast(`<b class="tier-${t.id}">${l === window.QR_RARE ? "☮ ♥ Ⓐ Mythic" : "★ " + t.name} line found.</b> “${l}” shows up about once in ${qrOdds(l).toLocaleString("en-US")} lines. <a href="collection.html">See your collection</a>.`);
-  }
-  return { mark, seen: () => seen.slice() };
-})();
-window.qrLines = qrLines;
 window.qrToast = function (html) {
   const t = document.createElement("div");
   t.className = "egg-toast"; t.setAttribute("role", "status"); t.innerHTML = html;
@@ -130,78 +113,6 @@ window.qrToast = function (html) {
   requestAnimationFrame(() => t.classList.add("in"));
   setTimeout(() => { t.classList.remove("in"); setTimeout(() => t.remove(), 500); }, 5200);
 };
-const rot = document.getElementById("rot");
-if (rot) qrLines.mark(rot.textContent.trim());
-if (rot && reducedMotion && window.qrT) rot.textContent = qrT(rot.textContent.trim());   // no typing animation: still show the line in your language
-if (rot && !reducedMotion) {
-  if (window.qrDraw) {
-    let last = rot.textContent;
-    const next = () => (last = qrDraw(last));
-    // the mythic line gets its three symbols, and every line wears its tier's colour
-    const trio = document.createElement("img");
-    trio.src = "assets/ui/trio.png"; trio.alt = "peace, love, anarchy"; trio.className = "rot-trio"; trio.hidden = true;
-    rot.after(trio);
-    const dress = w => { const t = qrTierOf(w); rot.dataset.tier = t ? t.id : "common"; };
-    const Q = w => (window.qrT ? qrT(w) : w);   // lines are collected in English, shown in your language
-    /* each line is decrypted into place: it starts as cipher text and resolves letter by letter,
-       stays for a while (the thin line underneath shows how long), then scrambles away */
-    const GL = "ABCDEFabcdef0123456789+/=#%&@$*";
-    const rnd = () => GL[(Math.random() * GL.length) | 0];
-    const bar = document.createElement("span"); bar.className = "rot-bar"; bar.setAttribute("aria-hidden", "true");
-    rot.parentNode.appendChild(bar);
-    let word = rot.textContent; rot.textContent = Q(word);
-    let timer = 0, anim = 0;
-    const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
-    const hold = ms => { bar.style.width = rot.offsetWidth + "px"; bar.style.transition = "none"; bar.style.transform = "scaleX(0)"; void bar.offsetWidth; bar.style.transition = `transform ${ms}ms linear`; bar.style.transform = "scaleX(1)"; };
-    function morph(from, to, ms, done) {
-      cancelAnimationFrame(anim);
-      const n = Math.max(from.length, to.length), t0 = performance.now();
-      const when = [...Array(n)].map((_, k) => .15 + .7 * (k / n) + Math.random() * .15);
-      const step = now => {
-        const p = Math.min(1, (now - t0) / ms);
-        let out = "";
-        for (let k = 0; k < n; k++) {
-          const c = to[k] || "";
-          if (p >= when[k]) out += c;
-          else if (p > when[k] - .35) out += (c === " " ? " " : rnd());
-          else out += from[k] || "";
-        }
-        rot.textContent = out.replace(/\s+$/, "");
-        if (p < 1) anim = requestAnimationFrame(step); else { rot.textContent = to; done && done(); }
-      };
-      anim = requestAnimationFrame(step);
-    }
-    const show = w => {
-      const ms = w === window.QR_RARE ? 6000 : 2600;
-      qrLines.mark(w); if (w === window.QR_RARE) trio.hidden = false;
-      hold(ms); later(tick, ms);
-    };
-    const tick = () => {
-      trio.hidden = true;
-      const from = rot.textContent; word = next(); dress(word);
-      bar.style.transition = "none"; bar.style.transform = "scaleX(0)";
-      morph(from, Q(word), 1100, () => show(word));
-    };
-    hold(2600); later(tick, 2600);
-
-    rot.title = "Click for the next line, double-click to copy it";
-    let single = 0;
-    rot.addEventListener("click", () => {
-      clearTimeout(single);
-      single = setTimeout(() => { later(tick, 0); }, 260);      // wait: it may be a double-click
-    });
-    rot.addEventListener("dblclick", e => {
-      e.preventDefault(); clearTimeout(single);
-      const full = Q(word);
-      window.getSelection && window.getSelection().removeAllRanges();
-      copyText(full);
-      clearTimeout(timer); cancelAnimationFrame(anim);
-      rot.classList.add("copied"); rot.textContent = "Copied ✓";
-      setTimeout(() => { rot.textContent = full; rot.classList.remove("copied"); later(tick, 2000); }, 900);
-    });
-  }
-}
-
 /* Boxes: a faint spotlight follows the pointer */
 document.querySelectorAll(".card").forEach(card => {
   card.addEventListener("pointermove", e => {

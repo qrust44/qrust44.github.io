@@ -11,7 +11,6 @@
   const SITE = [
     T("Home", "~", "index.html", "Start here: who I am and what this site is.", [
       T("Who I am", "me", "index.html#me", "Political science, Linux, my own keys, and too many games."),
-      T("Where to go", "where", "index.html#where", "The six parts of this site."),
       T("Most useful", "useful", "index.html#useful", "The tools and pages people actually use."),
     ], "home"),
     T("Digital Autonomy", "digital-autonomy/", "digital-autonomy.html", "Open source, privacy and owning my data.", [
@@ -79,7 +78,6 @@
       ]),
       T("Toys", "toys/", "lab.html#toys", "Little things that are just fun.", [
         T("Music", "music", "music.html", "Make your own 8-bit beat, or let the radio play."),
-        T("Collection", "collection", "collection.html", "Every line from the home page you've seen, in six tiers of rarity."),
         T("Achievements", "achievements", "achievements.html", "Little things to find on this site. Some are secret."),
         X(T("Terminal", "terminal", "#", "Walk the site like a file system. Type help to start."), { act: "terminal" }),
       ]),
@@ -142,7 +140,6 @@
     "badge-maker": "badge button 88x31 web retro link make",
     "ascii": "ascii art text picture image convert",
     "music": "music song chiptune 8-bit radio sound play",
-    "collection": "lines quotes collect game rare",
     "logos": "logo peace love anarchy png",
     "avatars": "avatar profile picture pfp cat download free",
     "banners": "banner header background x twitter youtube nostr download free",

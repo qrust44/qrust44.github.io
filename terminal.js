@@ -51,7 +51,6 @@
         ["ascii-art", "ascii.html", "Turns any picture into text."]]],
       ["toys", "lab.html#toys", "Little things that are just fun.", [
         ["music", "music.html", "Endless 8-bit songs made up by your browser."],
-        ["collection", "collection.html", "Every line from the home page you've seen."],
         ["achievements", "achievements.html", "Little things to find on this site."],
         ["promptcraft", "promptcraft.html", "Builds a precise study prompt for any AI assistant."]]],
       ["free-downloads", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
@@ -156,8 +155,6 @@
     ["tree", "the whole site at once"],
     ["pwd", "where am I?"],
     ["whoami", "who runs this site"],
-    ["fortune", "a random line"],
-    ["lines", "the home-page lines you have collected"],
     ["halving", "when is the next bitcoin halving?"],
     ["nostr", "my Nostr public key"],
     ["pgp", "my PGP key fingerprint"],
@@ -211,10 +208,6 @@
       print(`<pre class="t-pre">${lines.join("\n")}</pre>`);
     },
     whoami() { print(`${esc(NICK)}. Linux, privacy, bitcoin, anarchy. I don't trust, I verify.`); },
-    fortune() {
-      const L = window.QR_LINES || ["I don't trust. I verify."];
-      print(`<span class="t-g">“</span>${esc(L[Math.floor(Math.random() * L.length)])}<span class="t-g">”</span>`);
-    },
     neofetch() {
       const logo = [
         "   ▄▄████▄▄   ", "  ██▀    ▀██  ", " ██   ▄▄   ██ ", " ██  ████  ██ ", " ██   ▀▀   ██ ", "  ██▄    ▄██  ", "   ▀▀████▀▀▄▄ ", "            ▀▀"];
@@ -251,18 +244,6 @@
   };
   C.kitty = () => { if (window.qrStroll) { print("psst… look at the bottom of the screen."); setTimeout(() => { close(); qrStroll(); }, 900); } else print("the cat is asleep."); };
   C.meow = () => print("meow? <span class=\"t-dim\">(she is somewhere on this site)</span>");
-  C.lines = () => {
-    const T = window.QR_TIERS || [], seen = window.qrLines ? qrLines.seen() : [];
-    const total = T.reduce((a, t) => a + t.lines.length, 0), n = T.reduce((a, t) => a + t.lines.filter(l => seen.includes(l)).length, 0);
-    const bar = "█".repeat(Math.round(n / Math.max(1, total) * 20)).padEnd(20, "░");
-    print(`<span class="t-g">${bar}</span>  ${n}/${total} lines collected`);
-    T.forEach(t => {
-      const have = t.lines.filter(l => seen.includes(l));
-      print(`<span class="tier-${t.id}">${t.name.padEnd(10, " ")}</span> ${have.length}/${t.lines.length}  <span class="t-dim">each ~1 in ${(t.w ? Math.min(...t.lines.map(qrOdds)) : Math.round(t.lines.length / t.weight)).toLocaleString("en-US")}${t.w ? "+" : ""}</span>`);
-      if (have.length && t.id !== "common") print(have.map(l => `  <span class="tier-${t.id}">${esc(l)}</span>`).join("<br>"));
-    });
-    print(`<span class="t-dim">The whole collection: <a href="collection.html">collection.html</a>. Remembered in this browser only.</span>`);
-  };
   C.halving = () => {
     if (!window.qrHalving) return print("halving: not available here", "t-err");
     const h = qrHalving();

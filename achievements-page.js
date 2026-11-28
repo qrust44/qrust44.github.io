@@ -5,9 +5,12 @@
   const lang = document.documentElement.lang === "cs" ? "cs-CZ" : "en-GB";
   function render() {
     const got = qrAch.got(), n = QR_ACH.filter(a => got[a.id]).length;
-    grid.innerHTML = QR_ACH.map(a => got[a.id]
-      ? `<li class="ac got"><span class="ac-i">${a.icon}</span><b>${esc(T(a.name))}</b><span>${esc(T(a.d))}</span><small>${new Date(got[a.id]).toLocaleDateString(lang)}</small></li>`
-      : `<li class="ac"><span class="ac-i">${a.secret ? "?" : a.icon}</span><b>${a.secret ? "???" : esc(T(a.name))}</b><span>${a.secret ? esc(T("A secret. Keep exploring.")) : esc(T(a.d))}</span></li>`).join("");
+    const TI = window.QR_TIERS_ACH || [], rank = a => TI.findIndex(t => t[0] === a.tier);
+    const badge = a => `<em class="ac-t tier-${a.tier}">${(TI.find(t => t[0] === a.tier) || [, ""])[1]}</em>`;
+    // from the commonest to the rarest
+    grid.innerHTML = [...QR_ACH].sort((x, y) => rank(x) - rank(y)).map(a => got[a.id]
+      ? `<li class="ac got t-${a.tier}"><span class="ac-i">${a.icon}</span><b>${esc(T(a.name))}</b>${badge(a)}<span>${esc(T(a.d))}</span><small>${new Date(got[a.id]).toLocaleDateString(lang)}</small></li>`
+      : `<li class="ac t-${a.tier}"><span class="ac-i">${a.secret ? "?" : a.icon}</span><b>${a.secret ? "???" : esc(T(a.name))}</b>${badge(a)}<span>${a.secret ? esc(T("A secret. Keep exploring.")) : esc(T(a.d))}</span></li>`).join("");
     document.getElementById("ac-count").textContent = `${n} / ${QR_ACH.length}`;
     document.getElementById("ac-bar").style.setProperty("--p", Math.round(n / QR_ACH.length * 100) + "%");
     let pets = 0, pages = []; try { pets = JSON.parse(localStorage.getItem("qr:pets") || "0"); pages = JSON.parse(localStorage.getItem("qr:pages") || "[]"); } catch (e) {}
