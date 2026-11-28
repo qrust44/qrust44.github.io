@@ -48,7 +48,7 @@
       ]),
     ], "da"),
     T("Web Development", "web-development/", "web-development.html", "I design and test, AI writes the code.", [
-      T("Approach", "approach", "web-development.html#approach", "How I work: built around what the client needs."),
+      T("Approach", "approach", "web-development.html#approach", "How I work: I design and test, AI writes the code."),
       T("Projects", "projects", "web-development.html#projects", "What I've made so far."),
     ], "web"),
     T("Bitcoin & Monero", "bitcoin-monero/", "bitcoin-monero.html", "Why Bitcoin and Monero, how to keep your own coins, and Czech tax rules.", [

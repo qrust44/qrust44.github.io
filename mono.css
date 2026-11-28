@@ -1393,3 +1393,20 @@ html body .content .places a { padding-left: 16px !important; }
 .uc { max-width: 720px; margin: 26px 0 40px; border: 2px solid rgb(var(--grp)); padding: 0 22px 14px; background: rgba(0, 0, 0, .55); }
 .uc::before { content: ""; display: block; height: 12px; margin: 0 -22px 16px; background: repeating-linear-gradient(-45deg, rgb(var(--grp)) 0 12px, #111 12px 24px); image-rendering: pixelated; }
 html body .content .uc .uc-k { font: 700 13px var(--dm); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--grp)) !important; margin: 0 0 8px; }
+/* a section's chapters, under its intro; the side index waits until you go into one */
+@media (min-width: 1100px) {
+  #site-map { transition: opacity .35s ease, transform .35s ease; }
+  body.side-away #site-map { opacity: 0; transform: translateX(-28px); pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { #site-map { transition: none; } }
+html body .content nav.ch-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin: 34px 0 0; max-width: 980px; border-top: 1px solid #1e1e1e; }
+html body .content .ch-menu a { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: baseline; padding: 16px 12px 16px 14px; border-bottom: 1px solid #1e1e1e; text-decoration: none !important; color: inherit !important; background: none !important; }
+.ch-menu i { grid-row: span 2; font: 13px var(--dm); font-style: normal; color: #777; }
+.ch-menu b { font: 400 clamp(1.3rem, 2vw, 1.65rem)/1.15 var(--serif-35) !important; color: rgb(var(--grp)) !important; }
+.ch-menu span { color: #a9a9a9; font-size: .98rem; line-height: 1.45; margin-top: 4px; }
+html body .content .ch-menu a:is(:hover, :focus-visible) { background: rgba(255, 255, 255, .05) !important; box-shadow: inset 3px 0 0 rgb(var(--grp)); }
+html body .content .ch-menu a:is(:hover, :focus-visible) b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+html body .content .ch-menu a:is(:hover, :focus-visible) span { color: #d6d6d6; }
+@media (max-width: 700px) { html body .content nav.ch-menu { grid-template-columns: 1fr; } }
+@media print { .ch-menu { display: none !important; } }
+.legend-n { white-space: nowrap; }

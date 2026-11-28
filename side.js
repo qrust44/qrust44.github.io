@@ -5,6 +5,31 @@
   try { if (!location.hash) { history.scrollRestoration = "manual"; scrollTo(0, 0); } } catch (e) {}
   /* a section opens on its overview: the first chapter starts just below the fold */
   const content = document.querySelector(".page > .content");
+  /* on a section's own page its chapters sit right under the intro, in the empty space above the fold;
+     the index on the side only comes in once you go into a chapter (and leaves again when you're back up here) */
+  let menu = null;
+  const map = document.getElementById("site-map"), here = map && map.querySelector(".qt-cur");
+  if (content && content.querySelector(":scope > .sec-art") && here) {
+    const li = here.closest(".qt-li"), ul = li && li.querySelector(":scope > .qt-ul");
+    const items = ul ? [...ul.children].map(x => x.querySelector(":scope > .qt-row .qt-a")).filter(Boolean) : [];
+    const h2 = content.querySelector("h2");
+    let first = h2; while (first && first.parentElement !== content) first = first.parentElement;
+    if (items.length && first) {
+      menu = document.createElement("nav"); menu.className = "ch-menu"; menu.setAttribute("aria-label", "Chapters");
+      items.forEach((it, i) => {
+        const a = document.createElement("a"); a.href = it.getAttribute("href");
+        const n = document.createElement("i"); n.textContent = String(i + 1).padStart(2, "0");
+        const b = document.createElement("b"); b.textContent = (it.querySelector(".qt-l") || it).textContent.trim();
+        const d = document.createElement("span"); d.textContent = it.title || "";
+        a.append(n, b, d); menu.appendChild(a);
+      });
+      content.insertBefore(menu, first);
+      const wide = matchMedia("(min-width: 1100px)");
+      if (!location.hash) document.body.classList.add("side-away");
+      const io = new IntersectionObserver(es => document.body.classList.toggle("side-away", es[0].isIntersecting && wide.matches), { rootMargin: "-80px 0px 0px 0px" });
+      io.observe(menu);
+    }
+  }
   if (content && content.querySelector(":scope > .sec-art")) {
     const h2 = content.querySelector("h2");
     let first = h2; while (first && first.parentElement !== content) first = first.parentElement;
