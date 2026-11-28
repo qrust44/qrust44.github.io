@@ -1418,7 +1418,7 @@ html body .ac .ac-i { filter: grayscale(1); }
 .ac.got.t-mythic { border-color: var(--t-mythic) !important; }
 /* a section's first screen: picture, title, intro and its chapters, across the whole width */
 @media (min-width: 1100px) {
-  body.intro-wide .sec-intro { margin-left: calc(-1 * var(--shift, 0px)); width: calc(100% + var(--shift, 0px)); display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  body.intro-wide .sec-intro { margin-left: calc(-1 * var(--shift, 0px)); width: var(--iw, 100%); max-width: none !important; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
   body.intro-wide .sec-intro > :is(.sec-art, h1, nav.ch-menu, .places) { grid-column: 1 / -1; }
   body.intro-wide .sec-intro > .sec-art { margin-bottom: 20px !important; }
   body.intro-wide .sec-intro > h1 { margin-bottom: 14px !important; }
@@ -1448,3 +1448,14 @@ html body .ac .ac-t.tier-common { color: var(--t-common) !important; } html body
 html body .ac .ac-t.tier-rare { color: var(--t-rare) !important; } html body .ac .ac-t.tier-epic { color: var(--t-epic) !important; }
 html body .ac .ac-t.tier-legendary { color: var(--t-legendary) !important; } html body .ac .ac-t.tier-mythic { color: var(--t-mythic) !important; }
 html body .egg-toast .tier-common { color: var(--t-common); } html body .egg-toast :is(.tier-uncommon, .tier-rare, .tier-epic, .tier-legendary, .tier-mythic) { font-weight: 600; }
+/* a short screen: the six sections on the home page show just their names, so everything still fits */
+@media (min-width: 1100px) and (max-height: 920px) {
+  body.intro-wide[data-sec="home"] .sec-intro > .places span { display: none; }
+  body.intro-wide[data-sec="home"] .sec-intro > .places a { padding-top: 8px; padding-bottom: 8px; }
+  body.intro-wide[data-sec="home"] .sec-intro > .places b { font-size: clamp(1.2rem, 1.8vw, 1.5rem) !important; }
+  body.intro-wide[data-sec="home"] .sec-intro > .lead { margin-bottom: 10px !important; }
+}
+@media (min-width: 1100px) and (max-height: 780px) {
+  body.intro-wide .sec-intro > .intro-txt { font-size: .84em !important; line-height: 1.5 !important; }
+  body.intro-wide .sec-intro > .lead { font-size: 1.12rem !important; }
+}

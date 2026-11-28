@@ -34,7 +34,7 @@
     const cw = fig.clientWidth || 800;
     P = Math.max(1, Math.floor(cw / 290));
     W = Math.ceil(cw / P); H = Math.round(W / 3.1);
-    if (+fig.dataset.maxh) H = Math.max(72, Math.min(H, Math.floor(+fig.dataset.maxh / P)));   // a wide picture stays low enough for the intro to fit
+    if (+fig.dataset.maxh) H = Math.max(innerHeight < 820 ? 60 : 70, Math.min(H, Math.floor(+fig.dataset.maxh / P)));   // a wide picture stays low enough for the intro to fit
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
     // the edges dissolve into the page in dithered pixels, like the pictures at the top of the sections
     mask = canvas(W, H); const m = mask.getContext("2d"); m.fillStyle = "#000";
@@ -369,6 +369,7 @@
   new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(cv);
   let rw = innerWidth;
   addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); requestAnimationFrame(frame); go(); });
+  addEventListener("qr:refit", () => { build(); requestAnimationFrame(frame); go(); });   // the intro asked for a lower picture
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) go(); });
   setInterval(() => { if (still) requestAnimationFrame(frame); }, 30000);   // the clock moves on even when everything else stands still
 })();

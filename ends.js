@@ -403,6 +403,7 @@ function scene(box, dusk) {
   new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(box);
   let rw = innerWidth;
   addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); go(); if (still) requestAnimationFrame(frame); });
+  if (dusk) addEventListener("qr:refit", () => { build(); go(); if (still) requestAnimationFrame(frame); });   // the intro asked for a lower picture
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) go(); });
 }
 
