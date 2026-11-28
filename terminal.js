@@ -37,8 +37,8 @@
         ["mistakes-to-avoid", "bitcoin-monero.html#btc-mistakes", "How people lose their coins."]]],
       ["czech-tax-rules", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."],
       ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."]]],
-    ["web-development", "web-development.html", "I design and test websites, AI writes the code.", [
-      ["approach", "web-development.html#approach", "I work out what the site needs and how it looks, AI writes the code, I test it."],
+    ["web-development", "web-development.html", "Websites made to your brief. I design and test, AI writes the code.", [
+      ["approach", "web-development.html#approach", "Your brief first, then the design, the code and a lot of testing."],
       ["projects", "web-development.html#projects", "What I've made so far.", [
         ["vytahy-kvadro", "web-development.html#projects", "Redesign of a Czech lift manufacturer's website (before / after)."]]]]],
     ["research-and-writing", "research.html", "Under construction: texts, my thesis and books, one day."],
