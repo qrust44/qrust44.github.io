@@ -48,80 +48,14 @@
   link.href = "data:image/svg+xml," + encodeURIComponent(fav);
   document.head.appendChild(link);
 
-  /* the mark in the header slowly morphs from one symbol into the next, pixel by pixel:
-     every lit pixel of the old mark walks to the nearest free pixel of the new one */
-  var paused = false, brandEl = null, cur = pick;
-  function cells(svgText) {
-    var out = [], re = /M(\d+) (\d+)h(\d+)v1/g, m;
-    while ((m = re.exec(svgText))) for (var k = 0; k < +m[3]; k++) out.push([+m[1] + k, +m[2]]);
-    return out;
-  }
-  var CELLS = SVG.map(cells);
-  function toSvg(list) {
-    var seen = {}, d = "";
-    for (var i = 0; i < list.length; i++) {
-      var x = list[i][0], y = list[i][1], k = x + "," + y;
-      if (seen[k] || x < 0 || y < 0 || x > 15 || y > 15) continue;
-      seen[k] = 1; d += "M" + x + " " + y + "h1v1h-1z";
-    }
-    return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path d='" + d + "'/></svg>";
-  }
-  function setMark(svgText) { if (brandEl) brandEl.style.setProperty("--logo", 'url("data:image/svg+xml,' + encodeURIComponent(svgText) + '")'); }
-  function pairs(a, b) {
-    /* stretch both lists to the same length, then pair them greedily by distance */
-    var n = Math.max(a.length, b.length), A = [], B = [], i;
-    for (i = 0; i < n; i++) { A.push(a[Math.floor(i * a.length / n)]); B.push(b[Math.floor(i * b.length / n)]); }
-    var all = [];
-    for (i = 0; i < n; i++) for (var j = 0; j < n; j++) {
-      var dx = A[i][0] - B[j][0], dy = A[i][1] - B[j][1];
-      all.push([dx * dx + dy * dy + Math.random() * .3, i, j]);
-    }
-    all.sort(function (p, q) { return p[0] - q[0]; });
-    var ua = {}, ub = {}, res = [];
-    for (i = 0; i < all.length && res.length < n; i++) {
-      var p = all[i]; if (ua[p[1]] || ub[p[2]]) continue;
-      ua[p[1]] = ub[p[2]] = 1; res.push([A[p[1]], B[p[2]], Math.random() * .35]);
-    }
-    return res;
-  }
-  var HOLD = 3800, MORPH = 2200;
-  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-  function morph() {
-    if (paused || document.hidden) { setTimeout(morph, HOLD); return; }
-    var next = (cur + 1) % NAMES.length, ps = pairs(CELLS[cur], CELLS[next]), t0 = performance.now(), last = "";
-    (function step(now) {
-      var t = Math.min(1, (now - t0) / MORPH);
-      if (paused) return setTimeout(morph, HOLD);
-      var list = ps.map(function (p) {
-        var k = ease(Math.max(0, Math.min(1, (t - p[2] * .6) / (1 - p[2] * .6))));
-        return [Math.round(p[0][0] + (p[1][0] - p[0][0]) * k), Math.round(p[0][1] + (p[1][1] - p[0][1]) * k)];
-      });
-      var s = toSvg(list);
-      if (s !== last) { setMark(s); last = s; }
-      if (t < 1) return requestAnimationFrame(step);
-      cur = next; setMark(SVG[cur]); root.setAttribute("data-sym", NAMES[cur]);
-      setTimeout(morph, HOLD);
-    })(t0);
-  }
-  function startMorph() {
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    brandEl = document.querySelector(".site-header .brand"); if (!brandEl) return;
-    setTimeout(morph, HOLD);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startMorph); else startMorph();
-
   /* lets the easter eggs borrow a mark for a moment */
   window.qrLogo = {
     show: function (name) {
       var i = NAMES.indexOf(name); if (i < 0) return;
-      paused = true; if (brandEl) brandEl.style.removeProperty("--logo");
       root.style.setProperty("--logo", 'url("data:image/svg+xml,' + encodeURIComponent(SVG[i]) + '")');
       root.setAttribute("data-sym", name);
     },
-    reset: function () {
-      root.style.setProperty("--logo", 'url("data:image/svg+xml,' + encodeURIComponent(SVG[cur]) + '")'); root.setAttribute("data-sym", NAMES[cur]);
-      if (brandEl) setMark(SVG[cur]); paused = false;
-    }
+    reset: function () { root.style.setProperty("--logo", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'); root.setAttribute("data-sym", NAMES[pick]); }
   };
 })();
 /* Cats: on. Set QR_CATS to false to hide the cats, their paw prints, the yarn and the petting achievements. */
