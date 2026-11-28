@@ -47,7 +47,7 @@
         ]),
       ]),
     ], "da"),
-    T("Web Development", "web-development/", "web-development.html", "Good-looking, fast, functional websites.", [
+    T("Web Development", "web-development/", "web-development.html", "I design and test, AI writes the code.", [
       T("Approach", "approach", "web-development.html#approach", "How I work: built around what the client needs."),
       T("Projects", "projects", "web-development.html#projects", "What I've made so far."),
     ], "web"),
@@ -67,12 +67,7 @@
         T("A letter for my heirs", "inheritance", "inheritance.html", "So your family can get to your coins if something happens to you."),
       ]),
     ], "btc"),
-    T("Research & Writing", "research/", "research.html", "Political philosophy, freedom and animal rights.", [
-      T("What I think about", "texts", "research.html#texts", "Freedom, the state, property, privacy and animals."),
-      T("Texts", "writing", "writing.html", "My essays, reactions and reviews."),
-      T("Bachelor's thesis", "thesis", "research.html#thesis", "Anarcho-capitalism and animal rights."),
-      T("Bookshelf", "bookshelf", "research.html#bookshelf", "Books that changed how I think."),
-    ], "res"),
+    T("Research & Writing", "research", "research.html", "Under construction: texts, my thesis and books, one day.", [], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
       T("Makers", "makers/", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
         T("Avatar maker", "avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."),

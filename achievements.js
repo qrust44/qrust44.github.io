@@ -28,7 +28,6 @@
     { id: "share", icon: "🔗", name: "On the radio", d: "Share a beat as a link." },
     { id: "verify", icon: "🔐", name: "Don't trust, verify", d: "Open my PGP key." },
     { id: "copy", icon: "📦", name: "No rights reserved", d: "Download the whole site." },
-    { id: "lang", icon: "🌍", name: "Polyglot", d: "Switch the language." },
     { id: "print", icon: "⎙", name: "Paper trail", d: "Print a page." },
     { id: "idle", cat: true, icon: "💤", name: "Cat nap", d: "Stay still until the cats fall asleep.", secret: true },
     { id: "night", icon: "🌙", name: "Night owl", d: "Visit between midnight and 5 am.", secret: true },

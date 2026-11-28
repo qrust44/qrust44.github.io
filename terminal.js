@@ -37,14 +37,11 @@
         ["mistakes-to-avoid", "bitcoin-monero.html#btc-mistakes", "How people lose their coins."]]],
       ["czech-tax-rules", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."],
       ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."]]],
-    ["web-development", "web-development.html", "Good-looking, fast, functional websites.", [
-      ["approach", "web-development.html#approach", "Built around what the client needs. AI for drafts, me for the details."],
+    ["web-development", "web-development.html", "I design and test websites, AI writes the code.", [
+      ["approach", "web-development.html#approach", "I work out what the site needs and how it looks, AI writes the code, I test it."],
       ["projects", "web-development.html#projects", "What I've made so far.", [
         ["vytahy-kvadro", "web-development.html#projects", "Redesign of a Czech lift manufacturer's website (before / after)."]]]]],
-    ["research-and-writing", "research.html", "Political philosophy and freedom: what I think about, my thesis and a bookshelf.", [
-      ["texts", "research.html#texts", "What I think about: freedom, the state, property, privacy, animals.", [
-        ["thesis", "research.html#thesis", "Bachelor's thesis: anarcho-capitalism and animal rights."]]],
-      ["bookshelf", "research.html#bookshelf", "Books that changed how I think."]]],
+    ["research-and-writing", "research.html", "Under construction: texts, my thesis and books, one day."],
     ["lab", "lab.html", "Makers, toys and free downloads.", [
       ["makers", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
         ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],

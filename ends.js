@@ -434,118 +434,88 @@ function backdrop() {
     const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= clipX || y >= H || inPic(x, y)) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
     const line = (x0, y0, x1, y1, c, dash) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let k = 0; k <= n; k++) if (!dash || k % 3 !== 2) put(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, c); };
     const via = (x, y, c) => { for (const [a, b] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) put(x + a, y + b, c); };
-    const GLYPH = [0x7b6f, 0x2c97, 0x73e7, 0x73cf, 0x5bc9, 0x79cf, 0x79ef, 0x7249, 0x7bef, 0x7bcf, 0x2bed, 0x6bae, 0x7927, 0x6b6e, 0x79a7, 0x79a4];
-    const DIR = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-    const motifs = {
-      bus(x, y, c) {          // 3 to 6 parallel traces that bend by 45 degrees together and end in vias
-        let dir = (R() * 4 | 0) * 2; const n = 3 + (R() * 4 | 0), gap = 3, segs = 2 + (R() * 3 | 0);
-        let pts = [...Array(n)].map((_, i) => [x - DIR[(dir + 2) % 8][0] * i * gap, y - DIR[(dir + 2) % 8][1] * i * gap]);
-        for (let s = 0; s < segs; s++) {
-          const len = 8 + (R() * 22 | 0), [dx, dy] = DIR[dir];
-          pts = pts.map(([px, py], i) => { const l = len + (dir % 2 ? 0 : i * 0); line(px, py, px + dx * l, py + dy * l, c); return [px + dx * l, py + dy * l]; });
-          dir = (dir + (R() < .5 ? 1 : 7)) % 8;
-        }
-        pts.forEach(([px, py], i) => { if (i % 2 === 0 || R() < .5) via(px, py, c); });
-      },
-      graph(x, y, c) {        // a few nodes, each joined to the nearest ones
-        const nodes = [...Array(4 + (R() * 4 | 0))].map(() => [x + (R() - .5) * 60 | 0, y + (R() - .5) * 44 | 0]);
-        nodes.forEach((p, i) => { const near = nodes.map((q, j) => [Math.hypot(q[0] - p[0], q[1] - p[1]), j]).filter(v => v[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, 2); near.forEach(([, j]) => { if (j > i) line(p[0], p[1], nodes[j][0], nodes[j][1], c, true); }); });
-        nodes.forEach(([px, py]) => { put(px, py, C1); put(px + 1, py, C1); put(px, py + 1, C1); put(px + 1, py + 1, C1); });
-      },
-      chip(x, y, c) {         // a rectangle with pins on two sides and a notch
-        const w = 10 + (R() * 12 | 0), h = 7 + (R() * 7 | 0);
-        line(x, y, x + w, y, c); line(x, y + h, x + w, y + h, c); line(x, y, x, y + h, c); line(x + w, y, x + w, y + h, c);
-        put(x + 2, y + 2, c);
-        for (let k = 2; k < w - 1; k += 3) { put(x + k, y - 1, c); put(x + k, y - 2, c); put(x + k, y + h + 1, c); put(x + k, y + h + 2, c); }
-      },
-      hex(x, y, c) {          // a short block of hex, like a dump
-        for (let r = 0; r < 2 + (R() * 3 | 0); r++) for (let k = 0; k < 4 + (R() * 5 | 0); k++) {
-          const g = GLYPH[R() * 16 | 0]; for (let q = 0; q < 15; q++) if (g & (1 << (14 - q))) put(x + k * 4 + (k > 3 ? 2 : 0) + q % 3, y + r * 7 + (q / 3 | 0), c);
-        }
-      },
-      /* drawings that belong to one section */
-      sprite(x, y, c, rows) { rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === "#") put(x + i, y + j, c); })); },
-      lock(x, y, c) { motifs.sprite(x, y, c, ["..###..", ".#...#.", ".#...#.", "#######", "#.....#", "#..#..#", "#..#..#", "#.....#", "#######"]); },
-      key(x, y, c) { motifs.sprite(x, y, c, [".###.......", "#...#......", "#...#######", "#...#..#.#.", ".###...#.#."]); },
-      prompt(x, y, c) {       // a terminal window: a title bar, a prompt and a few lines
-        const w = 26 + (R() * 14 | 0), h = 14 + (R() * 6 | 0);
-        line(x, y, x + w, y, c); line(x, y + h, x + w, y + h, c); line(x, y, x, y + h, c); line(x + w, y, x + w, y + h, c); line(x, y + 2, x + w, y + 2, c);
-        put(x + 3, y + 6, c); put(x + 4, y + 7, c); put(x + 3, y + 8, c); line(x + 6, y + 8, x + 8, y + 8, c);
-        for (let r = y + 11; r < y + h - 1; r += 3) line(x + 3, r, x + 3 + 4 + (R() * (w - 10) | 0), r, c, true);
-      },
-      files(x, y, c) {        // a file tree, like the output of tree
-        let yy = y; for (let i = 0; i < 4 + (R() * 4 | 0); i++) { const d = R() < .4 ? 1 : 0; line(x + 1 + d * 5, yy, x + 1 + d * 5, yy + 4, c); line(x + 1 + d * 5, yy + 4, x + 4 + d * 5, yy + 4, c); line(x + 6 + d * 5, yy + 4, x + 10 + d * 5 + (R() * 10 | 0), yy + 4, c, true); yy += 5; }
-      },
-      browser(x, y, c) {      // a browser window with a page wireframe inside
-        const w = 30 + (R() * 16 | 0), h = 20 + (R() * 10 | 0);
-        line(x, y, x + w, y, c); line(x, y + h, x + w, y + h, c); line(x, y, x, y + h, c); line(x + w, y, x + w, y + h, c); line(x, y + 4, x + w, y + 4, c);
-        put(x + 2, y + 2, c); put(x + 4, y + 2, c); put(x + 6, y + 2, c); line(x + 10, y + 2, x + w - 3, y + 2, c, true);
-        line(x + 3, y + 7, x + w - 3, y + 7, c); for (let r = y + 10; r < y + h - 2; r += 3) line(x + 3, r, x + 3 + (R() * (w - 8) | 0), r, c, true);
-        const bx = x + w - 10; line(bx, y + 10, bx + 6, y + 10, c); line(bx, y + 15, bx + 6, y + 15, c); line(bx, y + 10, bx, y + 15, c); line(bx + 6, y + 10, bx + 6, y + 15, c);
-      },
-      tag(x, y, c) { motifs.sprite(x, y, c, ["...#......#...", "..#...#...#..", ".#....#....#.", "#....#......#", ".#...#.....#.", "..#.#.....#..", "...##....#..."]); },
-      blocks(x, y, c) {       // a chain of blocks, each linked to the one before
-        const n = 3 + (R() * 3 | 0); let bx = x;
-        for (let i = 0; i < n; i++) { line(bx, y, bx + 9, y, c); line(bx, y + 9, bx + 9, y + 9, c); line(bx, y, bx, y + 9, c); line(bx + 9, y, bx + 9, y + 9, c); line(bx + 2, y + 3, bx + 7, y + 3, c, true); line(bx + 2, y + 6, bx + 5, y + 6, c, true); if (i < n - 1) line(bx + 10, y + 5, bx + 14, y + 5, c); bx += 15; }
-      },
-      coin(x, y, c) { motifs.sprite(x, y, c, ["...#####...", "..#.....#..", ".#..#.#..#.", "#..#####..#", "#...#...#.#", "#...####..#", "#...#...#.#", "#..#####..#", ".#..#.#..#.", "..#.....#..", "...#####..."]); },
-      merkle(x, y, c) {       // a little hash tree: four leaves, two branches, a root
-        const L = [0, 8, 16, 24].map(i => [x + i, y + 16]), M = [[x + 4, y + 8], [x + 20, y + 8]], T = [x + 12, y];
-        L.forEach(([a, b], i) => { line(a, b, M[i >> 1][0], M[i >> 1][1], c, true); put(a, b, c); put(a + 1, b, c); });
-        M.forEach(([a, b]) => { line(a, b, T[0], T[1], c, true); put(a, b, c); put(a + 1, b, c); }); put(T[0], T[1], c); put(T[0] + 1, T[1], c);
-      },
-      page(x, y, c) {         // a column of text: lines of different length, a gap between paragraphs
-        let yy = y; for (let i = 0; i < 6 + (R() * 5 | 0); i++) { if (R() < .18) { yy += 3; continue; } line(x, yy, x + 14 + (R() * 18 | 0), yy, c, true); yy += 3; }
-      },
-      quote(x, y, c) { motifs.sprite(x, y, c, [".##..##.", "#...#...", "##..##..", "##..##..", ".#...#.."]); },
-      book(x, y, c) { motifs.sprite(x, y, c, ["####.####", "#..#.#..#", "#.##.##.#", "#..#.#..#", "#.##.##.#", "#..#.#..#", "####.####", "....#...."]); },
-      envelope(x, y, c) { motifs.sprite(x, y, c, ["#############", "##.........##", "#.#.......#.#", "#..#.....#..#", "#...#.#.#...#", "#....#.#....#", "#...........#", "#############"]); },
-      waves(x, y, c) {        // a signal going out: arcs from a small mast
-        line(x, y + 12, x, y + 4, c); put(x - 1, y + 12, c); put(x + 1, y + 12, c);
-        for (let r = 3; r <= 9; r += 3) for (let a = -0.9; a <= 0.9; a += 0.12) put(x + Math.round(Math.cos(a) * r), y + 4 + Math.round(Math.sin(a) * r), c);
-      },
-      finger(x, y, c) {       // a key fingerprint: groups of four hex digits
-        for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) for (let n = 0; n < 4; n++) { const g = GLYPH[R() * 16 | 0]; for (let q = 0; q < 15; q++) if (g & (1 << (14 - q))) put(x + k * 18 + n * 4 + q % 3, y + r * 7 + (q / 3 | 0), c); }
-      },
-      invader(x, y, c) {      // a small mirrored pixel creature, different every time
-        for (let j = 0; j < 6; j++) for (let i = 0; i < 3; i++) if (R() < .55) { put(x + i, y + j, c); put(x + 6 - i, y + j, c); }
-        put(x + 3, y + 1, c); put(x + 3, y + 3, c);
-      },
-      note(x, y, c) { motifs.sprite(x, y, c, ["...#####", "...#...#", "...#...#", "...#...#", ".###.###", "####.###", ".##..##."]); },
-    };
-    // each section draws its own things, mixed with the plain circuitry; the home page keeps the mix it has
-    const THEME = {
-      da: ["lock", "key", "prompt", "files", "bus"],
-      web: ["browser", "tag", "browser", "chip", "bus"],
-      btc: ["blocks", "coin", "merkle", "hex", "bus"],
-      res: ["page", "quote", "book", "graph", "page"],
-      lab: ["invader", "note", "chip", "invader", "bus"],
-      con: ["envelope", "waves", "finger", "graph", "bus"],
-    }[sec];
-    const all = ["bus", "graph", "chip", "hex"], fav = all[(seed >>> 3) % 4], fav2 = all[(seed >>> 7) % 4];
-    const kinds = THEME ? [...THEME, ...THEME, "bus", "graph", "chip", "hex"] : [fav, fav, fav, fav2, fav2, ...all];
-    // how much: the home page as it is; the others tuned page by page
-    const more = y => ({ da: y < H / 2 ? 1.57 : 1.08, web: y > H / 2 ? 1.35 : 1, btc: 1.12, res: 1.76, lab: 1.05, con: y < 330 ? 1.75 : y < H / 2 ? 1.46 : 1.2 }[sec] || 1);
-    // where they go: in clumps and gaps (the field decides), a little more often in the empty column on the left,
-    // a few among the text, and never behind the picture at the top, where they couldn't be seen
+    // a quiet pixel universe behind every page: faint nebulae where the field is high, stars everywhere,
+    // and now and then a planet (some with rings or bands), a moon with craters or a far-away galaxy
+    const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const lumTo = (c, L) => c.map(v => Math.min(255, Math.round(v * L / Math.max(1, lum(c)))));
     const content = document.querySelector(".page > .content");
-    const colX = content && innerWidth >= 1100 ? content.getBoundingClientRect().left / S : 0;
+    const cr = content ? content.getBoundingClientRect() : null;
+    const colL = cr && innerWidth >= 900 ? cr.left / S : -1, colR = cr && innerWidth >= 900 ? cr.right / S : -1;
+    const inText = x => colL < 0 || (x > colL - 2 && x < colR + 2);   // behind the text (and everywhere on a phone) everything is a little dimmer
+    const sm = document.getElementById("site-map"), sr = sm && colL > 0 ? sm.getBoundingClientRect() : null;
+    const inSide = x => !!sr && x > sr.left / S - 8 && x < sr.right / S + 2;   // the index on the left slides along as you scroll
     // the pictures (the one at the top and the landscape at the bottom) stay clean
-    const zones = [...document.querySelectorAll(".sec-art, .px-end")].map(el => { const r = el.getBoundingClientRect(); return { l: r.left / S - 4, r: r.right / S + 4, t: (r.top + scrollY) / S - 6, b: (r.bottom + scrollY) / S + 6 }; });
+    const zones = [...document.querySelectorAll(".sec-art, .px-end")].map(el => { const r = el.getBoundingClientRect(); return { l: r.left / S - 3, r: r.right / S + 3, t: (r.top + scrollY) / S - 4, b: (r.bottom + scrollY) / S + 4 }; });
     const hit = (x, y, m = 0) => zones.find(z => x > z.l - m && x < z.r + m && y > z.t - m && y < z.b + m);
     inPic = (x, y) => !!hit(x, y);
-    const chance = (x, y) => {
-      if (hit(x, y, 10)) return 0;
-      const m = Math.max(0, (field(x, y) - .3) / .7);
-      return (colX ? (x < colX - 8 ? .22 : .09) : .16) * (.15 + 1.7 * m * m) * more(y);
+    const bright = (x, c) => (inText(x) ? c.map(v => Math.round(v * .6)) : c);
+    // nebulae: sparse dither in the section's colour, only where the field rises
+    const NEB = lumTo(ACC, 13);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const f = field(x, y); if (f < .64) continue;
+      const a = (f - .64) / .36;
+      if (R() < a * a * .22) put(x, y, bright(x, mix([10, 10, 14], NEB, .5 + .5 * a)));
+    }
+    // stars: most of them dim, some brighter, a few with a little cross of light
+    const STARS = [[255, 255, 255], [196, 220, 255], [255, 232, 196], [255, 214, 214], lumTo(ACC, 140)];
+    const n = Math.round(W * H / 260);
+    for (let i = 0; i < n; i++) {
+      const x = R() * W | 0, y = R() * H | 0, r = R(), base = STARS[R() < .15 ? 4 : R() * 4 | 0];
+      const L = r < .78 ? 18 + R() * 22 : r < .97 ? 45 + R() * 30 : 85 + R() * 35;
+      const c = bright(x, lumTo(base, L));
+      put(x, y, c);
+      if (L > 85 && !inText(x)) { const c2 = mix([0, 0, 0], c, .45); put(x - 1, y, c2); put(x + 1, y, c2); put(x, y - 1, c2); put(x, y + 1, c2); }
+    }
+    // a body lit from one side: dither between three tones
+    const LIGHT = [-.62, -.55, .56];
+    const disc = (cx, cy, r, col, opts = {}) => {
+      const dark = lumTo(col, 6), mid = lumTo(col, opts.L || 32), lit = lumTo(col, (opts.L || 32) * 1.75);
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+        const d2 = x * x + y * y; if (d2 > r * r) continue;
+        const nx = x / r, ny = y / r, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+        let l = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
+        if (opts.bands) l *= .82 + .18 * Math.sin((y + opts.bands) * 1.3);
+        const t = Math.max(0, Math.min(1, l * .5 + .45)), q = t * 2 + ((x + y) & 1 ? .25 : -.25);
+        let c = q < .7 ? dark : q < 1.45 ? mid : lit;
+        if (opts.craters && opts.craters.some(([a, b, s]) => (x - a) ** 2 + (y - b) ** 2 <= s * s)) c = mix(c, dark, .5);
+        put(cx + x, cy + y, bright(cx, c));
+      }
     };
-    for (let gy = 8; gy < H; gy += 24) for (let gx = 6; gx < W; gx += 30) {
-      const x = gx + (R() * 18 | 0), y = gy + (R() * 12 | 0);
-      if (R() > chance(x, y)) continue;
-      // a drawing never runs into a picture: it stops at the nearest edge
-      const z = zones.find(q => y > q.t - 30 && y < q.b + 30);
-      clipX = z && x < z.l ? z.l : W;
-      motifs[kinds[R() * kinds.length | 0]](x, y, field(x, y) > .55 ? C1 : C2);
+    const ring = (cx, cy, r, col, front) => {   // a tilted ring; the back half is drawn before the planet, the front half after
+      const c = bright(cx, lumTo(col, 26)), a = r * 1.9, b = r * .5;
+      for (let k = 0; k < 360; k += 1.2) {
+        const t = k * Math.PI / 180, x = Math.cos(t) * a, y = Math.sin(t) * b;
+        if ((y > 0) !== front) continue;
+        const rx = x * .94 - y * .34, ry = x * .34 + y * .94;
+        if (!front && rx * rx + ry * ry < r * r) continue;
+        put(cx + rx, cy + ry, c); if ((k | 0) % 3 === 0) put(cx + rx * .9, cy + ry * .9, mix(c, [0, 0, 0], .4));
+      }
+    };
+    const galaxy = (cx, cy, r, col) => {
+      for (let k = 0; k < r * 26; k++) {
+        const arm = k & 1, t = (k / (r * 26)) * 3.2, rr = t / 3.2 * r, ang = t * 1.9 + arm * Math.PI;
+        const x = cx + Math.cos(ang) * rr + (R() - .5) * 1.6, y = cy + Math.sin(ang) * rr * .55 + (R() - .5) * 1.2;
+        put(x, y, bright(cx, lumTo(col, 30 * (1 - rr / r) + 10)));
+      }
+      put(cx, cy, bright(cx, lumTo(col, 70)));
+    };
+    const PLANET = [ACC, [210, 120, 80], [90, 170, 190], [170, 140, 220], [200, 180, 130], [120, 190, 120]];
+    // bigger things go where there's room: in the empty column on the left, at the edges, or between paragraphs on a phone
+    const bodies = Math.max(3, Math.round(H / 230));
+    for (let i = 0; i < bodies; i++) {
+      let x = 0, y = 0, tries = 0;
+      do { x = R() * W | 0; y = 10 + R() * (H - 20) | 0; tries++; } while (tries < 40 && (hit(x, y, 26) || inSide(x) || (inText(x) && (colL > 0 || R() < .3))));
+      if (tries >= 40) continue;
+      const kind = R(), col = PLANET[R() * PLANET.length | 0];
+      if (kind < .5) {
+        const r = 6 + R() * 11 | 0, ringed = R() < .35, bands = R() < .4 ? R() * 6 : 0;
+        if (ringed) ring(x, y, r, col, false);
+        disc(x, y, r, col, { bands, L: 30 + R() * 14 });
+        if (ringed) ring(x, y, r, col, true);
+      } else if (kind < .78) {
+        const r = 3 + R() * 5 | 0, cr2 = [...Array(3)].map(() => [(R() - .5) * r, (R() - .5) * r, Math.max(1, r / 3 | 0)]);
+        disc(x, y, r, [180, 180, 190], { craters: cr2, L: 30 });
+      } else galaxy(x, y, 6 + R() * 6 | 0, R() < .5 ? ACC : [200, 190, 255]);
     }
     cv.getContext("2d").putImageData(img, 0, 0);
   }

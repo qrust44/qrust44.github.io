@@ -61,10 +61,5 @@
 /* Cats: on. Set QR_CATS to false to hide the cats, their paw prints, the yarn and the petting achievements. */
 window.QR_CATS = false;
 if (!window.QR_CATS) document.documentElement.classList.add("no-cats");
-/* Language, set before the first paint so nothing flashes. */
-(function () {
-  var r = document.documentElement, th = null, lg = null;
-  try { th = localStorage.getItem("qr:theme"); lg = localStorage.getItem("qr:lang"); } catch (e) {}
-  try { localStorage.removeItem("qr:theme"); } catch (e) {}
-  if (lg === "cs") { r.setAttribute("lang", "cs"); r.classList.add("i18n-wait"); setTimeout(function () { r.classList.remove("i18n-wait"); }, 1500); }
-})();
+/* English only now: forget an old choice of Czech. */
+try { localStorage.removeItem("qr:theme"); localStorage.removeItem("qr:lang"); } catch (e) {}
