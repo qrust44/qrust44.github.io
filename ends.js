@@ -468,6 +468,14 @@ function backdrop() {
       put(x, y, c);
       if (L > 85 && !inText(x)) { const c2 = mix([0, 0, 0], c, .45); put(x - 1, y, c2); put(x + 1, y, c2); put(x, y - 1, c2); put(x, y + 1, c2); }
     }
+    // above the night scenes at the bottom: the same stars thin out upwards, so the sky doesn't end at a hard edge
+    for (const el of document.querySelectorAll(".px-end")) {
+      const r = el.getBoundingClientRect(), t0 = (r.top + scrollY) / S - 5, l = r.left / S, w = r.width / S, band = 90;
+      for (let i = 0, m = Math.round(w * band / 320); i < m; i++) {   // as dense as the scene's sky at the edge, none at the top of the band
+        const x = l + R() * w, y = t0 - band * (1 - Math.sqrt(R())), v = R();
+        put(x, y, bright(x, v < .1 ? [235, 235, 240] : v < .45 ? [150, 150, 162] : [92, 92, 104]));
+      }
+    }
     // a body lit from one side: dither between three tones
     const LIGHT = [-.62, -.55, .56];
     const disc = (cx, cy, r, col, opts = {}) => {
@@ -503,7 +511,7 @@ function backdrop() {
     };
     const PLANET = [ACC, mix(ACC, [255, 255, 255], .25), mix(ACC, [0, 0, 0], .25), mix(ACC, [255, 255, 255], .45)];
     // bigger things go where there's room: in the empty column on the left, at the edges, or between paragraphs on a phone
-    const bodies = Math.max(3, Math.round(H / 230));
+    const bodies = Math.max(3, Math.round(H / 200));   // 15 % more than before
     for (let i = 0; i < bodies; i++) {
       let x = 0, y = 0, tries = 0;
       do { x = R() * W | 0; y = 10 + R() * (H - 20) | 0; tries++; } while (tries < 40 && (hit(x, y, 26) || inSide(x) || (inText(x) && (colL > 0 || R() < .3))));

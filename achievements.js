@@ -28,6 +28,7 @@
     { id: "idle", tier: "epic", cat: true, icon: "💤", name: "Cat nap", d: "Stay still until the cats fall asleep.", secret: true },
     { id: "night", tier: "epic", icon: "🌙", name: "Night owl", d: "Visit between midnight and 5 am.", secret: true },
     { id: "cheat", tier: "mythic", icon: "⌨", name: "Cheater", d: "Type a cheat code into the address line.", secret: true },
+    { id: "theft", tier: "mythic", icon: "🚨", name: "Say it louder", d: "Type the truth anywhere on the site. All one word.", secret: true },
   ].filter(a => window.QR_CATS !== false || !a.cat);   // no cats on the site, no cat achievements
   /* how rare each one is, from the easy ones everybody gets to the one almost nobody finds */
   window.QR_TIERS_ACH = [["common", "Common"], ["uncommon", "Uncommon"], ["rare", "Rare"], ["epic", "Epic"], ["legendary", "Legendary"], ["mythic", "Mythic"]];

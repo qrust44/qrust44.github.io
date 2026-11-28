@@ -1488,3 +1488,28 @@ html body .content .news li::before { content: none !important; display: none !i
   body.intro-wide .sec-intro > h1 { margin-bottom: 18px !important; }
   body.intro-wide .sec-intro > nav.ch-menu { margin-top: 14px; }
 }
+
+/* taxationistheft: ten seconds of lasers over everything */
+.egg-rave { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9000; pointer-events: none; }
+.egg-rave.calm { background: radial-gradient(circle, rgba(255, 61, 151, .35), rgba(4, 2, 10, .85)); }
+.egg-rave-t { position: fixed; inset: 0; z-index: 9001; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em;
+  font: 400 clamp(2.4rem, 10vw, 8.5rem)/.95 "Departure Mono", monospace; text-transform: uppercase; letter-spacing: .04em; text-align: center;
+  color: hsl(var(--h, 330), 100%, 72%); text-shadow: 0 0 18px hsl(var(--h, 330), 100%, 55%), 6px 6px 0 #000; }
+.egg-rave-t span { display: block; animation: rave-bump .42s steps(3) infinite alternate; }
+.egg-rave-t span:nth-child(2) { animation-delay: -.14s; font-size: .55em; }
+.egg-rave-t span:nth-child(3) { animation-delay: -.28s; }
+@keyframes rave-bump { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.12) rotate(2deg); } }
+html.raving body > :not(canvas):not(.egg-rave-t) { animation: rave-shake .12s steps(2) infinite; }
+@keyframes rave-shake { 0% { transform: translate(0, 0); } 50% { transform: translate(3px, -2px); } 100% { transform: translate(-3px, 2px); } }
+@media (prefers-reduced-motion: reduce) { .egg-rave-t span, html.raving body > * { animation: none !important; } }
+
+/* the avatar on the home page: a thin frame and a soft glow in its own pink, instead of the offset block */
+html body .me-row .me-av { cursor: zoom-in; border: 1px solid rgba(255, 61, 151, .5) !important; box-shadow: 0 0 0 4px #0a0608, 0 0 0 5px rgba(255, 61, 151, .22), 0 0 34px rgba(255, 61, 151, .22) !important; transition: box-shadow .25s; }
+html body .me-row .me-av:hover, html body .me-row .me-av:focus-visible { transform: none; outline: none; box-shadow: 0 0 0 4px #0a0608, 0 0 0 5px rgba(255, 61, 151, .5), 0 0 46px rgba(255, 61, 151, .42) !important; }
+dialog.av-pop { max-width: min(92vw, 520px); padding: 26px 26px 24px; background: #0a0608; color: #eee; border: 1px solid rgba(255, 61, 151, .5); box-shadow: 0 0 60px rgba(255, 61, 151, .25); text-align: center; }
+dialog.av-pop::backdrop { background: rgba(0, 0, 0, .78); }
+dialog.av-pop img { display: block; width: min(80vw, 420px); height: auto; margin: 0 auto 18px; image-rendering: pixelated; }
+dialog.av-pop .av-pop-t { margin: 0 0 18px; line-height: 1.5; }
+dialog.av-pop .lb-close { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: #bbb; font-size: 1.2rem; cursor: pointer; }
+dialog.av-pop a.tool-btn { display: inline-block; padding: 12px 18px; background: #ff3d97; color: #0b0b0b; border: 2px solid #ff3d97; box-shadow: 4px 4px 0 rgba(255, 61, 151, .3); font: 600 15px var(--dm); text-decoration: none; }
+dialog.av-pop a.tool-btn:hover { background: #0a0608; color: #ff3d97; }

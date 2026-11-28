@@ -171,7 +171,7 @@
 })();
 
 /* The sparkle next to the changing line: it pops with every new line.
-   And the eye on the avatar in the About me card blinks now and then. */
+   And the eye on the avatar in the About me card blinks and looks around; click it to see it big. */
 (function () {
   const rotator = document.querySelector(".rotator"), bar = rotator && rotator.querySelector(".rot-bar");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -186,11 +186,35 @@
     if (bar) new MutationObserver(() => { if (bar.style.transition === "none") next(); }).observe(bar, { attributes: true, attributeFilter: ["style"] });
   }
   const av = document.querySelector(".me-av");
-  if (av && !still) {
-    const open = av.getAttribute("src"), shut = open.replace(/\.png$/, "-blink.png");
-    new Image().src = shut;
-    const blink = () => { av.src = shut; setTimeout(() => { av.src = open; }, 140); setTimeout(blink, 2500 + Math.random() * 4500); };
-    setTimeout(blink, 2000);
+  if (av) {
+    // click the avatar: it opens big, with a way to the rest of them
+    const dlg = document.createElement("dialog"); dlg.className = "av-pop"; dlg.setAttribute("aria-label", "My avatar");
+    dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">\u2715</button>' +
+      '<img src="' + av.getAttribute("src") + '" alt="My avatar, big">' +
+      '<p class="av-pop-t">Like it? There\'s more where that came from: <b>20 colours of it</b>, banners and the old cat, all free.</p>' +
+      '<a class="tool-btn" href="lab.html#avatars">Avatars &amp; banners in the Lab</a>';
+    document.body.appendChild(dlg);
+    const big = dlg.querySelector("img");
+    av.setAttribute("role", "button"); av.setAttribute("tabindex", "0"); av.title = "Open it big";
+    const show = () => dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+    av.addEventListener("click", show);
+    av.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } });
+    dlg.querySelector(".lb-close").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    // the eye: it blinks, and now and then looks to the side
+    if (!still) {
+      const open = av.getAttribute("src"), f = k => open.replace(/\.png$/, "-" + k + ".png");
+      const shut = f("blink"), left = f("left"), right = f("right");
+      [shut, left, right].forEach(u => { new Image().src = u; });
+      const set = u => { av.src = u; big.src = u; };
+      const step = () => {
+        const r = Math.random();
+        if (r < .55) { set(shut); setTimeout(() => set(open), 140); }
+        else { const side = r < .78 ? left : right; set(side); setTimeout(() => set(open), 900 + Math.random() * 900); }
+        setTimeout(step, 2200 + Math.random() * 3800);
+      };
+      setTimeout(step, 1800);
+    }
   }
 })();
 
