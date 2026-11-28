@@ -171,7 +171,7 @@
 })();
 
 /* The sparkle next to the changing line: it pops with every new line.
-   And the cat in the About me card blinks now and then. */
+   And the eye on the avatar in the About me card blinks now and then. */
 (function () {
   const rotator = document.querySelector(".rotator"), bar = rotator && rotator.querySelector(".rot-bar");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
