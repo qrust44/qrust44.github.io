@@ -18,6 +18,14 @@
   const rng = s => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 
+  /* special days and seasons, by your own clock (?day=MM-DD tries one) */
+  const qd = /[?&]day=(\d\d)-(\d\d)/.exec(location.search), now0 = new Date();
+  const M = qd ? +qd[1] : now0.getMonth() + 1, D = qd ? +qd[2] : now0.getDate(), MD = M * 100 + D;
+  const DAY = {
+    xmas: MD >= 1201 || MD <= 106, newyear: MD === 1231 || MD === 101, halloween: MD >= 1024 && MD <= 1102,
+    pizza: MD === 522 || MD === 209, valentine: MD === 214, linux: MD === 825, btc: MD === 103 || MD === 1031,
+    spring: MD >= 320 && MD <= 620, autumn: MD >= 923 && MD <= 1130,
+  };
   const img = fig.querySelector("img");
   const cv = canvas(1, 1), g = cv.getContext("2d");
   cv.className = "hx-cv"; cv.setAttribute("role", "img");
@@ -90,13 +98,17 @@
         rect(c, bx, sy - bh, bw, bh, col); dot(c, bx, sy - bh + 2, mix(col, [255, 255, 255], .3)); bx += bw + 1;
       }
       // a toy rocket, red and white checks, ready for the moon
-      o.rocket = { x: bx + 2, y: sy, hit: [bx - 1, sy - 14, bx + 6, sy] };   // drawn live: it can take off
+      o.rocket = { x: bx + 2, y: sy, hit: [bx - 1, sy - 11, bx + 6, sy] };   // drawn live: it can take off
       // a terracotta pot, a bit narrower at the bottom, with soil on top (the plant in it is drawn live)
       const ppx = sx + sw - 12;
       for (let k = 0; k < 5; k++) rect(c, ppx + (k > 2 ? 1 : 0), sy - 5 + k, k > 2 ? 5 : 7, 1, mix([156, 88, 58], [78, 42, 30], k / 5));
       rect(c, ppx - 1, sy - 6, 9, 1, [182, 108, 72]); rect(c, ppx, sy - 7, 7, 1, [48, 34, 26]);
       dot(c, ppx, sy - 4, [184, 110, 74]); dot(c, ppx, sy - 3, [166, 96, 64]);
       o.vine = { x: sx + sw - 9, y: sy - 6 };
+      // a little framed poster of my mark between the shelf and the window
+      o.poster = { x: sx + sw + 8, y: 7 };
+      { const q = o.poster, fr = on ? [120, 110, 100] : [70, 66, 62];
+        rect(c, q.x - 1, q.y - 1, 13, 17, fr); rect(c, q.x, q.y, 11, 15, [12, 8, 12]); }
       // the clock (hands are live)
       o.clock = { x: Math.round(W * .1), y: 17, r: 6 };
       for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; dot(c, o.clock.x + Math.round(Math.cos(a) * o.clock.r), o.clock.y + Math.round(Math.sin(a) * o.clock.r), [150, 146, 136]); }
@@ -115,12 +127,12 @@
       o.kb = { hit: [mx + 5, dy + 7, mx + 37, dy + 14] }; rect(c, mx + 6, dy + 8, 30, 5, beige); rect(c, mx + 6, dy + 12, 30, 1, shade);   // the keyboard
       for (let y = 0; y < 2; y++) for (let x = 0; x < 13; x++) dot(c, mx + 8 + x * 2, dy + 9 + y * 2, shade);
       // the cactus
-      const px = cx - 84, py = dy + 4; o.cactus = { x: px, y: py, hit: [px - 6, py - 21, px + 7, py + 1] };
-      rect(c, px - 4, py - 5, 9, 6, [150, 80, 54]); rect(c, px - 5, py - 6, 11, 1, [170, 96, 66]);
+      const px = cx - 84, py = dy + 4; o.cactus = { x: px, y: py, hit: [px - 5, py - 16, px + 6, py + 1] };
+      rect(c, px - 3, py - 4, 7, 5, [150, 80, 54]); rect(c, px - 4, py - 5, 9, 1, [170, 96, 66]);
       const cac = on ? [70, 150, 90] : [44, 96, 62];
-      rect(c, px - 1, py - 18, 4, 12, cac); rect(c, px - 4, py - 13, 2, 4, cac); rect(c, px - 4, py - 15, 1, 2, cac); rect(c, px + 4, py - 15, 2, 5, cac); rect(c, px + 5, py - 17, 1, 2, cac);
-      for (let k = 0; k < 6; k++) dot(c, px + (k % 2) * 2, py - 17 + k * 2, mix(cac, [255, 255, 255], .3));
-      dot(c, px + 1, py - 19, [240, 110, 150]); dot(c, px, py - 19, [240, 110, 150]); dot(c, px + 2, py - 19, [240, 110, 150]); dot(c, px + 1, py - 20, [255, 170, 200]);
+      rect(c, px - 1, py - 13, 3, 8, cac); rect(c, px - 3, py - 10, 2, 3, cac); rect(c, px - 3, py - 11, 1, 1, cac); rect(c, px + 2, py - 11, 2, 4, cac); rect(c, px + 3, py - 12, 1, 1, cac);
+      for (let k = 0; k < 4; k++) dot(c, px + (k % 2), py - 12 + k * 2, mix(cac, [255, 255, 255], .3));
+      dot(c, px, py - 14, [240, 110, 150]); dot(c, px + 1, py - 14, [240, 110, 150]); dot(c, px, py - 15, [255, 170, 200]);
       // books lying down, and a cup of pencils
       const kx = cx - 118;
       { let by = dy + 9;   // each book lies right on the one below
@@ -135,14 +147,14 @@
       o.ring = { x: mx + 40, y: dy + 10, hit: [mx + 37, dy + 7, mx + 45, dy + 15] };
       { const gd = on ? [244, 204, 90] : [160, 134, 60]; rect(c, o.ring.x + 1, o.ring.y, 2, 1, gd); dot(c, o.ring.x, o.ring.y + 1, gd); dot(c, o.ring.x + 3, o.ring.y + 1, gd); rect(c, o.ring.x + 1, o.ring.y + 2, 2, 1, mix(gd, [0, 0, 0], .3)); }
       o.phone = { x: cx - 14, y: dy - 6 };
-      rect(c, cx - 15, dy + 5, 7, 2, [50, 50, 58]); rect(c, cx - 15, dy - 7, 7, 12, [26, 26, 32]);
+      rect(c, cx - 15, dy + 5, 6, 2, [50, 50, 58]); rect(c, cx - 14, dy - 4, 5, 9, [26, 26, 32]);
       // the mug and the candle in a glass
       const ux = cx + 2, uy = dy + 4;
       const mug = on ? [240, 200, 72] : [140, 116, 46];
-      rect(c, ux, uy - 9, 8, 10, mug); rect(c, ux + 8, uy - 7, 2, 1, mug); rect(c, ux + 9, uy - 7, 1, 5, mug); rect(c, ux + 8, uy - 3, 2, 1, mug);
-      rect(c, ux, uy - 9, 8, 1, [60, 36, 26]); rect(c, ux + 1, uy - 9, 6, 1, [86, 52, 34]); rect(c, ux + 1, uy, 7, 1, mix(mug, [0, 0, 0], .3));
-      dot(c, ux + 3, uy - 5, [230, 90, 110]); dot(c, ux + 5, uy - 5, [230, 90, 110]); dot(c, ux + 4, uy - 4, [230, 90, 110]); rect(c, ux + 3, uy - 6, 1, 1, [230, 90, 110]); dot(c, ux + 5, uy - 6, [230, 90, 110]);
-      o.steam = { x: ux + 4, y: uy - 10 };
+      rect(c, ux, uy - 6, 6, 7, mug); rect(c, ux + 6, uy - 5, 2, 1, mug); rect(c, ux + 7, uy - 5, 1, 3, mug); rect(c, ux + 6, uy - 2, 2, 1, mug);
+      rect(c, ux, uy - 6, 6, 1, [60, 36, 26]); rect(c, ux + 1, uy - 6, 4, 1, [86, 52, 34]); rect(c, ux + 1, uy, 5, 1, mix(mug, [0, 0, 0], .3));
+      dot(c, ux + 2, uy - 3, [230, 90, 110]); dot(c, ux + 3, uy - 3, [230, 90, 110]); dot(c, ux + 2, uy - 2, [230, 90, 110]); dot(c, ux + 3, uy - 2, [230, 90, 110]);
+      o.steam = { x: ux + 3, y: uy - 7 };
       // the lamp: a heavy base, two arms, a shade pointing at the desk
       const lb = { x: Math.round(W * .9), y: dy + 16 }, j = { x: Math.round(W * .925), y: dy - 22 }, sh = { x: Math.round(W * .8), y: dy - 13 };
       const lampC = on ? [210, 190, 110] : [110, 100, 64];
@@ -218,8 +230,8 @@
     rect(g, v.x + (v.w >> 1) - 1, v.y, 2, v.h, bar); rect(g, v.x, v.y + Math.round(v.h * .48), v.w, 2, bar);
 
     // the fairy lights: each bulb breathes on its own
-    for (const [x, y] of o.wire) dot(g, x, y, [30, 30, 34]);
-    for (const b of o.bulbs) {
+    if (DAY.xmas) for (const [x, y] of o.wire) dot(g, x, y, [30, 30, 34]);
+    if (DAY.xmas) for (const b of o.bulbs) {
       const i = o.bulbs.indexOf(b), v2 = o.lights === 2 ? 0 : o.lights === 1 ? ((Math.floor(t * 8) - i) % 7 + 7) % 7 < 2 ? 1 : .15 : still ? .8 : .55 + .45 * Math.sin(t * 1.6 + b.p);
       dot(g, b.x, b.y, mix([20, 20, 24], b.c, v2)); dot(g, b.x, b.y + 1, mix([20, 20, 24], b.c, v2 * .8));
       if (v2 > .7) for (const [a2, c2] of [[-1, 0], [1, 0], [0, 2], [-1, 1], [1, 1]]) if (dith(b.x + a2, b.y + c2, .5)) dot(g, b.x + a2, b.y + c2, mix([10, 10, 14], b.c, .35));
@@ -281,8 +293,8 @@
     if (!still) o.ping -= dt;
     if (o.ping < 0) { if (o.ping < -3) o.ping = 9 + Math.random() * 10; }
     const ph = o.phone, onP = o.ping < 0;
-    rect(g, ph.x, ph.y, 5, 10, onP ? mix(ACC, [10, 10, 14], .55) : [14, 14, 20]);
-    if (onP) { rect(g, ph.x + 1, ph.y + 3, 3, 1, [240, 240, 230]); rect(g, ph.x + 1, ph.y + 5, 2, 1, [180, 190, 170]); }
+    rect(g, ph.x + 1, ph.y + 3, 3, 7, onP ? mix(ACC, [10, 10, 14], .55) : [14, 14, 20]);
+    if (onP) { rect(g, ph.x + 1, ph.y + 5, 3, 1, [240, 240, 230]); dot(g, ph.x + 1, ph.y + 7, [180, 190, 170]); }
 
     // steam from the mug
     const brew = o.brew > t;
@@ -297,19 +309,49 @@
       let up = 0; if (r.t0 != null) { const k = t - r.t0; up = k < 0 ? 0 : k * k * 26; if (k > 5) { r.t0 = null; up = 0; } }
       const by = r.y - Math.round(up);
       if (by > -14) {
-        dot(g, r.x + 1, by - 12, red); dot(g, r.x + 1, by - 11, red);
-        for (let y = by - 10; y < by - 2; y++) for (let x = 0; x < 3; x++) dot(g, r.x + x, y, (x + (y >> 1)) % 2 ? red : wht);
-        for (let y = by - 4; y < by; y++) { dot(g, r.x - 1, y, red); dot(g, r.x + 3, y, red); }
+        dot(g, r.x + 1, by - 9, red);
+        for (let y = by - 8; y < by - 2; y++) for (let x = 0; x < 3; x++) dot(g, r.x + x, y, (x + (y >> 1)) % 2 ? red : wht);
+        for (let y = by - 3; y < by; y++) { dot(g, r.x - 1, y, red); dot(g, r.x + 3, y, red); }
         dot(g, r.x + 1, by - 2, [60, 60, 70]); dot(g, r.x + 1, by - 1, [60, 60, 70]);
         if (up > 0) for (let k = 0; k < 4; k++) if (Math.random() < .8) dot(g, r.x + 1 + Math.round((Math.random() - .5) * 2), by + k, k < 2 ? [255, 220, 120] : [255, 140, 50]);
       }
     }
     // the cactus in bloom
-    if (o.bloom) { const c2 = o.cactus; for (const [a2, b2] of [[-4, -16], [5, -18], [-4, -14], [1, -20]]) { dot(g, c2.x + a2, c2.y + b2, [255, 150, 190]); dot(g, c2.x + a2, c2.y + b2 - 1, [255, 200, 220]); } }
+    if (o.bloom || DAY.spring) { const c2 = o.cactus; for (const [a2, b2] of [[-3, -12], [3, -13], [-3, -10], [1, -15]]) { dot(g, c2.x + a2, c2.y + b2, [255, 150, 190]); dot(g, c2.x + a2, c2.y + b2 - 1, [255, 200, 220]); } }
     // a shooting star in the window, where you clicked
     if (o.vs) { const v3 = o.win, q = o.vs; q.k += still ? 6 : dt * 34; g.save(); g.beginPath(); g.rect(v3.x, v3.y, v3.w, v3.h); g.clip();
       for (let i = 0; i < 6; i++) dot(g, q.x - q.k + i, q.y + (q.k - i) * .45, i < 2 ? [255, 255, 255] : [160, 160, 190]); g.restore(); if (q.k > 22) o.vs = null; }
 
+    // the poster: my mark, and now and then its eye blinks
+    { const q = o.poster, pk = lampOn ? [255, 61, 151] : [170, 40, 100], blink = o.wink > t || (!still && (t % 6.3) < .18);
+      const MARK = ["....#....", "....#....", "...###...", "..#####..", "##.....##", "##.#.#.##", "..#####..", "...###...", "....#....", "....#....", "....#....", "....#...."];
+      MARK.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === "#") dot(g, q.x + 1 + i, q.y + 1 + j, pk); }));
+      if (blink) { rect(g, q.x + 3, q.y + 5, 5, 1, pk); dot(g, q.x + 3, q.y + 6, [12, 8, 12]); } else dot(g, q.x + 5, q.y + 6, pk); }
+    // outside: a plane blinking across now and then, and a shooting star of its own
+    { const v5 = o.win; g.save(); g.beginPath(); g.rect(v5.x, v5.y, v5.w, v5.h); g.clip();
+      if (!still && !o.plane && Math.random() < dt * .04) o.plane = { k: 0, y: v5.y + 3 + Math.random() * 8 };
+      if (o.plane) { o.plane.k += dt * 6; const x = v5.x + v5.w - o.plane.k; dot(g, x, o.plane.y, [90, 90, 110]); if (Math.sin(t * 9) > 0) dot(g, x + 1, o.plane.y, [255, 70, 70]); if (Math.sin(t * 9 + 2) > .4) dot(g, x - 1, o.plane.y, [240, 240, 255]); if (o.plane.k > v5.w + 4) o.plane = null; }
+      if (!still && !o.vs && Math.random() < dt * .03) o.vs = { x: v5.x + 10 + Math.random() * (v5.w - 10), y: v5.y + 2 + Math.random() * 6, k: 0 };
+      if (DAY.xmas) for (let i = 0; i < 18; i++) { const sx2 = v5.x + ((i * 37 + Math.floor(t * 6 + i * 3) * (i % 3 ? 1 : -1) * .3) % v5.w + v5.w) % v5.w, sy2 = v5.y + ((t * (5 + i % 4) + i * 11) % v5.h); dot(g, sx2, sy2, [230, 234, 245]); }
+      if (DAY.autumn) for (let i = 0; i < 5; i++) { const ky = (t * 4 + i * 9) % (v5.h + 6), kx = v5.x + ((i * 23 + Math.sin(t + i) * 4 + ky * .6) % v5.w); dot(g, kx, v5.y + ky - 3, [[200, 110, 40], [220, 160, 50], [170, 70, 40]][i % 3]); }
+      if (DAY.halloween) { const bx2 = v5.x + ((t * 9) % (v5.w + 20)) - 10, by2 = v5.y + 8 + Math.sin(t * 3) * 3, fl = Math.sin(t * 20) > 0; dot(g, bx2, by2, [20, 16, 24]); dot(g, bx2 - 1, by2 - (fl ? 1 : 0), [20, 16, 24]); dot(g, bx2 + 1, by2 - (fl ? 1 : 0), [20, 16, 24]); dot(g, bx2 - 2, by2 - (fl ? 2 : 0), [20, 16, 24]); dot(g, bx2 + 2, by2 - (fl ? 2 : 0), [20, 16, 24]); }
+      if (DAY.newyear && !still) { o.fw = o.fw || []; if (Math.random() < dt * 1.2) o.fw.push({ x: v5.x + 6 + Math.random() * (v5.w - 12), y: v5.y + 4 + Math.random() * 8, k: 0, c: [...SEC, ACC][Math.floor(Math.random() * 7)] }); o.fw = o.fw.filter(f => (f.k += dt * 10) < 9); for (const f of o.fw) for (let a = 0; a < 8; a++) dot(g, f.x + Math.cos(a * .785) * f.k * .6, f.y + Math.sin(a * .785) * f.k * .6 + f.k * .1, f.k > 6 ? mix(f.c, [0, 0, 0], .5) : f.c); }
+      g.restore(); }
+    // dust in the lamp light
+    if (lampOn && !still) for (let i = 0; i < 7; i++) { const L = o.lamp, k = (t * .07 + i * .143) % 1, x = L.x - 8 + ((i * 13) % 17) + Math.sin(t * .8 + i) * 2, y = L.y + 4 + k * 22; if (dith(Math.round(x), Math.round(y), .6)) dot(g, x, y, [255, 236, 190]); }
+    // the computer decides on its own now and then: typing, or the screensaver
+    if (!still && o.mode !== 2 && !o.userMode) { o.auto = (o.auto || 0) + dt; if (o.auto > 40) { o.auto = 0; o.mode = o.mode === 1 ? 0 : 1; } }
+    // special days on the desk
+    if (DAY.halloween) { const jx = cx + 22, jy = dy + 4, or2 = lampOn ? [236, 120, 30] : [170, 80, 20], fl = .6 + .4 * Math.sin(t * 13) * Math.sin(t * 7);
+      rect(g, jx, jy - 5, 8, 6, or2); rect(g, jx + 1, jy - 6, 6, 1, or2); rect(g, jx + 3, jy - 8, 2, 2, [60, 110, 50]);
+      const lit2 = mix([60, 30, 0], [255, 220, 90], fl); dot(g, jx + 2, jy - 4, lit2); dot(g, jx + 5, jy - 4, lit2); rect(g, jx + 2, jy - 2, 4, 1, lit2);
+      const wx0 = o.win.x - 2, wy0 = o.win.y - 2; for (let k = 0; k < 6; k++) { dot(g, wx0 + k, wy0 + k, [150, 150, 160]); dot(g, wx0 + k, wy0, [150, 150, 160]); dot(g, wx0, wy0 + k, [150, 150, 160]); } dot(g, wx0 + 3, wy0 + 1, [150, 150, 160]); dot(g, wx0 + 1, wy0 + 3, [150, 150, 160]); dot(g, wx0 + 4, wy0 + 2, [150, 150, 160]); dot(g, wx0 + 2, wy0 + 4, [150, 150, 160]); }
+    if (DAY.pizza) { const zx = cx + 20, zy = dy + 7; rect(g, zx, zy, 14, 2, [196, 160, 110]); rect(g, zx, zy - 1, 14, 1, [220, 186, 136]);
+      for (let k = 0; k < 5; k++) rect(g, zx + 3 + k, zy - 3 - k * 0 + (k > 2 ? 1 : 0), 6 - k, 1, k ? [240, 196, 90] : [200, 120, 60]); dot(g, zx + 6, zy - 2, [200, 50, 40]); dot(g, zx + 8, zy - 3, [200, 50, 40]);
+      if (MD === 522) { dot(g, zx + 11, zy - 1, [247, 147, 26]); dot(g, zx + 12, zy - 1, [247, 147, 26]); } }
+    if (DAY.valentine && !still) for (let i = 0; i < 3; i++) { const k = (t * .4 + i / 3) % 1, x = o.steam.x + Math.sin(t + i * 2) * 2, y = o.steam.y - 2 - k * 16; if (k < .9) { dot(g, x - 1, y, [255, 90, 150]); dot(g, x + 1, y, [255, 90, 150]); dot(g, x, y + 1, [255, 90, 150]); } }
+    if (DAY.linux) { const tx = o.rocket.x - 7, ty = o.rocket.y; rect(g, tx, ty - 7, 4, 6, [20, 20, 24]); rect(g, tx + 1, ty - 4, 2, 3, [240, 240, 236]); dot(g, tx + 1, ty - 6, [255, 255, 255]); dot(g, tx + 2, ty - 6, [255, 255, 255]); rect(g, tx, ty - 1, 4, 1, [240, 180, 40]); dot(g, tx + 1, ty - 5, [240, 180, 40]); }
+    if (DAY.btc && o.mode !== 2) { const s3 = o.scr, B = [".###.", "#.#.#", "#.#..", ".###.", "..#.#", "#.#.#", ".###."]; B.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === "#") dot(g, s3.x + s3.w - 8 + i, s3.y + 3 + j, [247, 147, 26]); })); }
     // a moth that found the lamp
     if (lampOn) {
       if (!still) o.moth += dt;
@@ -338,7 +380,8 @@
     rocket() { if (o.rocket.t0 == null) o.rocket.t0 = t; },
     cactus() { o.bloom = !o.bloom; },
     kb() { o.fast = t + 2.5; },
-    screen() { o.mode = ((o.mode || 0) + 1) % 3; },
+    screen() { o.mode = ((o.mode || 0) + 1) % 3; o.userMode = true; },
+    poster() { o.wink = t + .35; },
     clock() { o.spin = t + 1.6; },
     lights() { o.lights = ((o.lights || 0) + 1) % 3; },
     mug() { o.brew = t + 4; },
@@ -354,10 +397,11 @@
     const s2 = o.scr, ph = o.phone, st = o.steam, c3 = o.clock, v4 = o.win;
     if (inside([s2.x - 1, s2.y - 1, s2.x + s2.w, s2.y + s2.h], x, y)) return "screen";
     if (Math.hypot(x - c3.x, y - c3.y) < 7.5) return "clock";
-    if (inside([ph.x - 1, ph.y - 1, ph.x + 6, ph.y + 11], x, y)) return "phone";
+    if (inside([ph.x - 1, ph.y + 1, ph.x + 6, ph.y + 11], x, y)) return "phone";
     if (inside([st.x - 5, st.y - 2, st.x + 7, st.y + 12], x, y)) return "mug";
     if (inside([o.vine.x - 7, o.vine.y - 9, o.vine.x + 7, o.vine.y + 18], x, y)) return "vine";
-    if (o.wire.some(([wx, wy]) => Math.abs(wx - x) < 2 && Math.abs(wy - y) < 3)) return "lights";
+    if (DAY.xmas && o.wire.some(([wx, wy]) => Math.abs(wx - x) < 2 && Math.abs(wy - y) < 3)) return "lights";
+    if (o.poster && inside([o.poster.x - 1, o.poster.y - 1, o.poster.x + 12, o.poster.y + 16], x, y)) return "poster";
     if (inside([v4.x, v4.y, v4.x + v4.w, v4.y + v4.h * .45], x, y)) return "sky";
     return null;
   };
