@@ -1549,3 +1549,22 @@ html body .own-page a::before { content: "↗ "; }
 
 html body .site-facts { list-style: none; padding: 0; display: grid; gap: 10px; }
 html body .site-facts li { padding: 12px 16px; border-left: 2px solid rgb(var(--grp)); background: rgba(255, 255, 255, .02); }
+
+/* ---------- intros: the lead and a row of ways in on the left, one paragraph on the right ---------- */
+html body .intro-one { border-left: 2px solid rgb(var(--grp)); padding-left: 18px !important; color: #e4e4e4 !important; }
+html body .intro-one .hl, html body .sec-intro .lead .hl { color: rgb(var(--grp)) !important; background: none !important; }
+html body .intro-note { display: block; margin-top: 10px; font-size: .82em; color: #8a8a8a; font-style: italic; }
+html body .intro-go { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 4px 0 0 !important; }
+html body .intro-go a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border: 1px solid rgba(var(--grp), .55); color: rgb(var(--grp)) !important; font: 14px var(--dm); text-decoration: none !important; background: rgba(var(--grp), .06); transition: background .15s, color .15s; }
+html body .intro-go a::after { content: "→"; }
+html body .intro-go a:hover, html body .intro-go a:focus-visible { background: rgb(var(--grp)); color: #0b0b0b !important; }
+@media (min-width: 1100px) {
+  body.intro-wide .sec-intro, body.intro-wide[data-sec="home"] .sec-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 56px; }
+  body.intro-wide .sec-intro > .lead, body.intro-wide[data-sec="home"] .sec-intro > .lead { grid-column: 1; margin-bottom: 14px !important; }
+  body.intro-wide .sec-intro > .intro-one, body.intro-wide[data-sec="home"] .sec-intro > .intro-one { grid-column: 2; grid-row: span 2; font-size: .95em !important; line-height: 1.6 !important; margin-bottom: 0 !important; }
+  body.intro-wide .sec-intro > .intro-go { grid-column: 1; align-self: start; }
+}
+@media (min-width: 1100px) and (max-height: 820px) {
+  body.intro-wide .sec-intro > .intro-one, body.intro-wide[data-sec="home"] .sec-intro > .intro-one { font-size: .86em !important; line-height: 1.5 !important; }
+}
+html body main .content .sec-intro :is(.lead, .intro-one) b.hl, html body main .content :is(.lead, .intro-one) b.hl { color: rgb(var(--grp)) !important; background: none !important; font-weight: 600 !important; }
