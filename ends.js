@@ -470,7 +470,7 @@ function backdrop() {
     }
     // above the night scenes at the bottom: the same stars thin out upwards, so the sky doesn't end at a hard edge
     for (const el of document.querySelectorAll(".px-end")) {
-      const r = el.getBoundingClientRect(), t0 = (r.top + scrollY) / S - 5, l = r.left / S, w = r.width / S, fall = 85;
+      const r = el.getBoundingClientRect(), t0 = (r.top + scrollY) / S - 5, l = r.left / S, w = r.width / S, fall = 150;
       for (let i = 0, m = Math.round(w * fall / 150); i < m; i++) {   // as dense as the scene's sky at its edge, thinning out slowly over a whole screen
         const x = l + R() * w, y = t0 - Math.min(fall * 4, -fall * Math.log(1 - R())), v = R();
         put(x, y, bright(x, v < .1 ? [235, 235, 240] : v < .45 ? [150, 150, 162] : [92, 92, 104]));

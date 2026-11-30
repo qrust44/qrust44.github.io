@@ -191,7 +191,7 @@
     const dlg = document.createElement("dialog"); dlg.className = "av-pop"; dlg.setAttribute("aria-label", "My avatar");
     dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">\u2715</button>' +
       '<img src="' + av.getAttribute("src") + '" alt="My avatar, big">' +
-      '<p class="av-pop-t">Like it? There\'s more where that came from: <b>21 versions of it</b>, banners and the old cat, all free.</p>' +
+      '<p class="av-pop-t">Like it? There\'s more where that came from: <b>19 versions of it</b>, banners and the old cat, all free.</p>' +
       '<a class="tool-btn" href="lab.html#avatars">Avatars &amp; banners in the Lab</a>';
     document.body.appendChild(dlg);
     const big = dlg.querySelector("img");

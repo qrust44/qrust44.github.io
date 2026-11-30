@@ -187,6 +187,13 @@ if (dlg && location.hash === "#support") dlg.showModal();
 document.querySelectorAll('.site-footer a[href="#support"]').forEach(a =>
   a.addEventListener("click", e => { if (dlg) { e.preventDefault(); dlg.showModal(); } })
 );
+/* a Copy button inside a code block stays put on the right while the code scrolls sideways under it */
+document.querySelectorAll("pre.has-copy").forEach(pre => {
+  if (pre.parentElement.classList.contains("copy-wrap")) return;
+  const w = document.createElement("div"); w.className = "copy-wrap";
+  pre.before(w); w.appendChild(pre);
+  pre.querySelectorAll(":scope > .btn").forEach(b => w.appendChild(b));
+});
 document.querySelectorAll("[data-copy]").forEach(b =>
   b.addEventListener("click", () => {
     const src = document.getElementById(b.dataset.copy);

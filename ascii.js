@@ -67,5 +67,5 @@
       md: { label: () => "Markdown (.md)", make: async () => ({ blob: new Blob(["```\n" + (out.dataset.txt || "") + "\n```\n"], { type: "text/markdown" }), ext: "md" }) },
     },
   });
-  sync(); load("assets/lab/avatars/close-up/01-black.png");
+  sync(); load("assets/lab/avatars/cross/01-black-white.png");
 })();

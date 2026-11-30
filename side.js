@@ -145,8 +145,9 @@
     aside.querySelectorAll(".qt-row.qt-here-now").forEach(r => r.classList.remove("qt-here-now"));
     if (!a) return;
     const row = a.closest(".qt-row"); row.classList.add("qt-here-now");
-    // open the folder it sits in, and keep it in view inside the index
-    for (let li = row.closest(".qt-li").parentElement.closest(".qt-li"); li && li !== top; li = li.parentElement.closest(".qt-li")) setOpen(li, true);
+    // open the folder it sits in and fold the others, so only the part you're reading is spread out
+    const chain = []; for (let li = row.closest(".qt-li"); li && li !== top; li = li.parentElement.closest(".qt-li")) chain.push(li);
+    top.querySelectorAll(".qt-li").forEach(li => { if (li.querySelector(":scope > .qt-ul")) setOpen(li, chain.includes(li)); });
     const r = row.getBoundingClientRect(), n = nav.getBoundingClientRect();
     if (r.top < n.top + 30 || r.bottom > n.bottom - 30) nav.scrollTo({ top: nav.scrollTop + (r.top - n.top) - n.height / 3, behavior: "smooth" });
   }

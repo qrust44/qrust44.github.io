@@ -1569,3 +1569,23 @@ html body .intro-go a:hover, html body .intro-go a:focus-visible { background: r
 }
 html body main .content .sec-intro :is(.lead, .intro-one) b.hl, html body main .content :is(.lead, .intro-one) b.hl { color: rgb(var(--grp)) !important; background: none !important; font-weight: 600 !important; }
 html body[data-sec="home"] .sec-intro > h1 { pointer-events: none; }
+
+/* code with a Copy button: the button sits on the wrapper, not on the scrolling code */
+html body .copy-wrap { position: relative; }
+html body .copy-wrap > .btn { position: absolute !important; top: 8px !important; right: 8px !important; z-index: 2; }
+html body .copy-wrap > pre.has-copy { padding-right: 84px; }
+
+/* the side index in a long section: chapters stand out, what's inside them steps back, one chapter open at a time */
+@media (min-width: 1100px) {
+  html body.has-side .qt-solo .qt-this > .qt-ul > .qt-li { margin-top: 4px; }
+  html body.has-side .qt-solo .qt-this > .qt-ul > .qt-li + .qt-li { border-top: 1px solid rgba(var(--grp), .16); padding-top: 4px; }
+  html body.has-side .qt-solo .qt-this > .qt-ul > .qt-li > .qt-row .qt-l { color: rgb(var(--grp)) !important; font-size: 1.06em; letter-spacing: .01em; }
+  html body.has-side .qt-solo .qt-this > .qt-ul > .qt-li:has(> .qt-ul:not([hidden])) { background: linear-gradient(90deg, rgba(var(--grp), .07), transparent 80%); box-shadow: inset 2px 0 0 rgb(var(--grp)); }
+  html body.has-side .qt-solo .qt-this .qt-ul .qt-ul .qt-l { font-size: .88em; color: #bdbdbd !important; }
+  html body.has-side .qt-solo .qt-this .qt-ul .qt-ul .qt-ul .qt-l { font-size: .82em; color: #9a9a9a !important; }
+  html body.has-side .qt-solo .qt-this .qt-ul .qt-ul .qt-row.qt-here-now .qt-l { color: #0b0b0b !important; }
+}
+/* Contact in the header: the one place I want you to go, so it stands out a little */
+html body .site-header nav a[href="contact.html"] { border: 1px solid #b49cf0 !important; color: #d6c8ff !important; background: rgba(180, 156, 240, .12) !important; box-shadow: 3px 3px 0 rgba(180, 156, 240, .35); }
+html body .site-header nav a[href="contact.html"]:hover, html body .site-header nav a[href="contact.html"]:focus-visible { background: #b49cf0 !important; color: #0b0b0b !important; }
+html body .site-header nav a[href="contact.html"][aria-current="page"] { background: #b49cf0 !important; color: #0b0b0b !important; }
