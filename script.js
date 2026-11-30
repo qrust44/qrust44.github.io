@@ -270,24 +270,30 @@ if (form) {
 (function () {
   const btns = document.querySelectorAll(".shot-btn, .frame-zoom");
   const frames = document.querySelectorAll(".frame img");
-  if (!btns.length && !frames.length) return;
+  const avs = document.querySelectorAll("a.av");
+  if (!btns.length && !frames.length && !avs.length) return;
   const dlg = document.createElement("dialog");
   dlg.className = "lightbox";
   dlg.setAttribute("aria-label", "Screenshot");
-  dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">\u2715</button><img alt="">';
+  dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">\u2715</button><img alt=""><p class="lb-dl" hidden></p>';
   document.body.appendChild(dlg);
   const img = dlg.querySelector("img");
-  const open = (src, alt, tall) => {
+  const dl = dlg.querySelector(".lb-dl");
+  const open = (src, alt, tall, links) => {
     img.src = src;
     img.alt = alt || "";
+    // things you can take away: see them full size first, then the download buttons underneath
+    dl.innerHTML = ""; dl.hidden = !(links && links.length);
+    (links || []).forEach(a => { const b = document.createElement("a"); b.className = "btn small"; b.href = a.getAttribute("href"); if (a.hasAttribute("download")) b.setAttribute("download", a.getAttribute("download")); b.textContent = "↓ " + (a.dataset.lbl || a.textContent.replace(/^\s*↓\s*/, "")); dl.appendChild(b); });
     dlg.classList.toggle("tall", !!tall);
     dlg.scrollTop = 0;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   };
-  btns.forEach(b => b.addEventListener("click", () => open(b.dataset.full, b.dataset.alt, "tall" in b.dataset)));
+  btns.forEach(b => b.addEventListener("click", () => { const fig = b.closest("figure"); open(b.dataset.full, b.dataset.alt, "tall" in b.dataset, fig ? [...fig.querySelectorAll("figcaption a[download], figcaption a[href$='.png'], figcaption a[href$='.gif']")] : []); }));
+  avs.forEach(a => { a.dataset.lbl = "Download"; a.addEventListener("click", e => { e.preventDefault(); open(a.getAttribute("href"), "Avatar: " + (a.textContent || "").trim(), false, [a]); }); });
   frames.forEach(f => f.addEventListener("click", () => open(f.currentSrc || f.src, f.alt, true)));
   dlg.querySelector(".lb-close").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", e => { if (e.target !== img && !e.target.closest(".lb-close")) dlg.close(); });
+  dlg.addEventListener("click", e => { if (e.target !== img && !e.target.closest(".lb-close, .lb-dl")) dlg.close(); });
 })();
 
 /* Before / after switch (small screens): show one frame at a time */

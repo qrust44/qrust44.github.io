@@ -1589,3 +1589,11 @@ html body .copy-wrap > pre.has-copy { padding-right: 84px; }
 html body .site-header nav a[href="contact.html"] { border: 1px solid #b49cf0 !important; color: #d6c8ff !important; background: rgba(180, 156, 240, .12) !important; box-shadow: 3px 3px 0 rgba(180, 156, 240, .35); }
 html body .site-header nav a[href="contact.html"]:hover, html body .site-header nav a[href="contact.html"]:focus-visible { background: #b49cf0 !important; color: #0b0b0b !important; }
 html body .site-header nav a[href="contact.html"][aria-current="page"] { background: #b49cf0 !important; color: #0b0b0b !important; }
+/* the row you're on in the side index: dark text on the section colour, at every level */
+html body.has-side .qt .qt-row.qt-here-now > .qt-a .qt-l, html body.has-side .qt-solo .qt-this > .qt-ul > .qt-li > .qt-row.qt-here-now .qt-l, html body.has-side .qt-solo .qt-this .qt-row.qt-here-now .qt-l, html body.has-side .qt .qt-row.qt-here-now .qt-ar, html body.has-side .qt .qt-row.qt-here-now .qt-n { color: #0b0b0b !important; }
+
+/* the full-size view of a download, with its buttons underneath */
+html body dialog.lightbox .lb-dl { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 0; }
+html body dialog.lightbox .lb-dl[hidden] { display: none; }
+html body dialog.lightbox .lb-dl .btn { text-decoration: none; }
+html body a.av { cursor: zoom-in; }
