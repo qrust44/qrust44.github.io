@@ -42,7 +42,7 @@
       ["approach", "web-development.html#approach", "Your brief first, then the design, the code and a lot of testing."],
       ["projects", "web-development.html#projects", "What I've made so far.", [
         ["vytahy-kvadro", "web-development.html#projects", "Redesign of a Czech lift manufacturer's website (before / after)."]]]]],
-    ["research-and-writing", "research.html", "Under construction: texts, my thesis and books, one day."],
+    ["research-and-writing", "research.html", "Practical guides, and my bachelor's thesis on the way."],
     ["lab", "lab.html", "Makers, toys and free downloads.", [
       ["makers", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
         ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],

@@ -1597,3 +1597,43 @@ html body dialog.lightbox .lb-dl { display: flex; flex-wrap: wrap; gap: 8px; jus
 html body dialog.lightbox .lb-dl[hidden] { display: none; }
 html body dialog.lightbox .lb-dl .btn { text-decoration: none; }
 html body a.av { cursor: zoom-in; }
+
+/* ---------- the police-stop manual: calm, readable, for everyone ---------- */
+html body .mk-kicker { margin: 0 0 6px; font: 13px var(--dm); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--grp)); }
+html body .mk-warn { margin: 18px 0 22px; padding: 14px 18px 12px; border: 1px solid rgba(240, 190, 80, .55); border-left: 4px solid #f0be50; background: rgba(240, 190, 80, .07); }
+html body .mk-warn-k { margin: 0 0 6px; font: 600 13px var(--dm); letter-spacing: .06em; text-transform: uppercase; color: #f0be50; }
+html body .mk-warn ul { margin: 0; padding-left: 20px; }
+html body .mk-warn li { margin: 4px 0; }
+html body .mk-x { margin: 0 0 8px; }
+html body .q-tag, html body .fix-tag { display: inline-block; padding: 0 6px; margin: 0 2px; font: 600 11px/1.6 var(--dm); letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; white-space: nowrap; }
+html body .q-tag { color: #0b0b0b; background: #f0be50; }
+html body .fix-tag { color: #0b0b0b; background: #7fe0a8; }
+html body .mk-legend { font-size: .92em; color: #bbb; }
+html body .mk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 14px 0 18px; }
+html body .mk-card { padding: 12px 14px; border: 1px solid #262626; background: rgba(255, 255, 255, .025); }
+html body .mk-card p { margin: 0 0 6px; font-size: .95em; line-height: 1.5; }
+html body .mk-card .mk-t { margin-bottom: 6px; font-weight: 600; color: rgb(var(--grp)); font-size: 1em; }
+html body .mk-k { display: block; font: 12px var(--dm); letter-spacing: .04em; text-transform: uppercase; color: #8a8a8a; }
+html body .rules-card { margin: 14px 0 24px; padding: 18px 20px 14px; border: 2px solid rgb(var(--grp)); background: rgba(var(--grp), .06); box-shadow: 6px 6px 0 rgba(var(--grp), .25); }
+html body .rules-k { display: inline-block; margin: 0 0 10px; padding: 2px 10px; font: 600 12px var(--dm); letter-spacing: .08em; text-transform: uppercase; color: #0b0b0b; background: rgb(var(--grp)); }
+html body .rules-card ol > li { margin: 6px 0; }
+html body .rules-card ol > li::marker { color: rgb(var(--grp)); font-weight: 700; }
+html body details.mk-fold { margin: 8px 0; border: 1px solid #262626; background: rgba(255, 255, 255, .02); }
+html body details.mk-fold > summary { padding: 11px 14px; cursor: pointer; font-weight: 600; color: #eee; list-style: none; }
+html body details.mk-fold > summary::-webkit-details-marker { display: none; }
+html body details.mk-fold > summary::before { content: "+"; display: inline-block; width: 1.2em; color: rgb(var(--grp)); font-family: var(--dm); }
+html body details.mk-fold[open] > summary::before { content: "−"; }
+html body details.mk-fold[open] > summary { border-bottom: 1px solid #262626; }
+html body details.mk-fold .mk-body { padding: 6px 16px 10px; }
+html body .content.manual input[type="checkbox"] { accent-color: rgb(var(--grp)); margin-right: 8px; }
+@media print { html body .mk-warn, html body .rules-card { box-shadow: none; } }
+html body .tz-q { margin: 10px 0 14px; padding: 10px 16px; border-left: 2px solid rgba(var(--grp), .6); background: rgba(255, 255, 255, .02); }
+
+/* the thesis, coming soon */
+html body .thesis-card { padding: 18px 20px 6px; border: 1px solid rgba(var(--grp), .5); background: linear-gradient(135deg, rgba(var(--grp), .08), transparent 60%); }
+html body .th-soon { display: inline-block; margin: 0 0 10px; padding: 2px 10px; font: 600 12px var(--dm); letter-spacing: .06em; text-transform: uppercase; color: #0b0b0b; background: rgb(var(--grp)); }
+html body .th-t { margin: 0; font: 1.6rem/1.2 var(--serif); color: #fff; }
+html body .th-s { margin: 2px 0 12px; color: rgb(var(--grp)); font-style: italic; }
+html body .content > .mk-kicker { margin: -6px 0 14px; }
+html body details.mk-fold > summary::before { content: none !important; }
+html body details.mk-fold > summary { text-align: left !important; justify-content: flex-start !important; }

@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jak jednat s policií při silniční kontrole — Hrot</title>
+  <meta name="description" content="Praktický manuál: co na místě říct, co nepodepisovat, co nahrávat a jak se bránit ve správním řízení. Česky, pro řidiče.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.codeberg.page/silnicni-kontrola.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hrot">
+  <meta property="og:title" content="Jak jednat s policií při silniční kontrole — Hrot">
+  <meta property="og:description" content="Praktický manuál: co na místě říct, co nepodepisovat, co nahrávat a jak se bránit ve správním řízení. Česky, pro řidiče.">
+  <meta property="og:url" content="https://qrust44.codeberg.page/silnicni-kontrola.html">
+  <meta property="og:image" content="https://qrust44.codeberg.page/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, I'm Hrot. I don't trust. I verify.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="res">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>Hrot</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="bitcoin-monero.html">Bitcoin &amp; Monero</a></li>
+        <li><a href="silnicni-kontrola.html" aria-current="page">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content manual" data-title="Silniční kontrola">
+      <h1>Jak jednat s policií při silniční kontrole<span class="dot">.</span></h1>
+      <p class="mk-kicker">Manuál · česky · listopad 2026</p>
+      <p class="lead"><b class="hl">Na místě nic nevysvětluj, nic nepodepisuj, nic neplať a všechno nahrávej.</b> Bránit se budeš až ve správním řízení, kde vinu musí dokázat úřad.</p>
+      <div class="mk-warn" role="note"><p class="mk-warn-k">Než začneš číst</p><ul><li>Videa vznikla v různých letech, takže částky, body a paragrafy se
+mohly změnit.</li><li>Nejsem právník a autoři zdrojů taky ne (Urza to říká sám). Ve
+vážné věci se obrať na advokáta.</li><li>Postup ti negarantuje, že vyvázneš bez pokuty. Zajistí, že proti
+sobě nedodáš důkazy a nenecháš se nachytat. Pokud mají jasný důkaz
+(video, radar) a prohraješ, zaplatíš víc než na místě.</li></ul></div>
+      <div class="mk-x" id="mk-x"></div>
+
+
+<h2 id="uvod">Úvod</h2>
+<p>Hlavní myšlenka: na místě nic nevysvětluj, nic nepodepisuj, nic
+neplať a všechno nahrávej. Bránit se budeš až ve správním řízení, kde
+vinu musí dokázat úřad.</p>
+<p>Manuál vychází výhradně z těchto materiálů: tři rozhovory D-FENSE
+(Petr Jaroš) s Urzou ve Studiu Svobodného přístavu, stream Urzy s Jíťou
+pro začátečníky, přepis videa „stopka“ a čtyři články z road-fens.com
+(seznam je na konci). Nic jiného jsem nepřidával.</p>
+<p class="mk-legend"><span class="q-tag">ověř</span> zdroje si tím nejsou jisté, rozcházejí se, nebo může jít o zastaralý údaj. <span class="fix-tag">opraveno</span> tady jsem opravil údaj ze zdrojů podle zákona.</p>
+<h2 id="kdy-to-plati">Na co postup platí</h2>
+<p>Postup platí hlavně na přestupky, které stojí jen na svědectví
+policistů, nebo u kterých nevědí, kdy závada vznikla. Všude tam je tvůj
+největší nepřítel tvoje vlastní doznání. Podrobnosti ke každému jsou v
+sekci „Konkrétní přestupky“.</p>
+<div class="mk-cards">
+<div class="mk-card"><p class="mk-t">Nezastavení na stopce</p><p>Často stojí jen na tom, co „viděli“. Když tvrdí, že to bylo před
+několika kilometry, je to podle D-FENSE skoro vždycky bouda.</p></div>
+<div class="mk-card"><p class="mk-t">Překročení rychlosti v obci (měření hlídkou)</p><p>Měření má technická pravidla (umístění, úhel radaru), která policie
+porušuje. Potřebují důkaz, že jsi to byl ty.</p></div>
+<div class="mk-card"><p class="mk-t">Telefon za jízdy</p><p>Stojí jen na svědectví policistů. Ve správním řízení se jejich
+výpovědi často rozcházejí.</p></div>
+<div class="mk-card"><p class="mk-t">Jízda na žlutou</p><p>Musí dokázat, že jsi mohl bezpečně zastavit. Bez tvého vyjádření se
+to dokazuje těžko.</p></div>
+<div class="mk-card"><p class="mk-t">„Jel jste na červenou“ (bez videa)</p><p>Stojí na svědectví, a to se dá zpochybnit až ve správním
+řízení.</p></div>
+<div class="mk-card"><p class="mk-t">Závady na autě (nesvítí žárovka, prasknuté sklo)</p><p>Přestupek je jen tehdy, když závada byla už na začátku jízdy. To
+musí dokázat oni.</p></div>
+<div class="mk-card"><p class="mk-t">Zasněžená nebo zašpiněná SPZ</p><p>Úřad musí dokázat aspoň nedbalost. Zimní podmínky samy o sobě
+nestačí (rozsudek NSS).</p></div>
+<div class="mk-card"><p class="mk-t">Blikání na protijedoucí, že stojí hlídka</p><p>Varování není nezákonné. Zneužití výstražného znamení musí
+dokázat.</p></div>
+<div class="mk-card"><p class="mk-t">Troubení, osvěžovač na zrcátku, drobnosti při kontrole</p><p>Policie je občas „najde“, když chce kontrolu natáhnout. Na místě
+nediskutuj, nic nepodepisuj.</p></div>
+<div class="mk-card"><p class="mk-t">Cokoli, co „viděli před chvílí někde jinde“</p><p>Spoléhají na to, že si nepamatuješ, co jsi dělal před pěti minutami,
+a že jim na to kývneš.</p></div>
+</div>
+<p>Jednoduše: kde nemají svůj vlastní spolehlivý důkaz (video, radar),
+tam rozhoduje, co řekneš a co podepíšeš. Na případy, kde postup
+<strong>nestačí nebo ti může uškodit</strong>, je samostatná sekce
+dál.</p>
+<h2 id="pravidla">Zlatá pravidla
+(tahle stránka stačí do auta)</h2>
+<section class="rules-card" id="pravidla-karta">
+<p class="rules-k">Do auta</p>
+<ol type="1">
+<li><p><strong>Hned po zastavení zapni nahrávání</strong> (telefon,
+kamera v autě). Ohlašovat to nemusíš. Nepřerušuj ho.</p></li>
+<li><p><strong>Pozdrav a předlož doklady</strong> (řidičák, technický
+průkaz, občanku). To je povinnost.</p></li>
+<li><p><strong>Na nic dalšího neodpovídej.</strong> Na otázku „Víte,
+proč jsme vás zastavili?“ řekni „Ne.“ Na ostatní: <em>„Využívám svého
+práva nevypovídat, článek 37 Listiny.“</em></p></li>
+<li><p><strong>Nikdy neodpovídej na otázky do minulosti</strong> typu
+„Jel jste ulicí X?“, „Víte, že…?“, „Pil jste?“.</p></li>
+<li><p><strong>Zeptej se:</strong> <em>„Požadujete podání vysvětlení
+podle zákona o policii, nebo se ptáte jako občan?“</em></p></li>
+<li><p><strong>Odmítni řešení na místě:</strong> <em>„Nesouhlasím s
+projednáním přestupku na místě a trvám na postoupení správnímu
+orgánu.“</em></p></li>
+<li><p><strong>Nic nepodepisuj, nic do formuláře nepiš. Všechno, co nese
+tvoje jméno, si vyfoť.</strong></p></li>
+<li><p><strong>Upozornění na závadu:</strong> <em>„Děkuji za
+upozornění.“</em> Nikdy ne „Já vím“.</p></li>
+<li><p><strong>Pokyny plníš, i když jsou nesmyslné</strong> (vystoupit,
+nechat tu auto). Zeptej se <em>„Na základě jakého zákona?“</em>, nahraj
+si to a bráníš se až později.</p></li>
+<li><p><strong>Dechovou zkoušku ani orientační test na drogy NIKDY
+neodmítej.</strong> Při pozitivním výsledku trvej na krvi nebo lékařském
+vyšetření.</p></li>
+<li><p><strong>Všechno, co říkají o bodech a „dohodě“, neber
+vážně.</strong> Lhát smí.</p></li>
+<li><p><strong>Klid, slušnost, žádné emoce, žádné hluboké
+debaty.</strong> Na místě vždycky taháš za kratší konec.</p></li>
+</ol>
+<p>Co nevyřekneš teď, můžeš říct kdykoli později. Co řekneš, už zpátky
+nevezmeš.</p>
+<div class="xbar-host" id="rules-x"></div>
+</section>
+<h2 id="priprava">Příprava před jízdou</h2>
+<p>Všechno z tohohle manuálu musíš umět <strong>předem</strong>. Na
+místě už není čas se to učit.</p>
+<ul class="task-list">
+<li><p><label><input type="checkbox" /><strong>Kamera v autě</strong>
+(nahrává i zvuk) a nebo diktafon. D-FENS radí nevyjíždět bez něčeho, co
+nahrává.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Seznam bodovaných
+přestupků v telefonu</strong> (vytištěný nebo offline). Bez něj nevíš,
+jestli se vyplatí zaplatit.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Stav bodového
+konta.</strong> Kontroluj si ho. Nejohroženější jsou lidé, kteří mají
+bodů hodně a neví o tom.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Zákony offline v
+telefonu:</strong> zákon o silničním provozu (361/2000 Sb.) a zákon o
+Policii ČR (273/2008 Sb.). <span class="fix-tag" title="Opraveno podle zákona">opraveno</span> Urza ve videu uvádí „278/2008“, správné číslo je 273/2008 Sb.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Přítel na
+telefonu:</strong> někdo, komu budeš moct zavolat během
+kontroly.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Právník předem:</strong>
+někdo, komu řekneš úplně všechno. Shánět ho až po průseru je
+pozdě.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Doručování:</strong> bez
+datové schránky chodí dopisy na trvalé bydliště. Pokud tam nebydlíš,
+zařiď si, aby ti nic neutečlo (lhůta na odpor je 8
+dní).</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Zkontroluj auto před
+jízdou</strong> (světla, sklo, SPZ). Závada, která vznikla během jízdy,
+přestupek není. Závada od začátku ano.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Účtenky z benzinky si
+nechávej</strong> (v zimě dokládají, že jsi čistil
+SPZ).</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Splň</strong> (D-FENS:
+„zásada nula“). Nenápadné auto a oblečení znamená méně
+kontrol.</label></p></li>
+</ul>
+<h2 id="postup">Postup na místě krok za
+krokem</h2>
+<ol type="1">
+<li><p><strong>Zastav na bezpečném místě.</strong> Odpovědnost za místo
+zastavení přebírá policie. Když je místo nebezpečné, řekni jim to. <span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span>
+Popojet o kus dál jde, ale D-FENS varuje před přestupkem neuposlechnutí
+výzvy k zastavení. Na dálnici nezastavuj, sjeď na odstavné
+parkoviště.</p></li>
+<li><p><strong>Zapni nahrávání</strong> hned, jak auto stojí. Motor nech
+běžet kvůli kameře. Natáčet můžeš otevřeně i skrytě, hlásit to
+nemusíš.</p></li>
+<li><p><strong>Pozdrav a předlož doklady.</strong> Občanku dát můžeš bez
+obav. Když ji nedáš, můžou tě odvézt na služebnu (až 24 hodin, <span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> Urza
+si není jistý) a totožnost stejně zjistí.</p></li>
+<li><p><strong>„Víte, proč jsme vás zastavili?“</strong> →
+<em>„Ne.“</em> Bez emocí. Nebo nic.</p></li>
+<li><p><strong>Zeptej se na důvod:</strong> <em>„Z jakého důvodu jste mě
+zastavili?“</em> Obvykle uslyšíš „kontrola“. Samotný dotaz už jim dává
+najevo, že nejsi snadná kořist.</p></li>
+<li><p><strong>Když se začnou ptát</strong> (kudy jsi jel, jestli víš,
+jestli jsi pil):</p>
+<ul>
+<li><p><em>„Požadujete podání vysvětlení podle zákona o policii, nebo se
+ptáte jako občan?“</em></p></li>
+<li><p>Když řekne „jako občan“, nemusíš mu odpovídat nic.</p></li>
+<li><p>Když řekne „podle zákona“, měl by tě poučit o právu vysvětlení
+odepřít. Když to neudělá, <strong>nepřipomínej mu to</strong> (Urza).
+Nahrané chybějící poučení se ti později může hodit. D-FENS si naopak o
+poučení říká, aby získal čas na rozmyšlenou. Vyber si jedno.</p></li>
+</ul></li>
+<li><p><strong>Odmítni vypovídat.</strong> Vyber si jednu větu a opakuj
+ji:</p>
+<ul>
+<li><p><em>„Využívám svého práva nevypovídat.“</em> (případně +
+<em>„článek 37 Listiny“</em>)</p></li>
+<li><p><em>„Nezlobte se, k tomu vám teď nic neřeknu. Pokud chcete,
+předvolejte si mě.“</em></p></li>
+<li><p><em>„Nebudu proti sobě dodávat důkazy.“</em> (podle Urzy obvykle
+zabere)</p></li>
+<li><p>Svojí větu nezdůvodňuj. Samé mlčení může být posouzeno jako
+odmítnutí vysvětlení, proto to řekni nahlas.</p></li>
+</ul></li>
+<li><p><strong>Když chtějí řešit přestupek na místě:</strong>
+<em>„Nesouhlasím s projednáním přestupku na místě a trvám na postoupení
+správnímu orgánu.“</em> Alternativa: <em>„Pokud máte poznatky, že se
+stal přestupek, předejte to správnímu orgánu.“</em> Žádné emotivní
+výlevy.</p></li>
+<li><p><strong>Když po tobě něco chtějí</strong> (vystoupit, odstavit
+auto, ukázat telefon): <em>„Na základě jakého zákona to po mně
+požadujete?“</em> Mají ti říct zákon i písmeno. Pak to splň, pokud tě
+nenutí porušit zákon.</p></li>
+<li><p><strong>Papíry:</strong> nic nepodepisuj, nic nepiš, vše vyfoť z
+obou stran (podrobnosti v další sekci).</p></li>
+<li><p><strong>Když se to táhne nebo nevíš:</strong> zavolej příteli
+nebo právníkovi. Do telefonu říkej jen, <strong>co dělají
+policisté</strong>, nikdy ne, co se stalo předtím.</p></li>
+<li><p><strong>Po celou dobu čekej v klidu.</strong> Nekoukej na
+hodinky, nedej najevo stres. Spolupracovat musíš, rychlost zákon
+nepředepisuje.</p></li>
+</ol>
+<h3>Co všechno můžeš říct (a nic
+víc)</h3>
+<p>D-FENS: základem je <em>minimalistická komunikace</em>. Říkej jen
+věci, které pomůžou tobě a jim jsou k ničemu:</p>
+<ul>
+<li><p><strong>domoci se práva</strong> („nevypovídám“, „nechte mě
+zavolat“),</p></li>
+<li><p><strong>uplatnit právo</strong> (žádost o lékařské vyšetření,
+„popojeďme na bezpečnější místo“),</p></li>
+<li><p><strong>bránit právo</strong> („takhle to nejde, pane
+poručíku“),</p></li>
+<li><p><strong>zeptat se, jestli jde o podání
+vysvětlení.</strong></p></li>
+</ul>
+<p>Cokoli mimo tyhle čtyři kategorie je skoro jistě chyba. „Pokecat si s
+nima“ je past, Urza se takhle připravený podřekl dvakrát.</p>
+<h3>Když nevíš, co říct</h3>
+<p>Stačí „aha“, „nevím“, nebo mlčet. Nemusíš mít na všechno odpověď.</p>
+<h2 id="papiry">Papíry a podpisy</h2>
+<p>Výchozí pravidlo: <strong>nic nepodepisuj a do formuláře nic
+nepiš.</strong> Podle D-FENSE je to správně asi v 95 % případů. Přinutit
+tě k podpisu nemohou.</p>
+<ul>
+<li><p>Formulář se jmenuje <strong>oznámení o přestupku</strong>. Je to
+interní policejní dokument a do kolonky pro tvoje stanovisko nic nepiš.
+Můžeš říct: <em>„To je váš interní dokument, do toho nezasahuji. Bránit
+se budu ve správním řízení.“</em></p></li>
+<li><p><strong>Všechno, co nese tvoje jméno, si vyfoť z obou
+stran.</strong> Nerad to vidí, ale zatím to nikdy neodmítli. Později
+porovnáš, co máš ty a co dostal úřad. Rozpory tam bývají často.</p></li>
+<li><p>Pozor na skryté věty, hlavně na <strong>„odmítl dechovou zkoušku
+/ lékařské vyšetření“</strong>, která může být schovaná jako paragraf
+(D-FENS uvádí „§ 125c odst. 1 písm. d)“). Když nevíš, co nějaký údaj
+znamená, nepodepisuj.</p></li>
+</ul>
+<h3>Kdy naopak psát musíš (asi
+5 % případů)</h3>
+<ul>
+<li><p><strong>Je tam nepravda o tobě</strong> (třeba že jsi odmítl
+vyšetření): napiš, co se skutečně stalo. Třeba <em>„Neodmítl jsem,
+požadoval jsem odvoz k lékaři, nevyhověli.“</em> Foť si to, než jim
+papír vrátíš. Pak už to nespraviš.</p></li>
+<li><p><strong>Obviňují tě z telefonování (nebo jiné věci), o které
+jistě víš, že se nestala:</strong> napiš tam od začátku, že nesouhlasíš
+a že to není pravda. Některé soudy si totiž mlčení vykládají jako „kdyby
+nesouhlasil, něco by napsal“.</p></li>
+</ul>
+<h3>Když už podepsat musíš nebo
+chceš</h3>
+<ol type="1">
+<li><p>Přečti si to celé.</p></li>
+<li><p>Proškrtej všechna volná místa, i okraje (dopisování do prázdných
+míst je oblíbený sport).</p></li>
+<li><p>Napiš <em>„Nesouhlasím“</em> a podepiš. Varianta:
+<em>„Podepisuji, ale netvrdím, že záznam odpovídá
+realitě.“</em></p></li>
+<li><p>Piš propiskou nebo fixou, ne něčím, co jde vygumovat.</p></li>
+<li><p>Natáčej si to a vyfoť si výsledek.</p></li>
+</ol>
+<p>Když jsi celou dobu jen opakoval „nevypovídám“, bývá v papíru jen to,
+že jsi nevypovídal. <span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> Ve streamu zaznělo, že nepodepsání některých
+papírů se může posoudit jako nespolupráce. Urza: záleží, o který papír
+jde. Oznámení o přestupku podepsat nemusíš.</p>
+<h2 id="prestupky">Konkrétní přestupky – jak na
+ně</h2>
+<details class="mk-fold"><summary>Nezastavení na stopce</summary><div class="mk-body">
+<ul>
+<li><p>Na místě nic nekomentuj. Řidič nemusí pamatovat každou značku,
+kterou minul. Tlak, abys „si vzpomněl“, je technika, jak z tebe dostat
+doznání.</p></li>
+<li><p>Typická past: zastaví tě o kus dál a řeknou, že na stopce před 2
+km jsi nezastavil. Podle D-FENSE je to často vymyšlené kvůli
+čárkám.</p></li>
+<li><p><strong>Skutečný příklad (video z road-fens.com):</strong> řidič
+řekl „nejsem si vědom žádného přestupku“, zeptal se, jestli jde o
+vysvětlení podle zákona, nebo jako občan, a nechal to předat správnímu
+orgánu. Hlídka to nakonec uzavřela domluvou. Článek upozorňuje, že
+domluva je podle zákona sankce a musí být řidiči skutečně
+sdělena.</p></li>
+<li><p>Ve správním řízení se ptej policistů jako svědků: odkud se
+dívali, na jakou část auta. Zastavení se dá poznat jen podle kol. Často
+vyjde najevo, že auto vidět nemohli.</p></li>
+<li><p><strong>Když mají video, šance je malá.</strong> Argumenty „na
+hlavní nic nejelo“ nebo „stopka je tam zbytečná“ nepomohou.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Překročení rychlosti v obci</summary><div class="mk-body">
+<ul>
+<li><p>Měření hlídkou: měřič musí stát podle technické dokumentace (úhel
+k silnici). Policie to často nedodrží. Byl případ radaru s povolenou
+odchylkou 0°, který stál u silnice, takže měření nemohlo
+platit.</p></li>
+<li><p>Samotná technika měření jako obrana nestačí. Soudy policii
+vycházejí vstříc. Použij ji jako jednu ze tří „noh“ obrany.</p></li>
+<li><p><strong>Materiální stránka:</strong> přestupek musí ohrozit zájem
+společnosti (rozsudek z roku 2009). Úřad musí v rozhodnutí vysvětlit,
+proč konkrétně tvoje jízda byla nebezpečná. Obecná fráze „rychlost
+zabíjí“ nestačí. Úřady to ale umí odbýt, takže ani tohle samo
+nestačí.</p></li>
+<li><p><strong>Stacionární radar a „výzva k úhradě“</strong> jsou jiný
+režim, viz sekce „Na co postup neplatí“.</p></li>
+<li><p>Pozor: překročení o 40 km/h v obci (50 mimo obec) je podle Urzy
+důvod k zadržení řidičáku na místě.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Telefon za jízdy</summary><div class="mk-body">
+<ul>
+<li><p>Stojí jen na svědectví policistů. Obvykle tvrdí, že tě viděli kus
+dál.</p></li>
+<li><p><strong>Výjimka z pravidla nepodepisovat:</strong> když jistě
+víš, že jsi netelefonoval, napiš do oznámení o přestupku, že nesouhlasíš
+a že to není pravda.</p></li>
+<li><p>Ve správním řízení se ptej: jak telefon vypadal, odkud se dívali.
+Jejich výpovědi se často rozcházejí, někdy o stovky metrů.</p></li>
+<li><p>Jako důkazy můžeš navrhnout handsfree v autě (nebyl důvod držet
+telefon) a výpis hovorů (slabší důkaz).</p></li>
+<li><p>Policie to ráda řeší na místě „za dvě stovky“ a nezmíní, že jsou
+za to body. Mnoho vybodovaných lidí mělo několik telefonů.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Žlutá (oranžová)</summary><div class="mk-body">
+<ul>
+<li><p>Podle § 70 odst. 2 písm. d) zákona o silničním provozu smíš
+projet jen tehdy, když jsi při rozsvícení žluté nemohl bezpečně
+zastavit. Na žlutou se „normálně“ jezdit nesmí.</p></li>
+<li><p>Posoudit to můžeš jen ty, ne policie. Úřad musí dokázat, že jsi
+bezpečně zastavit mohl.</p></li>
+<li><p>Na místě nediskutuj, nic nepřiznávej, neupozorňuj na náklad. Ve
+správním řízení řekni jen, že jsi vyhodnotil, že bezpečně zastavit
+nešlo. Nic víc nerozváděj.</p></li>
+<li><p>Pokuta za nezastavení na signál byla zdvojnásobena (článek uvádí
+4 500 Kč a 6 bodů).</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Závady na autě (světlo, sklo,
+STK)</summary><div class="mk-body">
+<ul>
+<li><p>Odpověď: <em>„Děkuji za upozornění.“</em> Nikdy <em>„já vím, to
+už tam bylo“</em> nebo <em>„jel jsem s tím zrovna do servisu“</em>. Tím
+jim dáš chybějící důkaz.</p></li>
+<li><p>Přestupek je jen tehdy, když závada byla už na začátku jízdy. To
+musí dokázat. Mají to jednodušší, jen pokud tě natočili, jak vyjíždíš už
+se závadou.</p></li>
+<li><p><strong>Prasklé sklo:</strong> záleží na délce a místě praskliny
+(stěrače). Neříkej nic. D-FENS jednou vyhrál, protože prasklina byla na
+straně spolujezdce.</p></li>
+<li><p><strong>Propadlá STK:</strong> pokud auto nemá jinou závadu, jen
+pokuta. Se závadou hrozí zákaz řízení. <span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> Podle volajícího ve
+streamu.</p></li>
+<li><p>Pozor: když ti policie řekne, že s takovým autem nesmíš
+pokračovat, za rohem tě může chytit další hlídka. Nouzové dojetí podle
+D-FENSE neexistuje. <span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> Ve streamu s Jíťou ale Urza souhlasil s divákem,
+že ve správním řízení se na nouzové dojetí dá odvolat.</p></li>
+<li><p><strong>Půjčené auto se závadou:</strong> pokutu může dostat
+řidič i provozovatel. Řidič na otázku „čí je to auto, kdo vám ho
+půjčil?“ neodpovídá.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Zasněžená nebo zašpiněná SPZ</summary><div class="mk-body">
+<ul>
+<li><p>Úřad musí prokázat aspoň nevědomou nedbalost. Zimní počasí samo o
+sobě nezakládá povinnost pravidelně zastavovat a čistit (NSS 2 As
+187/2021).</p></li>
+<li><p>Stačí kontrolovat a čistit při zastávce, kterou děláš tak jako
+tak (tankování). Účtenky si schovávej.</p></li>
+<li><p>Jiné to může být při sněhové bouři nebo na neudržované blátivé
+cestě.</p></li>
+<li><p>Na místě se k tomu nevyjadřuj.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Blikání na protijedoucí
+kvůli hlídce</summary><div class="mk-body">
+<ul>
+<li><p>Podle autora není nezákonné. Zákon (§ 31 odst. 2) krátké přepnutí
+světel dovoluje.</p></li>
+<li><p>Zneužití výstražného znamení je přestupek (§ 125c odst. 1 písm.
+k), ale musí se prokázat, že neodvracelo hrozící nebezpečí. Důkazní
+břemeno je na úřadu.</p></li>
+<li><p>Na otázku, proč jsi blikal, neodpovídej. Totéž platí při obvinění
+z „maření úředního výkonu“.</p></li>
+<li><p>Sdílení polohy hlídky v aplikacích (Waze, Mapy.cz) článek zmiňuje
+jako běžný způsob.</p></li>
+</ul>
+</div></details>
+<h2 id="kdy-to-neplati">Na co postup
+NEPLATÍ a jak řešit tyto situace</h2>
+<p>V těchto situacích „mlč a nic nedělej“ nestačí, nebo ti dokonce
+uškodí. Něco musíš strpět nebo aktivně udělat.</p>
+<details class="mk-fold"><summary>Alkohol a drogy</summary><div class="mk-body">
+<ul>
+<li><p><strong>Dechovou zkoušku ani orientační test na drogy NIKDY
+neodmítej.</strong> Odmítnutí je samo o sobě přestupek a přijdeš o
+řidičák.</p></li>
+<li><p><strong>Při pozitivním orientačním testu vždycky trvej na krvi
+nebo lékařském vyšetření</strong>, i když jsi nic neměl. Test je jen
+orientační a vychází i falešně pozitivně (po některém jídle,
+metabolismus). Když na krev nejedeš, použije se orientační výsledek,
+jako by byl konečný.</p></li>
+<li><p>Podle D-FENSE je vyšetření u lékaře povinnost policie, ne tvoje
+žádost.</p></li>
+<li><p><strong>Past:</strong> „Na krev jet nemusíte, to je jen
+orientační, nějak to napíšeme.“ Do protokolu pak dá „odmítl lékařské
+vyšetření“. Nejpozději tehdy zapni nahrávání, řekni, že chceš jet k
+lékaři, a papír si vyfoť, než ho vrátíš.</p></li>
+<li><p>Když tě nechtějí odvézt, nahraj, jak o to žádáš.</p></li>
+<li><p>Dítě nebo náklad v autě není důvod odmítnout. Zavolej někoho, kdo
+pro ně přijede.</p></li>
+<li><p>Odvoz zpátky po odběru mají podle Urzy zajistit (<span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> „asi na 90
+%“). Když odmítnou, nahraj to, nehádej se a vezmi si taxi.</p></li>
+<li><p>Pozor na věty typu „dal jsem si pivo k obědu“. To je
+doznání.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Dopravní nehoda</summary><div class="mk-body">
+<ul>
+<li><p><strong>Zůstaň na místě.</strong> Ujetí je další obvinění. U
+nehody se zraněním hrozí i neposkytnutí pomoci.</p></li>
+<li><p><strong>Součinnost s policií</strong> (předání auta, přístup pro
+hasiče) ano. <strong>Vypovídat ne</strong>, právo nevypovídat platí i
+tady. Neřekni ani „je mi to líto“, „promiňte“ nebo „zabil jsem
+ho“.</p></li>
+<li><p>Nemluv ani před svědky, hasiči a záchranáři. Jsou to dobří svědci
+proti tobě.</p></li>
+<li><p><strong>Nepouštěj je dovnitř auta</strong> fotit ovládání. Nehoda
+není důvod k prohlídce. D-FENS zná případ, kdy z nafocené polohy páčky
+světel vykonstruovali obvinění.</p></li>
+<li><p>Pozor na výslech v nemocnici. Policie se snaží z otřeseného
+člověka dostat „příběh“, ze kterého už nevycouvá.</p></li>
+<li><p>Nikomu nepiš SMS ani zprávy o tom, co se stalo. Když už, tak
+Signal.</p></li>
+<li><p>Pokud je to vážné (zranění, trestný čin): nic neříkej, vezmi si
+právníka a výpověď až potom. Vypovídat můžeš kdykoli později.</p></li>
+<li><p>Když na tebe někdo jen zavolá policii s obviněním (ne z trestného
+činu a ne z nehody), můžeš odjet.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Stacionární
+radar a „výzva k úhradě určené částky“</summary><div class="mk-body">
+<ul>
+<li><p>Chodí provozovateli auta. Je mimo správní řád a samotnou ji
+rozporovat nejde.</p></li>
+<li><p>Možnosti: <strong>zaplatit</strong> (konec, bez bodů), nebo
+<strong>nereagovat</strong>. Pak začne řízení s provozovatelem, kde
+platí objektivní odpovědnost: provozovatel odpovídá, i když
+neřídil.</p></li>
+<li><p>Šance na výhru je u stacionárních radarů malá, postupy mají
+vyladěné. Vyšší je u malých obcí s nezkušenými úředníky. Zaměř se na
+procesní chyby.</p></li>
+<li><p>Když dostáváš výzvy postupně za opakovaný přestupek (tunely,
+opakované parkování), může se vyplatit nechat to dojít do řízení a chtít
+společné řízení. Tresty se pak sloučí.</p></li>
+<li><p>Zaplacenou výzvu už nelze otevřít, ani když se později ukáže, že
+měření bylo nezákonné.</p></li>
+<li><p>Pozdně podaný odpor: zbývá jen žádost o prominutí zmeškání úkonu
+(<span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> D-FENS: „tuším § 41“). Argument „bydlím jinde než na trvalé adrese“
+neuspěje, lepší je doklad o služební cestě.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Parkování</summary><div class="mk-body">
+<p>Ve správním řízení skoro nevyhraješ, důkazy z kamerových aut bývají
+dobré. Body za to nejsou, jen pokuta.</p>
+</div></details>
+<details class="mk-fold"><summary>Když mají jasný důkaz (video,
+radar)</summary><div class="mk-body">
+<p>Postup tě neochrání, jen nezhoršíš situaci. Jdeš-li do správního
+řízení, počítej s náklady řízení a vyšší pokutou. Zvaž, jestli se to
+vyplatí (sekce „Kdy zaplatit“).</p>
+</div></details>
+<details class="mk-fold"><summary>Doklady a totožnost</summary><div class="mk-body">
+<p>Předložit je <strong>musíš</strong>. Legitimovat tě mohou prakticky
+kdykoli. Zastavit tě mohou i bez důvodu, a nejen policie, ale i
+strážníci, celníci a další.</p>
+</div></details>
+<details class="mk-fold"><summary>Pokyny
+policisty (vystoupit, nechat tu auto, ostrá hrana)</summary><div class="mk-body">
+<ul>
+<li><p>Pokyn <strong>musíš splnit</strong>, i když je podle tebe
+nezákonný. Odmítnout smíš jen pokyn, kterým by tě nutil porušit
+zákon.</p></li>
+<li><p>Když řekne „nech tu auto“, <strong>nikdy neodjížděj.</strong>
+Můžou tě pronásledovat a použít sílu, a bude to pro ně odůvodněné.
+Zeptej se <em>„Na základě jakého zákona?“</em>, nahraj si to a bráš se
+později.</p></li>
+<li><p><strong>Ostrá hrana na karoserii</strong> (ulítnutý plast): auto
+ti kvůli ní skutečně mohou odstavit. Tím tě mohou tlačit k zaplacení na
+místě. Volající ve streamu uvádí, že hrana musí být menší než 2,5 mm.
+<span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> Přesnou hodnotu si ověř.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Zadržení řidičského průkazu</summary><div class="mk-body">
+<ul>
+<li><p>Důvody podle Urzy: nehoda, alkohol, drogy, překročení rychlosti o
+40 km/h v obci nebo 50 km/h mimo obec, chybějící skupina (často u
+přívěsů).</p></li>
+<li><p>Zadržení lze jen „vyslovit“, kartu ti fyzicky brát nemusí. Pak už
+řídit nesmíš.</p></li>
+<li><p>Trvej na zdokumentování důvodu a hned vyhledej právníka. Opravné
+prostředky uplatňuj od začátku.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Prohlídka auta a osoby</summary><div class="mk-body">
+<ul>
+<li><p>Auto mohou prohledat jen ze zákonného důvodu (pátrání po osobách,
+zbraních, věcech z trestné činnosti), nebo když je pustíš.
+<strong>Dobrovolně je nepouštěj.</strong></p></li>
+<li><p>Ptej se, co konkrétně hledají a proč. Obecné „zbraně“ nebo
+„drogy“ nestačí. Podezření si ale mohou vymyslet.</p></li>
+<li><p>Kapsy prohledat mohou.</p></li>
+<li><p><strong>Telefon odemíkat nemusíš.</strong> Když ti řeknou, že je
+to „zbraň“, odlož ho tak, aby dál nahrával.</p></li>
+</ul>
+</div></details>
+<details class="mk-fold"><summary>Nezákonné jednání policie na
+místě</summary><div class="mk-body">
+<p>Nebraň se fyzicky, nehádej se a nevysvětluj jim, že porušují zákon.
+Strp to, nahraj a odejdi co nejdřív. Později si stěžuj nebo podej
+zásahovou žalobu. Z konfliktu na místě nikdy nevyjdeš jako vítěz.</p>
+</div></details>
+<details class="mk-fold"><summary>Železniční přejezd</summary><div class="mk-body">
+<p>Dokud blikají červená světla, nesmíš jet, ani když jsou závory
+nahoře. Hrozí ztráta řidičáku a pokuta v desítkách tisíc (<span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> Urza:
+„myslím 70 000“). Když tě chytí, nic nepodepisuj a jdi do správního
+řízení.</p>
+</div></details>
+<details class="mk-fold"><summary>Trestný čin,
+nalezení mrtvého, drogy v držení</summary><div class="mk-body">
+<p>Nic neříkej, ani „jen jsem ho našel“ nebo „něco jsem tam asi viděla“.
+Vypovídáš až po poradě s právníkem. Budeš působit podezřele a může tě to
+stát čas na služebně, ale o vině rozhoduje soud, ne policista.</p>
+</div></details>
+<details class="mk-fold"><summary>Předvolání na služebnu</summary><div class="mk-body">
+<p><em>„Nechci vypovídat, chtěl bych kopii spisu a konzultovat to se
+svým právním zástupcem.“</em> Nenech se přesvědčit, že to s právníkem
+nemáš řešit. Můžeš přijít rovnou s právníkem. Dlouhé čekání může být
+schválně.</p>
+</div></details>
+<details class="mk-fold"><summary>Mladiství (pod 18 let)</summary><div class="mk-body">
+<p>Policie podle Urzy kontaktuje OSPOD (<span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> „spíš musí, asi na 90 %“) a
+zavolá rodičům. Vypovídat nemusíš ani tady.</p>
+</div></details>
+<details class="mk-fold"><summary>Další věci, které zdroje
+jen zmiňují</summary><div class="mk-body">
+<ul>
+<li><p><strong>Zahraniční pokuty:</strong> D-FENS je neřeší. Malou
+částku (např. 30 €) raději zaplať, ale jen přímo úřadu, ne vymáhací
+firmě. Ty jsou podle něj skoro vždycky podvod.</p></li>
+<li><p><strong>Technická kontrola na místě (INCID):</strong> mají širší
+oprávnění než policie (SPZ, technická na místě, měření emisí). D-FENS s
+nimi zkušenosti nemá.</p></li>
+<li><p><strong>Vážení vozidel:</strong> oprávnění jsou široká, je
+potřeba ho strpět.</p></li>
+</ul>
+</div></details>
+<h2 id="triky">Policejní triky a jak na ně</h2>
+<p>Policisté smí lhát a dělají to. Někdy schválně, někdy z neznalosti
+zákona.</p>
+<div class="mk-cards">
+<div class="mk-card"><p class="mk-t">„Víte, proč jsme vás zastavili?“</p><p><span class="mk-k">Co tím sledují</span> Přepnout tě do režimu „co jsem zase provedl“, otestovat tvoje
+reakce</p><p><span class="mk-k">Jak reagovat</span> „Ne.“ Nebo nic.</p></div>
+<div class="mk-card"><p class="mk-t">„Jel jste ulicí X?“, „Viděli jsme vás před 2 km…“</p><p><span class="mk-k">Co tím sledují</span> Získat doznání do úředního záznamu</p><p><span class="mk-k">Jak reagovat</span> Neodpovídat. Pokud mají poznatky, ať to předají správnímu
+orgánu.</p></div>
+<div class="mk-card"><p class="mk-t">„To bude bez bodů, jen malá pokuta.“</p><p><span class="mk-k">Co tím sledují</span> Dostat tě k zaplacení na místě. Body dává až správní orgán</p><p><span class="mk-k">Jak reagovat</span> Nevěřit. Ověřit si, jestli je přestupek bodovaný.</p></div>
+<div class="mk-card"><p class="mk-t">„Když se doznáte, dáme to jako jiný přestupek“ → deset minut v autě
+→ „Centrála to nepovolila.“</p><p><span class="mk-k">Co tím sledují</span> Získat doznání. Pak se vrátí k původní verzi a ty už jsi se
+doznal</p><p><span class="mk-k">Jak reagovat</span> Na žádnou „dohodu“ nepřistupovat.</p></div>
+<div class="mk-card"><p class="mk-t">„Musíte to podepsat.“</p><p><span class="mk-k">Co tím sledují</span> Dostat tvůj podpis pod jejich verzi</p><p><span class="mk-k">Jak reagovat</span> Nemusíš. „To je váš interní dokument.“</p></div>
+<div class="mk-card"><p class="mk-t">Skrytá věta v protokolu („odmítl vyšetření“, paragraf místo
+slov)</p><p><span class="mk-k">Co tím sledují</span> Podstrčit ti doznání</p><p><span class="mk-k">Jak reagovat</span> Číst, nepodepisovat. Když je tam nepravda, psát vlastní verzi.</p></div>
+<div class="mk-card"><p class="mk-t">„Po nehodě musíte poskytnout součinnost, musíme to sepsat.“</p><p><span class="mk-k">Co tím sledují</span> Dostat tě k výpovědi</p><p><span class="mk-k">Jak reagovat</span> Součinnost ano, výpověď ne.</p></div>
+<div class="mk-card"><p class="mk-t">„Máte pojištění na pokuty, viď?“</p><p><span class="mk-k">Co tím sledují</span> Když řekneš ano, mohou chtít kauci („budeš se vyhýbat řízení“)</p><p><span class="mk-k">Jak reagovat</span> Neodpovídat.</p></div>
+<div class="mk-card"><p class="mk-t">Dva policisté najednou, jeden mluví o přestupku, druhý kontroluje
+výbavu, stojí ti za zády</p><p><span class="mk-k">Co tím sledují</span> Zmást tě, držet tě v nekomfortu</p><p><span class="mk-k">Jak reagovat</span> Zpomalit, zavolat někomu, nenechat se vtáhnout.</p></div>
+<div class="mk-card"><p class="mk-t">Spousta drobných úkolů („podepište, přečtěte, ukažte“)</p><p><span class="mk-k">Co tím sledují</span> Zaměstnat tě, abys nepřemýšlel</p><p><span class="mk-k">Jak reagovat</span> Zastavit se, zavolat příteli a pojmenovat, co dělají.</p></div>
+<div class="mk-card"><p class="mk-t">„Váš telefon vyhodnocuji jako zbraň, odložte ho.“</p><p><span class="mk-k">Co tím sledují</span> Zastavit nahrávání</p><p><span class="mk-k">Jak reagovat</span> Odložit ho tak, aby dál nahrával. Nahrávání nevypínat.</p></div>
+<div class="mk-card"><p class="mk-t">„Osoba blízká je jen příbuzný.“</p><p><span class="mk-k">Co tím sledují</span> Donutit tě vypovídat o někom blízkém</p><p><span class="mk-k">Jak reagovat</span> Není to pravda, zákon zahrnuje i osoby v „obdobném poměru“.</p></div>
+<div class="mk-card"><p class="mk-t">„Nechte tu auto, odtáhneme ho“ (výhrůžky)</p><p><span class="mk-k">Co tím sledují</span> Tlak, abys zaplatil na místě</p><p><span class="mk-k">Jak reagovat</span> „Na základě jakého zákona?“ Nahrávat. Pokyn splnit.</p></div>
+<div class="mk-card"><p class="mk-t">„Já vás žádám jako občan, nenatáčejte mě.“</p><p><span class="mk-k">Co tím sledují</span> Zastavit nahrávání</p><p><span class="mk-k">Jak reagovat</span> V uniformě při úkonu jedná jako úřední osoba. Nahrávat dál.</p></div>
+<div class="mk-card"><p class="mk-t">Dlouhé čekání (v zimě, na služebně)</p><p><span class="mk-k">Co tím sledují</span> Znervóznit tě</p><p><span class="mk-k">Jak reagovat</span> Nestresovat se, nekoukat na hodinky.</p></div>
+<div class="mk-card"><p class="mk-t">Odvoz do nemocnice po nehodě a vyptávání</p><p><span class="mk-k">Co tím sledují</span> Dostat z člověka v šoku příběh</p><p><span class="mk-k">Jak reagovat</span> Nevypovídat, řešit to až s právníkem.</p></div>
+<div class="mk-card"><p class="mk-t">„Když to řeknete teď, bude to lepší, než když budete otálet.“</p><p><span class="mk-k">Co tím sledují</span> Odradit tě od právníka</p><p><span class="mk-k">Jak reagovat</span> Hra. „Chci to probrat se svým právníkem.“</p></div>
+</div>
+<h2 id="po-kontrole">Po kontrole: správní
+řízení krok za krokem</h2>
+<ol type="1">
+<li><p><strong>Hned doma ulož záznamy a fotky</strong> tak, aby se
+neztratily (ne na flashku do šuplíku). Ve správním řízení je budeš
+potřebovat třeba za půl roku.</p></li>
+<li><p><strong>Zkontroluj doručování</strong> (trvalé bydliště, datová
+schránka).</p></li>
+<li><p><strong>Čekej.</strong> Policie posílá úřední záznam správnímu
+orgánu (obvykle přestupkové oddělení radnice). Často se půl roku neděje
+nic. Asi 20 % věcí podle D-FENSE „vyhnije“. Když nic neměli, často to
+ani neposlali.</p></li>
+<li><p><strong>Přijde příkaz</strong> (pokuta poštou, často s QR kódem a
+strašením vyšší pokutou). Pokud se chceš bránit, <strong>podej odpor do
+8 dní.</strong> Nemusí být odůvodněný: stačí slovo „odpor“, čeho se týká
+(číslo jednací) a kdo ho podává. Doklad o podání si schovej.</p></li>
+<li><p><strong>Další krok:</strong> obvykle přijde nařízení ústního
+jednání.</p></li>
+<li><p><strong>Ústní jednání:</strong></p>
+<ul>
+<li><p>Nahlédni do spisu a všechno si vyfoť čitelně.</p></li>
+<li><p>Požádej o lhůtu k vyjádření: <em>„Spis máte několik měsíců, v
+rámci rovnosti stran žádám o přiměřenou lhůtu k vyjádření.“</em> Obvykle
+dávají 10 až 20 dní.</p></li>
+<li><p>Chceš-li advokáta, znalce nebo svědky, řekni to teď. Důkazy se
+dají navrhovat i později, ale čím dřív, tím lépe.</p></li>
+<li><p>Nahrávej viditelně, má to dobrý vliv na jednání.</p></li>
+</ul></li>
+<li><p><strong>Bráníš se:</strong></p>
+<ul>
+<li><p><strong>Presumpce neviny.</strong> Vinu musí dokázat úřad. Často
+stačí ukázat, že to, co předkládá, není důkaz.</p></li>
+<li><p><strong>Úřední záznam sám o sobě nestačí.</strong> Řízení nemůže
+stavět jen na něm. Podání vysvětlení není ve správním řízení důkaz.
+Používá se tak často, a je to chyba.</p></li>
+<li><p><strong>Hledej rozpory</strong> mezi tvými fotkami papírů z
+místa, tvým záznamem a tím, co policie poslala úřadu. Policie někdy
+záznamy „vylepšuje“.</p></li>
+<li><p><strong>Policisty jako svědky</strong> se ptej na detaily: odkud
+se dívali, na jakou část auta, jak vypadal telefon. Hledej rozpory mezi
+jejich výpověďmi.</p></li>
+<li><p><strong>Stupňování tlaku</strong> (prohledávání, výbava) až poté,
+co jsi řekl „správní řízení“, je snižuje jako svědky. Proto
+nahrávej.</p></li>
+<li><p><strong>Obrana na třech nohách:</strong> nikdy jen jeden
+argument. Nejsilnější jsou procesní chyby (špatně vedený spis, nenechali
+nahlédnout, nepoučení). Technika měření a materiální stránka samy
+nestačí.</p></li>
+<li><p>Obhájit se jde i bez advokáta. D-FENS doporučuje vyzkoušet si
+správní řízení nejdřív na malé věci, kde o moc nejde.</p></li>
+</ul></li>
+<li><p><strong>Když prohraješ:</strong> odvolání, pak správní žaloba ke
+krajskému soudu, pak kasační stížnost k NSS. U zasněžené SPZ to trvalo
+asi čtyři roky. Pokuta a zákaz řízení se mezitím vykonaly.</p></li>
+</ol>
+<p>Úředníci na radnicích podle D-FENSE i Urzy často nejsou právní
+experti. Nečekej tam nabušené profesionály. Čím víc lidí se brání, tím
+méně se úřady pouštějí do lidí, o kterých vědí, že se budou bránit.</p>
+<p><span class="fix-tag" title="Opraveno podle zákona">opraveno</span> <strong>Promlčení:</strong> Urza uvádí „do roka a do dne“, to ale není celé. Podle zákona o odpovědnosti za přestupky (250/2016 Sb.) se přestupek promlčuje za 1 rok, a za 3 roky, pokud za něj zákon dovoluje pokutu s horní hranicí aspoň 100 000 Kč. Některé úkony úřadu (třeba oznámení o zahájení řízení nebo vydání příkazu) promlčení přeruší a lhůta běží znovu, nejdéle ale 3 roky (u těch závažnějších 5 let) od spáchání. Ticho několik měsíců tedy neznamená, že je hotovo.</p>
+<h2 id="zaplatit">Kdy zaplatit a kdy
+jít do správního řízení</h2>
+<p>Rozhodují body. Když si nejsi jistý, jdi do správního řízení.</p>
+<div class="mk-cards">
+<div class="mk-card"><p class="mk-t">Přestupek je bodovaný</p><p>Vždycky do správního řízení. Zaplacením na místě jsi pravomocně
+vinen, bez odvolání, a body se ti připíšou.</p></div>
+<div class="mk-card"><p class="mk-t">Nevíš, jestli je bodovaný</p><p>Do správního řízení (nebo si to na místě najdi). Policii nevěř.</p></div>
+<div class="mk-card"><p class="mk-t">Pochybuješ, že se to stalo, nebo tě viděli „někde dřív“</p><p>Do správního řízení.</p></div>
+<div class="mk-card"><p class="mk-t">Malá pokuta (stovky), bez bodů, a nemáš čas</p><p>Můžeš zaplatit. D-FENS: poměr času a výsledku je špatný, pokud
+nechceš trénovat.</p></div>
+<div class="mk-card"><p class="mk-t">Mají jasný důkaz (video, radar) a není to bodované</p><p>Spíš zaplatit. Ve správním řízení hrozí vyšší pokuta a náklady.</p></div>
+<div class="mk-card"><p class="mk-t">Parkování</p><p>Spíš zaplatit, vyhrát se těžko.</p></div>
+<div class="mk-card"><p class="mk-t">Hrozí zákaz řízení nebo ztráta řidičáku (přejezd, telefon opakovaně,
+alkohol)</p><p>Do správního řízení, ideálně s právníkem.</p></div>
+</div>
+<p><strong>Co tou cestou riskuješ:</strong> vyšší pokutu a náklady
+řízení (<span class="q-tag" title="Zdroje si tím nejsou jisté nebo se rozcházejí. Ověř si to.">ověř</span> zdroje uvádějí jednou 1 000 Kč, jindy 2 500 Kč, jde nejspíš
+o změnu v čase) a čas, někdy měsíce. <strong>Co získáš:</strong> možnost
+vidět důkazy, bránit se, vzít si advokáta. Správní řízení dává i možnost
+obnovy, kdyby se ukázalo, že důkaz byl nezákonný.</p>
+<p><strong>Body podle Urzy:</strong> 12 bodů znamená ztrátu řidičáku. Po
+roce bez nových bodů se odečtou 4. Vybodovat se dá i drobnostmi,
+například čtyři přestupky za 3 body. Pozor: přestupky zaplacené na místě
+ti mohou přitížit i v pozdějším trestním řízení, kde se dívají na tvoji
+minulost.</p>
+<h2 id="tipy">Tipy a triky</h2>
+<p><strong>Nahrávání</strong></p>
+<ul>
+<li><p>Nahrávej veškerý kontakt s úřední mocí, i na úřadech. Když se nic
+nestane, smažeš to.</p></li>
+<li><p>Zabudovaný diktafon v autě (D-FENS) nebo kamera na skle. Nemusíš
+s ničím manipulovat před nimi.</p></li>
+<li><p>Viditelné nahrávání mění jejich chování. Na úřadech nahrávej
+viditelně, v terénu podle situace.</p></li>
+<li><p>Nahrávka slouží i tobě: víš, co jsi řekl a co oni.</p></li>
+</ul>
+<p><strong>Jak dát najevo, že se vyznáš (bez hádání)</strong></p>
+<ul>
+<li><p>Otázka „ptáte se jako občan, nebo úřední osoba?“</p></li>
+<li><p>Zmínka o článku 37 Listiny.</p></li>
+<li><p>Otázka „na základě jakého zákona?“, když po tobě něco
+chtějí.</p></li>
+<li><p>Oslovování podle hodnosti (trik D-FENSE, hodnosti jsou na
+náramenících).</p></li>
+<li><p>Klid a slušnost, žádné podlézání ani provokování.</p></li>
+<li><p>Když zjišťují, že nejsi snadná kořist, často to vzdají. D-FENS
+měl několikrát případ, kdy po odmítnutí pokuty na místě nic
+nesepsali.</p></li>
+</ul>
+<p><strong>Na místě</strong></p>
+<ul>
+<li><p>Závada? <em>„Děkuji za upozornění.“</em> Nic nepřiznáváš a dáváš
+najevo, že víš, o co jde.</p></li>
+<li><p>Ptej se po důkazech („zvažuji, že to zaplatím, ale chtěl bych
+vidět důkaz“). Ukázat ho nemusí, ale když odmítnou, často ho nemají.
+Urza tak jednou odjel a věc se nikdy neposílala dál.</p></li>
+<li><p>Při nehodě nebo testu nafoť všechno a zapiš si iniciály svědků.
+Trvej, ať je svědek uveden v hlášení.</p></li>
+<li><p>Když máš čas, můžeš kontrolu klidně natáhnout. Spolupracovat
+musíš, rychlost nikdo nepředepisuje. Mezitím nestaví někoho
+jiného.</p></li>
+<li><p>Když ti někdo kamarádsky řekne, že na krev nemusíš, nahrávej, co
+říká.</p></li>
+</ul>
+<p><strong>Komunikace a data</strong></p>
+<ul>
+<li><p>Pro citlivé věci používej Signal. Sociální sítě (Facebook,
+Instagram, WhatsApp) data policii vydávají.</p></li>
+<li><p>Po incidentu nikomu nepiš a nepublikuj nic typu „zase jsem je
+vypálil“. Může to být použito proti tobě.</p></li>
+<li><p>AI (ChatGPT a další) na místě nepoužívej. Podle Urzy se její rady
+mění a někdy si vymýšlí paragrafy.</p></li>
+</ul>
+<p><strong>Právník a pomoc</strong></p>
+<ul>
+<li><p>Právníkovi řekni úplně všechno. Nejhorší je, když se novinky
+dozví až u jednání.</p></li>
+<li><p>Pojištění proti pokutám D-FENS většině lidí nedoporučuje. Když
+už, hledej reference. Lepší je „přítel na telefonu“.</p></li>
+<li><p>Do správního řízení si můžeš vzít zmocněnce i jako
+pozorovatele.</p></li>
+<li><p>Na road-fens.com je Field Survival Manual (FSM) se základními
+znalostmi.</p></li>
+</ul>
+<p><strong>Trénink</strong></p>
+<ul>
+<li><p>Projdi si správní řízení na malé věci, kde o moc nejde. D-FENS to
+doporučuje jako „výměnu filtrů v hlavě“.</p></li>
+<li><p>Články na road-fens.com čti, když je špatné počasí. Podle D-FENSE
+stačí na základy asi čtyři hodiny.</p></li>
+</ul>
+<h2 id="neprebiram">Co ze zdrojů záměrně
+nepřebírám</h2>
+<p>Tyhle rady ve zdrojích zazněly, ale do manuálu nepatří, protože jsou
+nezákonné nebo nebezpečné.</p>
+<ul>
+<li><p><strong>Lhát při podání vysvětlení</strong> („trošku zalhat, když
+ti nedokážou úmysl“). Je to přestupek s pokutou až 50 000 Kč. Místo toho
+prostě nevypovídej.</p></li>
+<li><p><strong>Trik se sušenkou ve tvaru telefonu.</strong> Pokud jsi
+držel telefon, je to lež. D-FENS by to sám nezkoušel.</p></li>
+<li><p><strong>Říkat u závady „stalo se to teď“</strong>, když to není
+pravda. Legální verze: nic neříkat, „děkuji za upozornění“.</p></li>
+<li><p><strong>Úplatky.</strong> Oba je odmítají. Nevíš, kdo je
+agent.</p></li>
+<li><p><strong>Projet přejezd na blikající červenou</strong> se
+zvednutými závorami. Urza říká, že to není nebezpečné, ale je to
+nezákonné a stojí to řidičák.</p></li>
+<li><p><strong>Natáhnout cestu na krev</strong> (záchod, dlouhé mytí
+rukou), aby test vyšel níž.</p></li>
+<li><p><strong>Neprokázat totožnost</strong> kvůli „kontentu“ nebo
+principu. Urza to dělal v rámci svých akcí a sám to
+nedoporučuje.</p></li>
+<li><p><strong>Popichovat policisty, upozorňovat je na chyby, jednat
+„rovný s rovným“.</strong> Urza to označuje za pokročilou a rizikovou
+strategii.</p></li>
+<li><p><strong>Fyzický odpor nebo odjet od policie.</strong></p></li>
+<li><p>Rady, jak mít v těle drogu, aniž bys ji držel (prekurzory). S
+komunikací s policií to nesouvisí.</p></li>
+</ul>
+<h2 id="nejasnosti">Nejasnosti a rozpory ve
+zdrojích</h2>
+<p>Tyhle body si před spolehnutím na ně ověř.</p>
+<div class="mk-cards">
+<div class="mk-card"><p class="mk-t">Poučení o právech</p><p><span class="mk-k">Co říkají zdroje</span> D-FENS si o něj říká. Urza ne, aby měl nahrané, že nebyl
+poučen.</p><p><span class="mk-k">Proč je to nejisté</span> Různé strategie. Urza: „teoreticky by to mělo obstát, praxi
+neznám“.</p></div>
+<div class="mk-card"><p class="mk-t">Nevypovídání a pokuta do 50 000 Kč</p><p><span class="mk-k">Co říkají zdroje</span> Jednou Urza mluví o pokutě za lhaní při podání vysvětlení, jindy za
+nevypovídání.</p><p><span class="mk-k">Proč je to nejisté</span> Nevím, jestli jde o tutéž věc. Bez sankce je odepření, když by ti
+nebo osobě blízké hrozil postih.</p></div>
+<div class="mk-card"><p class="mk-t">Náklady řízení</p><p><span class="mk-k">Co říkají zdroje</span> 1 000 Kč (první video), 2 500 Kč (další).</p><p><span class="mk-k">Proč je to nejisté</span> Nejspíš změna v čase.</p></div>
+<div class="mk-card"><p class="mk-t">Zadržení na služebně při neprokázání totožnosti</p><p><span class="mk-k">Co říkají zdroje</span> 24 hodin.</p><p><span class="mk-k">Proč je to nejisté</span> Urza: „myslím“.</p></div>
+<div class="mk-card"><p class="mk-t">Nouzové dojetí</p><p><span class="mk-k">Co říkají zdroje</span> D-FENS: neexistuje. Urza souhlasil s divákem, že se na něj dá
+odvolat.</p><p><span class="mk-k">Proč je to nejisté</span> Rozpor mezi zdroji.</p></div>
+<div class="mk-card"><p class="mk-t">Podepisování</p><p><span class="mk-k">Co říkají zdroje</span> D-FENS: nic nepodepisovat. Urza: lze, po přečtení a s proškrtnutím.
+Divák: nepodepsání může být „nespolupráce“.</p><p><span class="mk-k">Proč je to nejisté</span> Záleží na typu papíru.</p></div>
+<div class="mk-card"><p class="mk-t">Policista jako soukromá vs. úřední osoba</p><p><span class="mk-k">Co říkají zdroje</span> D-FENS: v uniformě při úkonu je úřední osoba. Urza: někdy může
+mluvit i jako soukromá.</p><p><span class="mk-k">Proč je to nejisté</span> Otázka je užitečná v obou případech.</p></div>
+<div class="mk-card"><p class="mk-t">Popojetí před zastavením</p><p><span class="mk-k">Co říkají zdroje</span> Urza popojíždí i stovky metrů. D-FENS varuje před neuposlechnutím
+výzvy.</p><p><span class="mk-k">Proč je to nejisté</span> Risk je na tobě.</p></div>
+<div class="mk-card"><p class="mk-t">Odvoz zpět po odběru krve</p><p><span class="mk-k">Co říkají zdroje</span> Urza: povinnost „asi na 90 %“.</p><p><span class="mk-k">Proč je to nejisté</span> Nejisté.</p></div>
+<div class="mk-card"><p class="mk-t">OSPOD u mladistvých</p><p><span class="mk-k">Co říkají zdroje</span> Urza: „spíš musí“.</p><p><span class="mk-k">Proč je to nejisté</span> Nejisté.</p></div>
+<div class="mk-card"><p class="mk-t">Pokuta za přejezd</p><p><span class="mk-k">Co říkají zdroje</span> Urza: „myslím 70 000“.</p><p><span class="mk-k">Proč je to nejisté</span> Nejisté.</p></div>
+<div class="mk-card"><p class="mk-t">Ostrá hrana</p><p><span class="mk-k">Co říkají zdroje</span> Volající: limit 2,5 mm.</p><p><span class="mk-k">Proč je to nejisté</span> Neověřené.</p></div>
+</div>
+<p>Videa D-FENSE a Urzy jsou z různých let (některá z doby covidu).
+Články z road-fens.com jsou novější. Částky, body a paragrafy se mohly
+změnit.</p>
+<h2 id="zdroje">Zdroje</h2>
+<p><strong>Videa (přepisy)</strong></p>
+<ul>
+<li><p>Studio Svobodného přístavu: „S policajty nemluvíme.“
+(D-FENS)</p></li>
+<li><p>Studio Svobodného přístavu: Jak D-FENS (ne)mluví s
+policajty?</p></li>
+<li><p>Studio Svobodného přístavu: Dopravněpolicejní FAQ
+(D-FENS)</p></li>
+<li><p><a href="https://www.youtube.com/watch?v=xi479lVCohQ">Studio
+Svobodného přístavu: Jednání s policajty pro začátečníky s
+Jíťou</a></p></li>
+<li><p>Video ke článku o nezastavení na stopce (přepis)</p></li>
+</ul>
+<p><strong>Články road-fens.com</strong></p>
+<ul>
+<li><p><a
+href="https://road-fens.com/jak-neresit-prestupek-na-miste/">Jak neřešit
+přestupek na místě</a></p></li>
+<li><p><a
+href="https://road-fens.com/sezonni-special-2025-zasnezena-registracni-znacka/">Sezónní
+speciál 2025: zasněžená registrační značka</a></p></li>
+<li><p><a
+href="https://road-fens.com/hrozi-mi-nejaky-postih-na-to-ze-upozornuji-na-policejni-hlidku/">Hrozí
+mi nějaký postih za to, že upozorňuji na policejní hlídku?</a></p></li>
+<li><p><a
+href="https://road-fens.com/jizda-na-zluty-signal-neni-nezakonna/">Jízda
+na žlutý signál není nezákonná</a></p></li>
+</ul>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>Hrot</span> · No rights reserved</span></span>
+    <nav class="foot-nav" aria-label="This site"><a href="site.html">This site</a><a href="colophon.html">How it's made</a><a href="changelog.html">Changelog</a><a href="mirrors.html">Mirrors</a></nav>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="go.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="export.js"></script>
+<script src="manual.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="ends.js"></script>
+<script src="shelf.js"></script>
+<script src="reading.js"></script>
+</body>
+</html>

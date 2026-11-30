@@ -70,7 +70,14 @@
         T("A letter for my heirs", "inheritance", "inheritance.html", "So your family can get to your coins if something happens to you."),
       ]),
     ], "btc"),
-    T("Research & Writing", "research", "research.html", "Under construction: texts, my thesis and books, one day.", [], "res"),
+    T("Research & Writing", "research/", "research.html", "Practical guides, and my bachelor's thesis on the way.", [
+      T("Texts", "texts/", "research.html#texts", "Guides and longer pieces, each on a page of its own.", [
+        T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."),
+      ]),
+      T("Thesis", "thesis/", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
+        T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."),
+      ]),
+    ], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
       T("Makers", "makers/", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
         T("Avatar maker", "avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."),
@@ -114,6 +121,8 @@
     "tools/": "tool privacy password photo pdf word document link tracking checksum iso encrypt quiz",
     "password": "password passphrase generator strong secure",
     "link-cleaner": "link url tracking utm share clean",
+    "silnicni-kontrola": "policie police kontrola silnicni auto ridic pokuta prestupek spravni rizeni",
+    "bakalarka-navrh": "bakalarka thesis animal rights zvirata prava rothbard libertarian",
     "save-media": "download video audio youtube yt-dlp mp3 music save instagram twitter x tiktok",
     "doc-check": "pdf word excel docx metadata author document",
     "photo-check": "photo picture image gps location exif metadata",
