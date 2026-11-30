@@ -72,10 +72,10 @@
     ], "btc"),
     T("Research & Writing", "research/", "research.html", "Practical guides, and my bachelor's thesis on the way.", [
       T("Texts", "texts/", "research.html#texts", "Guides and longer pieces, each on a page of its own.", [
-        T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."),
+        X(T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."), { lang: "cs", k: "text" }),
       ]),
       T("Thesis", "thesis/", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
-        T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."),
+        X(T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."), { lang: "cs", k: "text" }),
       ]),
     ], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
@@ -89,7 +89,7 @@
       ]),
       T("Toys", "toys/", "lab.html#toys", "Little things that are just fun.", [
         T("Music", "music", "music.html", "Make your own 8-bit beat, or let the radio play."),
-        T("Achievements", "achievements", "achievements.html", "Little things to find on this site. Some are secret."),
+        X(T("Achievements", "achievements", "achievements.html", "Little things to find on this site. Some are secret."), { k: "page" }),
         X(T("Terminal", "terminal", "#", "Walk the site like a file system. Type help to start."), { act: "terminal" }),
       ]),
       T("Free downloads", "downloads/", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
@@ -107,9 +107,9 @@
       ]),
     ], "con"),
     T("This site", "this-site/", "site.html", "How the site is built, what changed, and where else it lives.", [
-      T("How it's built", "how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."),
-      T("Changelog", "changelog", "changelog.html", "What changed, newest first."),
-      T("Mirrors", "mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down."),
+      X(T("How it's built", "how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."), { k: "page" }),
+      X(T("Changelog", "changelog", "changelog.html", "What changed, newest first."), { k: "page" }),
+      X(T("Mirrors", "mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down."), { k: "page" }),
       X(T("Download this site", "download", "#", "The whole site as one file. Copy it, host it, change it."), { act: "download" }),
       X(T("Source code", "source", "https://codeberg.org/qRust44/pages", "Every line of this site, public."), { ext: true }),
     ], "site"),
@@ -173,6 +173,14 @@
   // the sections of the page you're on, shown under it in the map
   const tocLinks = [...document.querySelectorAll("main .content > h2[id]")].map(h => ({ l: h.firstChild ? h.firstChild.textContent.trim() : h.textContent.trim(), s: h.id, h: file + "#" + h.id, d: "" }));
 
+  /* what kind of thing a line is, as a small mark in front of it: a tool, a guide, a group of apps, a text */
+  const KIND = { tool: ["⚒", "Tool"], guide: ["≡", "Guide"], apps: ["▦", "Group of apps"], text: ["¶", "Text"], page: ["▢", "Page"] };
+  function kindIcon(n, kids, top) {
+    if (top || kids) return "";
+    const h = n.h || "", k = n.k || (/#g-/.test(h) ? "guide" : /#(sg-|bitcoin$)/.test(h) ? "apps" : !h.includes("#") && /\.html$/.test(h) ? "tool" : "");
+    return k && KIND[k] ? `<i class="qt-k" data-k="${k}" title="${KIND[k][1]}" aria-hidden="true">${KIND[k][0]}</i>` : "";
+  }
+
   /* ---------- build: drawn like the output of the `tree` command ---------- */
   let uid = 0, nDirs = 0, nFiles = 0;
   // guides: the lines on the left that show which folder a line belongs to ("│   " or "    " per level)
@@ -196,7 +204,7 @@
         (kids
           ? `<button type="button" class="qt-tw" aria-expanded="${open}" aria-controls="${id}" aria-label="${open ? "Close" : "Open"} ${esc(n.l)}"><span class="qt-pre" aria-hidden="true">${pre}</span><span class="qt-ar" aria-hidden="true">${open ? "▾" : "▸"}</span></button>`
           : `<span class="qt-tw qt-tw-0" aria-hidden="true"><span class="qt-pre">${pre}</span><span class="qt-ar">${top ? "" : " "}</span></span>`) +
-        `<a class="qt-a" ${href}${n.d ? ` title="${esc(n.d)}"` : ""}${cur ? ' aria-current="page"' : ""}><span class="qt-l">${esc(n.l)}</span>${n.ext ? '<span class="qt-x" aria-hidden="true">↗</span>' : ""}` +
+        `<a class="qt-a" ${href}${n.d ? ` title="${esc(n.d)}"` : ""}${cur ? ' aria-current="page"' : ""}>${kindIcon(n, kids, top)}<span class="qt-l">${esc(n.l)}</span>${n.lang ? `<span class="lang-badge" data-l="${n.lang}">${n.lang === "cs" ? "CZ" : "EN"}</span>` : ""}${n.ext ? '<span class="qt-x" aria-hidden="true">↗</span>' : ""}` +
         (cur ? `<span class="qt-here">← here</span>` : "") + `</a>` +
       `</div>`;
     if (kids) {

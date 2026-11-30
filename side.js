@@ -135,7 +135,7 @@
     if (!matchMedia("(min-width: 1100px)").matches) return;
     let hit = null;
     for (const el of els) {
-      if (el.offsetParent === null && !el.closest("details")) continue;
+      if (el.closest("[hidden]") || (el.offsetParent === null && !el.closest("details"))) continue;   // filtered out: not where you are
       const box = (el.closest("details:not([open])") || el).getBoundingClientRect();
       if (box.top - 140 <= 0) { if (!hit || box.top >= hit.top) hit = { el, top: box.top }; }
     }
