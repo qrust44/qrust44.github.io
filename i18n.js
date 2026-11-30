@@ -4,6 +4,5 @@
   const r = document.documentElement, CS = r.getAttribute("lang") === "cs";
   window.qrLang = CS ? "cs" : "en";
   window.qrT = s => (CS && window.QR_CS && QR_CS[s]) || s;
-  if (!CS) return;
-  if (!window.QR_CS) document.write('<script src="cs.js"><\/script>');
+  // the site is in English now: a page written in Czech (lang="cs") is simply Czech, there's nothing to load
 })();
