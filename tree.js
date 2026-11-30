@@ -45,6 +45,9 @@
           T("Google Photos, fixed", "takeout", "takeout.html", "Puts the dates back into photos from Google Takeout."),
           T("Which Linux?", "linux-quiz", "linux-quiz.html", "A quiz that picks a Linux distribution for you."),
         ]),
+        T("Keep your own copy", "copy/", "digital-autonomy.html#copy", "Save what you watch and listen to.", [
+          T("Save video & audio", "save-media", "save-media.html", "Makes the exact yt-dlp command to save a video, or just the sound."),
+        ]),
       ]),
     ], "da"),
     T("Web Development", "web-development/", "web-development.html", "Websites made to your brief. I design and test, AI writes the code.", [
@@ -111,6 +114,7 @@
     "tools/": "tool privacy password photo pdf word document link tracking checksum iso encrypt quiz",
     "password": "password passphrase generator strong secure",
     "link-cleaner": "link url tracking utm share clean",
+    "save-media": "download video audio youtube yt-dlp mp3 music save instagram twitter x tiktok",
     "doc-check": "pdf word excel docx metadata author document",
     "photo-check": "photo picture image gps location exif metadata",
     "promptcraft": "ai chatgpt claude study prompt school university",

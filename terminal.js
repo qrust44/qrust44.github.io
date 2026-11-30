@@ -15,6 +15,7 @@
           ["photo-check", "photo-check.html", "See what your photos give away and download a clean copy."],
           ["document-check", "doc-check.html", "See what your documents give away: author, company, comments, deleted text."],
           ["link-cleaner", "link-cleaner.html", "Strips tracking tags from links before you share them."],
+          ["save-media", "save-media.html", "Makes a yt-dlp command to save a video or just its sound."],
           ["account-cleanup", "accounts.html", "Find forgotten accounts and close the ones you don't need."],
           ["what-sites-see", "what-sites-see.html", "Your browser fingerprint, and how to hide it."]]],
         ["lock-and-verify", "digital-autonomy.html#lock", "Strong secrets, private messages, files you can trust.", [

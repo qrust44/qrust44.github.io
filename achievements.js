@@ -5,7 +5,7 @@
   const T = window.qrT || (s => s);
 
   /* every page of the site, for "seen it all" */
-  const PAGES = ["index", "digital-autonomy", "bitcoin-monero", "site", "password", "link-cleaner", "qr", "doc-check", "photo-check", "promptcraft", "checksum", "secret-note", "exit-plan", "what-sites-see", "linux-quiz",
+  const PAGES = ["index", "digital-autonomy", "bitcoin-monero", "site", "password", "link-cleaner", "save-media", "qr", "doc-check", "photo-check", "promptcraft", "checksum", "secret-note", "exit-plan", "what-sites-see", "linux-quiz",
     "web-development", "research", "writing", "lab", "avatar-maker", "banner-maker", "wallpaper", "badge-maker", "ascii", "music", "achievements", "contact", "colophon", "changelog", "mirrors"];
   const MAIN = ["digital-autonomy", "bitcoin-monero", "web-development", "research", "lab", "contact"];
   const LIST = [

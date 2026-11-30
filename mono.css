@@ -1520,3 +1520,32 @@ html body ul.log li time, html body .news time { display: block; margin: 0 0 2px
 /* logos keep inside their frame, however tall the picture is */
 html body button.lg-img { height: 150px; overflow: hidden; }
 html body button.lg-img img { max-width: 100%; max-height: 122px; width: auto; height: auto; object-fit: contain; }
+/* Save video & audio */
+.sm { display: grid; gap: 10px; margin: 8px 0 18px; }
+.sm-l { margin: 14px 0 2px; font: 600 13px var(--dm); letter-spacing: .06em; text-transform: uppercase; color: rgb(var(--grp)); }
+.sm input[type="url"] { width: 100%; box-sizing: border-box; padding: 12px 14px; background: #0b0b0b; color: #eee; border: 1px solid #444; font: 15px var(--dm); }
+.sm input[type="url"]:focus { outline: 2px solid rgb(var(--grp)); outline-offset: 1px; }
+.sm-site { margin: 0; min-height: 1.3em; }
+.sm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sm-chips label { cursor: pointer; }
+.sm-chips input { position: absolute; opacity: 0; pointer-events: none; }
+.sm-chips span { display: inline-block; padding: 8px 12px; border: 1px solid #444; background: #0b0b0b; font: 14px var(--dm); }
+.sm-chips input:checked + span { background: rgb(var(--grp)); color: #0b0b0b; border-color: rgb(var(--grp)); }
+.sm-chips input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+.sm-opts { display: grid; gap: 8px; }
+.sm-opts label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; cursor: pointer; }
+.sm-opts label[hidden] { display: none; }
+.sm-opts select { background: #0b0b0b; color: #eee; border: 1px solid #444; padding: 3px 6px; font: 13px var(--dm); }
+.sm-out pre code { white-space: pre-wrap; word-break: break-all; }
+.sm-why { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.sm-why li { color: #bbb; }
+.sm-why code { color: rgb(var(--grp)); margin-right: 6px; }
+html body .sm-opts select { width: auto !important; min-width: 0 !important; display: inline-block !important; }
+
+/* a quiet link under a chapter heading to the same chapter on a page of its own (for bookmarks) */
+html body .own-page { margin: -6px 0 14px; font: 13px var(--dm); }
+html body .own-page a { color: rgba(var(--grp), .9); text-decoration: none; border-bottom: 1px dotted rgba(var(--grp), .6); }
+html body .own-page a::before { content: "↗ "; }
+
+html body .site-facts { list-style: none; padding: 0; display: grid; gap: 10px; }
+html body .site-facts li { padding: 12px 16px; border-left: 2px solid rgb(var(--grp)); background: rgba(255, 255, 255, .02); }

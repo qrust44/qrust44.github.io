@@ -21,6 +21,7 @@
       menu = document.createElement("nav"); menu.className = "ch-menu"; menu.setAttribute("aria-label", "Chapters");
       items.forEach((it, i) => {
         const a = document.createElement("a"); a.href = it.getAttribute("href");
+        for (const at of it.attributes) if (/^data-|^rel$|^target$/.test(at.name)) a.setAttribute(at.name, at.value);   // downloads and outside links keep working
         const n = document.createElement("i"); n.textContent = String(i + 1).padStart(2, "0");
         const b = document.createElement("b"); b.textContent = (it.querySelector(".qt-l") || it).textContent.trim();
         const d = document.createElement("span"); d.textContent = it.title || "";

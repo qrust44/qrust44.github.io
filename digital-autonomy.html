@@ -66,6 +66,7 @@
       <p id="bitcoin-monero" class="muted">Bitcoin and Monero have their own section: <a href="bitcoin-monero.html">why both, how to keep your own coins, and the Czech tax rules</a>.</p>
 
       <h2 id="stack">My stack</h2>
+      <p class="own-page"><a href="stack.html">Just this, on its own page</a></p>
       <p class="muted">Everything I actually use, 44 apps in 12 groups. It changes now and then. In between are 13 apps marked <span class="tip-tag">tip</span>: I don't use them myself, but they're good picks. Click a group and then an app, or just search.</p>
       <p class="legend"><span class="oss">OSS</span> open source: anyone can read, check and change the code <span class="legend-sep"></span><span class="oss part">◐ OSS</span> partly open source <span class="legend-sep"></span><span class="legend-n">48 of 57 are open source</span></p>
       <div class="stack-bar" role="search">
@@ -599,7 +600,7 @@
         <details id="t-stacher">
           <summary><span class="cat">Downloading</span><span class="name"><span class="icos"><span class="ico mono" aria-hidden="true">S7</span></span>Stacher7</span><span class="plat">Mac · Linux</span></summary>
           <div class="body">
-            <p>A normal app window for yt-dlp, so you can download audio and video without using the terminal. The <a href="#g-ytdlp">guide below</a> shows how to do the same thing by hand.</p>
+            <p>A normal app window for yt-dlp, so you can download audio and video without using the terminal. The <a href="#g-ytdlp">guide below</a> shows how to do the same thing by hand, and <a href="save-media.html">Save video &amp; audio</a> writes the command for you.</p>
             <p class="get"><span class="muted">Get it:</span> <a href="https://stacher.io/" rel="noopener">stacher.io</a></p>
             <div class="shots">
               <button type="button" class="shot-btn" data-full="assets/shots/stacher-1.webp" data-alt="Stacher7: a box to paste a link into, and the download folder on the right" aria-label="Enlarge screenshot"><img src="assets/shots/stacher-1.webp" alt="Stacher7: a box to paste a link into, and the download folder on the right" loading="lazy" decoding="async"></button>
@@ -708,6 +709,7 @@
       </div>
 
       <h2 id="guides">Guides</h2>
+      <p class="own-page"><a href="guides.html">Just this, on its own page</a></p>
       <p class="muted">Short how-tos for things people ask me about. Click one to open it, or filter by topic.</p>
       <div class="gfilter" role="group" aria-label="Topic">
         <button type="button" data-topic="" aria-pressed="true">All <span>16</span></button><button type="button" class="gt-start" data-topic="start" aria-pressed="false"><i aria-hidden="true">★</i>Start here <span>1</span></button><button type="button" class="gt-keys" data-topic="keys" aria-pressed="false"><i aria-hidden="true">⚿</i>Keys <span>4</span></button><button type="button" class="gt-phone" data-topic="phone" aria-pressed="false"><i aria-hidden="true">☎</i>Phone <span>2</span></button><button type="button" class="gt-system" data-topic="system" aria-pressed="false"><i aria-hidden="true">⚙</i>System <span>4</span></button><button type="button" class="gt-files" data-topic="files" aria-pressed="false"><i aria-hidden="true">⇄</i>Files <span>1</span></button><button type="button" class="gt-books" data-topic="books" aria-pressed="false"><i aria-hidden="true">▤</i>Books <span>1</span></button><button type="button" class="gt-audio" data-topic="audio" aria-pressed="false"><i aria-hidden="true">♪</i>Music &amp; audio <span>3</span></button>
@@ -1011,7 +1013,7 @@ sudo tailscale up</code></pre>
       <details id="g-ytdlp" data-topic="audio">
         <summary><span class="gt-name">Download music from YouTube in the best quality (terminal)</span><span class="gtag gt-audio"><i aria-hidden="true">♪</i>Music &amp; audio</span></summary>
         <div class="body">
-          <p>This uses <strong>yt-dlp</strong> to grab the original audio and <strong>ffmpeg</strong> to process it. Same on macOS and Linux. Only download what you have the right to. Prefer clicking to typing? <a href="#t-stacher">Stacher</a> does the same in a normal window.</p>
+          <p>This uses <strong>yt-dlp</strong> to grab the original audio and <strong>ffmpeg</strong> to process it. Same on macOS and Linux. Only download what you have the right to. Prefer clicking to typing? <a href="#t-stacher">Stacher</a> does the same in a normal window. Want a different format, a video or a whole playlist? <a href="save-media.html">Save video &amp; audio</a> builds the command for you.</p>
           <p><strong>1. Install</strong></p>
           <p class="muted">macOS (with <a href="https://brew.sh" rel="noopener">Homebrew</a>):</p>
 <pre><code>brew install yt-dlp ffmpeg</code></pre>
@@ -1086,6 +1088,11 @@ nano ~/.bashrc    # Linux (bash)</code></pre>
         <a class="tcard" href="exit-plan.html"><span class="tc-t">Exit plan</span><span class="tc-d">Tick what you use now, get a step-by-step checklist for moving off Windows and big tech.</span><span class="tc-tag">checklist</span></a>
         <a class="tcard" href="takeout.html"><span class="tc-t">Google Photos, fixed</span><span class="tc-d">Puts the dates and places back into photos from Google Takeout.</span><span class="tc-tag">photos · google</span></a>
         <a class="tcard" href="linux-quiz.html"><span class="tc-t">Which Linux?</span><span class="tc-d">A quiz (8, 14 or 16 questions, 35 distros) that tells you which distro to try.</span><span class="tc-tag">quiz</span></a>
+      </div>
+      <h3 class="tgrp" id="copy"><span class="tg-n">04</span>Keep your own copy</h3>
+      <p class="muted tg-sub">Things you love disappear from the internet. Keep a copy.</p>
+      <div class="tcards">
+        <a class="tcard" href="save-media.html"><span class="tc-t">Save video &amp; audio</span><span class="tc-d">Paste a link from YouTube, X, Instagram or SoundCloud and get the exact yt-dlp command. Or just the sound, as MP3.</span><span class="tc-tag">yt-dlp</span></a>
       </div>
     </div>
   </div>
