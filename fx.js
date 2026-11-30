@@ -11,6 +11,8 @@
   function run(el) {
     // previews of documents you can download stay still: they show the final text
     if (busy.has(el) || el.closest("[data-doc]") || el.querySelector(".ch, input, svg, img")) return;
+    // a long heading wraps over several lines, and changing letters would make the lines jump: it stays still
+    if (el.textContent.trim().length > 32 && !el.closest(".site-header")) return;
     busy.add(el);
     const html = el.innerHTML, label = el.textContent.trim();
     const setLabel = !el.hasAttribute("aria-label") && el.tagName !== "A";
