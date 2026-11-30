@@ -191,7 +191,7 @@
     const dlg = document.createElement("dialog"); dlg.className = "av-pop"; dlg.setAttribute("aria-label", "My avatar");
     dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">\u2715</button>' +
       '<img src="' + av.getAttribute("src") + '" alt="My avatar, big">' +
-      '<p class="av-pop-t">Like it? There\'s more where that came from: <b>20 colours of it</b>, banners and the old cat, all free.</p>' +
+      '<p class="av-pop-t">Like it? There\'s more where that came from: <b>21 versions of it</b>, banners and the old cat, all free.</p>' +
       '<a class="tool-btn" href="lab.html#avatars">Avatars &amp; banners in the Lab</a>';
     document.body.appendChild(dlg);
     const big = dlg.querySelector("img");
@@ -204,12 +204,13 @@
     // the eye: it blinks, and now and then looks to the side
     if (!still) {
       const open = av.getAttribute("src"), f = k => open.replace(/\.png$/, "-" + k + ".png");
-      const shut = f("blink"), left = f("left"), right = f("right");
-      [shut, left, right].forEach(u => { new Image().src = u; });
+      const shut = f("blink"), halfway = f("half"), left = f("left"), right = f("right");
+      [shut, halfway, left, right].forEach(u => { new Image().src = u; });
       const set = u => { av.src = u; big.src = u; };
+      const blink = () => { set(halfway); setTimeout(() => set(shut), 70); setTimeout(() => set(halfway), 230); setTimeout(() => set(open), 300); };
       const step = () => {
         const r = Math.random();
-        if (r < .55) { set(shut); setTimeout(() => set(open), 140); }
+        if (r < .6) { blink(); if (Math.random() < .25) setTimeout(blink, 420); }   // sometimes twice in a row
         else { const side = r < .78 ? left : right; set(side); setTimeout(() => set(open), 900 + Math.random() * 900); }
         setTimeout(step, 2200 + Math.random() * 3800);
       };

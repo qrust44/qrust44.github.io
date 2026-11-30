@@ -1513,3 +1513,10 @@ dialog.av-pop .av-pop-t { margin: 0 0 18px; line-height: 1.5; }
 dialog.av-pop .lb-close { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: #bbb; font-size: 1.2rem; cursor: pointer; }
 dialog.av-pop a.tool-btn { display: inline-block; padding: 12px 18px; background: #ff3d97; color: #0b0b0b; border: 2px solid #ff3d97; box-shadow: 4px 4px 0 rgba(255, 61, 151, .3); font: 600 15px var(--dm); text-decoration: none; }
 dialog.av-pop a.tool-btn:hover { background: #0a0608; color: #ff3d97; }
+/* changelog: when each change went live */
+html body ul.log li time, html body .news time { display: block; margin: 0 0 2px; font: 12px/1.4 var(--dm); letter-spacing: .02em; color: rgba(var(--grp), .85); }
+/* the footer starts at the left edge, like the header, not after the index column */
+@media (min-width: 0px) { html body.has-side .site-footer .wrap, html body .site-footer .wrap { padding-left: clamp(20px, 3vw, 56px) !important; margin-left: 0 !important; } }
+/* logos keep inside their frame, however tall the picture is */
+html body button.lg-img { height: 150px; overflow: hidden; }
+html body button.lg-img img { max-width: 100%; max-height: 122px; width: auto; height: auto; object-fit: contain; }

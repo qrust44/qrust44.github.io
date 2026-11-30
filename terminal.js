@@ -25,7 +25,7 @@
         ["find-your-way", "digital-autonomy.html#interactive", "A plan and a quiz.", [
           ["exit-plan", "exit-plan.html", "Leaving Windows and big tech, as a step-by-step checklist."],
           ["google-photos-fixed", "takeout.html", "Puts the dates back into photos from Google Takeout."],
-          ["which-linux", "linux-quiz.html", "A quiz in three levels: 10, 18 or 26 questions."]]]]]]],
+          ["which-linux", "linux-quiz.html", "A quiz in three levels: 8, 14 or 16 questions, 35 distros."]]]]]]],
     ["bitcoin-and-monero", "bitcoin-monero.html", "Why Bitcoin and Monero, how to keep your own coins, and Czech tax rules.", [
       ["why", "bitcoin-monero.html#why", "Money nobody can print or freeze, and money nobody can watch."],
       ["self-custody", "bitcoin-monero.html#custody", "Not your keys, not your coins: how to keep them yourself.", [

@@ -47,6 +47,13 @@
   link.type = "image/svg+xml";
   link.href = "data:image/svg+xml," + encodeURIComponent(fav);
   document.head.appendChild(link);
+  /* the header paints the mark in the section's own colour: once the page is styled, the tab icon follows it */
+  function syncFav() {
+    const b = document.querySelector(".site-header .brand"); if (!b) return;
+    const c = getComputedStyle(b, "::before").backgroundColor; if (!c || c === "rgba(0, 0, 0, 0)") return;
+    link.href = "data:image/svg+xml," + encodeURIComponent(svg.replace("<path ", "<path fill='" + c + "' "));
+  }
+  if (document.readyState === "complete") syncFav(); else addEventListener("load", syncFav);
 
   /* lets the easter eggs borrow a mark for a moment */
   window.qrLogo = {

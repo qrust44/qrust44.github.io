@@ -470,9 +470,9 @@ function backdrop() {
     }
     // above the night scenes at the bottom: the same stars thin out upwards, so the sky doesn't end at a hard edge
     for (const el of document.querySelectorAll(".px-end")) {
-      const r = el.getBoundingClientRect(), t0 = (r.top + scrollY) / S - 5, l = r.left / S, w = r.width / S, band = 90;
-      for (let i = 0, m = Math.round(w * band / 320); i < m; i++) {   // as dense as the scene's sky at the edge, none at the top of the band
-        const x = l + R() * w, y = t0 - band * (1 - Math.sqrt(R())), v = R();
+      const r = el.getBoundingClientRect(), t0 = (r.top + scrollY) / S - 5, l = r.left / S, w = r.width / S, fall = 85;
+      for (let i = 0, m = Math.round(w * fall / 150); i < m; i++) {   // as dense as the scene's sky at its edge, thinning out slowly over a whole screen
+        const x = l + R() * w, y = t0 - Math.min(fall * 4, -fall * Math.log(1 - R())), v = R();
         put(x, y, bright(x, v < .1 ? [235, 235, 240] : v < .45 ? [150, 150, 162] : [92, 92, 104]));
       }
     }
@@ -509,23 +509,66 @@ function backdrop() {
       }
       put(cx, cy, bright(cx, lumTo(col, 70)));
     };
+    // and a few other things out there
+    const comet = (cx, cy, col) => {   // a bright head and a long, fading tail
+      const a = R() * 6.28, len = 18 + R() * 26, head = lumTo(mix(col, [255, 255, 255], .6), 95);
+      for (let k = 0; k < len; k++) {
+        const f = 1 - k / len, sp = k * .12;
+        for (let j = -1; j <= 1; j++) if (R() < f * (j ? .45 : 1)) put(cx + Math.cos(a) * k + Math.sin(a) * j * sp, cy + Math.sin(a) * k - Math.cos(a) * j * sp, bright(cx, lumTo(col, 12 + 50 * f)));
+      }
+      put(cx, cy, bright(cx, head)); put(cx + 1, cy, bright(cx, lumTo(col, 60))); put(cx, cy + 1, bright(cx, lumTo(col, 60)));
+    };
+    const satellite = (cx, cy) => {   // a little body with two solar panels
+      const panel = bright(cx, lumTo(mix(ACC, [80, 120, 255], .5), 30)), body = bright(cx, [150, 150, 160]);
+      for (let k = 2; k <= 5; k++) for (let j = -1; j <= 1; j++) { put(cx - k, cy + j, (k + j) & 1 ? panel : mix(panel, [0, 0, 0], .3)); put(cx + k, cy + j, (k + j) & 1 ? panel : mix(panel, [0, 0, 0], .3)); }
+      put(cx - 1, cy, body); put(cx + 1, cy, body); put(cx, cy, body); put(cx, cy - 1, body); put(cx, cy - 2, bright(cx, lumTo(ACC, 80)));
+    };
+    const belt = (cx, cy, col) => {   // a loose band of rocks
+      const a = R() * 3.14, w = 30 + R() * 30;
+      for (let k = 0; k < w * 1.6; k++) {
+        const t = (R() - .5) * w, o = (R() - .5) * 5;
+        const c = bright(cx, lumTo(mix(col, [160, 150, 140], .5), 14 + R() * 26));
+        const x = cx + Math.cos(a) * t - Math.sin(a) * o, y = cy + Math.sin(a) * t + Math.cos(a) * o;
+        put(x, y, c); if (R() < .15) put(x + 1, y, c);
+      }
+    };
+    const blackhole = (cx, cy, col) => {   // a dark disc in a glowing, tilted ring
+      const r = 3 + R() * 3 | 0;
+      for (let k = 0; k < 360; k += 2) {
+        const t = k * Math.PI / 180, x = Math.cos(t) * r * 2.6, y = Math.sin(t) * r * .7;
+        put(cx + x, cy + y, bright(cx, lumTo(col, 30 + 40 * (.5 + .5 * Math.cos(t)))));
+      }
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) put(cx + x, cy + y, [0, 0, 0]);
+      for (let k = 0; k < 360; k += 3) { const t = k * Math.PI / 180; put(cx + Math.cos(t) * (r + 1), cy + Math.sin(t) * (r + 1), bright(cx, lumTo(col, 45))); }
+    };
+    const binary = (cx, cy) => {   // two stars close together, with their crosses of light
+      for (const [dx, dy, c] of [[0, 0, mix(ACC, [255, 255, 255], .7)], [5 + R() * 4 | 0, 2, mix(ACC, [255, 180, 120], .5)]]) {
+        const cc = bright(cx, lumTo(c, 95)), dim = mix([0, 0, 0], cc, .4);
+        put(cx + dx, cy + dy, cc); for (let k = 1; k <= 3; k++) { put(cx + dx - k, cy + dy, k < 2 ? cc : dim); put(cx + dx + k, cy + dy, k < 2 ? cc : dim); put(cx + dx, cy + dy - k, k < 2 ? cc : dim); put(cx + dx, cy + dy + k, k < 2 ? cc : dim); }
+      }
+    };
     const PLANET = [ACC, mix(ACC, [255, 255, 255], .25), mix(ACC, [0, 0, 0], .25), mix(ACC, [255, 255, 255], .45)];
     // bigger things go where there's room: in the empty column on the left, at the edges, or between paragraphs on a phone
-    const bodies = Math.max(3, Math.round(H / 200));   // 15 % more than before
+    const bodies = Math.max(3, Math.round(H / 182));   // 15 % more than at first, then another 10 %
     for (let i = 0; i < bodies; i++) {
       let x = 0, y = 0, tries = 0;
       do { x = R() * W | 0; y = 10 + R() * (H - 20) | 0; tries++; } while (tries < 40 && (hit(x, y, 26) || inSide(x) || (inText(x) && (colL > 0 || R() < .3))));
       if (tries >= 40) continue;
       const kind = R(), col = PLANET[R() * PLANET.length | 0];
-      if (kind < .5) {
+      if (kind < .36) {
         const r = 6 + R() * 11 | 0, ringed = R() < .35, bands = R() < .4 ? R() * 6 : 0;
         if (ringed) ring(x, y, r, col, false);
         disc(x, y, r, col, { bands, L: 30 + R() * 14 });
         if (ringed) ring(x, y, r, col, true);
-      } else if (kind < .78) {
+      } else if (kind < .52) {
         const r = 3 + R() * 5 | 0, cr2 = [...Array(3)].map(() => [(R() - .5) * r, (R() - .5) * r, Math.max(1, r / 3 | 0)]);
         disc(x, y, r, mix(ACC, [200, 200, 200], .35), { craters: cr2, L: 30 });
-      } else galaxy(x, y, 6 + R() * 6 | 0, R() < .5 ? ACC : mix(ACC, [255, 255, 255], .4));
+      } else if (kind < .62) galaxy(x, y, 6 + R() * 6 | 0, R() < .5 ? ACC : mix(ACC, [255, 255, 255], .4));
+      else if (kind < .72) comet(x, y, col);
+      else if (kind < .8) satellite(x, y);
+      else if (kind < .88) belt(x, y, col);
+      else if (kind < .94) blackhole(x, y, col);
+      else binary(x, y);
     }
     cv.getContext("2d").putImageData(img, 0, 0);
   }
