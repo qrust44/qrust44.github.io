@@ -116,10 +116,10 @@
       { const q = o.poster, fr = on ? [120, 110, 100] : [70, 66, 62];
         rect(c, q.x - 1, q.y - 1, 13, 17, fr); rect(c, q.x, q.y, 11, 15, [12, 8, 12]); }
       // the clock (hands are live)
-      o.clock = { x: Math.round(W * .1), y: 17, r: 6 };
-      for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; dot(c, o.clock.x + Math.round(Math.cos(a) * o.clock.r), o.clock.y + Math.round(Math.sin(a) * o.clock.r), [150, 146, 136]); }
-      for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (Math.hypot(x, y) < 5.2) dot(c, o.clock.x + x, o.clock.y + y, on ? [36, 34, 40] : [22, 22, 28]);
-      for (let k = 0; k < 4; k++) { const a = k * 1.571; dot(c, o.clock.x + Math.round(Math.cos(a) * 4), o.clock.y + Math.round(Math.sin(a) * 4), [110, 106, 98]); }
+      o.clock = { x: Math.round(W * .1), y: 19, r: 8 };
+      for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283; dot(c, o.clock.x + Math.round(Math.cos(a) * o.clock.r), o.clock.y + Math.round(Math.sin(a) * o.clock.r), [150, 146, 136]); }
+      for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (Math.hypot(x, y) < 7.2) dot(c, o.clock.x + x, o.clock.y + y, on ? [36, 34, 40] : [22, 22, 28]);
+      for (let k = 0; k < 12; k++) { const a = k * .5236; dot(c, o.clock.x + Math.round(Math.cos(a) * 6), o.clock.y + Math.round(Math.sin(a) * 6), k % 3 ? [70, 68, 66] : [130, 126, 118]); }
       // a shelf right of the window with my games: two face out (PS5 with its white band on top, Switch with the red one), the rest as spines
       { const gx = wx + ww + 7, gy = 25, dim = on ? 0 : .38, k = col => mix(col, [0, 0, 0], dim);
         rect(c, gx - 2, gy, 38, 2, k([96, 66, 44])); rect(c, gx - 2, gy + 2, 38, 1, k([60, 42, 30])); rect(c, gx + 1, gy + 3, 1, 3, k([60, 42, 30])); rect(c, gx + 32, gy + 3, 1, 3, k([60, 42, 30]));
@@ -152,9 +152,20 @@
       { const s = on ? 0 : .38, k = col => mix(col, [0, 0, 0], s), sy0 = my + 22;
         const pix = (x0, y0, rows, pal) => rows.forEach((r, b) => [...r].forEach((ch, a) => { if (pal[ch]) dot(c, x0 + a, y0 + b, k(pal[ch])); }));
         pix(mx + 3, sy0, [".#.#.", "#####", "#####", ".###.", "..#.."], { "#": [240, 70, 120] });
-        // square ones, each with a lighter top edge, one with a corner peeling off
-        const sq = (x0, y0, col, peel) => { rect(c, x0, y0, 5, 5, k(col)); rect(c, x0, y0, 5, 1, k(mix(col, [255, 255, 255], .35))); if (peel) { dot(c, x0 + 4, y0 + 4, k([150, 144, 128])); dot(c, x0 + 3, y0 + 4, k(mix(col, [255, 255, 255], .5))); } };
-        sq(mx + 10, sy0, [247, 147, 26]); sq(mx + 16, sy0, [124, 196, 232], true); sq(mx + 22, sy0, [180, 156, 240]); sq(mx + 28, sy0, [127, 224, 168]);
+        // square stickers with something written on them, on the chin, both sides and the top of the frame
+        const lab = (x0, y0, w, h, bg, ink, rows) => { rect(c, x0, y0, w, h, k(bg)); rect(c, x0, y0, w, 1, k(mix(bg, [255, 255, 255], .35)));
+          rows.forEach((r, b) => [...r].forEach((ch, a) => { if (ch === "#") dot(c, x0 + 1 + a, y0 + 1 + b, k(ink)); })); };
+        // a white one that says FOSS (letters three pixels high)
+        lab(mx + 9, sy0 - 1, 17, 6, [244, 242, 236], [24, 24, 28], ["### ### .## .##", "#.. #.# #.. #..", "##. #.# ..# ..#", "#.. ### ##. ##."].map(r => r.replace(/ /g, ".")));
+        // an orange one with two lines of small print
+        lab(mx + 28, sy0, 6, 5, [247, 147, 26], [90, 40, 0], ["####", "....", "##.#"]);
+        // left side: a blue one, a word and a line under it
+        lab(mx, my + 6, 4, 7, [70, 150, 230], [255, 255, 255], ["##", "..", "##", "..", "#."]);
+        // right side: a purple one with writing, and a green one below, its corner peeling
+        lab(mx + 36, my + 4, 4, 6, [180, 156, 240], [40, 20, 70], ["##", "..", "#."]);
+        lab(mx + 36, my + 13, 4, 5, [127, 224, 168], [20, 60, 40], ["##", "..", "#."]); dot(c, mx + 39, my + 17, k([150, 144, 128]));
+        // the top of the frame: a small yellow label
+        lab(mx + 25, my, 8, 3, [244, 210, 70], [60, 44, 0], ["#.###."]);
       }
       o.kb = { hit: [mx + 5, dy + 7, mx + 37, dy + 14] }; rect(c, mx + 6, dy + 8, 30, 5, beige); rect(c, mx + 6, dy + 12, 30, 1, shade);   // the keyboard
       for (let y = 0; y < 2; y++) for (let x = 0; x < 13; x++) dot(c, mx + 8 + x * 2, dy + 9 + y * 2, shade);
@@ -172,8 +183,8 @@
       const kx = cx - 118;
       { let by = dy + 9;   // each book lies right on the one below
         [[18, 3, SEC[5]], [16, 3, SEC[2]], [19, 2, SEC[0]]].forEach(([w, h, col], i) => { by -= h; rect(c, kx + i, by, w, h, mix(col, [8, 8, 12], on ? .5 : .68)); rect(c, kx + i + w - 1, by, 1, h, [200, 196, 180]); }); }
-      rect(c, kx + 22, dy + 1, 6, 8, [60, 70, 96]);
-      [[1, [240, 200, 80]], [3, [230, 90, 80]], [4, [120, 180, 230]]].forEach(([dx, col], i) => { rect(c, kx + 22 + dx, dy - 4 - i, 1, 5 + i, col); dot(c, kx + 22 + dx, dy - 5 - i, [40, 30, 30]); });
+      rect(c, kx + 26, dy + 1, 6, 8, [60, 70, 96]);
+      [[1, [240, 200, 80]], [3, [230, 90, 80]], [4, [120, 180, 230]]].forEach(([dx, col], i) => { rect(c, kx + 26 + dx, dy - 4 - i, 1, 5 + i, col); dot(c, kx + 26 + dx, dy - 5 - i, [40, 30, 30]); });
       // the phone on its stand (its screen is live)
       // an orange lambda, painted on the wall: something is hidden nearby
       { const lx = cx - 76, ly = dy - 15, or = on ? [236, 132, 40] : [160, 90, 30];
@@ -306,8 +317,8 @@
     // the clock: your own time
     const spin = o.spin > t ? (1.6 - (o.spin - t)) ** 2 * 12 : 0;
     const d = new Date(), c = o.clock, hA = ((d.getHours() % 12) + d.getMinutes() / 60) / 12 * 6.283 - 1.571 + spin / 12, mA = (d.getMinutes() + d.getSeconds() / 60) / 60 * 6.283 - 1.571 + spin;
-    for (let k = 0; k <= 3; k++) dot(g, c.x + Math.round(Math.cos(mA) * k), c.y + Math.round(Math.sin(mA) * k), [230, 226, 214]);
-    for (let k = 0; k <= 2; k++) dot(g, c.x + Math.round(Math.cos(hA) * k), c.y + Math.round(Math.sin(hA) * k), ACC);
+    for (let k = 0; k <= 5; k++) dot(g, c.x + Math.round(Math.cos(mA) * k), c.y + Math.round(Math.sin(mA) * k), [230, 226, 214]);
+    for (let k = 0; k <= 3; k++) dot(g, c.x + Math.round(Math.cos(hA) * k), c.y + Math.round(Math.sin(hA) * k), ACC);
 
     // the plant on the shelf: a pothos, a crown of leaves over the pot and two trails that sway a little
     const shake = o.shake > t ? 1 + (o.shake - t) * 2 : 1, sp = shake > 1 ? 4 : .8;
@@ -459,7 +470,7 @@
     for (const k of ["ring", "lamp", "rocket", "cactus", "kb"]) if (inside(o[k].hit, x, y)) return k;
     const s2 = o.scr, ph = o.phone, st = o.steam, c3 = o.clock, v4 = o.win;
     if (inside([s2.x - 1, s2.y - 1, s2.x + s2.w, s2.y + s2.h], x, y)) return "screen";
-    if (Math.hypot(x - c3.x, y - c3.y) < 7.5) return "clock";
+    if (Math.hypot(x - c3.x, y - c3.y) < 9.5) return "clock";
     if (inside([ph.x - 1, ph.y + 1, ph.x + 8, ph.y + 15], x, y)) return "phone";
     if (inside([st.x - 5, st.y - 2, st.x + 7, st.y + 12], x, y)) return "mug";
     if (inside([o.vine.x - 7, o.vine.y - 9, o.vine.x + 7, o.vine.y + 18], x, y)) return "vine";
