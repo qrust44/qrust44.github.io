@@ -155,8 +155,6 @@
         // square stickers with something written on them, on the chin and on both sides
         const lab = (x0, y0, w, h, bg, ink, rows) => { rect(c, x0, y0, w, h, k(bg)); rect(c, x0, y0, w, 1, k(mix(bg, [255, 255, 255], .35)));
           rows.forEach((r, b) => [...r].forEach((ch, a) => { if (ch === "#") dot(c, x0 + 1 + a, y0 + 1 + b, k(ink)); })); };
-        // a white one that says FOSS (letters three pixels high)
-        lab(mx + 9, sy0 - 1, 17, 6, [244, 242, 236], [24, 24, 28], ["### ### .## .##", "#.. #.# #.. #..", "##. #.# ..# ..#", "#.. ### ##. ##."].map(r => r.replace(/ /g, ".")));
         // an orange one with two lines of small print
         lab(mx + 28, sy0, 6, 5, [247, 147, 26], [90, 40, 0], ["####", "....", "##.#"]);
         // left side: a blue one, a word and a line under it
