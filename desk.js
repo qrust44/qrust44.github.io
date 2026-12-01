@@ -152,7 +152,7 @@
       { const s = on ? 0 : .38, k = col => mix(col, [0, 0, 0], s), sy0 = my + 22;
         const pix = (x0, y0, rows, pal) => rows.forEach((r, b) => [...r].forEach((ch, a) => { if (pal[ch]) dot(c, x0 + a, y0 + b, k(pal[ch])); }));
         pix(mx + 3, sy0, [".#.#.", "#####", "#####", ".###.", "..#.."], { "#": [240, 70, 120] });
-        // square stickers with something written on them, on the chin, both sides and the top of the frame
+        // square stickers with something written on them, on the chin and on both sides
         const lab = (x0, y0, w, h, bg, ink, rows) => { rect(c, x0, y0, w, h, k(bg)); rect(c, x0, y0, w, 1, k(mix(bg, [255, 255, 255], .35)));
           rows.forEach((r, b) => [...r].forEach((ch, a) => { if (ch === "#") dot(c, x0 + 1 + a, y0 + 1 + b, k(ink)); })); };
         // a white one that says FOSS (letters three pixels high)
@@ -161,11 +161,8 @@
         lab(mx + 28, sy0, 6, 5, [247, 147, 26], [90, 40, 0], ["####", "....", "##.#"]);
         // left side: a blue one, a word and a line under it
         lab(mx, my + 6, 4, 7, [70, 150, 230], [255, 255, 255], ["##", "..", "##", "..", "#."]);
-        // right side: a purple one with writing, and a green one below, its corner peeling
-        lab(mx + 36, my + 4, 4, 6, [180, 156, 240], [40, 20, 70], ["##", "..", "#."]);
-        lab(mx + 36, my + 13, 4, 5, [127, 224, 168], [20, 60, 40], ["##", "..", "#."]); dot(c, mx + 39, my + 17, k([150, 144, 128]));
-        // the top of the frame: a small yellow label
-        lab(mx + 25, my, 8, 3, [244, 210, 70], [60, 44, 0], ["#.###."]);
+        // right side: a purple one with writing, its corner peeling
+        lab(mx + 36, my + 4, 4, 6, [180, 156, 240], [40, 20, 70], ["##", "..", "#."]); dot(c, mx + 39, my + 9, k([150, 144, 128]));
       }
       o.kb = { hit: [mx + 5, dy + 7, mx + 37, dy + 14] }; rect(c, mx + 6, dy + 8, 30, 5, beige); rect(c, mx + 6, dy + 12, 30, 1, shade);   // the keyboard
       for (let y = 0; y < 2; y++) for (let x = 0; x < 13; x++) dot(c, mx + 8 + x * 2, dy + 9 + y * 2, shade);
