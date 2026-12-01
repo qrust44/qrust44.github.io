@@ -65,6 +65,9 @@
 
       <h2 id="projects">Projects</h2>
       <p class="muted proj-intro">Each project shows the old site and my version side by side. Click a screenshot to see the whole page.</p>
+      <div class="gfilter lfilter" role="group" aria-label="Language" data-items=".projs > .proj">
+        <button type="button" data-lang="" aria-pressed="true">All <span class="n"></span></button><button type="button" data-lang="cs" aria-pressed="false"><span class="lang-badge" data-l="cs">CZ</span> <span class="n"></span></button><button type="button" data-lang="en" aria-pressed="false"><span class="lang-badge" data-l="en">EN</span> <span class="n"></span></button>
+      </div>
       <div class="projs">
       <!-- Lap times for a project: once a site is live, measure the old and the new one (load time in seconds, weight in kB,
            number of requests, number of trackers) and add them to its <article>, like this:
@@ -125,5 +128,6 @@
 <script src="achievements.js"></script>
 <script src="prefs.js"></script>
 <script src="ends.js"></script>
+<script src="tags.js"></script>
 </body>
 </html>

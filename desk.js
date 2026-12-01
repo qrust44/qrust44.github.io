@@ -273,7 +273,8 @@
     o.stars = [...Array(22)].map(() => ({ x: Math.floor(R() * v.w), y: Math.floor(R() * v.h * .45), p: R() * 6.28, s: .6 + R() * 1.5 }));
     // a string of fairy lights across the wall, sagging between hooks, from the corner to the window
     o.bulbs = []; o.wire = [];
-    const hooks = [2, Math.round(W * .17), Math.round(W * .33), v.x - 3].map((x, i) => [x, i % 2 ? 4 : 2]);
+    // hooked along the whole wall: over the window and on to the right edge
+    const hooks = [2, Math.round(W * .17), Math.round(W * .33), v.x - 3, v.x + (v.w >> 1), v.x + v.w + 3, Math.round((v.x + v.w + W) / 2), W - 3].map((x, i) => [x, i % 2 ? 4 : 2]);
     for (let i = 0; i < hooks.length - 1; i++) {
       const [x0, y0] = hooks[i], [x1, y1] = hooks[i + 1], sag = (x1 - x0) * .14;
       for (let x = x0; x <= x1; x++) { const k = (x - x0) / (x1 - x0), y = Math.round(y0 + (y1 - y0) * k + sag * 4 * k * (1 - k)); o.wire.push([x, y]); if ((x - x0) % 7 === 3) o.bulbs.push({ x, y: y + 1, c: [...SEC, ACC][o.bulbs.length % 7], p: R() * 6.28 }); }
@@ -307,9 +308,9 @@
     // the fairy lights: each bulb breathes on its own
     if (DAY.xmas) for (const [x, y] of o.wire) dot(g, x, y, [30, 30, 34]);
     if (DAY.xmas) for (const b of o.bulbs) {
-      const i = o.bulbs.indexOf(b), v2 = o.lights === 2 ? 0 : o.lights === 1 ? ((Math.floor(t * 8) - i) % 7 + 7) % 7 < 2 ? 1 : .15 : still ? .8 : .55 + .45 * Math.sin(t * 1.6 + b.p);
+      const i = o.bulbs.indexOf(b), v2 = o.lights === 2 ? 0 : o.lights === 1 ? ((Math.floor(t * 8) - i) % 7 + 7) % 7 < 2 ? 1 : .15 : still ? .9 : .75 + .25 * Math.sin(t * 1.6 + b.p);   // brighter than before
       dot(g, b.x, b.y, mix([20, 20, 24], b.c, v2)); dot(g, b.x, b.y + 1, mix([20, 20, 24], b.c, v2 * .8));
-      if (v2 > .7) for (const [a2, c2] of [[-1, 0], [1, 0], [0, 2], [-1, 1], [1, 1]]) if (dith(b.x + a2, b.y + c2, .5)) dot(g, b.x + a2, b.y + c2, mix([10, 10, 14], b.c, .35));
+      if (v2 > .6) for (const [a2, c2] of [[-1, 0], [1, 0], [0, 2], [-1, 1], [1, 1], [0, -1], [-2, 1], [2, 1], [0, 3]]) if (dith(b.x + a2, b.y + c2, .6)) dot(g, b.x + a2, b.y + c2, mix([10, 10, 14], b.c, .5));
     }
     // on the sill: a grey cube with a pink heart on its side
     { const q = o.cube, gr = lampOn ? [150, 152, 158] : [96, 98, 104], dk = mix(gr, [0, 0, 0], .35);

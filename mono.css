@@ -1692,3 +1692,9 @@ html body .content :is(h1, h2, h3) { overflow-wrap: break-word; hyphens: auto; }
 /* the card button in the tip window: in Liberapay yellow, so it stands out next to the addresses */
 html body a.btn[data-liberapay] { white-space: nowrap; background: #f6c915 !important; border: 2px solid #f6c915 !important; color: #111 !important; font-weight: 700 !important; font-size: 1rem !important; padding: 9px 18px !important; box-shadow: 4px 4px 0 0 rgba(246, 201, 21, .35) !important; text-decoration: none !important; }
 html body a.btn[data-liberapay]:is(:hover, :focus-visible) { background: #111 !important; color: #f6c915 !important; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 0 rgba(246, 201, 21, .5) !important; }
+
+/* a long address in the news wraps on a narrow phone instead of pushing the page sideways */
+html body .news-t, html body .log li { overflow-wrap: anywhere; min-width: 0; }
+
+/* the three small tiles under an intro: labelled as suggestions, so they don't read like the main menu */
+html body .intro-go::before { content: "Suggestions"; align-self: center; margin-right: 2px; font: 12px var(--dm); letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #9a9a9a); }
