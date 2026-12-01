@@ -85,7 +85,7 @@ for (const b of B) {
     out.push(new Paragraph({ children: [new TextRun({ text: "MANUÁL · SILNIČNÍ KONTROLA", font: SANS, size: 17, bold: true, color: RED, characterSpacing: 40 })], spacing: { after: 160 } }));
     out.push(new Paragraph({ children: [new TextRun({ text: b.t, font: SERIF, size: 52, bold: true, color: INK })], spacing: { after: 200 } }));
   } else if (b.k === "kicker") {
-    out.push(new Paragraph({ children: [new TextRun({ text: `${b.t} · Hrot · qrust44.codeberg.page`, font: SANS, size: 18, color: MUTED })],
+    out.push(new Paragraph({ children: [new TextRun({ text: `${b.t.replace(/^Manuál · /, "")} · Hrot · qrust44.codeberg.page`, font: SANS, size: 18, color: MUTED })],
       border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: RED, space: 10 } }, spacing: { after: 320 } }));
   } else if (b.k === "lead") {
     out.push(box([P(R(b.runs, { size: 26, font: SERIF }), { spacing: { after: 0, line: 300 } })], { left: RED, edge: 4, pad: 120 }));

@@ -189,8 +189,9 @@
       { const bg = on ? [160, 152, 134] : [98, 94, 86], sd = mix(bg, [0, 0, 0], .35), ox = mx + 40, oy = dy + 9;
         rect(c, ox + 1, oy, 3, 1, bg); rect(c, ox, oy + 1, 5, 4, bg); rect(c, ox + 1, oy + 5, 3, 1, sd); rect(c, ox, oy + 4, 5, 1, sd);
         dot(c, ox + 2, oy, sd); dot(c, ox + 2, oy + 1, sd);   // the line between the two buttons
-        for (let q = 1; q < 6; q++) dot(c, ox + 2 - Math.round(q * .4), oy - q, [60, 58, 54]); }
-      o.ring = { x: mx + 47, y: dy + 12, hit: [mx + 44, dy + 9, mx + 52, dy + 17] };
+        // the cable: back over the desk and down behind its far edge
+        for (let y = oy - 1; y >= dy; y--) { const q = oy - y; dot(c, ox + 2 - Math.round(q * .45 + Math.sin(q * .7) * .6), y, [60, 58, 54]); } }
+      o.ring = { x: mx - 9, y: dy + 10, hit: [mx - 12, dy + 7, mx - 4, dy + 15] };   // left of the monitor
       { const gd = on ? [244, 204, 90] : [160, 134, 60]; rect(c, o.ring.x + 1, o.ring.y, 2, 1, gd); dot(c, o.ring.x, o.ring.y + 1, gd); dot(c, o.ring.x + 3, o.ring.y + 1, gd); rect(c, o.ring.x + 1, o.ring.y + 2, 2, 1, mix(gd, [0, 0, 0], .3)); }
       o.phone = { x: cx - 15, y: dy - 9 };
       rect(c, cx - 16, dy + 5, 9, 2, [50, 50, 58]); rect(c, cx - 15, dy - 8, 7, 13, [26, 26, 32]); dot(c, cx - 12, dy - 7, [60, 60, 70]);
