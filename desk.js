@@ -36,7 +36,7 @@
   const dot = (c, x, y, col) => { c.fillStyle = css(col); c.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const rect = (c, x, y, w, h, col) => { c.fillStyle = css(col); c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-  let W, H, P, room, lit, o, mask, lampOn = true;
+  let W, H, P, room, lit, lampRoom, lampLit, o, mask, lampOn = true;
 
   function build() {
     const cw = fig.clientWidth || 800;
@@ -50,15 +50,20 @@
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!dith(x, y, Math.min(1, x / fw, (W - 1 - x) / fw, y / ft, (H - 1 - y) / fb))) m.fillRect(x, y, 1, 1);
     const R = rng(44), cx = W >> 1, dy = Math.round(H * .64);
     o = { cx, dy };
+    // depth on the desk: how much wider things get towards you (the desk itself goes from 80% to 108% of the width)
+    const persp = y => 1 + (y - dy) / (H - dy) * .35, onDesk = (x, y) => Math.round(cx + (x - cx) * persp(y));
+    // the cutting mat (back edge, front edge) and the lamp shade right above its middle
+    const mat = { x0: cx + 14, x1: cx + 70, t0: dy + 3, t1: dy + Math.round((H - dy) * .74) };
+    const shadeX = Math.round(onDesk(cx + 46, dy + 8)), poolY = Math.round((mat.t0 + mat.t1) / 2);
 
     // two versions of the room, drawn once: with the lamp on and with only the screen
-    room = canvas(W, H); lit = canvas(W, H);
+    room = canvas(W, H); lit = canvas(W, H); lampRoom = canvas(W, H); lampLit = canvas(W, H);
     for (const [c, on] of [[room.getContext("2d"), false], [lit.getContext("2d"), true]]) {
       const wall = mix(ACC, [6, 6, 10], .93), wall2 = mix(ACC, [10, 9, 16], .86);
       rect(c, 0, 0, W, H, [5, 5, 8]); rect(c, 0, 0, W, dy, [7, 7, 11]);
       for (let y = 0; y < dy; y++) for (let x = 0; x < W; x++) if (dith(x, y, .35 + .25 * (y / dy))) dot(c, x, y, wall);
       // the lamp's light on the wall, and the screen's
-      const lx = W * .8, ly = dy - 14;
+      const lx = shadeX, ly = dy - 14;
       for (let y = 0; y < dy; y++) for (let x = 0; x < W; x++) {
         const d = Math.hypot((x - lx) / 1.6, y - ly) / 40;
         if (on && d < 1 && dith(x, y, (1 - d) * .55)) dot(c, x, y, mix([255, 214, 150], [30, 22, 18], .72));
@@ -72,7 +77,7 @@
         for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) {
           let col = top;
           if ((y * 7 + (x >> 3)) % 11 === 0 && dith(x, y, .5)) col = mix(top, [0, 0, 0], .25);   // the grain
-          if (on) { const d = Math.hypot((x - W * .78) / 2.2, (y - (dy + (H - dy) * .62))) / 26; if (d < 1 && dith(x, y, (1 - d) * 1.1)) col = mix(col, [255, 210, 150], .35 * (1 - d) + .12); }
+          if (on) { const d = Math.hypot((x - onDesk(shadeX, y)) / 2.2, (y - poolY)) / 24; if (d < 1 && dith(x, y, (1 - d) * 1.1)) col = mix(col, [255, 210, 150], .35 * (1 - d) + .12); }
           dot(c, x, y, col);
         }
         if (y === dy) rect(c, Math.round(W * .1), y, Math.round(W * .8), 1, edge);
@@ -114,43 +119,54 @@
       for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; dot(c, o.clock.x + Math.round(Math.cos(a) * o.clock.r), o.clock.y + Math.round(Math.sin(a) * o.clock.r), [150, 146, 136]); }
       for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (Math.hypot(x, y) < 5.2) dot(c, o.clock.x + x, o.clock.y + y, on ? [36, 34, 40] : [22, 22, 28]);
       for (let k = 0; k < 4; k++) { const a = k * 1.571; dot(c, o.clock.x + Math.round(Math.cos(a) * 4), o.clock.y + Math.round(Math.sin(a) * 4), [110, 106, 98]); }
-      // a little shelf right of the window with my games standing on it: PS5 (white top, art below) and Switch (red)
-      { const gx = wx + ww + 6, gy = 20, dim = on ? 0 : .35;
-        rect(c, gx - 1, gy, 24, 2, [78, 54, 36]); rect(c, gx + 1, gy + 2, 1, 2, [50, 36, 26]); rect(c, gx + 20, gy + 2, 1, 2, [50, 36, 26]);
-        const ART = [[40, 60, 140], [150, 40, 50], [30, 30, 36], [60, 120, 90], [200, 140, 60], [90, 60, 150]];
-        let x = gx;
-        for (let i = 0; i < 9; i++) {
-          const sw = i % 4 === 3, h = sw ? 6 : 8;   // the Switch cases are a bit smaller than the PS5 ones
-          if (sw) { rect(c, x, gy - h, 2, h, mix([220, 30, 40], [0, 0, 0], dim + .1)); dot(c, x, gy - h + 1, mix([255, 255, 255], [0, 0, 0], dim)); }
-          else { rect(c, x, gy - h, 2, h, mix(ART[i % 6], [0, 0, 0], dim + .15)); rect(c, x, gy - h, 2, 2, mix([236, 236, 240], [0, 0, 0], dim)); dot(c, x + 1, gy - h + 1, mix([40, 90, 200], [0, 0, 0], dim)); }
-          x += 3;
-        }
-        // and two lying on top of each other at the end
-        rect(c, x, gy - 2, 6, 2, mix([28, 80, 190], [0, 0, 0], dim)); rect(c, x, gy - 2, 1, 2, mix([236, 236, 240], [0, 0, 0], dim));
-        rect(c, x + 1, gy - 4, 5, 2, mix([220, 30, 40], [0, 0, 0], dim)); }
+      // a shelf right of the window with my games: two face out (PS5 with its white band on top, Switch with the red one), the rest as spines
+      { const gx = wx + ww + 7, gy = 25, dim = on ? 0 : .38, k = col => mix(col, [0, 0, 0], dim);
+        rect(c, gx - 2, gy, 38, 2, k([96, 66, 44])); rect(c, gx - 2, gy + 2, 38, 1, k([60, 42, 30])); rect(c, gx + 1, gy + 3, 1, 3, k([60, 42, 30])); rect(c, gx + 32, gy + 3, 1, 3, k([60, 42, 30]));
+        // the PS5 case, front: blue edge, white band with "PS5", the cover art
+        const ps = (x, art) => { rect(c, x, gy - 13, 9, 13, k([30, 60, 160])); rect(c, x + 1, gy - 12, 7, 3, k([240, 240, 244])); rect(c, x + 2, gy - 11, 3, 1, k([20, 20, 24]));
+          rect(c, x + 1, gy - 9, 7, 8, k(art[0])); rect(c, x + 2, gy - 6, 4, 4, k(art[1])); dot(c, x + 6, gy - 8, k(art[2])); };
+        // the Switch case, front: a bit smaller, red band on top with the white logo
+        const ns = (x, art) => { rect(c, x, gy - 11, 8, 11, k([224, 34, 44])); rect(c, x + 1, gy - 10, 6, 7 + 2, k(art[0])); rect(c, x, gy - 11, 8, 2, k([224, 34, 44])); dot(c, x + 1, gy - 10, k([255, 255, 255])); dot(c, x + 2, gy - 10, k([255, 255, 255]));
+          rect(c, x + 2, gy - 6, 3, 3, k(art[1])); };
+        ps(gx, [[24, 28, 44], [200, 80, 40], [250, 210, 90]]);
+        let x = gx + 10;
+        // spines: PS5 white top, Switch red all the way
+        [0, 0, 1, 0, 1, 0].forEach((sw, n) => {
+          const h = sw ? 11 : 13;
+          if (sw) { rect(c, x, gy - h, 2, h, k([210, 30, 40])); dot(c, x, gy - h + 1, k([255, 255, 255])); }
+          else { rect(c, x, gy - h, 2, h, k([[50, 70, 140], [130, 40, 50], [40, 40, 46], [70, 120, 90]][n % 4])); rect(c, x, gy - h, 2, 3, k([236, 236, 240])); }
+          x += 2 + (n % 2);
+        });
+        ns(x + 1, [[60, 150, 220], [250, 220, 80]]);
+      }
       // the monitor: an old beige box with a deep screen
       const mx = cx - 62, my = dy - 30;
-      o.scr = { x: mx + 5, y: my + 4, w: 30, h: 19 };
+      o.scr = { x: mx + 5, y: my + 4, w: 30, h: 16 };
       const beige = on ? [160, 152, 134] : [98, 94, 86], shade = mix(beige, [0, 0, 0], .35);
       rect(c, mx, my, 40, 28, beige); rect(c, mx + 1, my + 27, 38, 1, shade); rect(c, mx + 39, my, 1, 28, shade);
-      rect(c, mx + 4, my + 3, 32, 21, [14, 16, 12]);
+      rect(c, mx + 4, my + 3, 32, 18, [14, 16, 12]);
       rect(c, mx + 13, my + 28, 14, 3, shade); rect(c, mx + 8, my + 31, 24, 2, beige);
-      dot(c, mx + 34, my + 25, [255, 120, 60]);   // the power light
-      // a few stickers on the bezel
-      { const s = on ? 0 : .35;
-        rect(c, mx + 1, my + 1, 2, 2, mix([247, 147, 26], [0, 0, 0], s));   // orange
-        rect(c, mx + 6, my + 25, 3, 2, mix([180, 156, 240], [0, 0, 0], s)); dot(c, mx + 7, my + 25, mix([255, 255, 255], [0, 0, 0], s));   // a purple one, a bit peeled
-        dot(c, mx + 37, my + 9, mix([255, 61, 151], [0, 0, 0], s)); dot(c, mx + 37, my + 10, mix([255, 61, 151], [0, 0, 0], s)); dot(c, mx + 36, my + 9, mix([255, 61, 151], [0, 0, 0], s)); dot(c, mx + 38, my + 9, mix([255, 61, 151], [0, 0, 0], s));   // a small pink heart
-        rect(c, mx + 29, my + 25, 2, 2, mix([127, 224, 168], [0, 0, 0], s)); }
+      dot(c, mx + 35, my + 25, [255, 120, 60]);   // the power light
+      // stickers on the chin of the monitor: a heart, an orange ₿ coin, Tux, a peace sign
+      { const s = on ? 0 : .38, k = col => mix(col, [0, 0, 0], s), sy0 = my + 22;
+        const pix = (x0, y0, rows, pal) => rows.forEach((r, b) => [...r].forEach((ch, a) => { if (pal[ch]) dot(c, x0 + a, y0 + b, k(pal[ch])); }));
+        pix(mx + 3, sy0, [".#.#.", "#####", "#####", ".###.", "..#.."], { "#": [240, 70, 120] });
+        pix(mx + 10, sy0, [".ooo.", "owwoo", "owowo", "owwoo", ".ooo."], { o: [247, 147, 26], w: [255, 255, 255] });
+        pix(mx + 17, sy0, [".bb.", "bwwb", "bwwb", "bwwb", "y..y"], { b: [24, 24, 28], w: [240, 240, 236], y: [240, 190, 40] });
+        pix(mx + 23, sy0, [".www.", "w.w.w", "w.w.w", "ww.ww", ".www."], { w: [127, 224, 168] });
+      }
       o.kb = { hit: [mx + 5, dy + 7, mx + 37, dy + 14] }; rect(c, mx + 6, dy + 8, 30, 5, beige); rect(c, mx + 6, dy + 12, 30, 1, shade);   // the keyboard
       for (let y = 0; y < 2; y++) for (let x = 0; x < 13; x++) dot(c, mx + 8 + x * 2, dy + 9 + y * 2, shade);
-      // the cactus
-      const px = cx - 84, py = dy + 4; o.cactus = { x: px, y: py, hit: [px - 5, py - 16, px + 6, py + 1] };
-      rect(c, px - 3, py - 4, 7, 5, [150, 80, 54]); rect(c, px - 4, py - 5, 9, 1, [170, 96, 66]);
-      const cac = on ? [70, 150, 90] : [44, 96, 62];
-      rect(c, px - 1, py - 13, 3, 8, cac); rect(c, px - 3, py - 10, 2, 3, cac); rect(c, px - 3, py - 11, 1, 1, cac); rect(c, px + 2, py - 11, 2, 4, cac); rect(c, px + 3, py - 12, 1, 1, cac);
-      for (let k = 0; k < 4; k++) dot(c, px + (k % 2), py - 12 + k * 2, mix(cac, [255, 255, 255], .3));
-      dot(c, px, py - 14, [240, 110, 150]); dot(c, px + 1, py - 14, [240, 110, 150]); dot(c, px, py - 15, [255, 170, 200]);
+      // the cactus, at the right front corner of the desk
+      const px = Math.round(onDesk(Math.round(W * .86), dy + 12)), py = dy + 12; o.cactus = { x: px, y: py, hit: [px - 8, py - 24, px + 9, py + 1] };
+      { const pot = on ? [176, 96, 62] : [112, 62, 42], potD = mix(pot, [0, 0, 0], .3), cac = on ? [74, 156, 94] : [46, 100, 64], cacD = mix(cac, [0, 0, 0], .3), spk = mix(cac, [255, 255, 255], .45);
+        rect(c, px - 5, py - 7, 11, 2, mix(pot, [255, 255, 255], .12)); for (let k = 0; k < 6; k++) rect(c, px - 4 + (k > 3 ? 1 : 0), py - 5 + k, k > 3 ? 7 : 9, 1, k > 3 ? potD : pot);
+        rect(c, px - 4, py - 7, 9, 1, [52, 36, 26]);
+        rect(c, px - 2, py - 22, 5, 15, cac); rect(c, px + 2, py - 21, 1, 14, cacD);                     // the trunk
+        rect(c, px - 6, py - 15, 4, 2, cac); rect(c, px - 7, py - 19, 2, 5, cac); rect(c, px - 7, py - 20, 1, 1, cac);   // left arm
+        rect(c, px + 3, py - 13, 3, 2, cac); rect(c, px + 5, py - 17, 2, 5, cac); rect(c, px + 6, py - 17, 1, 4, cacD);  // right arm
+        for (const [a, b] of [[-1, -20], [1, -17], [-1, -14], [1, -11], [-7, -18], [6, -15], [0, -9]]) dot(c, px + a, py + b, spk);
+        dot(c, px, py - 23, [240, 110, 150]); dot(c, px + 1, py - 23, [240, 110, 150]); dot(c, px, py - 24, [255, 170, 200]); }
       // books lying down, and a cup of pencils
       const kx = cx - 118;
       { let by = dy + 9;   // each book lies right on the one below
@@ -174,39 +190,40 @@
       dot(c, ux + 2, uy - 3, [230, 90, 110]); dot(c, ux + 3, uy - 3, [230, 90, 110]); dot(c, ux + 2, uy - 2, [230, 90, 110]); dot(c, ux + 3, uy - 2, [230, 90, 110]);
       o.steam = { x: ux + 3, y: uy - 7 };
       // a blue cutting mat with rulers along two edges, and a repair going on: an opened iPod, screwdrivers, a spudger, screws
-      { const t0 = dy + 3, t1 = dy + 13, s = on ? 0 : .4;
-        const blue = mix([32, 80, 150], [0, 0, 0], s), grid = mix([110, 170, 230], [0, 0, 0], s), tick = mix([235, 240, 245], [0, 0, 0], s);
-        const L = y => Math.round(cx + 16 + (y - t0) * .3), Rr = y => Math.round(Math.min(cx + 84, W * .9 - 12) + (y - t0) * .8);   // wider towards you, like the desk
+      { const { t0, t1 } = mat, s = on ? 0 : .4, k = col => mix(col, [0, 0, 0], s);
+        const blue = k([32, 80, 150]), grid = k([96, 156, 220]), tick = k([235, 240, 245]);
+        const L = y => onDesk(mat.x0, y), Rr = y => onDesk(mat.x1, y), N = 14;
         for (let y = t0; y <= t1; y++) for (let x = L(y); x <= Rr(y); x++) {
-          const u = x - L(y), w = Rr(y) - L(y), gxl = Math.round(u / w * 16);
+          const u = (x - L(y)) / (Rr(y) - L(y)), g = u * N;
           let col = blue;
-          if ((y - t0) % 4 === 2 || (Math.abs(u - gxl * w / 16) < .5 && gxl % 2 === 0)) col = grid;
-          if (y === t0 && u % 2 === 0) col = tick;                                     // the ruler along the far edge
-          if (u === 0 && (y - t0) % 2 === 0) col = tick;                               // and the one on the left
+          if ((y - t0) % 4 === 2 || Math.abs(g - Math.round(g)) * (Rr(y) - L(y)) / N < .5) col = grid;   // the grid, its lines heading to the back like the desk
+          if (y === t0 && (x - L(y)) % 2 === 0) col = tick;                                            // the ruler along the far edge
+          if (x === L(y) && (y - t0) % 2 === 0) col = tick;                                            // and the one on the left
           dot(c, x, y, col);
         }
         rect(c, L(t1) + 1, t1 + 1, Rr(t1) - L(t1), 1, mix([0, 0, 0], blue, .3));     // its shadow
-        // the iPod: front with the wheel, and the steel back next to it
-        const ix = Math.round((L(t0) + Rr(t0)) / 2) + 6, iy = dy + 5, wht = mix([226, 224, 218], [0, 0, 0], s), stl = mix([170, 176, 184], [0, 0, 0], s);
-        rect(c, ix, iy, 5, 8, wht); rect(c, ix + 1, iy + 1, 3, 2, mix([20, 24, 30], [0, 0, 0], s));
-        rect(c, ix + 1, iy + 4, 3, 3, mix([200, 198, 192], [0, 0, 0], s)); dot(c, ix + 2, iy + 5, wht);
-        rect(c, ix + 7, iy + 1, 5, 8, stl); dot(c, ix + 8, iy + 2, mix([230, 234, 240], [0, 0, 0], s)); rect(c, ix + 8, iy + 7, 3, 1, mix([120, 124, 132], [0, 0, 0], s));
-        rect(c, ix + 6, iy + 3, 1, 1, mix([200, 120, 60], [0, 0, 0], s));          // the ribbon cable between them
-        // screws
-        for (const [a, b] of [[ix - 3, iy + 7], [ix - 2, iy + 9], [ix + 14, iy + 3]]) dot(c, a, b, mix([200, 204, 210], [0, 0, 0], s));
-        // two screwdrivers lying at an angle and a spudger
-        const sd = (x0, y0, n, hc) => { for (let k = 0; k < n; k++) dot(c, x0 + k, y0 + Math.round(k * .25), k < 4 ? mix(hc, [0, 0, 0], s) : mix([190, 194, 200], [0, 0, 0], s)); for (let k = 0; k < 4; k++) dot(c, x0 + k, y0 + 1 + Math.round(k * .25), mix(hc, [0, 0, 0], s + .3)); };
-        sd(cx + 24, dy + 6, 11, [220, 50, 50]); sd(cx + 26, dy + 10, 10, [250, 200, 40]);
-        for (let k = 0; k < 7; k++) dot(c, ix + 18 + k, dy + 11 - Math.round(k * .3), mix([30, 30, 34], [0, 0, 0], s));   // the spudger
+        // the iPod: the front with its wheel and screen, the steel back beside it, a ribbon cable between
+        const ix = onDesk(cx + 44, dy + 8), iy = dy + 6, wht = k([226, 224, 218]), stl = k([170, 176, 184]);
+        rect(c, ix, iy, 6, 10, wht); rect(c, ix + 1, iy + 1, 4, 3, k([30, 40, 56])); dot(c, ix + 2, iy + 2, k([90, 130, 180]));
+        for (const [a, b] of [[1, 5], [2, 5], [3, 5], [4, 6], [4, 7], [4, 8], [3, 9], [2, 9], [1, 9], [1, 6], [1, 7], [1, 8]]) dot(c, ix + a - (a === 4 ? 0 : 0), iy + b - 0, k([196, 194, 188]));
+        rect(c, ix + 2, iy + 6, 2, 2, wht);
+        rect(c, ix + 9, iy + 1, 6, 10, stl); rect(c, ix + 10, iy + 2, 1, 7, k([228, 232, 238])); rect(c, ix + 10, iy + 9, 4, 1, k([120, 124, 132]));
+        rect(c, ix + 6, iy + 4, 3, 1, k([210, 130, 60]));
+        for (const [a, b] of [[ix - 3, iy + 9], [ix - 2, iy + 11], [ix + 17, iy + 3], [ix + 16, iy + 12]]) dot(c, a, b, k([210, 214, 220]));
+        // two screwdrivers (handle and shaft) and a spudger
+        const sd = (x0, y0, n, hc) => { for (let q = 0; q < n; q++) { const xx = x0 + q, yy = y0 + Math.round(q * .3); if (q < 5) { dot(c, xx, yy, k(hc)); dot(c, xx, yy + 1, k(mix(hc, [0, 0, 0], .3))); } else dot(c, xx, yy, k([196, 200, 206])); } };
+        sd(onDesk(cx + 20, dy + 7), dy + 6, 13, [220, 50, 50]); sd(onDesk(cx + 22, dy + 12), dy + 12, 12, [250, 200, 40]);
+        for (let q = 0; q < 9; q++) dot(c, ix + 19 + q, iy + 10 - Math.round(q * .35), k([30, 30, 34]));
       }
-      // the lamp: a heavy base, two arms, a shade pointing at the desk
-      const lb = { x: Math.round(W * .9), y: dy + 16 }, j = { x: Math.round(W * .925), y: dy - 22 }, sh = { x: Math.round(W * .8), y: dy - 13 };
+      // the lamp: a heavy base, two arms, a shade right above the mat. On its own layer: it stands in front of the window
+      const lc = (on ? lampLit : lampRoom).getContext("2d");
+      const lb = { x: Math.round(onDesk(cx + 96, dy + 4)), y: dy + 4 }, j = { x: Math.round(W * .92), y: dy - 26 }, sh = { x: shadeX, y: dy - 12 };
       const lampC = on ? [210, 190, 110] : [110, 100, 64];
-      rect(c, lb.x - 6, lb.y, 13, 3, mix(lampC, [0, 0, 0], .3)); rect(c, lb.x - 4, lb.y - 1, 9, 1, lampC);
-      const line = (a, b) => { const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)); for (let k = 0; k <= n; k++) { dot(c, a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, lampC); dot(c, a.x + 1 + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, lampC); } };
+      rect(lc, lb.x - 6, lb.y, 13, 3, mix(lampC, [0, 0, 0], .3)); rect(lc, lb.x - 4, lb.y - 1, 9, 1, lampC);
+      const line = (a, b) => { const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)); for (let k = 0; k <= n; k++) { dot(lc, a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, lampC); dot(lc, a.x + 1 + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, lampC); } };
       line({ x: lb.x, y: lb.y - 1 }, j); line(j, { x: sh.x + 4, y: sh.y - 4 });
-      for (let k = 0; k < 4; k++) dot(c, j.x, j.y, [90, 80, 50]);
-      for (let k = 0; k < 7; k++) rect(c, sh.x - 4 - k * .6, sh.y - 5 + k, 7 + k * 1.2, 1, k === 6 && on ? [255, 240, 200] : lampC);
+      for (let k = 0; k < 4; k++) dot(lc, j.x, j.y, [90, 80, 50]);
+      for (let k = 0; k < 7; k++) rect(lc, sh.x - 4 - k * .6, sh.y - 5 + k, 7 + k * 1.2, 1, k === 6 && on ? [255, 240, 200] : lampC);
       o.lamp = { x: sh.x, y: sh.y, hit: [sh.x - 10, sh.y - 8, lb.x + 8, lb.y + 4] };
     }
 
@@ -247,7 +264,7 @@
       const [x0, y0] = hooks[i], [x1, y1] = hooks[i + 1], sag = (x1 - x0) * .14;
       for (let x = x0; x <= x1; x++) { const k = (x - x0) / (x1 - x0), y = Math.round(y0 + (y1 - y0) * k + sag * 4 * k * (1 - k)); o.wire.push([x, y]); if ((x - x0) % 7 === 3) o.bulbs.push({ x, y: y + 1, c: [...SEC, ACC][o.bulbs.length % 7], p: R() * 6.28 }); }
     }
-    o.typed = 0; o.lines = [...Array(9)].map(() => 3 + Math.floor(R() * 22)); o.moth = 0; o.ping = 6;
+    o.typed = 0; o.lines = [...Array(8)].map(() => 3 + Math.floor(R() * 22)); o.moth = 0; o.ping = 6;
   }
 
   let t = 0, last = 0, raf = 0, visible = false;
@@ -361,7 +378,7 @@
       }
     }
     // the cactus in bloom
-    if (o.bloom || DAY.spring) { const c2 = o.cactus; for (const [a2, b2] of [[-3, -12], [3, -13], [-3, -10], [1, -15]]) { dot(g, c2.x + a2, c2.y + b2, [255, 150, 190]); dot(g, c2.x + a2, c2.y + b2 - 1, [255, 200, 220]); } }
+    if (o.bloom || DAY.spring) { const c2 = o.cactus; for (const [a2, b2] of [[-7, -21], [6, -18], [-2, -23], [3, -23]]) { dot(g, c2.x + a2, c2.y + b2, [255, 150, 190]); dot(g, c2.x + a2, c2.y + b2 - 1, [255, 200, 220]); } }
     // a shooting star in the window, where you clicked
     if (o.vs) { const v3 = o.win, q = o.vs; q.k += still ? 6 : dt * 34; g.save(); g.beginPath(); g.rect(v3.x, v3.y, v3.w, v3.h); g.clip();
       for (let i = 0; i < 6; i++) dot(g, q.x - q.k + i, q.y + (q.k - i) * .45, i < 2 ? [255, 255, 255] : [160, 160, 190]); g.restore(); if (q.k > 22) o.vs = null; }
@@ -381,6 +398,7 @@
       if (DAY.halloween) { const bx2 = v5.x + ((t * 9) % (v5.w + 20)) - 10, by2 = v5.y + 8 + Math.sin(t * 3) * 3, fl = Math.sin(t * 20) > 0; dot(g, bx2, by2, [20, 16, 24]); dot(g, bx2 - 1, by2 - (fl ? 1 : 0), [20, 16, 24]); dot(g, bx2 + 1, by2 - (fl ? 1 : 0), [20, 16, 24]); dot(g, bx2 - 2, by2 - (fl ? 2 : 0), [20, 16, 24]); dot(g, bx2 + 2, by2 - (fl ? 2 : 0), [20, 16, 24]); }
       if (DAY.newyear && !still) { o.fw = o.fw || []; if (Math.random() < dt * 1.2) o.fw.push({ x: v5.x + 6 + Math.random() * (v5.w - 12), y: v5.y + 4 + Math.random() * 8, k: 0, c: [...SEC, ACC][Math.floor(Math.random() * 7)] }); o.fw = o.fw.filter(f => (f.k += dt * 10) < 9); for (const f of o.fw) for (let a = 0; a < 8; a++) dot(g, f.x + Math.cos(a * .785) * f.k * .6, f.y + Math.sin(a * .785) * f.k * .6 + f.k * .1, f.k > 6 ? mix(f.c, [0, 0, 0], .5) : f.c); }
       g.restore(); }
+    g.drawImage(lampOn ? lampLit : lampRoom, 0, 0);
     // dust in the lamp light
     if (lampOn && !still) for (let i = 0; i < 7; i++) { const L = o.lamp, k = (t * .07 + i * .143) % 1, x = L.x - 8 + ((i * 13) % 17) + Math.sin(t * .8 + i) * 2, y = L.y + 4 + k * 22; if (dith(Math.round(x), Math.round(y), .6)) dot(g, x, y, [255, 236, 190]); }
     // the computer decides on its own now and then: typing, or the screensaver
