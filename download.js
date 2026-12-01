@@ -32,7 +32,7 @@
     const label = btn.textContent;
     try {
       const JSZip = await loadZip();
-      const zip = new JSZip(), dir = zip.folder("qrust44-site");
+      const zip = new JSZip(), dir = zip.folder("hrot-site");
       let n = 0;
       for (const f of FILES) {
         btn.textContent = `Zipping ${++n}/${FILES.length}…`;
@@ -44,7 +44,7 @@
       dir.file("README.txt", "This website, copied. No rights reserved: use it, change it, share it.\n");
       const blob = await zip.generateAsync({ type: "blob" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "qrust44-site.zip";
+      a.href = URL.createObjectURL(blob); a.download = "hrot-site.zip";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       note("<b>Delivery complete.</b> Cargo condition: 100 %. The whole site is in your downloads. No rights reserved.");

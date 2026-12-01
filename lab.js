@@ -11,7 +11,7 @@
   };
   document.querySelectorAll("[data-pack]").forEach(btn => btn.addEventListener("click", async e => {
     e.preventDefault(); if (btn.dataset.busy) return; btn.dataset.busy = "1";
-    const label = btn.textContent, name = "qrust44-" + btn.dataset.pack, list = PACKS[btn.dataset.pack]();
+    const label = btn.textContent, name = "hrot-" + btn.dataset.pack, list = PACKS[btn.dataset.pack]();
     try {
       const JSZip = await loadZip(), zip = new JSZip(), dir = zip.folder(name); let n = 0;
       for (const [url, path] of list) { btn.textContent = `zipping ${++n}/${list.length}…`; const r = await fetch(url); if (r.ok) dir.file(path, await r.arrayBuffer()); }

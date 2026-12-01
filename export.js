@@ -430,7 +430,7 @@ ${[0, 1, 2, 3].map(lst).join("")}
       const fmt = host.querySelector("select").value, was = b.innerHTML;
       b.disabled = true; b.innerHTML = `<i aria-hidden="true">…</i> ${L("Making it", "Připravuju")}`;
       try {
-        const name = (typeof o.name === "function" ? o.name() : o.name) || "qrust44";
+        const name = (typeof o.name === "function" ? o.name() : o.name) || "hrot";
         if (extra[fmt]) { const r = await extra[fmt].make(); save(r.blob, `${name}.${r.ext}`); }
         else save(await make(fmt, o.blocks(), o.title ? o.title() : ""), `${name}.${FMT[fmt].ext}`);
         b.innerHTML = was; b.disabled = false;

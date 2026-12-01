@@ -254,7 +254,7 @@
     paintTo(c.getContext("2d"), render(), N, scale);
     c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
   }
-  $("#av-png").onclick = () => { const k = Math.max(1, Math.round(1008 / S.size)), n = S.size * k; exportPng(k, `qrust44-avatar-${n}x${n}.png`); }
+  $("#av-png").onclick = () => { const k = Math.max(1, Math.round(1008 / S.size)), n = S.size * k; exportPng(k, `hrot-avatar-${n}x${n}.png`); }
   $("#av-cat").onchange = e => { S.cat = e.target.checked; draw(); };
   $("#av-mirror").onchange = e => { S.mirror = e.target.checked; };
   document.querySelectorAll(".av-pal button").forEach(b => b.onclick = () => { S.color = b.dataset.c; S.tool = S.tool === "fill" ? "fill" : "paint"; sync(); });
@@ -278,7 +278,7 @@
     st.px.forEach(([x, y, c]) => { const X = ox + x, Y = oy + y; if (X >= 0 && Y >= 0 && X < S.size && Y < S.size) S.paint[X + "," + Y] = S.stampColor ? S.color : c; });
     draw();
   });
-  $("#av-small").onclick = () => exportPng(1, `qrust44-avatar-${S.size}x${S.size}.png`);
+  $("#av-small").onclick = () => exportPng(1, `hrot-avatar-${S.size}x${S.size}.png`);
   $("#av-reset").onclick = () => { snap(); Object.assign(S, { size: 28, skin: "sphynx", spot: "grey", eyes: "yellow", bg: "black", spots: new Set(CLASSIC), paint: {} }); centre(); sync(); draw(); };
 
   sync(); draw();

@@ -177,7 +177,7 @@
       const oc = new OfflineAudioContext(1, Math.ceil(secs * rate), rate), m = oc.createGain(); m.gain.value = .8; m.connect(oc.destination);
       for (let L = 0; L < loops; L++) for (let s = 0; s < S.steps; s++) notesAt(s).forEach(n => play(oc, m, n, (L * S.steps + s) * d + (s % 2 ? S.swing * d * .5 : 0) + .02, d, mute));
       const buf = await oc.startRendering(), a = document.createElement("a");
-      a.href = URL.createObjectURL(qrWav(buf)); a.download = "qrust44-studio.wav"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      a.href = URL.createObjectURL(qrWav(buf)); a.download = "hrot-studio.wav"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     } catch (e) { btn.textContent = "Couldn't render here"; setTimeout(() => { btn.textContent = lab; btn.disabled = false; }, 2000); return; }
     btn.textContent = lab; btn.disabled = false;
   });

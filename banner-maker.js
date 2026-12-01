@@ -231,7 +231,7 @@
   $("#bn-seed").addEventListener("click", () => { S.seed = Math.floor(Math.random() * 1e6); draw(); });
   function dl(fmt) {
     const [W, H] = SIZES[fmt], c = document.createElement("canvas"); c.width = W; c.height = H; paint(c.getContext("2d"), fmt, false);
-    c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `qrust44-${NAMES[fmt]}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+    c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `hrot-${NAMES[fmt]}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
   }
   document.querySelectorAll("[data-dl]").forEach(b => b.addEventListener("click", () => dl(b.dataset.dl)));
   sync();

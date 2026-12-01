@@ -466,7 +466,7 @@ document.querySelectorAll("[data-halving]").forEach(el => {
   const fw = document.querySelector(".site-footer .wrap");
   if (fw) {
     const p = document.createElement("p"); p.className = "pgp-end";
-    p.innerHTML = '<a href="contact.html#verify" title="My PGP key fingerprint. Check it on the contact page.">-----END qRust44 SIGNATURE · EFBB B165 E2D0 9BF0 A0CE 702F 5F9E 69B0 55BB AC9F-----</a>';
+    p.innerHTML = '<a href="contact.html#verify" title="My PGP key fingerprint. Check it on the contact page.">-----END HROT SIGNATURE · EFBB B165 E2D0 9BF0 A0CE 702F 5F9E 69B0 55BB AC9F-----</a>';
     fw.append(p);
   }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

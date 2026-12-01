@@ -1,7 +1,7 @@
 /* Terminal mode: press ` or ~ (or "Terminal" in the footer) and walk the site like a file system.
    Everything is local; history and the current folder live in sessionStorage for this tab only. */
 (function () {
-  const NICK = (typeof SITE !== "undefined" && SITE.nick) || "Hrot", USER = "qrust44";   // Hrot is the name, qrust44 the username
+  const NICK = (typeof SITE !== "undefined" && SITE.nick) || "Hrot", USER = "hrot";   // Hrot is the only name I go by
 
   /* ---------- the site as a file system ---------- */
   // [name, href, description, children]
@@ -208,7 +208,7 @@
       lines.push(`<br><span class="t-dim">${d} directories, ${f} files</span>`);
       print(`<pre class="t-pre">${lines.join("\n")}</pre>`);
     },
-    whoami() { print(`${USER} <span class="t-dim">(that's the username; the name is ${esc(NICK)})</span>. Linux, privacy, bitcoin, anarchy. I don't trust, I verify.`); },
+    whoami() { print(`${USER} <span class="t-dim">(the only name I go by; qRust44 is just a handle for email and sign-ups)</span>. Linux, privacy, bitcoin, anarchy. I don't trust, I verify.`); },
     neofetch() {
       const logo = [
         "   ▄▄████▄▄   ", "  ██▀    ▀██  ", " ██   ▄▄   ██ ", " ██  ████  ██ ", " ██   ▀▀   ██ ", "  ██▄    ▄██  ", "   ▀▀████▀▀▄▄ ", "            ▀▀"];

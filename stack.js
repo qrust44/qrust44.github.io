@@ -105,7 +105,7 @@
   if (window.QRX) {
     const host = document.createElement("span"); host.className = "gp-dl";
     all.after(host);
-    QRX.bar(host, { id: "guides", small: true, print: false, name: () => (visible().length === 1 ? slug(visible()[0].querySelector(".gt-name, summary").textContent) : "qrust44-guides"), title: () => "qRust44", blocks: () => asBlocks(visible()) });
+    QRX.bar(host, { id: "guides", small: true, print: false, name: () => (visible().length === 1 ? slug(visible()[0].querySelector(".gt-name, summary").textContent) : "hrot-guides"), title: () => "qRust44", blocks: () => asBlocks(visible()) });
   }
   guides.forEach(g => {
     const host = document.createElement("div"); host.className = "gp-x";
