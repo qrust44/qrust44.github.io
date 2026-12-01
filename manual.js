@@ -6,6 +6,11 @@
     id: "manual", name: "jak-jednat-s-policii",
     title: () => "Jak jednat s policií při silniční kontrole",
     blocks: () => QRX.fromDOM(doc),
+    // Word, PDF and LibreOffice: the typeset version made in advance (tools/manual), not one made on the fly from the page
+    extra: Object.fromEntries([["pdf", "PDF"], ["docx", "Word (.docx)"], ["odt", "LibreOffice Writer (.odt)"]].map(([ext, label]) => [ext, {
+      label: () => label,
+      make: async () => { const r = await fetch("assets/texts/jak-jednat-s-policii." + ext); if (!r.ok) throw new Error(r.status); return { blob: await r.blob(), ext }; },
+    }])),
   });
   const card = document.getElementById("pravidla-karta");
   QRX.bar(document.getElementById("rules-x"), {
