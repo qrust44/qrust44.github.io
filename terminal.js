@@ -23,8 +23,9 @@
           ["secret-note", "secret-note.html", "Lock a message with a passphrase. Only someone with it can read it."],
           ["letter-for-heirs", "inheritance.html", "How your family gets to your bitcoin or Monero."],
           ["checksum-checker", "checksum.html", "Checks a download is really the file its makers put out."]]],
-        ["find-your-way", "digital-autonomy.html#interactive", "A plan and a quiz.", [
+        ["find-your-way", "digital-autonomy.html#interactive", "A plan, a check and a quiz.", [
           ["exit-plan", "exit-plan.html", "Leaving Windows and big tech, as a step-by-step checklist."],
+          ["what-google-knows", "google.html", "Tick the Google things you use, see how much it knows."],
           ["google-photos-fixed", "takeout.html", "Puts the dates back into photos from Google Takeout."],
           ["which-linux", "linux-quiz.html", "A quiz in three levels: 8, 14 or 16 questions, 35 distros."]]]]]]],
     ["bitcoin-and-monero", "bitcoin-monero.html", "Why Bitcoin and Monero, how to keep your own coins, and Czech tax rules.", [
@@ -42,7 +43,12 @@
       ["approach", "web-development.html#approach", "Your brief first, then the design, the code and a lot of testing."],
       ["projects", "web-development.html#projects", "What I've made so far.", [
         ["vytahy-kvadro", "web-development.html#projects", "Redesign of a Czech lift manufacturer's website (before / after)."]]]]],
-    ["research-and-writing", "research.html", "Practical guides, and my bachelor's thesis on the way."],
+    ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
+      ["texts", "research.html#texts", "Guides and longer pieces, each on a page of its own.", [
+        ["silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. In Czech."]]],
+      ["bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."],
+      ["thesis", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
+        ["rough-draft", "bakalarka-navrh.html", "The structure of the thesis, in Czech."]]]]],
     ["lab", "lab.html", "Makers, toys and free downloads.", [
       ["makers", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
         ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],
@@ -55,8 +61,9 @@
         ["achievements", "achievements.html", "Little things to find on this site."],
         ["promptcraft", "promptcraft.html", "Builds a precise study prompt for any AI assistant."]]],
       ["free-downloads", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
-        ["avatars", "lab.html#avatars", "35 profile pictures, in two zoom levels."],
-        ["banners", "lab.html#banners", "11 headers for X, Nostr and YouTube."],
+        ["avatars", "lab.html#avatars", "38 profile pictures: the cross with the eye, and the old cat."],
+        ["landscapes", "lab.html#landscapes", "The little world from the top of these pages, at dusk and at night."],
+        ["banners", "lab.html#banners", "24 headers for X, Nostr and YouTube."],
         ["logos", "lab.html#logos", "Peace, love, anarchy."]]]]],
     ["contact", "contact.html", "How to reach me.", [
       ["email-and-profiles", "contact.html#email", "Email me, or find me somewhere else."],
@@ -260,6 +267,21 @@
     print(`<span class="t-g">Nostr</span>: ${npub}`);
     print(`<a href="https://primal.net/p/${npub}" target="_blank" rel="noopener">Open the profile</a> <span class="t-dim">· a profile with this key is me; anything else is not. Also: hrot@qrust44.github.io</span>`);
   };
+  /* a few more secret words */
+  const FORTUNES = ["Not your keys, not your coins.", "Don't trust, verify.", "A backup you've never opened is a hope, not a backup.",
+    "Logging in gives you away. Tor hides where you are, not who you are.", "Syncthing isn't a backup. Delete it here and it's gone everywhere.",
+    "Anyone who says you must act now is selling something.", "The best password is one you don't have to remember at all.",
+    "Accounts and data first, the operating system last.", "What isn't stored can't leak."];
+  C.fortune = () => print(esc(FORTUNES[Math.floor(Math.random() * FORTUNES.length)]));
+  C.catsay = a => {
+    const t = a.join(" ") || "meow", line = "-".repeat(Math.min(40, t.length) + 2);
+    print(`<pre class="t-pre"> ${line}\n< ${esc(t.slice(0, 40))} >\n ${line}\n    \\\n     \\  /\\_/\\\n       ( o.o )\n        > ^ <</pre>`);
+  };
+  C.sl = () => print(`<pre class="t-pre">      ====        ________\n  _D _|  |_______/        \\__I_I_____\n   |(_)---  |   H\\________/ |   |\n   /     |  |   H  |  |     |   |\n  |      |  |   H  |__-----------|\n  | ________|___H__/__|_____/[][]~\\_\n  |/ |   |-----------I_____I [][] []\n__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y\n |/-=|___|=    ||    ||    ||    |_____/~\\\n  \\_/      \\O=====O=====O=====O_/      \\_/</pre><span class="t-dim">you meant ls. the train left anyway.</span>`);
+  C.hodl = () => { print(`HODL. <span class="t-dim">When does it get tax-free in Czechia?</span> <a href="planner.html">time-test planner</a>`); };
+  C.xyzzy = () => print("Nothing happens.");
+  C["42"] = () => print("Yes. But what was the question?");
+  C.taxationistheft = () => { close(); setTimeout(() => window.qrEgg && qrEgg("taxationistheft"), 300); };
   C.dir = C.ls; C.ll = C.ls; C.quit = C.exit; C["?"] = C.help; C.cls = C.clear;
 
   function run(line) {

@@ -40,8 +40,9 @@
           T("Secret note", "secret-note", "secret-note.html", "Lock a message or a file with a passphrase."),
           T("Checksum checker", "checksum", "checksum.html", "Checks that a download is really the file its makers put out."),
         ]),
-        T("Find your way", "interactive/", "digital-autonomy.html#interactive", "A plan and a quiz.", [
+        T("Find your way", "interactive/", "digital-autonomy.html#interactive", "A plan, a check and a quiz.", [
           T("Exit plan", "exit-plan", "exit-plan.html", "A step-by-step checklist for leaving Windows and big tech."),
+          T("What Google knows", "google", "google.html", "Tick the Google things you use and see how much it knows."),
           T("Google Photos, fixed", "takeout", "takeout.html", "Puts the dates back into photos from Google Takeout."),
           T("Which Linux?", "linux-quiz", "linux-quiz.html", "A quiz that picks a Linux distribution for you."),
         ]),
@@ -74,6 +75,7 @@
       T("Texts", "texts/", "research.html#texts", "Guides and longer pieces, each on a page of its own.", [
         X(T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."), { lang: "cs" }),
       ]),
+      T("Bookshelf", "bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."),
       T("Thesis", "thesis/", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
         X(T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."), { lang: "cs" }),
       ]),
@@ -134,6 +136,7 @@
     "takeout": "google takeout photos dates exif json fix",
     "secret-note": "encrypt message secret password note",
     "exit-plan": "windows google big tech leave switch checklist",
+    "google": "google gmail chrome android youtube privacy score data",
     "what-sites-see": "fingerprint tracking browser privacy",
     "linux-quiz": "linux distro distribution quiz which ubuntu fedora",
     "projects": "portfolio website redesign client",

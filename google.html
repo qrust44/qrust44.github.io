@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Google knows — Hrot</title>
+  <meta name="description" content="Tick the Google services you use and see roughly how much Google knows about you, with the steps to cut it down. Runs in your browser.">
+  <!-- share preview -->
+  <link rel="canonical" href="https://qrust44.github.io/google.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hrot">
+  <meta property="og:title" content="What Google knows — Hrot">
+  <meta property="og:description" content="Tick the Google services you use and see roughly how much Google knows about you, with the steps to cut it down. Runs in your browser.">
+  <meta property="og:url" content="https://qrust44.github.io/google.html">
+  <meta property="og:image" content="https://qrust44.github.io/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hrot: a pixel desk at night.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share preview -->
+  <meta name="author" content="Hrot">
+  <meta name="theme-color" content="#0b0b0b">
+  <script src="symbol.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="bit.css">
+  <link rel="stylesheet" href="mono.css">
+</head>
+<body class="has-toc" data-sec="da">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-nick>Hrot</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="digital-autonomy.html" aria-current="page">Digital Autonomy</a></li>
+        <li><a href="web-development.html">Web Development</a></li>
+        <li><a href="bitcoin-monero.html">Bitcoin &amp; Monero</a></li>
+        <li><a href="research.html">Research &amp; Writing</a></li>
+        <li><a href="lab.html">Lab</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap page">
+
+    <div class="content" data-title="What Google knows">
+      <h1>What Google knows<span class="dot">.</span></h1>
+      <p class="lead">Tick the Google things you use, and see <b class="hl">roughly how much of your life ends up with Google</b>. Then cut it down, one setting or one app at a time.</p>
+
+      <section class="ep" id="google-tool">
+      <h2 id="check">Check yourself</h2>
+      <p>Tick everything you use or have switched on. Nothing leaves this page: the ticks stay in this browser only.</p>
+      <div class="ep-pick" id="gk-pick" aria-label="Which Google things do you use?"></div>
+      <div class="btn-row ep-quick">
+        <button class="btn small ghost" type="button" id="gk-reset">Clear all</button>
+      </div>
+      <div class="gk-score" id="gk-score" aria-live="polite">
+        <p class="gk-k">How much Google knows</p>
+        <p class="gk-v" id="gk-v">Tick something above.</p>
+        <div class="ep-bar gk-bar"><i id="gk-bar"></i></div>
+        <p class="muted" id="gk-what"></p>
+      </div>
+      <div class="ep-plan hidden" id="gk-plan">
+        <h3>Cut it down</h3>
+        <p class="muted">The biggest ones first. Each step works on its own, so start anywhere.</p>
+        <ol class="ep-steps" id="gk-steps"></ol>
+      </div>
+      </section>
+
+      <h2 id="see">See it for yourself</h2>
+      <ul>
+        <li><a href="https://myactivity.google.com/" rel="noopener">My Activity</a> shows what Google has logged: searches, sites, videos, places.</li>
+        <li><a href="https://myaccount.google.com/privacycheckup" rel="noopener">Privacy Checkup</a> walks you through the main switches in a few minutes.</li>
+        <li><a href="https://takeout.google.com/" rel="noopener">Google Takeout</a> downloads everything Google has stored for your account. It can be many gigabytes. Got photos in it? <a href="takeout.html">Google Photos, fixed</a> puts their dates back.</li>
+      </ul>
+      <p class="muted">The score is a rough guide, not a measurement: it weighs how much each service sees, not what Google actually does with it. Moving away for good? Make an <a href="exit-plan.html">exit plan</a>.</p>
+
+      <div class="sources">
+        <h3 id="sources">Sources</h3>
+        <ul>
+          <li><a href="https://support.google.com/maps/answer/14169818" rel="noopener">Google: Timeline on your device</a></li>
+          <li><a href="https://blog.google/products/maps/updates-to-location-history-and-new-controls-coming-soon-to-maps/" rel="noopener">Google: changes to Location History (2023)</a></li>
+          <li><a href="https://blog.google/technology/safety-security/keeping-private-information-private/" rel="noopener">Google: auto-delete by default for new accounts (2020)</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="foot-me"><img class="foot-av" src="assets/px/me.png" width="48" height="48" alt=""><span><span data-nick>Hrot</span> · No rights reserved</span></span>
+    <nav class="foot-nav" aria-label="This site"><a href="site.html">This site</a><a href="colophon.html">How it's made</a><a href="changelog.html">Changelog</a><a href="mirrors.html">Mirrors</a></nav>
+    <p class="colophon"><span class="kbd-hint">Press <kbd>?</kbd> for shortcuts.</span></p>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="i18n-run.js"></script>
+<script src="script.js"></script>
+<script src="deco.js"></script>
+  <script src="yarn.js"></script>
+<script src="tree.js"></script>
+<script src="go.js"></script>
+<script src="side.js"></script>
+<script src="fx.js"></script>
+<script src="nav.js"></script>
+<script src="terminal.js"></script>
+<script src="eggs.js"></script>
+<script src="glossary.js"></script>
+<script src="download.js"></script>
+<script src="keys.js"></script>
+<script src="seasonal.js"></script>
+<script src="achievements.js"></script>
+<script src="prefs.js"></script>
+<script src="ends.js"></script>
+<script src="export.js"></script>
+<script src="googlecheck.js"></script>
+</body>
+</html>

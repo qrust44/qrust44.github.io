@@ -7,13 +7,14 @@
     const b = e.target.closest(".spine"); if (!b) return;
     const on = b.getAttribute("aria-pressed") === "true";
     shelf.querySelectorAll(".spine").forEach(x => x.setAttribute("aria-pressed", "false"));
-    if (on) { card.innerHTML = '<p class="muted">Tap a spine to see what the book is and why it is here.</p>'; card.style.removeProperty("--c"); return; }
+    if (on) { card.innerHTML = '<p class="muted">Click a book to see what it is.</p>'; card.style.removeProperty("--c"); return; }
     b.setAttribute("aria-pressed", "true");
     const d = b.dataset;
     card.style.setProperty("--c", b.style.getPropertyValue("--c"));
     const tagNames = (d.tags || "").split(" ").filter(Boolean).map(t => { const b = document.querySelector(`#shelf-tags [data-tag="${t}"]`); return b ? b.textContent : t; });
-    card.innerHTML = `<p class="book-meta">${esc(d.author)} · ${esc(d.year)}${d.free === "1" ? ' · <span class="book-free">free to read online</span>' : ""}${tagNames.length ? ' · ' + tagNames.map(esc).join(", ") : ""}</p>
-      <h3>${esc(d.title)}</h3><p>${esc(d.note)}</p>`;
+    // the year and a note are shown only when the book has them
+    card.innerHTML = `<p class="book-meta">${[esc(d.author), d.year ? esc(d.year) : "", d.free === "1" ? '<span class="book-free">free to read online</span>' : "", tagNames.map(esc).join(", ")].filter(Boolean).join(" · ")}</p>
+      <h3${b.lang ? ` lang="${b.lang}"` : ""}>${esc(d.title)}</h3>${d.note ? `<p>${esc(d.note)}</p>` : ""}`;
     card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
     if (card.getBoundingClientRect().bottom > innerHeight) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });

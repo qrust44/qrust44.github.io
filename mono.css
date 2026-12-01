@@ -1705,3 +1705,21 @@ html body:not(.has-side) .page > .content > .sec-art.hx-art { margin-left: calc(
 /* the format picker next to Download may shrink on a very narrow phone instead of pushing the page sideways */
 html body .xbar .xbar-dl { min-width: 0; max-width: 100%; }
 html body .xbar .xbar-dl select { min-width: 0; max-width: 100%; }
+
+/* the book card: the title right under the author line */
+html body .book-card h3 { margin: .35rem 0 .2rem !important; }
+html body .book-card h3::before { display: none !important; }
+
+/* What Google knows: the score box */
+html body .gk-score { margin: 22px 0 10px; padding: 16px 18px; border: 1px solid var(--edge-2, #444); background: rgba(var(--grp), .06); }
+html body .gk-score .gk-k { margin: 0; font: 12px var(--dm); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--grp)); }
+html body .gk-score .gk-v { margin: 4px 0 10px; font-size: 1.5rem; }
+html body .gk-bar { display: block; width: 100%; max-width: 420px; height: 10px; }
+html body .gk-bar i { display: block; height: 100%; width: 0; transition: width .3s; }
+html body .ep-todo li { list-style: none; }
+
+/* Sites I like: a wall of 88x31 buttons, like the old web */
+html body .b88 { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+html body .b88 a { display: block; line-height: 0; }
+html body .b88 img { width: 88px; height: 31px; image-rendering: pixelated; }
+html body .b88 a:hover img, html body .b88 a:focus-visible img { outline: 2px solid rgb(var(--grp)); outline-offset: 2px; }
