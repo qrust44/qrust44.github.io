@@ -258,7 +258,7 @@
   C.nostr = () => {
     const npub = "npub1f6ztfnp5f8c6qgrk39r4l4uh6dd0wnntpgklt3t2nmx0r9pd2tfsft9wxq";
     print(`<span class="t-g">Nostr</span>: ${npub}`);
-    print(`<a href="https://primal.net/p/${npub}" target="_blank" rel="noopener">Open the profile</a> <span class="t-dim">· a profile with this key is me; anything else is not. Also: hrot@qrust44.codeberg.page</span>`);
+    print(`<a href="https://primal.net/p/${npub}" target="_blank" rel="noopener">Open the profile</a> <span class="t-dim">· a profile with this key is me; anything else is not. Also: hrot@qrust44.github.io</span>`);
   };
   C.dir = C.ls; C.ll = C.ls; C.quit = C.exit; C["?"] = C.help; C.cls = C.clear;
 

@@ -87,9 +87,9 @@
     "this-site": "site web-o-webu about-site o-webu",
     "how-its-built": "colophon built jak-je-postaveny tech",
     "changelog": "log zmeny novinky news",
-    "mirrors": "mirror zrcadla backup codeberg-pages",
+    "mirrors": "mirror zrcadla backup github-pages",
     "download": "zip stahnout-web",
-    "source": "src kod zdrojak codeberg git",
+    "source": "src kod zdrojak github git",
   };
 
   /* flatten the map: every node with its path of slugs, its parents and all its names */

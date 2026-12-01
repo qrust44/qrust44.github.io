@@ -23,7 +23,7 @@
   }
   function repo() {
     const src = (typeof SITE !== "undefined" && SITE.source) || "";
-    return /codeberg\.org\/[^/]+\/[^/]+/.test(src) ? src.replace(/\/$/, "") + "/archive/main.zip" : src;
+    return /github\.com\/[^/]+\/[^/]+/.test(src) ? src.replace(/\/$/, "") + "/archive/refs/heads/main.zip" : src;
   }
 
   async function run(btn) {
