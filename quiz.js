@@ -83,7 +83,7 @@
   const POOL = {
     1: ["zorin", "mint", "ubuntu", "kubuntu", "pop", "elementary", "lite", "bazzite", "aurora", "fedora", "mx"],
     2: Object.keys(D).filter(k => D[k].lvl <= 2).concat(["arch", "nixos", "qubes", "tails"]),
-    3: Object.keys(D).filter(k => D[k].lvl >= 2),
+    3: Object.keys(D).filter(k => !["zorin", "elementary", "lite"].includes(k)),   // everything but the three made purely for a first try
   };
 
   /* ---------- the questions ---------- */
@@ -196,7 +196,7 @@
 
     /* ===== level 3: for connoisseurs ===== */
     x1: ["PID 1?", [
-      ["systemd, it won", { arch: 1, fedora: 1, nixos: 1, tumbleweed: 1, debian: 1, cachyos: 1 }],
+      ["systemd, it won", { arch: 1, fedora: 1, nixos: 1, tumbleweed: 1, debian: 1, cachyos: 1, ubuntu: 1, kubuntu: 1, pop: 1 }],
       ["runit", { void: 4, artix: 2, devuan: 1, antix: 1 }],
       ["OpenRC", { gentoo: 3, alpine: 3, artix: 2, devuan: 1 }],
       ["s6 or dinit", { artix: 4, gentoo: 1 }],
@@ -207,7 +207,7 @@
       ["musl, small and correct", { alpine: 4, void: 3, gentoo: 1 }],
       ["Don't care", {}]]],
     x3: ["Your ideal package manager?", [
-      ["apt", { debian: 3, devuan: 2, mx: 1, antix: 1 }],
+      ["apt", { debian: 3, devuan: 2, ubuntu: 2, mint: 2, kubuntu: 1, pop: 1, mx: 1, antix: 1 }],
       ["dnf / rpm-ostree", { fedora: 3, silverblue: 2, bluefin: 1 }],
       ["pacman (+ an AUR helper)", { arch: 3, endeavour: 2, cachyos: 2, artix: 2 }],
       ["zypper", { tumbleweed: 3, leap: 2 }],
@@ -226,11 +226,11 @@
       ["Love it: my USE flags, my -march", { gentoo: 5 }],
       ["Only from the AUR or xbps-src when I must", { arch: 1, void: 2, artix: 1 }],
       ["Prebuilt, but for my CPU (x86-64-v3, v4)", { cachyos: 4 }],
-      ["Never", { fedora: 1, debian: 1, tumbleweed: 1 }]]],
+      ["Never", { fedora: 1, debian: 1, tumbleweed: 1, ubuntu: 1, mint: 1, aurora: 1, bazzite: 1 }]]],
     x6: ["Kernel?", [
-      ["The distro's own, tested", { debian: 1, fedora: 1, leap: 1, tumbleweed: 1 }],
+      ["The distro's own, tested", { debian: 1, fedora: 1, leap: 1, tumbleweed: 1, ubuntu: 1, mint: 1 }],
       ["Latest stable, the day it lands", { arch: 2, tumbleweed: 1, void: 1 }],
-      ["A tuned one: BORE, sched-ext, LTO", { cachyos: 4, garuda: 2, nobara: 3 }],
+      ["A tuned one: BORE, sched-ext, LTO", { cachyos: 4, garuda: 2, nobara: 3, bazzite: 2 }],
       ["My own, configured by hand", { gentoo: 3, slackware: 1, void: 1 }],
       ["Linux-libre: no blobs, ever", { trisquel: 4, guix: 3 }]]],
     x7: ["Proprietary firmware and blobs?", [
@@ -250,15 +250,16 @@
       ["AppArmor and common sense", { debian: 1, tumbleweed: 1, arch: 1 }]]],
     x10: ["On the desktop you run…", [
       ["A Wayland compositor: Hyprland, Sway, niri", { arch: 2, cachyos: 1, nixos: 2, void: 1, alpine: 1, gentoo: 1 }],
-      ["Plasma or GNOME, configured to death", { tumbleweed: 2, fedora: 1, endeavour: 1, aurora: 1, bluefin: 1 }],
+      ["Plasma or GNOME, configured to death", { tumbleweed: 2, kubuntu: 2, fedora: 1, endeavour: 1, aurora: 1, bluefin: 1, ubuntu: 1 }],
+      ["COSMIC: tiling built in, written in Rust", { pop: 5, fedora: 1 }],
       ["dwm, patched and recompiled", { gentoo: 2, void: 2, arch: 1, artix: 2, slackware: 1 }],
-      ["Whatever the image ships", { bluefin: 2, aurora: 2, silverblue: 1 }]]],
+      ["Whatever the image ships", { bluefin: 2, aurora: 2, bazzite: 2, silverblue: 1 }]]],
     x11: ["Which of these is the right reaction to a broken update?", [
       ["sudo nixos-rebuild switch --rollback", { nixos: 5 }],
       ["Boot the previous ostree deployment", { silverblue: 3, bluefin: 3, aurora: 3 }],
       ["snapper rollback and reboot", { tumbleweed: 4, leap: 2 }],
       ["Read archlinux.org/news first, next time", { arch: 3, endeavour: 1, artix: 1 }],
-      ["Never happens on stable", { debian: 3, devuan: 2, slackware: 1 }]]],
+      ["Never happens on stable", { debian: 3, devuan: 2, mint: 2, ubuntu: 1, slackware: 1 }]]],
     x12: ["Pick the phrase you'd put on a sticker", [
       ["I use Arch, btw", { arch: 4, endeavour: 1, artix: 1 }],
       ["The universal operating system", { debian: 4 }],
@@ -272,9 +273,9 @@
       ["From a config file I can reuse anywhere", { nixos: 4, guix: 4 }],
       ["No installation: it lives on a USB stick", { tails: 5, antix: 1 }]]],
     x14: ["Release cadence that feels right?", [
-      ["Every two years, and I like it that way", { debian: 3, devuan: 2, leap: 1 }],
+      ["Every two years, and I like it that way", { debian: 3, devuan: 2, ubuntu: 2, mint: 1, pop: 1, leap: 1 }],
       ["Whenever the maintainer thinks it's ready, even if that's years", { slackware: 5 }],
-      ["Every six months", { fedora: 2, nixos: 2, alpine: 2 }],
+      ["Every six months", { fedora: 2, nixos: 2, alpine: 2, kubuntu: 1 }],
       ["Rolling, but in tested weekly or fortnightly batches", { solus: 4, manjaro: 4, tumbleweed: 1 }],
       ["Constantly", { arch: 2, void: 2, gentoo: 2, tumbleweed: 2, cachyos: 1, guix: 1 }]]],
     x15: ["Servers and the homelab?", [
