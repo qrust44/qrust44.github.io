@@ -185,7 +185,12 @@
       { const lx = cx - 76, ly = dy - 15, or = on ? [236, 132, 40] : [160, 90, 30];
         ["##....", ".##...", "..#...", "..##..", ".#.#..", ".#..#.", "#...##"].forEach((r, b) => [...r].forEach((ch, a) => { if (ch === "#" && dith(lx + a, ly + b, .92)) dot(c, lx + a, ly + b, or); })); }
       // a ring someone left by the keyboard
-      o.ring = { x: mx + 40, y: dy + 10, hit: [mx + 37, dy + 7, mx + 45, dy + 15] };
+      // the mouse, right of the keyboard, its cable running back to the computer
+      { const bg = on ? [160, 152, 134] : [98, 94, 86], sd = mix(bg, [0, 0, 0], .35), ox = mx + 40, oy = dy + 9;
+        rect(c, ox + 1, oy, 3, 1, bg); rect(c, ox, oy + 1, 5, 4, bg); rect(c, ox + 1, oy + 5, 3, 1, sd); rect(c, ox, oy + 4, 5, 1, sd);
+        dot(c, ox + 2, oy, sd); dot(c, ox + 2, oy + 1, sd);   // the line between the two buttons
+        for (let q = 1; q < 6; q++) dot(c, ox + 2 - Math.round(q * .4), oy - q, [60, 58, 54]); }
+      o.ring = { x: mx + 47, y: dy + 12, hit: [mx + 44, dy + 9, mx + 52, dy + 17] };
       { const gd = on ? [244, 204, 90] : [160, 134, 60]; rect(c, o.ring.x + 1, o.ring.y, 2, 1, gd); dot(c, o.ring.x, o.ring.y + 1, gd); dot(c, o.ring.x + 3, o.ring.y + 1, gd); rect(c, o.ring.x + 1, o.ring.y + 2, 2, 1, mix(gd, [0, 0, 0], .3)); }
       o.phone = { x: cx - 15, y: dy - 9 };
       rect(c, cx - 16, dy + 5, 9, 2, [50, 50, 58]); rect(c, cx - 15, dy - 8, 7, 13, [26, 26, 32]); dot(c, cx - 12, dy - 7, [60, 60, 70]);
