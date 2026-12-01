@@ -54,7 +54,8 @@
     const persp = y => 1 + (y - dy) / (H - dy) * .35, onDesk = (x, y) => Math.round(cx + (x - cx) * persp(y));
     // the cutting mat (back edge, front edge) and the lamp shade right above its middle
     const mat = { x0: cx + 14, x1: cx + 70, t0: dy + 3, t1: dy + Math.round((H - dy) * .74) };
-    const shadeX = Math.round(onDesk(cx + 46, dy + 8)), poolY = Math.round((mat.t0 + mat.t1) / 2);
+    // the lamp stands just right of the mat, its short arm leans the shade over the mat's right half
+    const lampX = onDesk(cx + 80, dy + 3), shadeX = lampX - 13, poolY = Math.round(mat.t0 + (mat.t1 - mat.t0) * .4);
 
     // two versions of the room, drawn once: with the lamp on and with only the screen
     room = canvas(W, H); lit = canvas(W, H); lampRoom = canvas(W, H); lampLit = canvas(W, H);
@@ -66,7 +67,7 @@
       const lx = shadeX, ly = dy - 14;
       for (let y = 0; y < dy; y++) for (let x = 0; x < W; x++) {
         const d = Math.hypot((x - lx) / 1.6, y - ly) / 40;
-        if (on && d < 1 && dith(x, y, (1 - d) * .55)) dot(c, x, y, mix([255, 214, 150], [30, 22, 18], .72));
+        if (on && d < 1) dot(c, x, y, mix(dith(x, y, .35 + .25 * (y / dy)) ? wall : [7, 7, 11], [255, 214, 150], .1 * (1 - d) * (1 - d)));
         const ds = Math.hypot((x - (cx - 42)) / 1.5, y - (dy - 12)) / 26;
         if (ds < 1 && dith(x + 1, y, (1 - ds) * (on ? .3 : .55))) dot(c, x, y, mix(ACC, [8, 10, 6], .78));
       }
@@ -77,7 +78,7 @@
         for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) {
           let col = top;
           if ((y * 7 + (x >> 3)) % 11 === 0 && dith(x, y, .5)) col = mix(top, [0, 0, 0], .25);   // the grain
-          if (on) { const d = Math.hypot((x - onDesk(shadeX, y)) / 2.2, (y - poolY)) / 24; if (d < 1 && dith(x, y, (1 - d) * 1.1)) col = mix(col, [255, 210, 150], .35 * (1 - d) + .12); }
+          if (on) { const d = Math.hypot((x - onDesk(shadeX, y)) / 2.2, (y - poolY)) / 24; if (d < 1) col = mix(col, [255, 210, 150], .22 * (1 - d) * (1 - d)); }
           dot(c, x, y, col);
         }
         if (y === dy) rect(c, Math.round(W * .1), y, Math.round(W * .8), 1, edge);
@@ -151,9 +152,9 @@
       { const s = on ? 0 : .38, k = col => mix(col, [0, 0, 0], s), sy0 = my + 22;
         const pix = (x0, y0, rows, pal) => rows.forEach((r, b) => [...r].forEach((ch, a) => { if (pal[ch]) dot(c, x0 + a, y0 + b, k(pal[ch])); }));
         pix(mx + 3, sy0, [".#.#.", "#####", "#####", ".###.", "..#.."], { "#": [240, 70, 120] });
-        pix(mx + 10, sy0, [".ooo.", "owwoo", "owowo", "owwoo", ".ooo."], { o: [247, 147, 26], w: [255, 255, 255] });
-        pix(mx + 17, sy0, [".bb.", "bwwb", "bwwb", "bwwb", "y..y"], { b: [24, 24, 28], w: [240, 240, 236], y: [240, 190, 40] });
-        pix(mx + 23, sy0, [".www.", "w.w.w", "w.w.w", "ww.ww", ".www."], { w: [127, 224, 168] });
+        // square ones, each with a lighter top edge, one with a corner peeling off
+        const sq = (x0, y0, col, peel) => { rect(c, x0, y0, 5, 5, k(col)); rect(c, x0, y0, 5, 1, k(mix(col, [255, 255, 255], .35))); if (peel) { dot(c, x0 + 4, y0 + 4, k([150, 144, 128])); dot(c, x0 + 3, y0 + 4, k(mix(col, [255, 255, 255], .5))); } };
+        sq(mx + 10, sy0, [247, 147, 26]); sq(mx + 16, sy0, [124, 196, 232], true); sq(mx + 22, sy0, [180, 156, 240]); sq(mx + 28, sy0, [127, 224, 168]);
       }
       o.kb = { hit: [mx + 5, dy + 7, mx + 37, dy + 14] }; rect(c, mx + 6, dy + 8, 30, 5, beige); rect(c, mx + 6, dy + 12, 30, 1, shade);   // the keyboard
       for (let y = 0; y < 2; y++) for (let x = 0; x < 13; x++) dot(c, mx + 8 + x * 2, dy + 9 + y * 2, shade);
@@ -180,8 +181,8 @@
       // a ring someone left by the keyboard
       o.ring = { x: mx + 40, y: dy + 10, hit: [mx + 37, dy + 7, mx + 45, dy + 15] };
       { const gd = on ? [244, 204, 90] : [160, 134, 60]; rect(c, o.ring.x + 1, o.ring.y, 2, 1, gd); dot(c, o.ring.x, o.ring.y + 1, gd); dot(c, o.ring.x + 3, o.ring.y + 1, gd); rect(c, o.ring.x + 1, o.ring.y + 2, 2, 1, mix(gd, [0, 0, 0], .3)); }
-      o.phone = { x: cx - 14, y: dy - 6 };
-      rect(c, cx - 15, dy + 5, 6, 2, [50, 50, 58]); rect(c, cx - 14, dy - 4, 5, 9, [26, 26, 32]);
+      o.phone = { x: cx - 15, y: dy - 9 };
+      rect(c, cx - 16, dy + 5, 9, 2, [50, 50, 58]); rect(c, cx - 15, dy - 8, 7, 13, [26, 26, 32]); dot(c, cx - 12, dy - 7, [60, 60, 70]);
       // the mug and the candle in a glass
       const ux = cx + 2, uy = dy + 4;
       const mug = on ? [240, 200, 72] : [140, 116, 46];
@@ -199,6 +200,7 @@
           if ((y - t0) % 4 === 2 || Math.abs(g - Math.round(g)) * (Rr(y) - L(y)) / N < .5) col = grid;   // the grid, its lines heading to the back like the desk
           if (y === t0 && (x - L(y)) % 2 === 0) col = tick;                                            // the ruler along the far edge
           if (x === L(y) && (y - t0) % 2 === 0) col = tick;                                            // and the one on the left
+          if (on) { const dl = Math.hypot((x - onDesk(shadeX, y)) / 2.2, y - poolY) / 24; if (dl < 1) col = mix(col, [255, 226, 170], .3 * (1 - dl) * (1 - dl)); }   // the lamp's light on it
           dot(c, x, y, col);
         }
         rect(c, L(t1) + 1, t1 + 1, Rr(t1) - L(t1), 1, mix([0, 0, 0], blue, .3));     // its shadow
@@ -217,14 +219,14 @@
       }
       // the lamp: a heavy base, two arms, a shade right above the mat. On its own layer: it stands in front of the window
       const lc = (on ? lampLit : lampRoom).getContext("2d");
-      const lb = { x: Math.round(onDesk(cx + 96, dy + 4)), y: dy + 4 }, j = { x: Math.round(W * .92), y: dy - 26 }, sh = { x: shadeX, y: dy - 12 };
+      const lb = { x: lampX, y: dy + 3 }, j = { x: lampX + 4, y: dy - 19 }, sh = { x: shadeX, y: dy - 9 };
       const lampC = on ? [210, 190, 110] : [110, 100, 64];
       rect(lc, lb.x - 6, lb.y, 13, 3, mix(lampC, [0, 0, 0], .3)); rect(lc, lb.x - 4, lb.y - 1, 9, 1, lampC);
       const line = (a, b) => { const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)); for (let k = 0; k <= n; k++) { dot(lc, a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, lampC); dot(lc, a.x + 1 + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, lampC); } };
       line({ x: lb.x, y: lb.y - 1 }, j); line(j, { x: sh.x + 4, y: sh.y - 4 });
       for (let k = 0; k < 4; k++) dot(lc, j.x, j.y, [90, 80, 50]);
       for (let k = 0; k < 7; k++) rect(lc, sh.x - 4 - k * .6, sh.y - 5 + k, 7 + k * 1.2, 1, k === 6 && on ? [255, 240, 200] : lampC);
-      o.lamp = { x: sh.x, y: sh.y, hit: [sh.x - 10, sh.y - 8, lb.x + 8, lb.y + 4] };
+      o.lamp = { x: sh.x, y: sh.y, pool: poolY, hit: [sh.x - 10, sh.y - 8, lb.x + 8, lb.y + 4] };
     }
 
     // the view: a calm night. Sky, the moon, two ridges with the lopsided peak from home, pines, a few lit windows
@@ -354,8 +356,8 @@
     if (!still) o.ping -= dt;
     if (o.ping < 0) { if (o.ping < -3) o.ping = 9 + Math.random() * 10; }
     const ph = o.phone, onP = o.ping < 0;
-    rect(g, ph.x + 1, ph.y + 3, 3, 7, onP ? mix(ACC, [10, 10, 14], .55) : [14, 14, 20]);
-    if (onP) { rect(g, ph.x + 1, ph.y + 5, 3, 1, [240, 240, 230]); dot(g, ph.x + 1, ph.y + 7, [180, 190, 170]); }
+    rect(g, ph.x + 1, ph.y + 3, 5, 10, onP ? mix(ACC, [10, 10, 14], .55) : [14, 14, 20]);
+    if (onP) { rect(g, ph.x + 2, ph.y + 6, 3, 1, [240, 240, 230]); rect(g, ph.x + 2, ph.y + 8, 2, 1, [180, 190, 170]); }
 
     // steam from the mug
     const brew = o.brew > t;
@@ -399,8 +401,6 @@
       if (DAY.newyear && !still) { o.fw = o.fw || []; if (Math.random() < dt * 1.2) o.fw.push({ x: v5.x + 6 + Math.random() * (v5.w - 12), y: v5.y + 4 + Math.random() * 8, k: 0, c: [...SEC, ACC][Math.floor(Math.random() * 7)] }); o.fw = o.fw.filter(f => (f.k += dt * 10) < 9); for (const f of o.fw) for (let a = 0; a < 8; a++) dot(g, f.x + Math.cos(a * .785) * f.k * .6, f.y + Math.sin(a * .785) * f.k * .6 + f.k * .1, f.k > 6 ? mix(f.c, [0, 0, 0], .5) : f.c); }
       g.restore(); }
     g.drawImage(lampOn ? lampLit : lampRoom, 0, 0);
-    // dust in the lamp light
-    if (lampOn && !still) for (let i = 0; i < 7; i++) { const L = o.lamp, k = (t * .07 + i * .143) % 1, x = L.x - 8 + ((i * 13) % 17) + Math.sin(t * .8 + i) * 2, y = L.y + 4 + k * 22; if (dith(Math.round(x), Math.round(y), .6)) dot(g, x, y, [255, 236, 190]); }
     // the computer decides on its own now and then: typing, or the screensaver
     if (!still && o.mode !== 2 && !o.userMode) { o.auto = (o.auto || 0) + dt; if (o.auto > 40) { o.auto = 0; o.mode = o.mode === 1 ? 0 : 1; } }
     // special days on the desk
@@ -421,7 +421,8 @@
       const flap = Math.sin(o.moth * 30) > 0;
       dot(g, mx, my, [230, 220, 200]); dot(g, mx - 1, my - (flap ? 1 : 0), [190, 180, 170]); dot(g, mx + 1, my - (flap ? 1 : 0), [190, 180, 170]);
       // the light falling from the shade
-      for (let y = L.y + 2; y < dy + 20; y++) { const k = (y - L.y) / 30, w = 3 + k * 26; for (let x = Math.round(L.x - w / 2); x < L.x + w / 2; x++) if (dith(x, y, .1 * (1 - k * .6))) dot(g, x, y, [255, 236, 190]); }
+      { const y0 = L.y + 2, y1 = L.pool + 3, gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(255, 230, 180, .16)"); gr.addColorStop(1, "rgba(255, 230, 180, .03)");
+        g.fillStyle = gr; g.beginPath(); g.moveTo(L.x - 3, y0); g.lineTo(L.x + 4, y0); g.lineTo(L.x + 16, y1); g.lineTo(L.x - 15, y1); g.closePath(); g.fill(); }
     }
     g.globalCompositeOperation = "destination-out"; g.drawImage(mask, 0, 0); g.globalCompositeOperation = "source-over";
     if (!still && visible) raf = requestAnimationFrame(frame);
@@ -459,7 +460,7 @@
     const s2 = o.scr, ph = o.phone, st = o.steam, c3 = o.clock, v4 = o.win;
     if (inside([s2.x - 1, s2.y - 1, s2.x + s2.w, s2.y + s2.h], x, y)) return "screen";
     if (Math.hypot(x - c3.x, y - c3.y) < 7.5) return "clock";
-    if (inside([ph.x - 1, ph.y + 1, ph.x + 6, ph.y + 11], x, y)) return "phone";
+    if (inside([ph.x - 1, ph.y + 1, ph.x + 8, ph.y + 15], x, y)) return "phone";
     if (inside([st.x - 5, st.y - 2, st.x + 7, st.y + 12], x, y)) return "mug";
     if (inside([o.vine.x - 7, o.vine.y - 9, o.vine.x + 7, o.vine.y + 18], x, y)) return "vine";
     if (DAY.xmas && o.wire.some(([wx, wy]) => Math.abs(wx - x) < 2 && Math.abs(wy - y) < 3)) return "lights";
