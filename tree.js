@@ -17,15 +17,15 @@
     T("Digital Autonomy", "digital-autonomy/", "digital-autonomy.html", "Open source, privacy and owning my data.", [
       T("Why Linux and Mac", "why", "digital-autonomy.html#why", "Why I use Linux and a Mac, and want to end up on Linux only."),
       T("My stack", "stack/", "digital-autonomy.html#stack", "Every app I actually use, grouped and searchable.", [
-        ["Operating systems", "sg-os"], ["Browsers", "sg-browsers"], ["Communication", "sg-comms"], ["Privacy & security", "sg-security"],
-        ["Bitcoin & money", "bitcoin"], ["Phone", "sg-phone"], ["Notes, office & books", "sg-work"], ["Images & code", "sg-create"],
-        ["Files & sharing", "sg-files"], ["Music & podcasts", "sg-music"], ["Video", "sg-video"], ["Games", "sg-games"],
-      ].map(([l, id]) => T(l, id, "digital-autonomy.html#" + id, ""))),
+        ["Operating systems", "sg-os", "▣"], ["Browsers", "sg-browsers", "◎"], ["Communication", "sg-comms", "✉"], ["Privacy & security", "sg-security", "⛨"],
+        ["Bitcoin & money", "bitcoin", "₿"], ["Phone", "sg-phone", "☎"], ["Notes, office & books", "sg-work", "✎"], ["Images & code", "sg-create", "‹›"],
+        ["Files & sharing", "sg-files", "⇄"], ["Music & podcasts", "sg-music", "♪"], ["Video", "sg-video", "▶"], ["Games", "sg-games", "♠"],
+      ].map(([l, id, ic]) => X(T(l, id, "digital-autonomy.html#" + id, ""), { ic }))),
       T("Guides", "guides/", "digital-autonomy.html#guides", "Short how-tos: backups, signatures, iPhone, Linux, a home server, music.", [
-        ["Three first steps", "g-start"], ["Back up passwords and 2FA", "g-backup"], ["Check a signature", "g-gpg"], ["A Nostr key", "g-nostrkey"], ["Email aliases", "g-aliases"],
-        ["iPhone privacy settings", "g-iphone"], ["Signal settings", "g-signal"], ["Try Linux from a USB stick", "g-linux-usb"], ["Tor Browser", "g-tor"], ["Wine on Mac and Linux", "g-wine"], ["Your own home server", "g-homeserver"],
-        ["Sync without the cloud", "g-syncthing"], ["E-book library", "g-calibre"], ["FLAC and ALAC", "g-flac"], ["Music from YouTube", "g-ytdlp"], ["[untitled]", "g-stream"],
-      ].map(([l, id]) => T(l, id, "digital-autonomy.html#" + id, ""))),
+        ["Three first steps", "g-start", "start"], ["Back up passwords and 2FA", "g-backup", "keys"], ["Check a signature", "g-gpg", "keys"], ["A Nostr key", "g-nostrkey", "keys"], ["Email aliases", "g-aliases", "keys"],
+        ["iPhone privacy settings", "g-iphone", "phone"], ["Signal settings", "g-signal", "phone"], ["Try Linux from a USB stick", "g-linux-usb", "system"], ["Tor Browser", "g-tor", "system"], ["Wine on Mac and Linux", "g-wine", "system"], ["Your own home server", "g-homeserver", "system"],
+        ["Sync without the cloud", "g-syncthing", "files"], ["E-book library", "g-calibre", "books"], ["FLAC and ALAC", "g-flac", "audio"], ["Music from YouTube", "g-ytdlp", "audio"], ["[untitled]", "g-stream", "audio"],
+      ].map(([l, id, tp]) => X(T(l, id, "digital-autonomy.html#" + id, ""), { tp }))),
       T("Tools", "tools/", "digital-autonomy.html#tools", "Little tools I made. They all run in your browser.", [
         T("Clean up what you share", "clean/", "digital-autonomy.html#clean", "See what a photo, document or link says about you.", [
           T("Photo check", "photo-check", "photo-check.html", "See what your photos give away, like where you took them."),
@@ -72,10 +72,10 @@
     ], "btc"),
     T("Research & Writing", "research/", "research.html", "Practical guides, and my bachelor's thesis on the way.", [
       T("Texts", "texts/", "research.html#texts", "Guides and longer pieces, each on a page of its own.", [
-        X(T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."), { lang: "cs", k: "text" }),
+        X(T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."), { lang: "cs" }),
       ]),
       T("Thesis", "thesis/", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
-        X(T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."), { lang: "cs", k: "text" }),
+        X(T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."), { lang: "cs" }),
       ]),
     ], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
@@ -89,7 +89,7 @@
       ]),
       T("Toys", "toys/", "lab.html#toys", "Little things that are just fun.", [
         T("Music", "music", "music.html", "Make your own 8-bit beat, or let the radio play."),
-        X(T("Achievements", "achievements", "achievements.html", "Little things to find on this site. Some are secret."), { k: "page" }),
+        X(T("Achievements", "achievements", "achievements.html", "Little things to find on this site. Some are secret.")),
         X(T("Terminal", "terminal", "#", "Walk the site like a file system. Type help to start."), { act: "terminal" }),
       ]),
       T("Free downloads", "downloads/", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
@@ -107,9 +107,9 @@
       ]),
     ], "con"),
     T("This site", "this-site/", "site.html", "How the site is built, what changed, and where else it lives.", [
-      X(T("How it's built", "how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."), { k: "page" }),
-      X(T("Changelog", "changelog", "changelog.html", "What changed, newest first."), { k: "page" }),
-      X(T("Mirrors", "mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down."), { k: "page" }),
+      X(T("How it's built", "how-its-built", "colophon.html", "What this site is made of, and what it doesn't do.")),
+      X(T("Changelog", "changelog", "changelog.html", "What changed, newest first.")),
+      X(T("Mirrors", "mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down.")),
       X(T("Download this site", "download", "#", "The whole site as one file. Copy it, host it, change it."), { act: "download" }),
       X(T("Source code", "source", "https://codeberg.org/qRust44/pages", "Every line of this site, public."), { ext: true }),
     ], "site"),
@@ -173,16 +173,18 @@
   // the sections of the page you're on, shown under it in the map
   const tocLinks = [...document.querySelectorAll("main .content > h2[id]")].map(h => ({ l: h.firstChild ? h.firstChild.textContent.trim() : h.textContent.trim(), s: h.id, h: file + "#" + h.id, d: "" }));
 
-  /* what kind of thing a line is, as a small mark in front of it: a tool, a guide, a group of apps, a text */
-  const KIND = { tool: ["⚒", "Tool"], guide: ["≡", "Guide"], apps: ["▦", "Group of apps"], text: ["¶", "Text"], page: ["▢", "Page"] };
+  /* a small mark in front of a line, only where it tells lines apart: the topic of a guide (in its colour,
+     the same as on the page) or the kind of apps in a stack group */
+  const TOPIC = { start: ["★", "Start here"], keys: ["◆", "Keys"], phone: ["☎", "Phone"], system: ["⚙", "System"], files: ["⇄", "Files"], books: ["▤", "Books"], audio: ["♪", "Music & audio"] };
   function kindIcon(n, kids, top) {
     if (top || kids) return "";
-    const h = n.h || "", k = n.k || (/#g-/.test(h) ? "guide" : /#(sg-|bitcoin$)/.test(h) ? "apps" : !h.includes("#") && /\.html$/.test(h) ? "tool" : "");
-    return k && KIND[k] ? `<i class="qt-k" data-k="${k}" title="${KIND[k][1]}" aria-hidden="true">${KIND[k][0]}</i>` : "";
+    if (n.tp && TOPIC[n.tp]) return `<i class="qt-k gt-${n.tp}" data-topic="${n.tp}" title="${TOPIC[n.tp][1]}" aria-hidden="true">${TOPIC[n.tp][0]}</i>`;
+    if (n.ic) return `<i class="qt-k" aria-hidden="true">${n.ic}</i>`;
+    return "";
   }
 
   /* ---------- build: drawn like the output of the `tree` command ---------- */
-  let uid = 0, nDirs = 0, nFiles = 0;
+  let uid = 0, nDirs = 0, nFiles = 0, prevTp = null;
   // guides: the lines on the left that show which folder a line belongs to ("│   " or "    " per level)
   function node(n, sec, guides, last) {
     sec = n.sec || sec;
@@ -192,6 +194,8 @@
     if (guides !== null) { if (kids) nDirs++; else nFiles++; }
     const li = document.createElement("li");
     li.className = "qt-li" + (sec ? " sec-" + sec : "") + (kids ? " qt-has" : "") + (isChapter ? " qt-hash" : "");
+    if (n.tp && prevTp && n.tp !== prevTp) li.classList.add("qt-newtp");
+    prevTp = n.tp || null;
     const cur = here(n) && !isChapter && !(n.c && containsHere(n));
     const open = kids && (cur || containsHere(n));
     const top = guides === null;   // the sections at the top level have no branch lines

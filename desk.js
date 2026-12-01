@@ -114,8 +114,20 @@
       for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; dot(c, o.clock.x + Math.round(Math.cos(a) * o.clock.r), o.clock.y + Math.round(Math.sin(a) * o.clock.r), [150, 146, 136]); }
       for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (Math.hypot(x, y) < 5.2) dot(c, o.clock.x + x, o.clock.y + y, on ? [36, 34, 40] : [22, 22, 28]);
       for (let k = 0; k < 4; k++) { const a = k * 1.571; dot(c, o.clock.x + Math.round(Math.cos(a) * 4), o.clock.y + Math.round(Math.sin(a) * 4), [110, 106, 98]); }
-      // sticky notes: one for each section
-      SEC.forEach((col, i) => { const nx = wx + ww + 6 + (i % 2) * 8 + (i === 3 ? 1 : 0), ny = 10 + Math.floor(i / 2) * 8 + (i % 2) * 2; rect(c, nx, ny, 6, 6, mix(col, [0, 0, 0], on ? .25 : .45)); rect(c, nx, ny, 6, 1, mix(col, [255, 255, 255], on ? .2 : 0)); });
+      // a little shelf right of the window with my games standing on it: PS5 (white top, art below) and Switch (red)
+      { const gx = wx + ww + 6, gy = 20, dim = on ? 0 : .35;
+        rect(c, gx - 1, gy, 24, 2, [78, 54, 36]); rect(c, gx + 1, gy + 2, 1, 2, [50, 36, 26]); rect(c, gx + 20, gy + 2, 1, 2, [50, 36, 26]);
+        const ART = [[40, 60, 140], [150, 40, 50], [30, 30, 36], [60, 120, 90], [200, 140, 60], [90, 60, 150]];
+        let x = gx;
+        for (let i = 0; i < 9; i++) {
+          const sw = i % 4 === 3, h = sw ? 6 : 8;   // the Switch cases are a bit smaller than the PS5 ones
+          if (sw) { rect(c, x, gy - h, 2, h, mix([220, 30, 40], [0, 0, 0], dim + .1)); dot(c, x, gy - h + 1, mix([255, 255, 255], [0, 0, 0], dim)); }
+          else { rect(c, x, gy - h, 2, h, mix(ART[i % 6], [0, 0, 0], dim + .15)); rect(c, x, gy - h, 2, 2, mix([236, 236, 240], [0, 0, 0], dim)); dot(c, x + 1, gy - h + 1, mix([40, 90, 200], [0, 0, 0], dim)); }
+          x += 3;
+        }
+        // and two lying on top of each other at the end
+        rect(c, x, gy - 2, 6, 2, mix([28, 80, 190], [0, 0, 0], dim)); rect(c, x, gy - 2, 1, 2, mix([236, 236, 240], [0, 0, 0], dim));
+        rect(c, x + 1, gy - 4, 5, 2, mix([220, 30, 40], [0, 0, 0], dim)); }
       // the monitor: an old beige box with a deep screen
       const mx = cx - 62, my = dy - 30;
       o.scr = { x: mx + 5, y: my + 4, w: 30, h: 19 };
@@ -124,6 +136,12 @@
       rect(c, mx + 4, my + 3, 32, 21, [14, 16, 12]);
       rect(c, mx + 13, my + 28, 14, 3, shade); rect(c, mx + 8, my + 31, 24, 2, beige);
       dot(c, mx + 34, my + 25, [255, 120, 60]);   // the power light
+      // a few stickers on the bezel
+      { const s = on ? 0 : .35;
+        rect(c, mx + 1, my + 1, 2, 2, mix([247, 147, 26], [0, 0, 0], s));   // orange
+        rect(c, mx + 6, my + 25, 3, 2, mix([180, 156, 240], [0, 0, 0], s)); dot(c, mx + 7, my + 25, mix([255, 255, 255], [0, 0, 0], s));   // a purple one, a bit peeled
+        dot(c, mx + 37, my + 9, mix([255, 61, 151], [0, 0, 0], s)); dot(c, mx + 37, my + 10, mix([255, 61, 151], [0, 0, 0], s)); dot(c, mx + 36, my + 9, mix([255, 61, 151], [0, 0, 0], s)); dot(c, mx + 38, my + 9, mix([255, 61, 151], [0, 0, 0], s));   // a small pink heart
+        rect(c, mx + 29, my + 25, 2, 2, mix([127, 224, 168], [0, 0, 0], s)); }
       o.kb = { hit: [mx + 5, dy + 7, mx + 37, dy + 14] }; rect(c, mx + 6, dy + 8, 30, 5, beige); rect(c, mx + 6, dy + 12, 30, 1, shade);   // the keyboard
       for (let y = 0; y < 2; y++) for (let x = 0; x < 13; x++) dot(c, mx + 8 + x * 2, dy + 9 + y * 2, shade);
       // the cactus
@@ -155,6 +173,32 @@
       rect(c, ux, uy - 6, 6, 1, [60, 36, 26]); rect(c, ux + 1, uy - 6, 4, 1, [86, 52, 34]); rect(c, ux + 1, uy, 5, 1, mix(mug, [0, 0, 0], .3));
       dot(c, ux + 2, uy - 3, [230, 90, 110]); dot(c, ux + 3, uy - 3, [230, 90, 110]); dot(c, ux + 2, uy - 2, [230, 90, 110]); dot(c, ux + 3, uy - 2, [230, 90, 110]);
       o.steam = { x: ux + 3, y: uy - 7 };
+      // a blue cutting mat with rulers along two edges, and a repair going on: an opened iPod, screwdrivers, a spudger, screws
+      { const t0 = dy + 3, t1 = dy + 13, s = on ? 0 : .4;
+        const blue = mix([32, 80, 150], [0, 0, 0], s), grid = mix([110, 170, 230], [0, 0, 0], s), tick = mix([235, 240, 245], [0, 0, 0], s);
+        const L = y => Math.round(cx + 16 + (y - t0) * .3), Rr = y => Math.round(Math.min(cx + 84, W * .9 - 12) + (y - t0) * .8);   // wider towards you, like the desk
+        for (let y = t0; y <= t1; y++) for (let x = L(y); x <= Rr(y); x++) {
+          const u = x - L(y), w = Rr(y) - L(y), gxl = Math.round(u / w * 16);
+          let col = blue;
+          if ((y - t0) % 4 === 2 || (Math.abs(u - gxl * w / 16) < .5 && gxl % 2 === 0)) col = grid;
+          if (y === t0 && u % 2 === 0) col = tick;                                     // the ruler along the far edge
+          if (u === 0 && (y - t0) % 2 === 0) col = tick;                               // and the one on the left
+          dot(c, x, y, col);
+        }
+        rect(c, L(t1) + 1, t1 + 1, Rr(t1) - L(t1), 1, mix([0, 0, 0], blue, .3));     // its shadow
+        // the iPod: front with the wheel, and the steel back next to it
+        const ix = Math.round((L(t0) + Rr(t0)) / 2) + 6, iy = dy + 5, wht = mix([226, 224, 218], [0, 0, 0], s), stl = mix([170, 176, 184], [0, 0, 0], s);
+        rect(c, ix, iy, 5, 8, wht); rect(c, ix + 1, iy + 1, 3, 2, mix([20, 24, 30], [0, 0, 0], s));
+        rect(c, ix + 1, iy + 4, 3, 3, mix([200, 198, 192], [0, 0, 0], s)); dot(c, ix + 2, iy + 5, wht);
+        rect(c, ix + 7, iy + 1, 5, 8, stl); dot(c, ix + 8, iy + 2, mix([230, 234, 240], [0, 0, 0], s)); rect(c, ix + 8, iy + 7, 3, 1, mix([120, 124, 132], [0, 0, 0], s));
+        rect(c, ix + 6, iy + 3, 1, 1, mix([200, 120, 60], [0, 0, 0], s));          // the ribbon cable between them
+        // screws
+        for (const [a, b] of [[ix - 3, iy + 7], [ix - 2, iy + 9], [ix + 14, iy + 3]]) dot(c, a, b, mix([200, 204, 210], [0, 0, 0], s));
+        // two screwdrivers lying at an angle and a spudger
+        const sd = (x0, y0, n, hc) => { for (let k = 0; k < n; k++) dot(c, x0 + k, y0 + Math.round(k * .25), k < 4 ? mix(hc, [0, 0, 0], s) : mix([190, 194, 200], [0, 0, 0], s)); for (let k = 0; k < 4; k++) dot(c, x0 + k, y0 + 1 + Math.round(k * .25), mix(hc, [0, 0, 0], s + .3)); };
+        sd(cx + 24, dy + 6, 11, [220, 50, 50]); sd(cx + 26, dy + 10, 10, [250, 200, 40]);
+        for (let k = 0; k < 7; k++) dot(c, ix + 18 + k, dy + 11 - Math.round(k * .3), mix([30, 30, 34], [0, 0, 0], s));   // the spudger
+      }
       // the lamp: a heavy base, two arms, a shade pointing at the desk
       const lb = { x: Math.round(W * .9), y: dy + 16 }, j = { x: Math.round(W * .925), y: dy - 22 }, sh = { x: Math.round(W * .8), y: dy - 13 };
       const lampC = on ? [210, 190, 110] : [110, 100, 64];
