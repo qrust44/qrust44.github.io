@@ -701,7 +701,7 @@ html body .hx .rotator.copied { color: var(--muted) !important; }
   html body.has-side .site-footer .wrap { padding-left: calc(340px + clamp(50px, 6vw, 116px)) !important; }
 }
 html body .sec-art img { aspect-ratio: 1500 / 380 !important; height: auto !important; object-fit: cover; }
-html body .hx-art img:not(.hx-win) { aspect-ratio: 1160 / 376; }
+html body .hx-art img:not(.hx-win) { aspect-ratio: 1200 / 308; }
 @media screen {
 html body .ov a, html body .ov a * { text-decoration: none !important; }
 html body .hx .rotator { padding-left: .55em; }
@@ -1698,3 +1698,10 @@ html body .news-t, html body .log li { overflow-wrap: anywhere; min-width: 0; }
 
 /* the three small tiles under an intro: labelled as suggestions, so they don't read like the main menu */
 html body .intro-go::before { content: "Suggestions"; align-self: center; margin-right: 2px; font: 12px var(--dm); letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #9a9a9a); }
+
+/* without the side index (no JavaScript), the home picture centres like the other section pictures instead of running off to the right */
+html body:not(.has-side) .page > .content > .sec-art.hx-art { margin-left: calc((100% - var(--w)) / 2); }
+
+/* the format picker next to Download may shrink on a very narrow phone instead of pushing the page sideways */
+html body .xbar .xbar-dl { min-width: 0; max-width: 100%; }
+html body .xbar .xbar-dl select { min-width: 0; max-width: 100%; }

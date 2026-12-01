@@ -62,10 +62,10 @@
       ["email-and-profiles", "contact.html#email", "Email me, or find me somewhere else."],
       ["verify", "contact.html#verify", "My PGP key and Nostr npub: check that a message really comes from me."],
       ["support", "contact.html#support", "Bitcoin, Lightning, Monero or a card via Liberapay, if you want to."]]],
-    ["this-site", "site.html", "How the site is built, what changed, and where else it lives.", [
+    ["this-site", "site.html", "How the site is built, what changed, and how to keep a copy.", [
       ["how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."],
       ["changelog", "changelog.html", "What changed, newest first."],
-      ["mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down."]]]
+      ["mirrors", "mirrors.html", "Where this site lives, and how to keep a copy in case it goes down."]]]
   ]];
   // the folders come from the same tree as the map and the side index, so they always match
   if (window.QR_SITE) {

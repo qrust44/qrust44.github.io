@@ -106,10 +106,10 @@
         T("Link to me", "link-me", "contact.html#link-me", "My 88×31 button for your website."),
       ]),
     ], "con"),
-    T("This site", "this-site/", "site.html", "How the site is built, what changed, and where else it lives.", [
+    T("This site", "this-site/", "site.html", "How the site is built, what changed, and how to keep a copy.", [
       X(T("How it's built", "how-its-built", "colophon.html", "What this site is made of, and what it doesn't do.")),
       X(T("Changelog", "changelog", "changelog.html", "What changed, newest first.")),
-      X(T("Mirrors", "mirrors", "mirrors.html", "Other places this site lives, in case the main address goes down.")),
+      X(T("Mirrors", "mirrors", "mirrors.html", "Where this site lives, and how to keep a copy in case it goes down.")),
       X(T("Download this site", "download", "#", "The whole site as one file. Copy it, host it, change it."), { act: "download" }),
       X(T("Source code", "source", "https://github.com/qrust44/qrust44.github.io", "Every line of this site, public."), { ext: true }),
     ], "site"),

@@ -369,7 +369,7 @@
           <summary><span class="cat">Desktop wallet</span><span class="name"><span class="icos"><span class="ico mono" aria-hidden="true">Sp</span></span>Sparrow Wallet</span><span class="oss" title="Open source">OSS</span><span class="plat">Linux · Mac</span></summary>
           <div class="body">
             <p>A Bitcoin wallet for the computer that cares about privacy. I use it with my Trezor. The keys stay on the Trezor, Sparrow is just a better control panel.</p>
-            <p>It can connect to <b class="hl">my own node</b> or go through Tor, so no company sees my addresses or balances. With coin control I pick exactly which coins I'm sending, and it does multisig too, where you need more than one key to spend.</p>
+            <p>It can connect to <b class="hl">your own node</b> or go through Tor, so no company sees your addresses or balances. With coin control you pick exactly which coins you're sending, and it does multisig too, where you need more than one key to spend.</p>
             <p class="get"><span class="muted">Get it:</span> <a href="https://sparrowwallet.com/" rel="noopener">sparrowwallet.com</a></p>
             <div class="shot" role="img" aria-label="Screenshot placeholder"><span>Screenshot · coming soon</span></div>
           </div>
@@ -856,7 +856,7 @@ unset sk</code></pre>
           <p><strong>2. Write it to the stick</strong></p>
           <p>Open <a href="#t-etcher">balenaEtcher</a>, pick the ISO, pick the stick, click <em>Flash</em>. On Windows, Rufus does the same.</p>
           <p><strong>3. Start from it</strong></p>
-          <p>Restart with the stick plugged in and open the boot menu. On most PCs it's <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>Esc</kbd> or <kbd>F2</kbd>, pressed right after you turn it on. On an Intel Mac, hold <kbd>Option</kbd>. Macs with Apple chips (M1 and newer) can't start these sticks, there the way is <a href="https://asahilinux.org/" rel="noopener">Asahi Linux</a>.</p>
+          <p>Restart with the stick plugged in and open the boot menu. On most PCs it's <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>Esc</kbd> or <kbd>F2</kbd>, pressed right after you turn it on. On an Intel Mac, hold <kbd>Option</kbd>. Macs with Apple chips can't start these sticks. On M1, M2 and most M3 Macs the way is <a href="https://asahilinux.org/" rel="noopener">Asahi Linux</a>; M4 and newer aren't supported yet.</p>
           <p><strong>4. Try it, then decide</strong></p>
           <p>Choose <em>Try</em> (or <em>Start Linux Mint</em>, the name varies). Check the Wi-Fi, sound, the touchpad and an external screen. It runs slower from a stick than it will from a disk. Like it? The installer is on the desktop, and it can install Linux next to your current system, so you choose which one starts.</p>
           <p class="muted">Back up your files before installing anything. Next step: my exit plan, so you know what to move over.</p>
@@ -890,11 +890,11 @@ sudo apt install wine wine64 wine32</code></pre>
 <pre><code>sudo dnf install wine</code></pre>
           <p>The version in your distro's packages is usually a bit old. If you want the newest stable one, add the official WineHQ repository. Steps are on <a href="https://www.winehq.org/download" rel="noopener">winehq.org/download</a> (the package is called <code>winehq-stable</code>).</p>
           <p><strong>macOS</strong></p>
-          <p class="muted">Homebrew dropped its own Wine casks, so use the community builds from the Gcenx tap. On an Apple Silicon Mac, install Rosetta first:</p>
+          <p class="muted">Homebrew doesn't have Wine anymore: its Wine casks were switched off in September 2026, because they don't pass Apple's Gatekeeper check. Download <b>Wine Stable</b> from <a href="https://github.com/Gcenx/macOS_Wine_builds/releases" rel="noopener">Gcenx's macOS Wine builds</a>, unpack it and move it to Applications. Or pay for <a href="https://www.codeweavers.com/crossover" rel="noopener">CrossOver</a>, a polished Wine from the people who work on Wine itself. On an Apple Silicon Mac, install Rosetta first. The last two lines let the unsigned app start and put <code>wine</code> into your terminal:</p>
 <pre><code>softwareupdate --install-rosetta --agree-to-license
-brew tap gcenx/wine
-brew install --cask --no-quarantine wine-stable</code></pre>
-          <p class="muted">If that name stops working, check the <a href="https://github.com/Gcenx/homebrew-wine" rel="noopener">Gcenx/homebrew-wine</a> repository for the current one.</p>
+xattr -dr com.apple.quarantine "/Applications/Wine Stable.app"
+export PATH="/Applications/Wine Stable.app/Contents/Resources/wine/bin:$PATH"</code></pre>
+          <p class="muted">The <code>export</code> line only lasts until you close the terminal. To keep it, add it to the end of <code>~/.zshrc</code>.</p>
           <p><strong>Check and run</strong></p>
 <pre><code>wine --version
 wine setup.exe</code></pre>
@@ -921,7 +921,7 @@ sudo apt update &amp;&amp; sudo apt full-upgrade</code></pre>
 sudo usermod -aG docker $USER</code></pre>
           <p class="muted">Log out and back in after the second line. Rather click than type? YunoHost turns a Pi or an old PC into a server where you install apps from a list in the browser, Nextcloud and Navidrome included.</p>
           <p><strong>4. Reach it from anywhere, safely</strong></p>
-          <p>Don't open ports on your router. Put the server and your devices into one private network instead. <strong>Tailscale</strong> is the easiest: install it on the server and on the phone, log in, done. Its apps are open source, the server that introduces your devices to each other isn't (Headscale is an open-source replacement). Or plain <strong>WireGuard</strong>, if you want nobody in between. Either way, away from home your phone reaches the server as if it were in the same room.</p>
+          <p>Don't open ports on your router. Put the server and your devices into one private network instead. <strong>Tailscale</strong> is the easiest: install it on the server and on the phone, log in, done. Its core is open source (the Linux and Android apps completely, the Mac, iPhone and Windows apps apart from their window), but the server that introduces your devices to each other isn't. Headscale is an open-source replacement for it. Or plain <strong>WireGuard</strong>, if you want nobody in between. Either way, away from home your phone reaches the server as if it were in the same room.</p>
 <pre><code>curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up</code></pre>
           <p><strong>5. Your own drive</strong></p>
@@ -1093,6 +1093,20 @@ nano ~/.bashrc    # Linux (bash)</code></pre>
       <p class="muted tg-sub">Things you love disappear from the internet. Keep a copy.</p>
       <div class="tcards">
         <a class="tcard" href="save-media.html"><span class="tc-t">Save video &amp; audio</span><span class="tc-d">Paste a link from YouTube, X, Instagram or SoundCloud and get the exact yt-dlp command. Or just the sound, as MP3.</span><span class="tc-tag">yt-dlp</span></a>
+      </div>
+      <div class="sources">
+        <h3 id="sources">Sources</h3>
+        <p class="muted">For the dates and facts on this page that aren't obvious. The apps themselves are linked where they're described.</p>
+        <ul>
+          <li><a href="https://mullvad.net/en/blog/mullvad-vpn-and-the-tor-project-team-up-to-release-the-mullvad-browser" rel="noopener">Mullvad Browser, made with the Tor Project</a></li>
+          <li><a href="https://9to5google.com/2024/10/15/google-chrome-disables-ublock-origin/" rel="noopener">Chrome switching off uBlock Origin</a></li>
+          <li><a href="https://forum.syncthing.net/t/discontinuing-syncthing-android/23002" rel="noopener">The official Syncthing Android app ending</a></li>
+          <li><a href="https://discuss.privacyguides.net/t/syncthing-fork-repo-with-new-repo-and-maintainers-anyone-have-a-take-on-this/33130" rel="noopener">Syncthing-Fork's new maintainers</a></li>
+          <li><a href="https://immich.app/blog/v2.0.0-release" rel="noopener">Immich 2.0, the first stable version</a></li>
+          <li><a href="https://asahilinux.org/2026/09/m2-episode-1/" rel="noopener">Asahi Linux on M3</a></li>
+          <li><a href="https://formulae.brew.sh/cask/wine-stable" rel="noopener">Homebrew's Wine casks, disabled</a></li>
+          <li><a href="https://tailscale.com/opensource" rel="noopener">What Tailscale publishes as open source</a></li>
+        </ul>
       </div>
     </div>
   </div>
