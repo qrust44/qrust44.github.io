@@ -69,6 +69,7 @@
       T("Tools", "tools/", "bitcoin-monero.html#tools", "Tools for your own coins.", [
         T("Time-test planner", "planner", "planner.html", "Which of your coins are tax-free, and when."),
         T("A letter for my heirs", "inheritance", "inheritance.html", "So your family can get to your coins if something happens to you."),
+        T("Seed from dice", "seed-dice", "seed-dice.html", "How recovery words come from dice rolls. For learning."),
       ]),
     ], "btc"),
     T("Research & Writing", "research/", "research.html", "Practical guides, and my bachelor's thesis on the way.", [
@@ -112,6 +113,7 @@
       X(T("How it's built", "how-its-built", "colophon.html", "What this site is made of, and what it doesn't do.")),
       X(T("Changelog", "changelog", "changelog.html", "What changed, newest first.")),
       X(T("Mirrors", "mirrors", "mirrors.html", "Where this site lives, and how to keep a copy in case it goes down.")),
+      T("Glossary", "glossary", "glossary.html", "The words used on this site, one line each."),
       X(T("Download this site", "download", "#", "The whole site as one file. Copy it, host it, change it."), { act: "download" }),
       X(T("Source code", "source", "https://github.com/qrust44/qrust44.github.io", "Every line of this site, public."), { ext: true }),
     ], "site"),

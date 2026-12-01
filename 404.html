@@ -95,8 +95,15 @@
     <p style="margin-top:14px"><span class="g">hrot</span>:<span style="color:#6fb7ff">~</span>$ <span class="caret" aria-hidden="true"></span></p>
   </div>
   <div class="scene" id="scene" title="Again!" aria-hidden="true"><span class="say">oops.</span><img class="cat" src="/assets/cat/sit.png" alt="" width="31" height="32"><div class="table"></div><span class="item">page</span></div>
-  <p class="hint">404, this page isn't here. <span class="cat-only">The cat knocked it off the table.</span></p>
+  <p class="hint">404, this page isn't <span class="hunt-404" role="button" tabindex="0" style="cursor:pointer">here</span>. <span class="cat-only">The cat knocked it off the table.</span></p>
 </main>
+<script>
+  /* the treasure hunt: the page is gone, but a letter stayed behind */
+  (function () { const t = document.querySelector(".hunt-404"); if (!t) return;
+    const take = () => { try { const f = JSON.parse(localStorage.getItem("qr:hunt") || "[]"); if (!f.includes(4)) f.push(4); localStorage.setItem("qr:hunt", JSON.stringify(f)); } catch (e) {}
+      t.textContent = "here. But an R is: letter 4 of 5"; };
+    t.addEventListener("click", take); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") take(); }); })();
+</script>
 <script>
   (function () {
     var p = location.pathname || "/";

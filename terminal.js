@@ -38,7 +38,8 @@
         ["spend-it", "bitcoin-monero.html#btc-spend", "Living on it a bit."],
         ["mistakes-to-avoid", "bitcoin-monero.html#btc-mistakes", "How people lose their coins."]]],
       ["czech-tax-rules", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."],
-      ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."]]],
+      ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."],
+      ["seed-from-dice", "seed-dice.html", "How recovery words come from dice rolls. For learning."]]],
     ["web-development", "web-development.html", "Websites made to your brief. I design and test, AI writes the code.", [
       ["approach", "web-development.html#approach", "Your brief first, then the design, the code and a lot of testing."],
       ["projects", "web-development.html#projects", "What I've made so far.", [
@@ -72,7 +73,8 @@
     ["this-site", "site.html", "How the site is built, what changed, and how to keep a copy.", [
       ["how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."],
       ["changelog", "changelog.html", "What changed, newest first."],
-      ["mirrors", "mirrors.html", "Where this site lives, and how to keep a copy in case it goes down."]]]
+      ["mirrors", "mirrors.html", "Where this site lives, and how to keep a copy in case it goes down."],
+      ["glossary", "glossary.html", "The words used on this site, one line each."]]]
   ]];
   // the folders come from the same tree as the map and the side index, so they always match
   if (window.QR_SITE) {
@@ -280,6 +282,12 @@
   C.sl = () => print(`<pre class="t-pre">      ====        ________\n  _D _|  |_______/        \\__I_I_____\n   |(_)---  |   H\\________/ |   |\n   /     |  |   H  |  |     |   |\n  |      |  |   H  |__-----------|\n  | ________|___H__/__|_____/[][]~\\_\n  |/ |   |-----------I_____I [][] []\n__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y\n |/-=|___|=    ||    ||    ||    |_____/~\\\n  \\_/      \\O=====O=====O=====O_/      \\_/</pre><span class="t-dim">you meant ls. the train left anyway.</span>`);
   C.hodl = () => { print(`HODL. <span class="t-dim">When does it get tax-free in Czechia?</span> <a href="planner.html">time-test planner</a>`); };
   C.xyzzy = () => print("Nothing happens.");
+  C.crt = () => { if (window.qrRetro) { qrRetro(); print(document.documentElement.classList.contains("crt") ? "Warming up the tube…" : "Back to flat screens."); } };
+  C.retro = C.crt;
+  /* the treasure hunt: a hidden file in the home folder */
+  const lsPlain = C.ls, catPlain = C.cat;
+  C.ls = a => { if (a && (a.includes("-a") || a.includes("-la")) && !cwd.length) print('<span class="t-dim">.letter</span>'); return lsPlain((a || []).filter(x => x !== "-a" && x !== "-la")); };
+  C.cat = a => { if (a && a[0] === ".letter") { print("G"); if (window.qrHunt) qrHunt.letter(2); return; } return catPlain(a); };
   C["42"] = () => print("Yes. But what was the question?");
   C.taxationistheft = () => { close(); setTimeout(() => window.qrEgg && qrEgg("taxationistheft"), 300); };
   C.dir = C.ls; C.ll = C.ls; C.quit = C.exit; C["?"] = C.help; C.cls = C.clear;

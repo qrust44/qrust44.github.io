@@ -2,7 +2,7 @@
    so the site opens without internet too. Everything tries the network first, so you see the newest
    version when you're online; the copy is only used when you're not.
    Nothing here talks to any other server. Clear this site's data in your browser to remove the copy. */
-const V = "qr-b2fcbf533c";
+const V = "qr-7e9f70567a";
 const CORE = [
   "./",
   "404.html",
@@ -61,6 +61,8 @@ const CORE = [
   "exitplan.js",
   "google.html",
   "googlecheck.js",
+  "glossary.html",
+  "glossary-page.js",
   "favicon.svg",
   "filereader.js",
   "fonts/LICENSE-DepartureMono.txt",
@@ -103,6 +105,9 @@ const CORE = [
   "index.html",
   "inheritance.html",
   "inheritance.js",
+  "seed-dice.html",
+  "seeddice.js",
+  "vendor/bip39-english.txt",
   "planner.html",
   "planner.js",
   "news.js",

@@ -55,6 +55,7 @@
     "XMP": "Adobe's photo metadata format. Can include location and editing history.",
     "XMR": "Monero's ticker: private-by-default digital cash.",
   };
+  window.QR_GLOSSARY = G;   // the glossary page lists them all
   const scope = document.querySelectorAll("main .content, main .hero, dialog");
   if (!scope.length) return;
   const SKIP = ".gl-list dt, a, code, pre, kbd, abbr, button, summary, label, select, option, textarea, input, h1, h2, h3, h4, svg, script, style, .tree, .chip, .tag, .eyebrow, .cat, .plat, .qz, .ep-pick, .ep-plan, .ph-list, .seen, .seen-id";

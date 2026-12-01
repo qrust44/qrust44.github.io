@@ -1,3 +1,5 @@
+/* retro mode, if it was on last time: set before the page paints, so it doesn't flash */
+try { if (localStorage.getItem("qr:crt") === "1") document.documentElement.classList.add("crt"); } catch (e) {}
 /* Picks the logo mark for this page: one of three, at random, never the same as on the previous page.
    The same mark is used for the header logo (CSS mask) and the browser-tab favicon (accent green).
    Runs in <head> before first paint so there is no flash. "Previous" is remembered in localStorage,

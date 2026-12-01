@@ -3,7 +3,7 @@
   const GO = { h: ["index.html", "Home"], d: ["digital-autonomy.html", "Digital Autonomy"], b: ["bitcoin-monero.html", "Bitcoin & Monero"], w: ["web-development.html", "Web Development"],
                r: ["research.html", "Research & Writing"], c: ["contact.html", "Contact"], s: ["digital-autonomy.html#tools", "Tools"] };
   const LIST = [["?", "this list"], ["/", "go to a page"], ["g then h", "Home"], ["g then d", "Digital Autonomy"], ["g then s", "Tools"], ["g then w", "Web Development"],
-                ["g then b", "Bitcoin & Monero"], ["g then r", "Research & Writing"], ["g then c", "Contact"], ["g then t", "Terminal"], ["v", "detective mode"],
+                ["g then b", "Bitcoin & Monero"], ["g then r", "Research & Writing"], ["g then c", "Contact"], ["g then t", "Terminal"], ["v", "detective mode"], ["r", "retro mode: an old green monitor"],
                 ["Esc", "close whatever is open"]];
   let dlg = null, g = 0;
   function help() {
@@ -40,12 +40,16 @@
     if (k === "?") { e.preventDefault(); help(); }
     else if (k === "g") g = Date.now();
     else if (k === "v") detective();
+    else if (k === "r") retro();
     else if (k === "Escape" && document.documentElement.classList.contains("detective")) detective();
     else if (k === "j") chapter(1);
     else if (k === "k") chapter(-1);
   });
   /* detective mode: the page goes cold blue and shows how it's built; everything you can use lights up */
   function detective() { document.documentElement.classList.toggle("detective"); }
+  /* retro mode: the whole site on an old green monitor, remembered in this browser */
+  function retro() { const on = document.documentElement.classList.toggle("crt"); try { localStorage.setItem("qr:crt", on ? "1" : "0"); } catch (e) {} if (window.qrToast) qrToast(on ? "<b>Retro mode.</b> Press <kbd>r</kbd> again to switch it off." : "Back to now."); }
+  window.qrRetro = retro;
   /* near something hidden, the little sign next to my name starts to hum */
   const hum = () => { const h = document.documentElement; if (h.classList.contains("hum") || matchMedia("(prefers-reduced-motion: reduce)").matches) return; h.classList.add("hum"); setTimeout(() => h.classList.remove("hum"), 900); };
   document.addEventListener("pointerover", e => { const t = e.target; if (t && t.closest && t.closest("[data-medallion], .go input, .hx-cv, .credits-cipher, .ft-sig")) hum(); });

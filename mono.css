@@ -1723,3 +1723,48 @@ html body .b88 { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
 html body .b88 a { display: block; line-height: 0; }
 html body .b88 img { width: 88px; height: 31px; image-rendering: pixelated; }
 html body .b88 a:hover img, html body .b88 a:focus-visible img { outline: 2px solid rgb(var(--grp)); outline-offset: 2px; }
+
+/* ---------- retro mode (key r): the site on an old green phosphor monitor ---------- */
+html.crt { filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.6) brightness(.98) contrast(1.08); }
+html.crt:root body :is(p, li, dd, dt, h1, h2, h3, h4, a, span, b, strong, em, label, button, summary, figcaption, small, td, th, kbd, input, select, textarea, code, pre) { font-family: var(--dm) !important; }
+html.crt:root body { text-shadow: 0 0 3px rgba(255, 255, 255, .35); }
+html.crt::before { content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .32) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, .6) 100%); }
+@media (prefers-reduced-motion: no-preference) {
+  html.crt::before { animation: crt-flicker 6s steps(1) infinite; }
+  @keyframes crt-flicker { 0%, 97%, 100% { opacity: 1; } 98% { opacity: .8; } 99% { opacity: .94; } }
+}
+@media print { html.crt { filter: none; } html.crt::before { display: none; } }
+
+/* treasure hunt spots: they look like everything around them, only the cursor gives them away */
+html body .hunt-dot, html body .hunt-404 { cursor: pointer; }
+html body .spine.spine-x { width: 14px !important; }
+
+/* myth and fact: a small box next to the text it belongs to */
+html body .myth { margin: 14px 0 16px; padding: 10px 14px; border-left: 3px dashed rgba(var(--grp), .7); background: rgba(var(--grp), .05); font-size: .95em; }
+html body .myth p { margin: 0 0 4px !important; }
+html body .myth p:last-child { margin: 0 !important; }
+html body .myth .myth-k { display: inline-block; min-width: 3.4em; margin-right: 6px; font: 11px var(--dm); letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #9a9a9a); }
+html body .myth .myth-k.myth-f { color: rgb(var(--grp)); }
+html body .myth p:first-child { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .35); }
+html body .myth p:first-child .myth-k { text-decoration: none; }
+
+/* the glossary page */
+html body .gl-find input { width: 100%; max-width: 420px; margin: 6px 0 18px; padding: 9px 12px; font: 15px var(--dm); background: #000; color: #fff; border: 1px solid var(--edge-2, #444); }
+html body .gl-list > div { display: grid; grid-template-columns: minmax(90px, 160px) 1fr; gap: 4px 18px; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+html body .gl-list dt { font: 14px var(--dm); color: rgb(var(--grp)); }
+html body .gl-list dd { margin: 0; }
+@media (max-width: 520px) { html body .gl-list > div { grid-template-columns: 1fr; } }
+html body .gl-list > div[hidden] { display: none; }
+
+/* seed from dice */
+html body .sd-tool { margin: 10px 0 20px; }
+html body .sd-in { display: block; margin: 14px 0 4px; }
+html body .sd-in span { display: block; margin-bottom: 6px; font: 12px var(--dm); letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #9a9a9a); }
+html body .sd-in textarea { width: 100%; padding: 10px 12px; font: 15px/1.5 var(--code, var(--dm)); background: #000; color: #fff; border: 1px solid var(--edge-2, #444); resize: vertical; }
+html body .sd-k { margin: 18px 0 8px !important; font: 12px var(--dm); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--grp)); }
+html body .sd-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; padding-left: 2.2em; margin: 0 0 10px; }
+html body .sd-words li { padding: 2px 0; }
+html body .sd-w { display: block; font-size: 1.1rem; }
+html body .sd-b { display: block; font: 11px var(--dm); color: var(--muted, #9a9a9a); word-break: break-all; }
+html body .sd-b b { color: rgb(var(--grp)); font-weight: 400; }

@@ -122,6 +122,7 @@
       for (let k = 0; k < 12; k++) { const a = k * .5236; dot(c, o.clock.x + Math.round(Math.cos(a) * 6), o.clock.y + Math.round(Math.sin(a) * 6), k % 3 ? [70, 68, 66] : [130, 126, 118]); }
       // a shelf right of the window with my games: two face out (PS5 with its white band on top, Switch with the red one), the rest as spines
       { const gx = wx + ww + 7, gy = 25, dim = on ? 0 : .38, k = col => mix(col, [0, 0, 0], dim);
+        o.games = { hit: [gx - 2, gy - 14, gx + 36, gy + 2] };
         rect(c, gx - 2, gy, 38, 2, k([96, 66, 44])); rect(c, gx - 2, gy + 2, 38, 1, k([60, 42, 30])); rect(c, gx + 1, gy + 3, 1, 3, k([60, 42, 30])); rect(c, gx + 32, gy + 3, 1, 3, k([60, 42, 30]));
         // the PS5 case, front: blue edge, white band with "PS5", the cover art
         const ps = (x, art) => { rect(c, x, gy - 13, 9, 13, k([30, 60, 160])); rect(c, x + 1, gy - 12, 7, 3, k([240, 240, 244])); rect(c, x + 2, gy - 11, 3, 1, k([20, 20, 24]));
@@ -437,10 +438,43 @@
       { const y0 = L.y + 2, y1 = L.pool + 3, gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(255, 230, 180, .16)"); gr.addColorStop(1, "rgba(255, 230, 180, .03)");
         g.fillStyle = gr; g.beginPath(); g.moveTo(L.x - 3, y0); g.lineTo(L.x + 4, y0); g.lineTo(L.x + 16, y1); g.lineTo(L.x - 15, y1); g.closePath(); g.fill(); }
     }
+    // the cat: now and then it walks in, sits on the keyboard for a bit, and leaves
+    if (!still) cat(dt);
     g.globalCompositeOperation = "destination-out"; g.drawImage(mask, 0, 0); g.globalCompositeOperation = "source-over";
     if (!still && visible) raf = requestAnimationFrame(frame);
   }
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+
+  /* ---------- the cat ---------- */
+  // a ginger cat, drawn pixel by pixel: walking (side view, two leg frames) and sitting (front view)
+  function catSprite(kind, x, y, fr) {
+    const fur = lampOn ? [226, 142, 62] : [150, 94, 44], dark = mix(fur, [0, 0, 0], .4), eye = [130, 220, 110], P = [];
+    const r = (a, b, w, h, col) => { for (let yy = b; yy < b + h; yy++) for (let xx = a; xx < a + w; xx++) P.push([xx, yy, col]); };
+    if (kind === "walk") {
+      r(1, 3, 10, 3, fur); r(10, 1, 4, 4, fur); P.push([10, 0, fur], [13, 0, fur], [12, 2, eye], [14, 3, dark]);   // body, head, ears, eye, nose
+      P.push([0, 1, fur], [0, 2, fur], [1, 2, fur]);                                                                  // the tail, up
+      for (const s of [3, 6, 9]) P.push([s, 3, dark], [s, 4, dark]);                                                  // stripes
+      (fr ? [3, 5, 7, 9] : [2, 4, 8, 10]).forEach(lx => P.push([lx, 6, dark]));                                       // legs
+    } else {
+      r(2, 1, 5, 4, fur); r(1, 5, 7, 5, fur); P.push([2, 0, fur], [6, 0, fur], [3, 2, eye], [5, 2, eye], [4, 3, dark]);
+      P.push([8, 7, fur], [8, 8, fur], [9, 6, fur]);                                                                  // the tail, curled up
+      for (const s of [6, 8]) P.push([1, s, dark], [7, s, dark]);
+      P.push([3, 9, dark], [5, 9, dark]);                                                                              // paws
+    }
+    P.forEach(([a, b, col]) => dot(g, x + a, y + b, col));
+  }
+  function cat(dt) {
+    const c = o.cat || (o.cat = { next: 9, ph: "off" });
+    const kbX = o.cx - 62 + 16, y = o.dy + 13;   // sits in the middle of the keyboard, feet on its front edge
+    if (c.ph === "off") { if (t > c.next) { c.ph = "in"; c.x = Math.round(W * .06); } return; }
+    if (c.ph === "in") { c.x += dt * 7; if (c.x >= kbX) { c.ph = "sit"; c.t0 = t; } }
+    else if (c.ph === "sit") { o.fast = t + .4; if (t - c.t0 > 7) c.ph = "out"; }   // it sits on the keys: the screen types like mad
+    else if (c.ph === "out") { c.x += dt * 9; if (c.x > W + 4) { c.ph = "off"; c.next = t + 60 + Math.random() * 50; return; } }
+    const fr = Math.floor(t * 6) % 2;
+    if (c.ph === "sit") { catSprite("sit", Math.round(c.x) - 4, y - 10); c.box = [c.x - 5, y - 11, c.x + 6, y + 1]; }
+    else { catSprite("walk", Math.round(c.x) - 7, y - 7, fr); c.box = [c.x - 8, y - 8, c.x + 8, y + 1]; }
+    if (c.purr > t) for (let i = 0; i < 2; i++) { const k = ((t - c.purr + 2) * .6 + i / 2) % 1, hx = c.x + Math.sin(t * 3 + i) * 2, hy = y - 9 - k * 10; dot(g, hx - 1, hy, [255, 110, 150]); dot(g, hx + 1, hy, [255, 110, 150]); dot(g, hx, hy + 1, [255, 110, 150]); }
+  }
 
   // things you can click: the lamp, the ring, and most of what's on the desk
   const T = s => (window.qrT ? qrT(s) : s), toast = h => window.qrToast && qrToast(h);
@@ -456,6 +490,8 @@
     rocket() { if (o.rocket.t0 == null) o.rocket.t0 = t; },
     cactus() { o.bloom = !o.bloom; },
     kb() { o.fast = t + 2.5; },
+    games() { if (window.qrHunt) qrHunt.letter(1); },
+    cat() { o.cat.purr = t + 2.5; if (!o.cat.petted) { o.cat.petted = true; toast(`<b>${T("Prrr.")}</b> ${T("The cat likes you.")}`); } },   // something was tucked between the game cases
     screen() { o.mode = ((o.mode || 0) + 1) % 3; o.userMode = true; },
     poster() { o.wink = t + .35; },
     clock() { o.spin = t + 1.6; },
@@ -469,7 +505,8 @@
   let hitAt = [0, 0];
   const hit = e => {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; hitAt = [x, y];
-    for (const k of ["ring", "lamp", "rocket", "cactus", "kb"]) if (inside(o[k].hit, x, y)) return k;
+    if (o.cat && o.cat.ph !== "off" && o.cat.box && inside(o.cat.box, x, y)) return "cat";
+    for (const k of ["ring", "lamp", "rocket", "cactus", "kb", "games"]) if (o[k] && inside(o[k].hit, x, y)) return k;
     const s2 = o.scr, ph = o.phone, st = o.steam, c3 = o.clock, v4 = o.win;
     if (inside([s2.x - 1, s2.y - 1, s2.x + s2.w, s2.y + s2.h], x, y)) return "screen";
     if (Math.hypot(x - c3.x, y - c3.y) < 9.5) return "clock";

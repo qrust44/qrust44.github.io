@@ -51,6 +51,7 @@
     "password": "pw pass passwd heslo hesla generator",
     "secret-note": "note secret poznamka tajna-zprava sn",
     "inheritance": "heirs dedictvi zavet will",
+    "seed-dice": "dice seed kostka bip39 entropy",
     "checksum": "hash sha sha256 kontrolni-soucet",
     "interactive": "find-your-way",
     "exit-plan": "exit plan ep odchod",

@@ -139,5 +139,6 @@
     if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
     buf = (buf + e.key.toLowerCase()).slice(-20);
     for (const w of Object.keys(EGGS)) if (buf.endsWith(w)) { buf = ""; egg(w); break; }
+    if (buf.endsWith("agora") && window.qrHunt) { buf = ""; qrHunt.word(); }
   });
 })();
