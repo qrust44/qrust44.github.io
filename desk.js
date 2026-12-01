@@ -53,7 +53,7 @@
     // depth on the desk: how much wider things get towards you (the desk itself goes from 80% to 108% of the width)
     const persp = y => 1 + (y - dy) / (H - dy) * .35, onDesk = (x, y) => Math.round(cx + (x - cx) * persp(y));
     // the cutting mat (back edge, front edge) and the lamp shade right above its middle
-    const mat = { x0: cx + 14, x1: cx + 70, t0: dy + 3, t1: dy + Math.round((H - dy) * .74) };
+    const mat = { x0: cx + 14, x1: cx + 70, t0: dy + 3, t1: dy + Math.min(17, Math.round((H - dy) * .56)) };
     // the lamp stands just right of the mat, its short arm leans the shade over the mat's right half
     const lampX = onDesk(cx + 80, dy + 3), shadeX = lampX - 13, poolY = Math.round(mat.t0 + (mat.t1 - mat.t0) * .4);
 
