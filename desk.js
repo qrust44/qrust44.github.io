@@ -345,14 +345,54 @@
     }
 
     // the computer: lines of text type themselves out, then scroll; a cursor blinks
-    const s = o.scr;
-    if (o.mode === 2) { rect(g, s.x, s.y, s.w, s.h, [8, 9, 8]); dot(g, s.x + 3, s.y + 2, [40, 44, 40]); dot(g, s.x + 4, s.y + 2, [30, 32, 30]); }
-    else if (o.mode === 1) {   // a screensaver: stars flying out of the middle
-      rect(g, s.x, s.y, s.w, s.h, [4, 5, 6]);
-      for (let i = 0; i < 26; i++) { const a = i * 2.39, z = ((t * .6 + i * .37) % 1), r = z * z * s.w * .7, x = s.x + s.w / 2 + Math.cos(a) * r, y = s.y + s.h / 2 + Math.sin(a) * r * .7; if (x > s.x && x < s.x + s.w - 1 && y > s.y && y < s.y + s.h - 1) dot(g, x, y, z > .6 ? [255, 255, 255] : mix(ACC, [30, 30, 30], .4)); }
-    } else {
+    const s = o.scr, M = o.mode || 0, bg = c => rect(g, s.x, s.y, s.w, s.h, c);
+    if (o.lastMode !== M) { o.lastMode = M; o.ss = {}; }   // each screensaver starts fresh
+    const ss = o.ss, green = mix(ACC, [10, 12, 8], .1), dim = mix(ACC, [10, 12, 8], .65);
+    if (M === 7) { bg([8, 9, 8]); dot(g, s.x + 3, s.y + 2, [40, 44, 40]); dot(g, s.x + 4, s.y + 2, [30, 32, 30]); }   // switched off
+    else if (M === 1) {   // stars flying out of the middle, slowly
+      bg([4, 5, 6]);
+      for (let i = 0; i < 26; i++) { const a = i * 2.39, z = ((t * .3 + i * .37) % 1), r = z * z * s.w * .7, x = s.x + s.w / 2 + Math.cos(a) * r, y = s.y + s.h / 2 + Math.sin(a) * r * .7; if (x > s.x && x < s.x + s.w - 1 && y > s.y && y < s.y + s.h - 1) dot(g, x, y, z > .6 ? [230, 230, 230] : [120, 120, 130]); }
+    } else if (M === 2) {   // digital rain
+      bg([3, 6, 3]);
+      if (!ss.drops) ss.drops = [...Array(s.w)].map(() => ({ y: Math.random() * s.h * 2 - s.h, v: 2 + Math.random() * 4 }));
+      ss.drops.forEach((dr, x) => { if (x % 2) return; dr.y += dt * dr.v; if (dr.y - 6 > s.h) { dr.y = -Math.random() * 8; dr.v = 2 + Math.random() * 4; }
+        for (let k = 0; k < 6; k++) { const y = Math.floor(dr.y) - k; if (y >= 0 && y < s.h) dot(g, s.x + x, s.y + y, k ? mix([60, 230, 90], [3, 6, 3], k / 6) : [210, 255, 210]); } });
+    } else if (M === 3) {   // pipes, growing one pixel at a time
+      bg([4, 4, 8]);
+      if (!ss.px || ss.px.length > s.w * s.h * .55) { ss.px = []; ss.p = { x: s.w >> 1, y: s.h >> 1, dx: 1, dy: 0, c: [[90, 170, 240], [240, 120, 90], [130, 220, 120], [230, 200, 90]][Math.floor(Math.random() * 4)] }; ss.acc = 0; }
+      ss.acc += dt * 9;
+      while (ss.acc > 1) { ss.acc--; const q = ss.p; if (Math.random() < .18) { const turn = Math.random() < .5; [q.dx, q.dy] = turn ? [q.dy, -q.dx] : [-q.dy, q.dx]; }
+        q.x += q.dx; q.y += q.dy; if (q.x < 0 || q.y < 0 || q.x >= s.w || q.y >= s.h) { q.x = Math.floor(Math.random() * s.w); q.y = Math.floor(Math.random() * s.h); q.c = [[90, 170, 240], [240, 120, 90], [130, 220, 120], [230, 200, 90]][Math.floor(Math.random() * 4)]; }
+        ss.px.push([q.x, q.y, q.c]); }
+      ss.px.forEach(([x, y, c]) => dot(g, s.x + x, s.y + y, c));
+    } else if (M === 4) {   // the mark bouncing from corner to corner, changing colour at every wall
+      bg([4, 4, 6]);
+      if (!ss.b) ss.b = { x: 3, y: 2, dx: 5, dy: 3.5, c: 0 };
+      const b = ss.b, C = [[255, 61, 151], [124, 196, 232], [240, 200, 72], [127, 224, 168], [180, 156, 240]];
+      b.x += b.dx * dt; b.y += b.dy * dt;
+      if (b.x < 0 || b.x > s.w - 7) { b.dx *= -1; b.x = Math.max(0, Math.min(s.w - 7, b.x)); b.c++; }
+      if (b.y < 0 || b.y > s.h - 7) { b.dy *= -1; b.y = Math.max(0, Math.min(s.h - 7, b.y)); b.c++; }
+      ["...#...", "..###..", "#######", ".##o##.", "..###..", "...#...", "...#..."].forEach((r, j) => [...r].forEach((ch, k) => { if (ch !== ".") dot(g, s.x + b.x + k, s.y + b.y + j, ch === "o" ? [4, 4, 6] : C[b.c % C.length]); }));
+    } else if (M === 5) {   // a clock: hours and minutes from your own computer
+      bg([4, 6, 4]);
+      const D = { 0: "###,#.#,#.#,#.#,###", 1: ".#.,##.,.#.,.#.,###", 2: "###,..#,###,#..,###", 3: "###,..#,.##,..#,###", 4: "#.#,#.#,###,..#,..#", 5: "###,#..,###,..#,###", 6: "###,#..,###,#.#,###", 7: "###,..#,.#.,.#.,.#.", 8: "###,#.#,###,#.#,###", 9: "###,#.#,###,..#,###" };
+      const now = new Date(), str = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
+      const ox = s.x + ((s.w - 19) >> 1), oy = s.y + ((s.h - 5) >> 1);
+      [...str].forEach((ch, n) => D[ch].split(",").forEach((r, j) => [...r].forEach((c, k) => { if (c === "#") dot(g, ox + n * 4 + (n > 1 ? 3 : 0) + k, oy + j, green); })));
+      if (Math.sin(t * 3.1) > 0) { dot(g, ox + 8, oy + 1, green); dot(g, ox + 8, oy + 3, green); }
+    } else if (M === 6) {   // Game of Life, a slow generation at a time
+      bg([4, 5, 4]);
+      const w = s.w, h = s.h;
+      if (!ss.c || ss.gen > 140) { ss.c = new Uint8Array(w * h).map(() => (Math.random() < .3 ? 1 : 0)); ss.gen = 0; ss.acc = 0; }
+      ss.acc += dt * 3;
+      while (ss.acc > 1) { ss.acc--; ss.gen++; const n = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let k = 0; for (let a = -1; a <= 1; a++) for (let b2 = -1; b2 <= 1; b2++) if (a || b2) k += ss.c[((y + a + h) % h) * w + ((x + b2 + w) % w)];
+          n[y * w + x] = k === 3 || (k === 2 && ss.c[y * w + x]) ? 1 : 0; }
+        ss.c = n; }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (ss.c[y * w + x]) dot(g, s.x + x, s.y + y, dim);
+    } else {   // 0: a terminal, typing slowly
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (dith(s.x + x, s.y + y, .14)) dot(g, s.x + x, s.y + y, mix(ACC, [10, 12, 8], .8));
-    if (!still) { o.typed += dt * (o.fast > t ? 140 : 26); if (o.typed > o.lines[o.lines.length - 1] + 30) { o.lines.shift(); o.lines.push(3 + Math.floor(Math.random() * 22)); o.typed = 0; } }
+    if (!still) { o.typed += dt * (o.fast > t ? 140 : 11); if (o.typed > o.lines[o.lines.length - 1] + 40) { o.lines.shift(); o.lines.push(3 + Math.floor(Math.random() * 22)); o.typed = 0; } }
     let cur = null;
     o.lines.forEach((n, i) => {
       const y = s.y + 1 + i * 2, last = i === o.lines.length - 1, len = last ? Math.min(n, Math.floor(still ? n : o.typed)) : n;
@@ -416,7 +456,8 @@
       g.restore(); }
     g.drawImage(lampOn ? lampLit : lampRoom, 0, 0);
     // the computer decides on its own now and then: typing, or the screensaver
-    if (!still && o.mode !== 2 && !o.userMode) { o.auto = (o.auto || 0) + dt; if (o.auto > 40) { o.auto = 0; o.mode = o.mode === 1 ? 0 : 1; } }
+    // left alone, it types; once in a long while a screensaver takes over for half a minute
+    if (!still && !o.userMode) { o.auto = (o.auto || 0) + dt; if (!o.mode && o.auto > 150) { o.auto = 0; o.mode = 1 + Math.floor(Math.random() * 6); } else if (o.mode && o.auto > 35) { o.auto = 0; o.mode = 0; } }
     // special days on the desk
     if (DAY.halloween) { const jx = cx + 22, jy = dy + 4, or2 = lampOn ? [236, 120, 30] : [170, 80, 20], fl = .6 + .4 * Math.sin(t * 13) * Math.sin(t * 7);
       rect(g, jx, jy - 5, 8, 6, or2); rect(g, jx + 1, jy - 6, 6, 1, or2); rect(g, jx + 3, jy - 8, 2, 2, [60, 110, 50]);
@@ -427,7 +468,7 @@
       if (MD === 522) { dot(g, zx + 11, zy - 1, [247, 147, 26]); dot(g, zx + 12, zy - 1, [247, 147, 26]); } }
     if (DAY.valentine && !still) for (let i = 0; i < 3; i++) { const k = (t * .4 + i / 3) % 1, x = o.steam.x + Math.sin(t + i * 2) * 2, y = o.steam.y - 2 - k * 16; if (k < .9) { dot(g, x - 1, y, [255, 90, 150]); dot(g, x + 1, y, [255, 90, 150]); dot(g, x, y + 1, [255, 90, 150]); } }
     if (DAY.linux) { const tx = o.rocket.x - 7, ty = o.rocket.y; rect(g, tx, ty - 7, 4, 6, [20, 20, 24]); rect(g, tx + 1, ty - 4, 2, 3, [240, 240, 236]); dot(g, tx + 1, ty - 6, [255, 255, 255]); dot(g, tx + 2, ty - 6, [255, 255, 255]); rect(g, tx, ty - 1, 4, 1, [240, 180, 40]); dot(g, tx + 1, ty - 5, [240, 180, 40]); }
-    if (DAY.btc && o.mode !== 2) { const s3 = o.scr, B = [".###.", "#.#.#", "#.#..", ".###.", "..#.#", "#.#.#", ".###."]; B.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === "#") dot(g, s3.x + s3.w - 8 + i, s3.y + 3 + j, [247, 147, 26]); })); }
+    if (DAY.btc && !o.mode) { const s3 = o.scr, B = [".###.", "#.#.#", "#.#..", ".###.", "..#.#", "#.#.#", ".###."]; B.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === "#") dot(g, s3.x + s3.w - 8 + i, s3.y + 3 + j, [247, 147, 26]); })); }
     // a moth that found the lamp
     if (lampOn) {
       if (!still) o.moth += dt;
@@ -454,17 +495,33 @@
                   [".#.hhh.#.", "#.hbbbh.#", ".#bbbbb#.", "..bwbwb..", "##.bbb.##", "........."]];
   function spider(dt) {
     const s = o.spider || (o.spider = { ph: "off", next: 50 + Math.random() * 70 });
-    if (s.ph === "off") { if (t > s.next) { s.ph = "down"; s.x = Math.round(o.cx - 16 + Math.random() * 5); s.y = -6; s.to = 20 + Math.round(Math.random() * 8); s.t0 = 0; } return; }
-    if (s.ph === "down") { s.y += dt * 7; if (s.y >= s.to) { s.y = s.to; s.ph = "hang"; s.t0 = t; } }
-    else if (s.ph === "hang") { if (t - s.t0 > 6) s.ph = "up"; }
-    else if (s.ph === "up") { s.y -= dt * (s.fast ? 30 : 9); if (s.y < -8) { s.ph = "off"; s.fast = false; s.next = t + 170 + Math.random() * 190; return; } }
-    const bob = s.ph === "hang" ? Math.round(Math.sin((t - s.t0) * 1.6)) : 0, x = s.x + bob, y = Math.round(s.y);
-    for (let yy = 0; yy < y; yy++) if ((yy + Math.floor(t * 2)) % 3) dot(g, s.x + 4, yy, lampOn ? [190, 190, 200] : [120, 120, 130]);   // the thread
-    const fr = s.ph === "hang" ? Math.floor(t * 3) % 2 : Math.floor(t * 8) % 2, k = lampOn ? 0 : .35;
+    if (s.ph === "off") {
+      if (t <= s.next) return;
+      // each visit is a little different: hang and go back up, swing, just peek, or land on the desk and walk away
+      const r = Math.random(); s.kind = r < .3 ? "bob" : r < .5 ? "swing" : r < .7 ? "peek" : "land";
+      s.ph = "down"; s.y = -6; s.t0 = 0; s.fast = false;
+      s.x = s.kind === "land" ? Math.round(o.cx + 22 + Math.random() * 18) : Math.round(o.cx - 16 + Math.random() * 5);
+      s.ax = s.x;   // where the thread hangs from
+      s.to = s.kind === "peek" ? 3 + Math.round(Math.random() * 4) : s.kind === "land" ? o.dy + 1 : 20 + Math.round(Math.random() * 8);
+    }
+    const spd = s.kind === "land" ? 9 : 7;
+    if (s.ph === "down") { s.y += dt * spd; if (s.y >= s.to) { s.y = s.to; s.ph = s.kind === "land" ? "walk" : "hang"; s.t0 = t; } }
+    else if (s.ph === "hang") { if (t - s.t0 > (s.kind === "peek" ? 2.5 : 6)) s.ph = "up"; }
+    else if (s.ph === "up") { s.y -= dt * (s.fast || s.kind === "peek" ? 26 : 9); if (s.y < -8) { s.ph = "off"; s.next = t + 170 + Math.random() * 190; return; } }
+    else if (s.ph === "walk") { s.x += dt * (s.fast ? 22 : 6); if (s.x > W + 4) { s.ph = "off"; s.next = t + 170 + Math.random() * 190; return; } }
+    let x = s.x;
+    if (s.ph === "hang" && s.kind === "swing") x = s.ax + Math.round(Math.sin((t - s.t0) * 2.2) * 4);
+    else if (s.ph === "hang") x = s.x + Math.round(Math.sin((t - s.t0) * 1.6) * .6);
+    const y = Math.round(s.y), tc = lampOn ? [190, 190, 200] : [120, 120, 130];
+    if (s.ph !== "walk") {   // the thread, from the ceiling to its back (slanted while it swings)
+      for (let yy = 0; yy < y; yy++) { const k = y > 0 ? yy / y : 0, tx = Math.round(s.ax + 4 + (x - s.ax) * k); if ((yy + Math.floor(t * 2)) % 3) dot(g, tx, yy, tc); }
+    }
+    const fr = s.ph === "walk" ? Math.floor(t * 10) % 2 : s.ph === "hang" ? Math.floor(t * 3) % 2 : Math.floor(t * 8) % 2, k = lampOn ? 0 : .35;
     const C = { h: mix([196, 150, 104], [0, 0, 0], k), b: mix([132, 92, 62], [0, 0, 0], k), "#": mix([96, 66, 46], [0, 0, 0], k), w: [245, 245, 248] };
     SPIDER[fr].forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== ".") dot(g, x + i, y + j, C[ch]); }));
     s.box = [x - 2, y - 2, x + 11, y + 8];
   }
+
 
 
   // things you can click: the lamp, the ring, and most of what's on the desk
@@ -482,8 +539,8 @@
     cactus() { o.bloom = !o.bloom; },
     kb() { o.fast = t + 2.5; },
     games() { if (window.qrHunt) qrHunt.letter(1); },   // something was tucked between the game cases
-    spider() { o.spider.ph = "up"; o.spider.fast = true; window.qrAch && qrAch.unlock("spider"); toast(`<b>${T("Eek.")}</b> ${T("It was more scared of you.")}`); },
-    screen() { o.mode = ((o.mode || 0) + 1) % 3; o.userMode = true; },
+    spider() { const sp = o.spider; sp.fast = true; if (sp.ph !== "walk") sp.ph = "up"; window.qrAch && qrAch.unlock("spider"); toast(`<b>${T("Eek.")}</b> ${T("It was more scared of you.")}`); },
+    screen() { o.mode = ((o.mode || 0) + 1) % 8; o.userMode = true; },   // typing, stars, rain, pipes, the mark, a clock, life, off
     poster() { o.wink = t + .35; },
     clock() { o.spin = t + 1.6; },
     lights() { o.lights = ((o.lights || 0) + 1) % 3; },
@@ -496,7 +553,7 @@
   let hitAt = [0, 0];
   const hit = e => {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; hitAt = [x, y];
-    if (o.spider && (o.spider.ph === "down" || o.spider.ph === "hang") && o.spider.box && inside(o.spider.box, x, y)) return "spider";
+    if (o.spider && o.spider.ph !== "off" && o.spider.ph !== "up" && o.spider.box && inside(o.spider.box, x, y)) return "spider";
     for (const k of ["ring", "lamp", "rocket", "cactus", "kb", "games"]) if (o[k] && inside(o[k].hit, x, y)) return k;
     const s2 = o.scr, ph = o.phone, st = o.steam, c3 = o.clock, v4 = o.win;
     if (inside([s2.x - 1, s2.y - 1, s2.x + s2.w, s2.y + s2.h], x, y)) return "screen";
