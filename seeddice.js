@@ -17,6 +17,7 @@
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
     const cs = [...hash].map(b => b.toString(2).padStart(8, "0")).join("").slice(0, N / 32);
     const all = bits + cs, groups = all.match(/.{11}/g);
+    window.qrAch && qrAch.unlock("dice");
     out.innerHTML = `<p class="sd-k">The words</p><ol class="sd-words">${groups.map((g, i) => `<li><span class="sd-w">${esc(WORDS[parseInt(g, 2)])}</span><span class="sd-b">${i === groups.length - 1 ? `${g.slice(0, 11 - cs.length)}<b title="checksum">${g.slice(11 - cs.length)}</b>` : g} = ${parseInt(g, 2)}</span></li>`).join("")}</ol>
       <p class="muted">Each word is 11 bits. The highlighted bits in the last one are the checksum: the first ${cs.length} bits of the SHA-256 of your ${N} bits. Change one roll and you'll see the words change.</p>`;
   }

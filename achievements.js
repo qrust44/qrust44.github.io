@@ -28,6 +28,19 @@
     { id: "idle", tier: "epic", cat: true, icon: "💤", name: "Cat nap", d: "Stay still until the cats fall asleep.", secret: true },
     { id: "night", tier: "epic", icon: "🌙", name: "Night owl", d: "Visit between midnight and 5 am.", secret: true },
     { id: "cheat", tier: "mythic", icon: "⌨", name: "Cheater", d: "Type a cheat code into the address line.", secret: true },
+    { id: "lamp", tier: "common", icon: "💡", name: "Lights out", d: "Switch off the lamp on the desk." },
+    { id: "rocket", tier: "uncommon", icon: "🚀", name: "Liftoff", d: "Launch the toy rocket on the home page." },
+    { id: "ring", tier: "rare", icon: "💍", name: "Invisible", d: "Put on the ring someone left on the desk.", secret: true },
+    { id: "retro", tier: "uncommon", icon: "📺", name: "Old school", d: "Switch on retro mode." },
+    { id: "detective", tier: "uncommon", icon: "🔍", name: "Detective", d: "Look at the site in detective mode." },
+    { id: "quiz", tier: "uncommon", icon: "🐧", name: "Distro hopper", d: "Finish the Linux quiz." },
+    { id: "quiz3", tier: "epic", icon: "🧠", name: "Connoisseur", d: "Finish the Linux quiz on all three levels." },
+    { id: "google", tier: "uncommon", icon: "👁", name: "Know thyself", d: "Find out how much Google knows about you." },
+    { id: "dice", tier: "rare", icon: "🎲", name: "Rolling", d: "Turn dice rolls into recovery words." },
+    { id: "books", tier: "rare", icon: "📖", name: "Bookworm", d: "Open every book on the shelf." },
+    { id: "words", tier: "common", icon: "🔤", name: "Look it up", d: "Search the glossary." },
+    { id: "letter", tier: "rare", icon: "✉", name: "Something's hidden", d: "Find a letter hidden on the site.", secret: true },
+    { id: "train", tier: "rare", icon: "🚂", name: "Wrong turn", d: "Type sl in the terminal.", secret: true },
     { id: "hunt", tier: "legendary", icon: "🗝", name: "Treasure hunter", d: "Find the five hidden letters and type the word they make.", secret: true },
     { id: "theft", tier: "mythic", icon: "🚨", name: "Say it louder", d: "Type the truth anywhere on the site. All one word.", secret: true },
   ].filter(a => window.QR_CATS !== false || !a.cat);   // no cats on the site, no cat achievements
@@ -50,7 +63,7 @@
     n = +n; if (!(n >= 1 && n <= 5)) return;
     const found = get("qr:hunt", []);
     const isNew = !found.includes(n); if (isNew) { found.push(n); put("qr:hunt", found); }
-    const k = found.length;
+    const k = found.length; unlock("letter");
     if (window.qrToast) qrToast(k === 5
       ? `<b>Letter ${n} of 5: ${WORD[n - 1]}</b> That's all five. Put them in order and type the word anywhere on the site.`
       : `<b>Letter ${n} of 5: ${WORD[n - 1]}</b> ${isNew ? `You have ${k}. The rest are hiding somewhere else.` : "You already had this one."}`);

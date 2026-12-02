@@ -46,9 +46,9 @@
     else if (k === "k") chapter(-1);
   });
   /* detective mode: the page goes cold blue and shows how it's built; everything you can use lights up */
-  function detective() { document.documentElement.classList.toggle("detective"); }
+  function detective() { if (document.documentElement.classList.toggle("detective")) window.qrAch && qrAch.unlock("detective"); }
   /* retro mode: the whole site on an old green monitor, remembered in this browser */
-  function retro() { const on = document.documentElement.classList.toggle("crt"); try { localStorage.setItem("qr:crt", on ? "1" : "0"); } catch (e) {} if (window.qrToast) qrToast(on ? "<b>Retro mode.</b> Press <kbd>r</kbd> again to switch it off." : "Back to now."); }
+  function retro() { const on = document.documentElement.classList.toggle("crt"); if (on) window.qrAch && qrAch.unlock("retro"); try { localStorage.setItem("qr:crt", on ? "1" : "0"); } catch (e) {} if (window.qrToast) qrToast(on ? "<b>Retro mode.</b> Press <kbd>r</kbd> again to switch it off." : "Back to now."); }
   window.qrRetro = retro;
   /* near something hidden, the little sign next to my name starts to hum */
   const hum = () => { const h = document.documentElement; if (h.classList.contains("hum") || matchMedia("(prefers-reduced-motion: reduce)").matches) return; h.classList.add("hum"); setTimeout(() => h.classList.remove("hum"), 900); };

@@ -279,7 +279,7 @@
     const t = a.join(" ") || "meow", line = "-".repeat(Math.min(40, t.length) + 2);
     print(`<pre class="t-pre"> ${line}\n< ${esc(t.slice(0, 40))} >\n ${line}\n    \\\n     \\  /\\_/\\\n       ( o.o )\n        > ^ <</pre>`);
   };
-  C.sl = () => print(`<pre class="t-pre">      ====        ________\n  _D _|  |_______/        \\__I_I_____\n   |(_)---  |   H\\________/ |   |\n   /     |  |   H  |  |     |   |\n  |      |  |   H  |__-----------|\n  | ________|___H__/__|_____/[][]~\\_\n  |/ |   |-----------I_____I [][] []\n__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y\n |/-=|___|=    ||    ||    ||    |_____/~\\\n  \\_/      \\O=====O=====O=====O_/      \\_/</pre><span class="t-dim">you meant ls. the train left anyway.</span>`);
+  C.sl = () => window.qrAch && qrAch.unlock("train") || print(`<pre class="t-pre">      ====        ________\n  _D _|  |_______/        \\__I_I_____\n   |(_)---  |   H\\________/ |   |\n   /     |  |   H  |  |     |   |\n  |      |  |   H  |__-----------|\n  | ________|___H__/__|_____/[][]~\\_\n  |/ |   |-----------I_____I [][] []\n__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y\n |/-=|___|=    ||    ||    ||    |_____/~\\\n  \\_/      \\O=====O=====O=====O_/      \\_/</pre><span class="t-dim">you meant ls. the train left anyway.</span>`);
   C.hodl = () => { print(`HODL. <span class="t-dim">When does it get tax-free in Czechia?</span> <a href="planner.html">time-test planner</a>`); };
   C.xyzzy = () => print("Nothing happens.");
   C.crt = () => { if (window.qrRetro) { qrRetro(); print(document.documentElement.classList.contains("crt") ? "Warming up the tube…" : "Back to flat screens."); } };

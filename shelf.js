@@ -10,6 +10,8 @@
     if (on) { card.innerHTML = '<p class="muted">Click a book to see what it is.</p>'; card.style.removeProperty("--c"); return; }
     b.setAttribute("aria-pressed", "true");
     const d = b.dataset;
+    // every real book opened once: Bookworm
+    if (!d.letter) { try { const seen = JSON.parse(localStorage.getItem("qr:books") || "[]"); if (!seen.includes(d.title)) { seen.push(d.title); localStorage.setItem("qr:books", JSON.stringify(seen)); } if (shelf.querySelectorAll(".spine:not([data-letter])").length <= seen.length) window.qrAch && qrAch.unlock("books"); } catch (e) {} }
     if (d.letter) { card.innerHTML = '<p class="book-meta">No title, no author</p><h3>A thin, empty book</h3><p>Something fell out of it when you opened it.</p>'; return; }
     card.style.setProperty("--c", b.style.getPropertyValue("--c"));
     const tagNames = (d.tags || "").split(" ").filter(Boolean).map(t => { const b = document.querySelector(`#shelf-tags [data-tag="${t}"]`); return b ? b.textContent : t; });

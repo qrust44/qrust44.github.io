@@ -68,6 +68,7 @@
     const pts = items.reduce((s, i) => s + i[2], 0), pc = Math.round(pts / TOTAL * 100);
     const word = !items.length ? "Tick something above." : pc < 20 ? "Not much" : pc < 45 ? "Quite a lot" : pc < 70 ? "A lot" : "Almost everything";
     V.textContent = items.length ? `${word} · ${pc} %` : word;
+    if (items.length >= 3) window.qrAch && qrAch.unlock("google");
     BAR.style.width = pc + "%";
     WHAT.textContent = items.length ? "Google gets " + items.map(i => i[3]).join("; ") + "." : "";
     PLAN.classList.toggle("hidden", !items.length);

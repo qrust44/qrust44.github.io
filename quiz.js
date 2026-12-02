@@ -397,6 +397,9 @@
   }
 
   function result() {
+    // achievements: one level, then all three (kept in this browser)
+    try { const done = JSON.parse(localStorage.getItem("qr:quizlv") || "[]"); if (!done.includes(level.n)) { done.push(level.n); localStorage.setItem("qr:quizlv", JSON.stringify(done)); }
+      if (window.qrAch) { qrAch.unlock("quiz"); if (done.length >= 3) qrAch.unlock("quiz3"); } } catch (e) {}
     const r = scores();
     const answered = answers.filter(a => a !== null && a !== undefined).length;
     if (!answered || r[0].s <= 0) {
