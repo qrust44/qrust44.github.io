@@ -72,14 +72,14 @@
         T("Seed from dice", "seed-dice", "seed-dice.html", "How recovery words come from dice rolls. For learning."),
       ]),
     ], "btc"),
-    T("Research & Writing", "research/", "research.html", "Practical guides, and my bachelor's thesis on the way.", [
-      T("Texts", "texts/", "research.html#texts", "Guides and longer pieces, each on a page of its own.", [
+    T("Research & Writing", "research/", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
+      T("Texts", "texts/", "research.html#texts", "Guides and longer pieces, and my thesis.", [
         X(T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."), { lang: "cs" }),
+        T("Thesis", "thesis/", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
+          X(T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."), { lang: "cs" }),
+        ]),
       ]),
       T("Bookshelf", "bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."),
-      T("Thesis", "thesis/", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
-        X(T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."), { lang: "cs" }),
-      ]),
     ], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
       T("Makers", "makers/", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [

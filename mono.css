@@ -1768,3 +1768,6 @@ html body .sd-words li { padding: 2px 0; }
 html body .sd-w { display: block; font-size: 1.1rem; }
 html body .sd-b { display: block; font: 11px var(--dm); color: var(--muted, #9a9a9a); word-break: break-all; }
 html body .sd-b b { color: rgb(var(--grp)); font-weight: 400; }
+
+/* a button that opens a text, not a tool, says so */
+html body .content a.tool-btn[data-k]::before { content: attr(data-k); }

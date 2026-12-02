@@ -40,6 +40,7 @@
     { id: "books", tier: "rare", icon: "📖", name: "Bookworm", d: "Open every book on the shelf." },
     { id: "words", tier: "common", icon: "🔤", name: "Look it up", d: "Search the glossary." },
     { id: "letter", tier: "rare", icon: "✉", name: "Something's hidden", d: "Find a letter hidden on the site.", secret: true },
+    { id: "spider", tier: "epic", icon: "🕷", name: "Itsy bitsy", d: "Catch the little spider on the desk. It doesn't come often.", secret: true },
     { id: "train", tier: "rare", icon: "🚂", name: "Wrong turn", d: "Type sl in the terminal.", secret: true },
     { id: "hunt", tier: "legendary", icon: "🗝", name: "Treasure hunter", d: "Find the five hidden letters and type the word they make.", secret: true },
     { id: "theft", tier: "mythic", icon: "🚨", name: "Say it louder", d: "Type the truth anywhere on the site. All one word.", secret: true },

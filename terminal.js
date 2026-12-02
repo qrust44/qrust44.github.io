@@ -45,11 +45,11 @@
       ["projects", "web-development.html#projects", "What I've made so far.", [
         ["vytahy-kvadro", "web-development.html#projects", "Redesign of a Czech lift manufacturer's website (before / after)."]]]]],
     ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
-      ["texts", "research.html#texts", "Guides and longer pieces, each on a page of its own.", [
-        ["silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. In Czech."]]],
-      ["bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."],
-      ["thesis", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
-        ["rough-draft", "bakalarka-navrh.html", "The structure of the thesis, in Czech."]]]]],
+      ["texts", "research.html#texts", "Guides and longer pieces, and my thesis.", [
+        ["silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. In Czech."],
+        ["thesis", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
+          ["rough-draft", "bakalarka-navrh.html", "The structure of the thesis, in Czech."]]]]],
+      ["bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."]]],
     ["lab", "lab.html", "Makers, toys and free downloads.", [
       ["makers", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
         ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],

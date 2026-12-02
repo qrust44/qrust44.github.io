@@ -438,10 +438,33 @@
       { const y0 = L.y + 2, y1 = L.pool + 3, gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(255, 230, 180, .16)"); gr.addColorStop(1, "rgba(255, 230, 180, .03)");
         g.fillStyle = gr; g.beginPath(); g.moveTo(L.x - 3, y0); g.lineTo(L.x + 4, y0); g.lineTo(L.x + 16, y1); g.lineTo(L.x - 15, y1); g.closePath(); g.fill(); }
     }
+    // a tiny spider: now and then it lets itself down from the ceiling on a thread, hangs for a bit, and climbs back
+    if (!still) spider(dt);
     g.globalCompositeOperation = "destination-out"; g.drawImage(mask, 0, 0); g.globalCompositeOperation = "source-over";
     if (!still && visible) raf = requestAnimationFrame(frame);
   }
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+
+  /* ---------- the spider ----------
+     A big house spider, about 9 cm with its legs, so 9 pixels here (the monitor is 40 cm, 40 pixels). It hangs in front of the wall,
+     between the monitor and the window, so it stays on the wall's plane. Rare: the first visit comes after
+     a minute or two, then every few minutes. */
+  // h: the light top of the body, b: the body, w: the eyes, #: the legs (two frames, so they wiggle)
+  const SPIDER = [["...hhh...", "#.hbbbh.#", ".#bbbbb#.", "#.bwbwb.#", ".#.bbb.#.", "#.......#"],
+                  [".#.hhh.#.", "#.hbbbh.#", ".#bbbbb#.", "..bwbwb..", "##.bbb.##", "........."]];
+  function spider(dt) {
+    const s = o.spider || (o.spider = { ph: "off", next: 50 + Math.random() * 70 });
+    if (s.ph === "off") { if (t > s.next) { s.ph = "down"; s.x = Math.round(o.cx - 16 + Math.random() * 5); s.y = -6; s.to = 20 + Math.round(Math.random() * 8); s.t0 = 0; } return; }
+    if (s.ph === "down") { s.y += dt * 7; if (s.y >= s.to) { s.y = s.to; s.ph = "hang"; s.t0 = t; } }
+    else if (s.ph === "hang") { if (t - s.t0 > 6) s.ph = "up"; }
+    else if (s.ph === "up") { s.y -= dt * (s.fast ? 30 : 9); if (s.y < -8) { s.ph = "off"; s.fast = false; s.next = t + 170 + Math.random() * 190; return; } }
+    const bob = s.ph === "hang" ? Math.round(Math.sin((t - s.t0) * 1.6)) : 0, x = s.x + bob, y = Math.round(s.y);
+    for (let yy = 0; yy < y; yy++) if ((yy + Math.floor(t * 2)) % 3) dot(g, s.x + 4, yy, lampOn ? [190, 190, 200] : [120, 120, 130]);   // the thread
+    const fr = s.ph === "hang" ? Math.floor(t * 3) % 2 : Math.floor(t * 8) % 2, k = lampOn ? 0 : .35;
+    const C = { h: mix([196, 150, 104], [0, 0, 0], k), b: mix([132, 92, 62], [0, 0, 0], k), "#": mix([96, 66, 46], [0, 0, 0], k), w: [245, 245, 248] };
+    SPIDER[fr].forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== ".") dot(g, x + i, y + j, C[ch]); }));
+    s.box = [x - 2, y - 2, x + 11, y + 8];
+  }
 
 
   // things you can click: the lamp, the ring, and most of what's on the desk
@@ -459,6 +482,7 @@
     cactus() { o.bloom = !o.bloom; },
     kb() { o.fast = t + 2.5; },
     games() { if (window.qrHunt) qrHunt.letter(1); },   // something was tucked between the game cases
+    spider() { o.spider.ph = "up"; o.spider.fast = true; window.qrAch && qrAch.unlock("spider"); toast(`<b>${T("Eek.")}</b> ${T("It was more scared of you.")}`); },
     screen() { o.mode = ((o.mode || 0) + 1) % 3; o.userMode = true; },
     poster() { o.wink = t + .35; },
     clock() { o.spin = t + 1.6; },
@@ -472,6 +496,7 @@
   let hitAt = [0, 0];
   const hit = e => {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; hitAt = [x, y];
+    if (o.spider && (o.spider.ph === "down" || o.spider.ph === "hang") && o.spider.box && inside(o.spider.box, x, y)) return "spider";
     for (const k of ["ring", "lamp", "rocket", "cactus", "kb", "games"]) if (o[k] && inside(o[k].hit, x, y)) return k;
     const s2 = o.scr, ph = o.phone, st = o.steam, c3 = o.clock, v4 = o.win;
     if (inside([s2.x - 1, s2.y - 1, s2.x + s2.w, s2.y + s2.h], x, y)) return "screen";
