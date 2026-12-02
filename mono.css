@@ -1718,12 +1718,6 @@ html body .gk-bar { display: block; width: 100%; max-width: 420px; height: 10px;
 html body .gk-bar i { display: block; height: 100%; width: 0; transition: width .3s; }
 html body .ep-todo li { list-style: none; }
 
-/* Sites I like: a wall of 88x31 buttons, like the old web */
-html body .b88 { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
-html body .b88 a { display: block; line-height: 0; }
-html body .b88 img { width: 88px; height: 31px; image-rendering: pixelated; }
-html body .b88 a:hover img, html body .b88 a:focus-visible img { outline: 2px solid rgb(var(--grp)); outline-offset: 2px; }
-
 /* ---------- retro mode (key r): the site on an old green phosphor monitor ---------- */
 html.crt { filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.6) brightness(.98) contrast(1.08); }
 html.crt:root body :is(p, li, dd, dt, h1, h2, h3, h4, a, span, b, strong, em, label, button, summary, figcaption, small, td, th, kbd, input, select, textarea, code, pre) { font-family: var(--dm) !important; }
