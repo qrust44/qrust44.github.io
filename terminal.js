@@ -43,7 +43,7 @@
     ["web-development", "web-development.html", "Websites made to your brief. I design and test, AI writes the code.", [
       ["approach", "web-development.html#approach", "Your brief first, then the design, the code and a lot of testing."],
       ["projects", "web-development.html#projects", "What I've made so far.", [
-        ["vytahy-kvadro", "web-development.html#projects", "Redesign of a Czech lift manufacturer's website (before / after)."]]]]],
+        ["vytahy-kvadro", "web-development.html#projects", "Concept redesign of a Czech lift manufacturer's website (before / after). Not live yet."]]]]],
     ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
       ["texts", "research.html#texts", "Guides and longer pieces, and my thesis.", [
         ["silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. In Czech."],

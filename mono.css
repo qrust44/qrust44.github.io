@@ -1765,3 +1765,10 @@ html body .sd-b b { color: rgb(var(--grp)); font-weight: 400; }
 
 /* a button that opens a text, not a tool, says so */
 html body .content a.tool-btn[data-k]::before { content: attr(data-k); }
+
+/* Kvadro: the redesign is a concept, not a live site yet */
+html body .chip.concept { border-color: #ffd23f !important; color: #ffd23f !important; font-weight: 700 !important; }
+html body .proj-concept { margin: 6px 0 14px; padding: 8px 12px; border: 1px dashed #ffd23f; border-left: 4px solid #ffd23f; color: #fff; font-size: .92rem; }
+html body .proj-concept strong { color: #ffd23f !important; }
+html body .proj-shot { position: relative; }
+html body .ps-stamp { position: absolute; top: 18px; right: -34px; transform: rotate(35deg); width: 150px; padding: 4px 0; text-align: center; background: #ffd23f; color: #000; font: 700 .72rem/1 var(--dm, monospace); letter-spacing: .12em; text-transform: uppercase; box-shadow: 0 2px 0 rgba(0,0,0,.5); pointer-events: none; }
