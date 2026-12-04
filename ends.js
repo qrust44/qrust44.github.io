@@ -445,16 +445,15 @@ function backdrop() {
     inPic = (x, y) => !!hit(x, y);
     const bright = (x, c) => (inText(x) ? c.map(v => Math.round(v * .6)) : c);
     // quiet contour lines in the section's colour, like a map of a landscape that isn't there;
-    // every third line a little stronger, as on a real map, and every line dithered so it stays in the background
+    // every third line a little stronger, as on a real map; solid and the same everywhere, so no line ever stops halfway
     const K = 10, F = new Float32Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) F[y * W + x] = field(x, y) * K;
-    const C_LINE = lumTo(ACC, 15), C_MAIN = lumTo(ACC, 24);
+    const C_LINE = lumTo(ACC, 12), C_MAIN = lumTo(ACC, 20);
     for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
       const i = y * W + x, a = Math.floor(F[i]), b = Math.max(Math.floor(F[i + 1]), Math.floor(F[i + W]));
       if (a === b && a === Math.min(Math.floor(F[i + 1]), Math.floor(F[i + W]))) continue;
       const lv = Math.max(a, b), main = lv % 3 === 0;
-      if (!main && (x + y) & 1) continue;
-      put(x, y, bright(x, main ? C_MAIN : C_LINE));
+      put(x, y, main ? C_MAIN : C_LINE);
     }
     // above the night scenes at the bottom: the same stars thin out upwards, so the sky doesn't end at a hard edge
     for (const el of document.querySelectorAll(".px-end")) {
