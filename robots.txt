@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://qrust44.github.io/sitemap.xml
+Sitemap: https://hrot.org/sitemap.xml

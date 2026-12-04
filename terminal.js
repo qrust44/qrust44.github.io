@@ -267,7 +267,7 @@
   C.nostr = () => {
     const npub = "npub1f6ztfnp5f8c6qgrk39r4l4uh6dd0wnntpgklt3t2nmx0r9pd2tfsft9wxq";
     print(`<span class="t-g">Nostr</span>: ${npub}`);
-    print(`<a href="https://primal.net/p/${npub}" target="_blank" rel="noopener">Open the profile</a> <span class="t-dim">· a profile with this key is me; anything else is not. Also: hrot@qrust44.github.io</span>`);
+    print(`<a href="https://primal.net/p/${npub}" target="_blank" rel="noopener">Open the profile</a> <span class="t-dim">· a profile with this key is me; anything else is not. Also: hrot@hrot.org</span>`);
   };
   /* a few more secret words */
   const FORTUNES = ["Not your keys, not your coins.", "Don't trust, verify.", "A backup you've never opened is a hope, not a backup.",

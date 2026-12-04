@@ -18,7 +18,7 @@ for out, src, ch, title, desc, lead in PARTS:
     head = re.sub(r'(<meta name="description" content=")[^"]*', r'\g<1>' + H.escape(desc), head)
     head = re.sub(r'(<meta property="og:description" content=")[^"]*', r'\g<1>' + H.escape(desc), head)
     head = re.sub(r'(<meta property="og:title" content=")[^"]*', r'\g<1>%s — Hrot' % H.escape(title), head)
-    head = head.replace('https://qrust44.github.io/' + src, 'https://qrust44.github.io/' + out)
+    head = head.replace('https://hrot.org/' + src, 'https://hrot.org/' + out)
     body_tag = re.search(r'<body[^>]*>', s).group(0)
     header = s[s.index('<header'):s.index('</header>') + 9]
     footer = s[s.index('<footer'):s.index('</footer>') + 9]
