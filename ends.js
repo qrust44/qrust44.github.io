@@ -1,5 +1,5 @@
 /* ends.js: one small pixel world, drawn the same way everywhere on the site, a different place for each part of it.
-     home ............ the mountain from my window, under the northern lights, a village below
+     home ............ the mountain from my window, a village below: yellow at dusk on top, under the northern lights at the bottom
      Digital Autonomy  a cabin off the grid: forest, a lake, a solar panel, smoke from the chimney
      Web Development . a town of lit windows
      Research ........ open fields, a road and one big tree to think under
@@ -63,7 +63,7 @@ function scene(box, dusk) {
     H = window.qrSceneH ? window.qrSceneH : dusk ? Math.max(30, Math.min(240, cap, Math.round(W / (cap > 96 ? 2.3 : 3.3)))) : ({ home: 62, town: 56 }[V] || 58);
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
     const R = rng(seed), ph = () => R() * 6.28, S = (k, a, f, p) => a * Math.sin(k * f + p);
-    fx = { flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null, cart: null, lamp: null, wheel: null };
+    fx = { peak: null, ring: null, flies: [], planes: [], birds: [], smoke: [], water: null, beam: null, mast: null, slit: null, balloon: null, boat: null, sat: null, shoot: null, nextShoot: 2 + R() * 6, chimney: null, cart: null, lamp: null, wheel: null };
     wins = [];
 
     /* ---------- the sky ---------- */
@@ -112,7 +112,10 @@ function scene(box, dusk) {
       const peakX = W * (.62 + R() * .1), peakW = Math.min(46, W * .16);
       const ridge = prof(H * .62, [[3.2, .045], [1.6, .11], [.8, .23]]).map((r, x) => { const d = (x - peakX) / peakW; return d > -1 && d < 1.4 ? Math.round(r - (d < 0 ? 1 + d : Math.max(0, 1 - d / 1.4)) ** 1.15 * H * .4) : r; });
       fill(ridge, far, rim); fill(ground, near);
-      for (let x = 3; x < W - 3; x += 4 + Math.floor(R() * 10)) if (R() < .55) pine(x, ground[x], 4 + Math.floor(R() * 5));
+      const px0 = Math.round(peakX); let pk = px0; for (let x = px0 - 12; x <= px0 + 12; x++) if (x >= 0 && x < W && ridge[x] < ridge[pk]) pk = x;
+      fx.peak = { x: pk, y: ridge[pk] + 1 };   // the summit: something is hidden up there
+      if (dusk) { const rx = Math.round(W * (.14 + R() * .22)); fx.ring = { x: rx, y: Math.min(ground[rx] + 3, Math.round(H * .85)) }; }   // a ring someone lost in the grass
+      for (let x = 3; x < W - 3; x += 4 + Math.floor(R() * 10)) if (R() < .55 && !(fx.ring && Math.abs(x - fx.ring.x) < 3)) pine(x, ground[x], 4 + Math.floor(R() * 5));
       const n = Math.max(2, Math.round(W / 70)); for (let i = 0; i < n; i++) { const hx = Math.floor((i + .3 + R() * .4) * W / n); house(hx, ground[hx]); }
       fx.flies = dusk ? [] : [...Array(12)].map(() => ({ x: R() * W, y: H * (.62 + R() * .3), p: ph(), s: .2 + R() * .5, c: [225, 255, 140] }));
     }
@@ -334,6 +337,7 @@ function scene(box, dusk) {
     }
     // windows: warm light, and now and then someone turns one on or off
     if (!still && Math.random() < dt * (V === "town" ? 3 : .5) && wins.length) { const w = wins[(Math.random() * wins.length) | 0]; if (!w.server && !w.keep) w.on = !w.on; }
+    if (fx.ring) { const r = fx.ring, glint = (t % 5) < .35; dot(g, r.x, r.y, glint ? [255, 236, 160] : [150, 118, 52]); if (glint) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) dot(g, r.x + a, r.y + b, [200, 160, 70]); }
     for (const w of wins) if (w.on) { g.fillStyle = w.server ? (Math.sin(t * 5) > 0 ? "#7fe0a8" : "#2c5a42") : w.cool ? css(mix(ACC, [255, 255, 255], .4)) : "#ffd27a"; g.fillRect(w.x, w.y, w.w || 1, 1); }
     if (fx.cart) {                 // the cart: out of the mine with ore, empty back in
       const c = fx.cart; if (!still) c.k = (c.k + dt / (fx.fast > t ? 3 : 14)) % 1;
@@ -385,6 +389,8 @@ function scene(box, dusk) {
     if (fx.boat && near(fx.boat, x, y, 7)) return "boat";
     if ((fx.wheel && near(fx.wheel, x, y, 8)) || (fx.cart && Math.abs(y - fx.cart.y) < 6 && x > fx.cart.x0 - 6 && x < fx.cart.x1 + 6) || near(fx.lamp, x, y, 5)) return "mine";
     if ((fx.mast && near(fx.mast, x, y, 6)) || (fx.slit && near(fx.slit, x, y, 6))) return "fast";
+    if (near(fx.ring, x, y, 4)) return "ring";
+    if (near(fx.peak, x, y, 5)) return "peak";
     if (wins.some(w => Math.abs(w.x - x) < 2.5 && Math.abs(w.y - y) < 2.5)) return "window";
     if (fx.birds.length && Math.abs(fx.birdX + 10 - x) < 16 && Math.abs(H * .3 - y) < 6) return "birds";
     const c = Math.max(0, Math.min(W - 1, Math.round(x)));
@@ -395,12 +401,19 @@ function scene(box, dusk) {
   cv.addEventListener("mousemove", e => { const [x, y] = at(e), k = target(x, y); cv.style.cursor = k && k !== "sky" ? "pointer" : k === "sky" ? "crosshair" : ""; });
   cv.addEventListener("click", e => {
     const [x, y] = at(e), k = target(x, y); if (!k) return;
-    if (k === "sky") fx.shoot = { x: x + 8, y: Math.max(1, y - 3), k: 0 };
+    const ach = id => V === "home" && window.qrAch && qrAch.unlock(id), Tr = s => (window.qrT ? qrT(s) : s);
+    if (k === "sky") { fx.shoot = { x: x + 8, y: Math.max(1, y - 3), k: 0 }; ach("rocket"); }
+    if (k === "peak" && window.qrHunt) qrHunt.letter(1);   // something was left on the summit
+    if (k === "ring") {
+      const h = document.documentElement;
+      if (!h.classList.contains("wraith")) { h.classList.add("wraith"); setTimeout(() => h.classList.remove("wraith"), 5200); ach("ring");
+        window.qrToast && qrToast(`<b>${Tr("You put on the ring.")}</b> ${Tr("For a moment, nobody can see you. For longer, there is")} <a href="digital-autonomy.html#g-tor">Tor</a>.`); }
+    }
     if (k === "smoke") for (let i = 0; i < 14; i++) fx.smoke.push({ x: fx.chimney.x + Math.random() * 2, y: fx.chimney.y - Math.random() * 3, a: Math.random() * .6 });
     if (k === "beam" || k === "boat" || k === "mine" || k === "fast") fx.fast = t + 3;
     if (k === "balloon") { fx.balloon.y0 = fx.balloon.y0 || fx.balloon.y; fx.balloon.lift = 1.2; }
-    if (k === "window") { const w = wins.filter(w => Math.abs(w.x - x) < 2.5 && Math.abs(w.y - y) < 2.5)[0]; if (w && !w.server) w.on = !w.on; }
-    if (k === "birds") fx.birdX += 40;
+    if (k === "window") { const w = wins.filter(w => Math.abs(w.x - x) < 2.5 && Math.abs(w.y - y) < 2.5)[0]; if (w && !w.server) { w.on = !w.on; if (!w.on) ach("lamp"); } }
+    if (k === "birds") { fx.birdX += 40; ach("spider"); }
     if (still) requestAnimationFrame(frame); else go();
   });
   new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) go(); }, { rootMargin: "100px" }).observe(box);
