@@ -34,7 +34,7 @@
     // (only on pages long enough to scroll through; on a short page the index would vanish right away)
     new IntersectionObserver(e => document.body.classList.toggle("at-end", e[0].isIntersecting && document.documentElement.scrollHeight > innerHeight * 1.6 && scrollY > 200), { threshold: .35 }).observe(box);
   }
-  backdrop();
+  // backdrop();   // switched off for now: the site without the contour lines behind it
   const art = document.querySelector(".sec-art");
   if (art && !art.classList.contains("hx-art")) { const box = document.createElement("div"); box.className = "px-top"; art.prepend(box); art.classList.add("has-scene"); scene(box, true); }
   // the chapter card: the title assembles itself out of the same dither as the pictures, once, as you arrive
