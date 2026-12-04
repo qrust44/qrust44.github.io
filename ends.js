@@ -124,7 +124,8 @@ function scene(box, dusk) {
       const treeLine = prof(shore - 2, [[1.5, .09], [.8, .3]]);
       fill(treeLine, near);
       // the cabin in a little clearing, a solar panel on the roof, smoke from the chimney
-      const cx = Math.round(W * .3), cy = treeLine[cx];
+      const cx = Math.round(W * .3), cy = shore - 1;   // the cabin stands on the shore itself, not up on the treeline
+      for (let x = cx - 3; x < cx + 15; x++) if (treeLine[x] > cy - 1) rect(l, x, cy - 1, 1, shore - cy + 1, near);
       for (let x = 0; x < W; x += 2 + Math.floor(R() * 2)) if (x < cx - 5 || x > cx + 16) pine(x, treeLine[x] + 1, 6 + Math.floor(R() * 7), mix(near, [0, 0, 0], .2));
       rect(l, cx, cy - 6, 11, 7, dusk ? [58, 40, 30] : [40, 28, 22]);
       for (let k = 0; k < 4; k++) rect(l, cx - 1 + k, cy - 7 - k, 13 - 2 * k, 1, dark);
@@ -135,6 +136,8 @@ function scene(box, dusk) {
       const water = mix(dusk ? ACC : LAND, [6, 8, 14], dusk ? .55 : .86);
       rect(l, 0, shore, W, lakeEnd - shore, water);
       for (let y = shore + 2; y < lakeEnd; y += 3) for (let x = 0; x < W; x++) if (dith(x, y, .18)) dot(l, x, y, mix(water, [255, 255, 255], .12));
+      for (let k = 0; k < 6; k++) if (k % 2 === 0 || k < 2) rect(l, cx + (k & 1), shore + k, 11 - (k & 1), 1, mix(water, dusk ? [58, 40, 30] : [40, 28, 22], .45 - k * .06));
+      rect(l, cx + 2, shore + 3, 2, 1, mix(water, [255, 210, 120], .35));
       const front = prof(lakeEnd, [[1, .1]]); fill(front, near);
       for (let x = 2; x < W; x += 3 + Math.floor(R() * 7)) if (R() < .5) rect(l, x, front[x] - 2 - Math.floor(R() * 2), 1, 3, dark);
       fx.water = { y0: shore, y1: lakeEnd };
@@ -407,7 +410,7 @@ function scene(box, dusk) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) go(); });
 }
 
-/* the backdrop: a big, quiet, abstract map behind the whole page, made once and then left alone */
+/* the backdrop: quiet contour lines behind the whole page, in the section's colour, made once and then left alone */
 function backdrop() {
   const box = document.createElement("div"); box.className = "px-back"; box.setAttribute("aria-hidden", "true");
   const cv = canvas(1, 1); box.appendChild(cv); document.body.prepend(box);
@@ -426,47 +429,32 @@ function backdrop() {
       let v = 0, t = 0; for (const o of waves) { v += o.w * Math.sin((X * Math.cos(o.a) + Y * Math.sin(o.a)) * o.f + o.p); t += o.w; }
       return .5 + .5 * v / t;
     };
-    // faint technical drawings where the field is high: bundles of circuit traces, small network graphs, chips, a few hex digits
     const img = cv.getContext("2d").createImageData(W, H), d = img.data;
-    // the same brightness on every page: purple and pink look darker than green at the same strength, so scale each colour to a set luminance
-    const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], tone = L => ACC.map(v => Math.min(255, Math.round(v * L / lum(ACC))));
-    const C1 = tone(25), C2 = tone(15);
-    let clipX = W;   // drawings that start in the left column stay in it
     let inPic = () => false;
-    const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= clipX || y >= H || inPic(x, y)) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
-    const line = (x0, y0, x1, y1, c, dash) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let k = 0; k <= n; k++) if (!dash || k % 3 !== 2) put(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, c); };
-    const via = (x, y, c) => { for (const [a, b] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) put(x + a, y + b, c); };
-    // a quiet pixel universe behind every page: faint nebulae where the field is high, stars everywhere,
-    // and now and then a planet (some with rings or bands), a moon with craters or a far-away galaxy
+    const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H || inPic(x, y)) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
     const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
     const lumTo = (c, L) => c.map(v => Math.min(255, Math.round(v * L / Math.max(1, lum(c)))));
     const content = document.querySelector(".page > .content");
     const cr = content ? content.getBoundingClientRect() : null;
     const colL = cr && innerWidth >= 900 ? cr.left / S : -1, colR = cr && innerWidth >= 900 ? cr.right / S : -1;
     const inText = x => colL < 0 || (x > colL - 2 && x < colR + 2);   // behind the text (and everywhere on a phone) everything is a little dimmer
-    const sm = document.getElementById("site-map"), sr = sm && colL > 0 ? sm.getBoundingClientRect() : null;
-    const inSide = x => !!sr && x > sr.left / S - 8 && x < sr.right / S + 2;   // the index on the left slides along as you scroll
     // the pictures (the one at the top and the landscape at the bottom) stay clean
     const zones = [...document.querySelectorAll(".sec-art, .px-end")].map(el => { const r = el.getBoundingClientRect(); return { l: r.left / S - 3, r: r.right / S + 3, t: (r.top + scrollY) / S - 4, b: (r.bottom + scrollY) / S + 4 }; });
     const hit = (x, y, m = 0) => zones.find(z => x > z.l - m && x < z.r + m && y > z.t - m && y < z.b + m);
     inPic = (x, y) => !!hit(x, y);
     const bright = (x, c) => (inText(x) ? c.map(v => Math.round(v * .6)) : c);
-    // nebulae: sparse dither in the section's colour, only where the field rises
-    const NEB = lumTo(ACC, 13);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const f = field(x, y); if (f < .64) continue;
-      const a = (f - .64) / .36;
-      if (R() < a * a * .22) put(x, y, bright(x, mix([10, 10, 14], NEB, .5 + .5 * a)));
-    }
-    // stars: most of them dim, some brighter, a few with a little cross of light
-    const STARS = [ACC, mix(ACC, [255, 255, 255], .35), mix(ACC, [255, 255, 255], .6), ACC, mix(ACC, [255, 255, 255], .2)];
-    const n = Math.round(W * H / 260);
-    for (let i = 0; i < n; i++) {
-      const x = R() * W | 0, y = R() * H | 0, r = R(), base = STARS[R() * STARS.length | 0];
-      const L = r < .78 ? 18 + R() * 22 : r < .97 ? 45 + R() * 30 : 85 + R() * 35;
-      const c = bright(x, lumTo(base, L));   // every star in the section's colour
-      put(x, y, c);
-      if (L > 85 && !inText(x)) { const c2 = mix([0, 0, 0], c, .45); put(x - 1, y, c2); put(x + 1, y, c2); put(x, y - 1, c2); put(x, y + 1, c2); }
+    // quiet contour lines in the section's colour, like a map of a landscape that isn't there;
+    // every third line a little stronger, as on a real map, and every line dithered so it stays in the background
+    const K = 10, F = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) F[y * W + x] = field(x, y) * K;
+    const C_LINE = lumTo(ACC, 15), C_MAIN = lumTo(ACC, 24);
+    for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
+      const i = y * W + x, a = Math.floor(F[i]), b = Math.max(Math.floor(F[i + 1]), Math.floor(F[i + W]));
+      if (a === b && a === Math.min(Math.floor(F[i + 1]), Math.floor(F[i + W]))) continue;
+      const lv = Math.max(a, b), main = lv % 3 === 0;
+      if (!main && (x + y) & 1) continue;
+      put(x, y, bright(x, main ? C_MAIN : C_LINE));
     }
     // above the night scenes at the bottom: the same stars thin out upwards, so the sky doesn't end at a hard edge
     for (const el of document.querySelectorAll(".px-end")) {
@@ -475,100 +463,6 @@ function backdrop() {
         const x = l + R() * w, y = t0 - Math.min(fall * 4, -fall * Math.log(1 - R())), v = R();
         put(x, y, bright(x, v < .1 ? [235, 235, 240] : v < .45 ? [150, 150, 162] : [92, 92, 104]));
       }
-    }
-    // a body lit from one side: dither between three tones
-    const LIGHT = [-.62, -.55, .56];
-    const disc = (cx, cy, r, col, opts = {}) => {
-      const dark = lumTo(col, 6), mid = lumTo(col, opts.L || 32), lit = lumTo(col, (opts.L || 32) * 1.75);
-      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
-        const d2 = x * x + y * y; if (d2 > r * r) continue;
-        const nx = x / r, ny = y / r, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-        let l = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
-        if (opts.bands) l *= .82 + .18 * Math.sin((y + opts.bands) * 1.3);
-        const t = Math.max(0, Math.min(1, l * .5 + .45)), q = t * 2 + ((x + y) & 1 ? .25 : -.25);
-        let c = q < .7 ? dark : q < 1.45 ? mid : lit;
-        if (opts.craters && opts.craters.some(([a, b, s]) => (x - a) ** 2 + (y - b) ** 2 <= s * s)) c = mix(c, dark, .5);
-        put(cx + x, cy + y, bright(cx, c));
-      }
-    };
-    const ring = (cx, cy, r, col, front) => {   // a tilted ring; the back half is drawn before the planet, the front half after
-      const c = bright(cx, lumTo(col, 26)), a = r * 1.9, b = r * .5;
-      for (let k = 0; k < 360; k += 1.2) {
-        const t = k * Math.PI / 180, x = Math.cos(t) * a, y = Math.sin(t) * b;
-        if ((y > 0) !== front) continue;
-        const rx = x * .94 - y * .34, ry = x * .34 + y * .94;
-        if (!front && rx * rx + ry * ry < r * r) continue;
-        put(cx + rx, cy + ry, c); if ((k | 0) % 3 === 0) put(cx + rx * .9, cy + ry * .9, mix(c, [0, 0, 0], .4));
-      }
-    };
-    const galaxy = (cx, cy, r, col) => {
-      for (let k = 0; k < r * 26; k++) {
-        const arm = k & 1, t = (k / (r * 26)) * 3.2, rr = t / 3.2 * r, ang = t * 1.9 + arm * Math.PI;
-        const x = cx + Math.cos(ang) * rr + (R() - .5) * 1.6, y = cy + Math.sin(ang) * rr * .55 + (R() - .5) * 1.2;
-        put(x, y, bright(cx, lumTo(col, 30 * (1 - rr / r) + 10)));
-      }
-      put(cx, cy, bright(cx, lumTo(col, 70)));
-    };
-    // and a few other things out there
-    const comet = (cx, cy, col) => {   // a bright head and a long, fading tail
-      const a = R() * 6.28, len = 18 + R() * 26, head = lumTo(mix(col, [255, 255, 255], .6), 95);
-      for (let k = 0; k < len; k++) {
-        const f = 1 - k / len, sp = k * .12;
-        for (let j = -1; j <= 1; j++) if (R() < f * (j ? .45 : 1)) put(cx + Math.cos(a) * k + Math.sin(a) * j * sp, cy + Math.sin(a) * k - Math.cos(a) * j * sp, bright(cx, lumTo(col, 12 + 50 * f)));
-      }
-      put(cx, cy, bright(cx, head)); put(cx + 1, cy, bright(cx, lumTo(col, 60))); put(cx, cy + 1, bright(cx, lumTo(col, 60)));
-    };
-    const satellite = (cx, cy) => {   // a little body with two solar panels
-      const panel = bright(cx, lumTo(mix(ACC, [80, 120, 255], .5), 30)), body = bright(cx, [150, 150, 160]);
-      for (let k = 2; k <= 5; k++) for (let j = -1; j <= 1; j++) { put(cx - k, cy + j, (k + j) & 1 ? panel : mix(panel, [0, 0, 0], .3)); put(cx + k, cy + j, (k + j) & 1 ? panel : mix(panel, [0, 0, 0], .3)); }
-      put(cx - 1, cy, body); put(cx + 1, cy, body); put(cx, cy, body); put(cx, cy - 1, body); put(cx, cy - 2, bright(cx, lumTo(ACC, 80)));
-    };
-    const belt = (cx, cy, col) => {   // a loose band of rocks
-      const a = R() * 3.14, w = 30 + R() * 30;
-      for (let k = 0; k < w * 1.6; k++) {
-        const t = (R() - .5) * w, o = (R() - .5) * 5;
-        const c = bright(cx, lumTo(mix(col, [160, 150, 140], .5), 14 + R() * 26));
-        const x = cx + Math.cos(a) * t - Math.sin(a) * o, y = cy + Math.sin(a) * t + Math.cos(a) * o;
-        put(x, y, c); if (R() < .15) put(x + 1, y, c);
-      }
-    };
-    const blackhole = (cx, cy, col) => {   // a dark disc in a glowing, tilted ring
-      const r = 3 + R() * 3 | 0;
-      for (let k = 0; k < 360; k += 2) {
-        const t = k * Math.PI / 180, x = Math.cos(t) * r * 2.6, y = Math.sin(t) * r * .7;
-        put(cx + x, cy + y, bright(cx, lumTo(col, 30 + 40 * (.5 + .5 * Math.cos(t)))));
-      }
-      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) put(cx + x, cy + y, [0, 0, 0]);
-      for (let k = 0; k < 360; k += 3) { const t = k * Math.PI / 180; put(cx + Math.cos(t) * (r + 1), cy + Math.sin(t) * (r + 1), bright(cx, lumTo(col, 45))); }
-    };
-    const binary = (cx, cy) => {   // two stars close together, with their crosses of light
-      for (const [dx, dy, c] of [[0, 0, mix(ACC, [255, 255, 255], .7)], [5 + R() * 4 | 0, 2, mix(ACC, [255, 180, 120], .5)]]) {
-        const cc = bright(cx, lumTo(c, 95)), dim = mix([0, 0, 0], cc, .4);
-        put(cx + dx, cy + dy, cc); for (let k = 1; k <= 3; k++) { put(cx + dx - k, cy + dy, k < 2 ? cc : dim); put(cx + dx + k, cy + dy, k < 2 ? cc : dim); put(cx + dx, cy + dy - k, k < 2 ? cc : dim); put(cx + dx, cy + dy + k, k < 2 ? cc : dim); }
-      }
-    };
-    const PLANET = [ACC, mix(ACC, [255, 255, 255], .25), mix(ACC, [0, 0, 0], .25), mix(ACC, [255, 255, 255], .45)];
-    // bigger things go where there's room: in the empty column on the left, at the edges, or between paragraphs on a phone
-    const bodies = Math.max(3, Math.round(H / 182));   // 15 % more than at first, then another 10 %
-    for (let i = 0; i < bodies; i++) {
-      let x = 0, y = 0, tries = 0;
-      do { x = R() * W | 0; y = 10 + R() * (H - 20) | 0; tries++; } while (tries < 40 && (hit(x, y, 26) || inSide(x) || (inText(x) && (colL > 0 || R() < .3))));
-      if (tries >= 40) continue;
-      const kind = R(), col = PLANET[R() * PLANET.length | 0];
-      if (kind < .36) {
-        const r = 6 + R() * 11 | 0, ringed = R() < .35, bands = R() < .4 ? R() * 6 : 0;
-        if (ringed) ring(x, y, r, col, false);
-        disc(x, y, r, col, { bands, L: 30 + R() * 14 });
-        if (ringed) ring(x, y, r, col, true);
-      } else if (kind < .52) {
-        const r = 3 + R() * 5 | 0, cr2 = [...Array(3)].map(() => [(R() - .5) * r, (R() - .5) * r, Math.max(1, r / 3 | 0)]);
-        disc(x, y, r, mix(ACC, [200, 200, 200], .35), { craters: cr2, L: 30 });
-      } else if (kind < .62) galaxy(x, y, 6 + R() * 6 | 0, R() < .5 ? ACC : mix(ACC, [255, 255, 255], .4));
-      else if (kind < .72) comet(x, y, col);
-      else if (kind < .8) satellite(x, y);
-      else if (kind < .88) belt(x, y, col);
-      else if (kind < .94) blackhole(x, y, col);
-      else binary(x, y);
     }
     cv.getContext("2d").putImageData(img, 0, 0);
   }
