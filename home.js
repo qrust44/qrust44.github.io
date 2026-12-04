@@ -42,7 +42,7 @@
   const box = document.querySelector(".starts"); if (!box) return;
   const POOL = [
     ["da", "digital-autonomy.html#g-start", "New to all this?", "Start with three steps", "Browser, passwords, chat. Ten minutes each."],
-    ["da", "exit-plan.html", "Fed up with Windows or big tech?", "Make an exit plan", "Tick what you use, get a step-by-step checklist."],
+    ["da", "exit-plan.html", "Fed up with Windows or Google tracking you?", "Make an exit plan", "Tick what you use, get a step-by-step checklist."],
     ["da", "what-sites-see.html", "Wondering what websites know about you?", "See it for yourself", "Your browser fingerprint, and how to hide it."],
     ["web", "web-development.html", "Need a website?", "See how I build them", "My approach, and a before / after redesign."],
     ["res", "research.html#bookshelf", "Looking for something to read?", "Browse my bookshelf", "Fourteen books that changed how I think."],

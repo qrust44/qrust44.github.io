@@ -24,7 +24,7 @@
           ["letter-for-heirs", "inheritance.html", "How your family gets to your bitcoin or Monero."],
           ["checksum-checker", "checksum.html", "Checks a download is really the file its makers put out."]]],
         ["find-your-way", "digital-autonomy.html#interactive", "A plan, a check and a quiz.", [
-          ["exit-plan", "exit-plan.html", "Leaving Windows and big tech, as a step-by-step checklist."],
+          ["exit-plan", "exit-plan.html", "Leaving Windows and the apps that track you, as a step-by-step checklist."],
           ["what-google-knows", "google.html", "Tick the Google things you use, see how much it knows."],
           ["google-photos-fixed", "takeout.html", "Puts the dates back into photos from Google Takeout."],
           ["which-linux", "linux-quiz.html", "A quiz in three levels: 8, 14 or 16 questions, 35 distros."]]]]]]],

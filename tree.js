@@ -41,7 +41,7 @@
           T("Checksum checker", "checksum", "checksum.html", "Checks that a download is really the file its makers put out."),
         ]),
         T("Find your way", "interactive/", "digital-autonomy.html#interactive", "A plan, a check and a quiz.", [
-          T("Exit plan", "exit-plan", "exit-plan.html", "A step-by-step checklist for leaving Windows and big tech."),
+          T("Exit plan", "exit-plan", "exit-plan.html", "A step-by-step checklist for leaving Windows and the apps that track you."),
           T("What Google knows", "google", "google.html", "Tick the Google things you use and see how much it knows."),
           T("Google Photos, fixed", "takeout", "takeout.html", "Puts the dates back into photos from Google Takeout."),
           T("Which Linux?", "linux-quiz", "linux-quiz.html", "A quiz that picks a Linux distribution for you."),
