@@ -46,6 +46,7 @@
         ["vytahy-kvadro", "web-development.html#projects", "Concept redesign of a Czech lift manufacturer's website (before / after). Not live yet."]]]]],
     ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
       ["texts", "research.html#texts", "Guides and longer pieces, and my thesis.", [
+        ["fialova-vlada", "fialova-vlada.html", "Fialova vláda 2021–2025: kritika z pohledu svobody. In Czech."],
         ["silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. In Czech."],
         ["thesis", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
           ["rough-draft", "bakalarka-navrh.html", "The structure of the thesis, in Czech."]]]]],

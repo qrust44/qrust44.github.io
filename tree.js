@@ -74,6 +74,7 @@
     ], "btc"),
     T("Research & Writing", "research/", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
       T("Texts", "texts/", "research.html#texts", "Guides and longer pieces, and my thesis.", [
+        X(T("Fialova vláda", "fialova-vlada", "fialova-vlada.html", "Fialova vláda 2021–2025: kritika z pohledu svobody. Česky."), { lang: "cs" }),
         X(T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."), { lang: "cs" }),
         T("Thesis", "thesis/", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
           X(T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."), { lang: "cs" }),
@@ -125,6 +126,7 @@
     "tools/": "tool privacy password photo pdf word document link tracking checksum iso encrypt quiz",
     "password": "password passphrase generator strong secure",
     "link-cleaner": "link url tracking utm share clean",
+    "fialova-vlada": "fiala vlada politika dane svoboda kritika libertarian volny trh 2021 2025",
     "silnicni-kontrola": "policie police kontrola silnicni auto ridic pokuta prestupek spravni rizeni",
     "bakalarka-navrh": "bakalarka thesis animal rights zvirata prava rothbard libertarian",
     "save-media": "download video audio youtube yt-dlp mp3 music save instagram twitter x tiktok",
