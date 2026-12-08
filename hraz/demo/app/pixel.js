@@ -54,16 +54,17 @@ function pxRender(el) {
   const nowrap = cs.whiteSpace === 'nowrap' || el.hasAttribute('data-nowrap');
   if (!nowrap && el.clientWidth === 0) return; // skryté – vykreslí se, až bude vidět
   const size = parseFloat(cs.fontSize);
-  const p = +el.dataset.p || (size >= 150 ? 4 : size >= 80 ? 3 : size >= 34 ? 2 : 1);
+  const p = +el.dataset.p || (size >= 150 ? 4 : size >= 90 ? 3 : size >= 48 ? 2 : 1); // do 48 px jemné pixely, ať se písmena nelepí
   const fs = Math.max(8, Math.round(size / p));
   const maxW = nowrap ? 1e9 : Math.max(24, Math.floor(el.clientWidth / p));
   const key = [text, fs, p, maxW, cs.color, cs.textAlign, el.dataset.shadow].join('|');
   if (el._pxKey === key) return;
   el._pxKey = key;
 
-  // Kreslí se ve dvojnásobném rozlišení po písmenech (s mezerou mezi nimi), tahy se o kousek ztenčí
+  // Kreslí se ve čtyřnásobném rozlišení po písmenech (s mezerou mezi nimi), tahy se o kousek ztenčí
   // a pak se to zmenší na cílovou mřížku. Písmena tak nesplývají a nejsou tak tlustá.
-  const S = 2, sp = Math.max(1, Math.round(fs * S * 0.04));
+  const PC = globalThis.PXC || {};
+  const S = PC.S || 4, sp = Math.max(1, Math.round(fs * S * (PC.sp ?? 0.07)));
   const hc = document.createElement('canvas');
   const x = hc.getContext('2d', { willReadFrequently: true });
   const font = `${fs * S}px ${PX_FONT}`;
@@ -112,7 +113,7 @@ function pxRender(el) {
           const m8 = x.measureText('8'), h8 = m8.actualBoundingBoxAscent, l8 = xx - m8.actualBoundingBoxLeft, w8 = m8.actualBoundingBoxRight + m8.actualBoundingBoxLeft;
           for (const c of [x, dx2]) {
             c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath();
-            const mn = S * 1.3; // aspoň jeden pixel díry i v malém písmu
+            const mn = S * 1.1; // aspoň jeden pixel díry i v malém písmu
             c.ellipse(l8 + w8 * 0.5, by - h8 * 0.735, Math.max(mn, w8 * 0.15), Math.max(mn, h8 * 0.1), 0, 0, Math.PI * 2);
             c.ellipse(l8 + w8 * 0.5, by - h8 * 0.27, Math.max(mn, w8 * 0.18), Math.max(mn, h8 * 0.11), 0, 0, Math.PI * 2);
             c.fill(); c.restore();
@@ -149,11 +150,11 @@ function pxRender(el) {
     for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) {
       const X = xx * S + dx, Y = yy * S + dy, i = Y * HW + X;
       // lehké ztenčení: pixel se počítá, jen když je plný i vlevo
-      if (hi1[i] && X > 0 && hi1[i - 1]) n++;
+      if (hi1[i] && X >= (PC.er || 2) && [...Array(PC.er || 2)].every((_, k) => hi1[i - k - 1])) n++;
     }
     let hl = false;
     if (hole) for (let dy = 0; dy < S && !hl; dy++) for (let dx = 0; dx < S; dx++) if (hole[(yy * S + dy) * HW + xx * S + dx] === 0) { hl = true; break; }
-    ink[yy * W + xx] = n >= 2 && !hl ? 1 : 0;
+    ink[yy * W + xx] = n >= (PC.th || 9) && !hl ? 1 : 0;
   }
   const c = document.createElement('canvas');
   c.width = W; c.height = H;

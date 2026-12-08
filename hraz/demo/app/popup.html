@@ -15,6 +15,9 @@
   section { padding: 16px; border-top: 2px solid var(--line); }
   section > .label { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .timer { font-size: 60px; margin: 2px 0 14px; }
+  .dur { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 6px; min-height: 34px; }
+  .dur .ph { font-size: 30px; color: var(--blue2); }
+  .dur input { width: 52px; padding: 5px 6px; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--line); }
   .stats > div { padding: 14px 16px 12px; }
   .stats > div + div { border-left: 2px solid var(--line); }
@@ -42,7 +45,9 @@
 
   <section class="hidden" id="focusIdle">
     <div class="label"><span data-i="p.durations"></span></div>
-    <div class="seg full" id="durations"></div>
+    <div class="dur"><div class="ph" id="durVal" data-nowrap>25 min</div>
+      <span class="row small hidden" id="durExact"><input type="number" id="durH" min="0" max="24"> h <input type="number" id="durM" min="0" max="59" step="5"> min</span></div>
+    <input type="range" class="slider" id="durRange" min="5" step="5">
     <div class="label" style="margin:16px 0 8px" data-i="p.close"></div>
     <div class="chips" id="groups"></div>
     <label class="switch" style="margin-top:16px"><span class="small"><b data-i="p.deep"></b> <span class="muted" data-i="p.deepD"></span></span><input type="checkbox" id="deep"></label>

@@ -238,16 +238,54 @@ function renderRewards() {
       mountDam(el, LEVELS[i].at + (LEVELS[i + 1] ? (LEVELS[i + 1].at - LEVELS[i].at) * 0.5 : 0), { p: 2, h: 96, static: true, cx: 0.62 });
     });
   }
+  // postup stupňů pod malými hrázemi
+  document.querySelectorAll('#stages .stage').forEach((el, i) => {
+    const a = LEVELS[i].at, b = LEVELS[i + 1]?.at, k = logs >= (b ?? a) ? 1 : logs < a ? 0 : (logs - a) / (b - a);
+    let bar = el.querySelector('.bar');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'bar w'; bar.innerHTML = '<i></i>'; el.querySelector('.txt').append(bar); }
+    bar.firstChild.style.width = `${(i < lvl.index ? 1 : i > lvl.index ? 0 : b ? k : 1) * 100}%`;
+  });
+
   const got = WOODS.filter((w) => logs >= w.cost).length;
-  $('woodCount').textContent = `${got} / ${WOODS.length}`;
-  const wk = `${got}|${LANG}|${logs}`;
+  const nextWood = WOODS.find((w) => logs < w.cost);
+  const goal = state.config.settings.dailyGoal;
+  const ach = ACHIEVEMENTS.map((a) => ({ a, s: achievementState(a, state.stats, goal) }));
+  const wk = `${got}|${LANG}|${logs}|${ach.map((x) => x.s.v).join(',')}`;
   if ($('woods').dataset.k === wk) return;
   $('woods').dataset.k = wk;
+
+  // dva nejbližší cíle: další stupeň hráze a další dřevo
+  const nextLv = LEVELS[lvl.index + 1];
+  const goalCard = (title, name, have, need, img, cls) => `<div class="goal pxbox"><div class="row">${img}<div class="grow">
+      <div class="label">${title}</div><div class="ph ${cls}" data-nowrap>${name}</div>
+      <div class="small muted">${need > have ? t('d.goalLeft', need - have) : t('d.goalDone')}</div></div></div>
+      <div class="bar w"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div></div>`;
+  $('goals').innerHTML = (nextLv ? goalCard(t('d.nextStage'), nextLv.name, logs, nextLv.at, '', 'wood') : goalCard(t('d.nextStage'), lvl.name, 1, 1, '', 'wood'))
+    + (nextWood ? goalCard(t('d.nextWood'), woodName(nextWood), logs, nextWood.cost, woodImg(nextWood, false, 56), '') : goalCard(t('d.nextWood'), t('d.allWoods'), 1, 1, '', ''));
+
+  // úspěchy
+  $('achCount').textContent = `${ach.reduce((n, x) => n + x.s.tier, 0)} / ${ACHIEVEMENTS.length * 3}`;
+  $('achs').innerHTML = ach.map(({ a, s }) => `<div class="ach pxbox t${s.tier}">
+      <div class="medal">${medalSvg(s.tier)}</div>
+      <div><b>${t(`ach.${a.id}`)}</b><div class="small muted">${t(`ach.${a.id}.d`, s.done ? a.tiers[2] : s.to)}</div>
+      ${s.done ? `<div class="small" style="color:var(--tc);margin-top:6px">${t('d.achDone')}</div>` : `<div class="bar"><i style="width:${s.prog * 100}%"></i></div><div class="small faint" style="margin-top:4px">${s.v} / ${s.to}</div>`}
+      <div class="tiers">${[1, 2, 3].map((i) => `<i class="${i <= s.tier ? 'on' : ''}"></i>`).join('')}</div></div></div>`).join('');
+
+  $('woodCount').textContent = `${got} / ${WOODS.length}`;
   $('woods').innerHTML = WOODS.map((w) => {
-    const on = logs >= w.cost;
-    return `<div class="woodc pxbox ${on ? '' : 'locked'}">${woodImg(w, on, 72)}<div class="nm">${on ? woodName(w) : '?'}</div>
-      <div class="small faint">${on ? t('d.woodFrom', w.cost) : t('d.woodLeft', w.cost - logs)}</div></div>`;
+    const on = logs >= w.cost, prev = WOODS[WOODS.indexOf(w) - 1]?.cost || 0;
+    return `<div class="woodc pxbox ${on ? '' : 'locked'} ${w === nextWood ? 'next' : ''}">${woodImg(w, on, 72)}<div class="nm">${on ? woodName(w) : w === nextWood ? woodName(w) : '?'}</div>
+      <div class="small faint">${on ? t('d.woodFrom', w.cost) : t('d.woodLeft', w.cost - logs)}</div>
+      ${on ? '' : `<div class="bar w"><i style="width:${Math.max(0, Math.min(1, (logs - prev) / (w.cost - prev))) * 100}%"></i></div>`}</div>`;
   }).join('');
+  pxAll();
+}
+// Pixelová medaile: kolečko se stuhou, barva podle stupně (šedá = zatím nic)
+function medalSvg(tier) {
+  const c = ['#2a3a50', '#d08a4e', '#c9d6e3', '#ffd166'][tier], d = ['#17222f', '#8a5426', '#7d8fa3', '#b8862a'][tier];
+  return `<svg viewBox="0 0 11 11" shape-rendering="crispEdges"><path fill="${tier ? '#2a78d6' : '#1b2636'}" d="M2 0h3v3h-1v1h-2zM6 0h3v4h-2v-1h-1z"/>
+    <path fill="${d}" d="M3 4h5v1h1v1h1v3h-1v1h-1v1h-5v-1h-1v-1h-1v-3h1v-1h1z"/><path fill="${c}" d="M4 5h3v1h1v3h-1v1h-3v-1h-1v-3h1z"/>
+    ${tier ? `<path fill="#fff" d="M4 6h1v1h-1z"/>` : ''}</svg>`;
 }
 window.addEventListener('hashchange', () => state && renderLight());
 
@@ -269,6 +307,11 @@ function renderSettings() {
     el.onchange = () => { st[key] = Math.min(max, Math.max(min, +el.value || min)); saveConfig(cfg); };
   };
   bind('bBase', 'breathBase', 0, 60); bind('bStep', 'breathStep', 0, 30); bind('bMax', 'breathMax', 1, 120);
+  $('setLong').checked = st.focusRange !== 'normal'; $('setAny').checked = st.focusRange === 'any';
+  $('setLong').disabled = $('setAny').disabled = locked;
+  if (st.focusRange === 'any') $('setLong').closest('.sec').querySelector('.adv').open = true;
+  $('setLong').onchange = () => { st.focusRange = $('setLong').checked ? (st.focusRange === 'any' ? 'any' : 'long') : 'normal'; saveConfig(cfg); };
+  $('setAny').onchange = () => { st.focusRange = $('setAny').checked ? 'any' : $('setLong').checked ? 'long' : 'normal'; saveConfig(cfg); };
   bind('setGoal', 'dailyGoal', 10, 900); bind('setBreak', 'breakMinutes', 1, 60); bind('setBreaks', 'breaksPerSession', 0, 20);
   $('rerun').disabled = locked;
   $('donate').innerHTML = APP.DONATE_URL

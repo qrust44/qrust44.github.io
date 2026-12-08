@@ -77,17 +77,21 @@ icon.paste(corners(logo.resize((112, 112), Image.NEAREST), 14), (8, 8))
 icon.save(f'{OUT}/icons/icon128.png')
 corners(outline(pixelate(48, 20, crops['b'])), 6).save(f'{OUT}/icons/icon48.png')
 
-# Jednoduchá ikona do lišty: hlava bobra zepředu. Levá polovina + středový sloupec, zrcadlí se.
-PAL = {'_': None, 'o': (40, 18, 8), 'b': (156, 92, 44), 'd': (112, 62, 28), 'l': (198, 134, 72), 'm': (234, 190, 136),
-       'k': (8, 6, 4), 'h': (255, 255, 255), 'n': (26, 12, 5), 'w': (255, 250, 232), 'g': (214, 204, 182)}
-HALF = [('_______', '_'), ('_oo____', '_'), ('oldoooo', 'o'), ('odbbbbb', 'b'), ('obbbbbb', 'b'), ('obbhkbb', 'b'),
-        ('obbkkbb', 'b'), ('obbbbbl', 'l'), ('obbbllm', 'm'), ('obblmmn', 'n'), ('_obmmmm', 'n'), ('_obbmmm', 'm'),
-        ('__ooowh', 'g'), ('____owh', 'g'), ('____ooo', 'o'), ('_______', '_')]
-rows = [list(l + c + l[::-1]) for l, c in HALF]
-rows[5][10:12] = ['h', 'k']             # odlesk v obou očích vlevo nahoře
-for i in (12, 13): rows[i][8:10] = ['w', 'h']  # dva zuby, světlá spára mezi nimi
-tb = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-for y, r in enumerate(rows):
-    for x, c in enumerate(r):
-        if PAL[c]: tb.putpixel((x, y), PAL[c] + (255,))
+# Ikona do lišty: písmeno H ze dvou klád a příčky na modrém čtverci. Jednoduchá a čitelná i v 16 px.
+PAL = {'B': (42, 120, 214), 'S': (24, 88, 170), 'o': (36, 18, 6), 'b': (156, 92, 42), 'd': (112, 62, 26), 'l': (222, 168, 102), 'y': (246, 218, 166)}
+n = 16
+g = [['B'] * n for _ in range(n)]
+for x, y in [(0, 0), (1, 0), (2, 0), (0, 1), (0, 2)]:  # zaoblené rohy
+    for X, Y in [(x, y), (n - 1 - x, y), (x, n - 1 - y), (n - 1 - x, n - 1 - y)]: g[Y][X] = None
+for x0 in (2, 10):  # svislé klády: obrys, světlá strana, tmavší strana, světlé čelo nahoře
+    for y in range(2, 14): g[y][x0], g[y][x0 + 1], g[y][x0 + 2], g[y][x0 + 3] = 'o', 'l', 'b', 'o'
+    for y in (2, 13): g[y][x0], g[y][x0 + 1], g[y][x0 + 2], g[y][x0 + 3] = 'B', 'o', 'o', 'B'
+    g[3][x0 + 1], g[3][x0 + 2], g[9][x0 + 2] = 'y', 'l', 'd'
+    g[14][x0 + 1] = g[14][x0 + 2] = 'S'
+for x in range(6, 10): g[6][x], g[7][x], g[8][x], g[9][x], g[10][x] = 'o', 'l', 'b', 'o', 'S'
+g[8][7] = 'd'
+tb = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+for y in range(n):
+    for x in range(n):
+        if g[y][x]: tb.putpixel((x, y), PAL[g[y][x]] + (255,))
 for s in (16, 32, 48): tb.resize((s, s), Image.NEAREST).save(f'{OUT}/icons/toolbar{s}.png')

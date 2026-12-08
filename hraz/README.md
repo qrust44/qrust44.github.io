@@ -37,5 +37,5 @@ Navíc:
 ## Úpravy
 - Odkaz na dobrovolný příspěvek: `APP.DONATE_URL` v `src/shared.js`.
 - Písma (licence OFL, soubory v `src/fonts/`): **Titan One** na nadpisy. Ten se za běhu převádí do pixel artu (`src/pixel.js`), včetně všech českých znaků. **Pixelify Sans** na běžný text.
-- Logo a ikony: `python3 make-logo.py <fotka-bobra> src` (potřebuje Pillow). Detailní bobr z fotky je pro obchod a stránku rozšíření (`icon128`, `icon48`), do lišty prohlížeče jde jednoduchá kreslená hlava bobra (`toolbar16/32/48`). **Pozor:** použitá fotka je stock s vodoznakem. Před zveřejněním v obchodech je potřeba mít k ní licenci, nebo ji nahradit vlastní fotkou.
+- Logo a ikony: `python3 make-logo.py <fotka-bobra> src` (potřebuje Pillow). Detailní bobr z fotky je pro obchod a stránku rozšíření (`icon128`, `icon48`), do lišty prohlížeče jde jednoduché H z klád (`toolbar16/32/48`). **Pozor:** použitá fotka je stock s vodoznakem. Před zveřejněním v obchodech je potřeba mít k ní licenci, nebo ji nahradit vlastní fotkou.
 - Verze: `version` v `manifest.base.json`.

@@ -46,6 +46,22 @@
   .domains { display: flex; flex-wrap: wrap; gap: 6px; }
   .sch { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border-top: 2px solid var(--line); }
   .sch-edit { display: grid; gap: 16px; }
+  .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 2px; }
+  .goal { padding: 16px 18px; background: var(--panel); }
+  .goal .row { align-items: center; gap: 14px; }
+  .goal .ph { font-size: 26px; margin: 4px 0 2px; }
+  .goal .bar { height: 12px; margin-top: 12px; } .goal .bar > i { background: repeating-linear-gradient(90deg, var(--c) 0 8px, transparent 8px 10px); }
+  .stage .bar { height: 6px; margin-top: 8px; }
+  .achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; padding: 2px; }
+  .ach { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: center; padding: 14px 16px; background: var(--panel); }
+  .ach .medal { width: 44px; height: 44px; display: grid; place-items: center; }
+  .ach .medal svg { width: 44px; height: 44px; }
+  .ach .bar { margin-top: 8px; } .ach .bar > i { --c: var(--tc); }
+  .ach .tiers { display: flex; gap: 4px; margin-top: 6px; } .ach .tiers i { width: 10px; height: 4px; background: var(--line2); } .ach .tiers i.on { background: var(--tc); }
+  .t0 { --tc: var(--muted); } .t1 { --tc: #d08a4e; } .t2 { --tc: #c9d6e3; } .t3 { --tc: #ffd166; }
+  .ach.t3 { --bc: #6b5520; }
+  .woodc .bar { margin-top: 10px; height: 6px; }
+  .woodc.next { --bc: var(--wood); }
   .stages { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; padding: 2px; }
   .stage { background: var(--panel); overflow: hidden; }
   .stage .mini { height: 96px; overflow: hidden; }
@@ -57,6 +73,8 @@
   .woodc { padding: 16px 14px; background: var(--panel); }
   .woodc .nm { font-size: 18px; font-weight: 600; margin-top: 10px; }
   .woodc.locked { color: var(--faint); }
+  @media (max-width: 1100px) { .goals { grid-template-columns: 1fr; } }
+  .adv summary { cursor: pointer; padding: 12px 0; border-top: 2px solid var(--line); list-style: none; } .adv summary::before { content: '▸ '; } .adv[open] summary::before { content: '▾ '; }
   .set { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; border-top: 2px solid var(--line); }
   @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } main { padding: 24px; } .stages { grid-template-columns: repeat(4, 1fr); } }
 </style>
@@ -116,7 +134,9 @@
   <!-- STAVBA -->
   <div data-page="stavba" class="hidden">
     <div class="head"><div><h1 data-i="d.damTitle"></h1><p data-i="d.damLead"></p></div></div>
-    <div class="sec" style="margin-top:0"><div class="label" data-i="d.stages"></div><div class="stages" id="stages"></div></div>
+    <div class="goals" id="goals" style="margin-top:0"></div>
+    <div class="sec"><div class="label" data-i="d.stages"></div><div class="stages" id="stages"></div></div>
+    <div class="sec"><div class="row spread"><div class="label" data-i="d.ach"></div><span class="label" id="achCount"></span></div><div class="achs" id="achs"></div></div>
     <div class="sec"><div class="row spread"><div class="label" data-i="d.woods"></div><span class="label" id="woodCount"></span></div><div class="woods" id="woods"></div></div>
   </div>
 
@@ -131,6 +151,10 @@
       <div class="set"><span data-i="d.bMax"></span><span class="row small"><input type="number" id="bMax" min="1" max="120"> s</span></div>
     </div>
     <div class="sec" id="setFocus"><div class="label" data-i="d.focusSet"></div>
+      <label class="switch set"><span><b data-i="d.longFocus"></b><br><span class="small muted" data-i="d.longFocusD"></span></span><input type="checkbox" id="setLong"></label>
+      <details class="adv"><summary class="small muted" data-i="d.advanced"></summary>
+        <label class="switch set"><span><b data-i="d.anyFocus"></b><br><span class="small muted" data-i="d.anyFocusD"></span></span><input type="checkbox" id="setAny"></label>
+      </details>
       <div class="set"><span data-i="d.goalSet"></span><span class="row small"><input type="number" id="setGoal" min="10" max="900"> min</span></div>
       <div class="set"><span data-i="d.breakLen"></span><span class="row small"><input type="number" id="setBreak" min="1" max="60"> min</span></div>
       <div class="set"><span data-i="d.breaksN"></span><span class="row small"><input type="number" id="setBreaks" min="0" max="20"></span></div>

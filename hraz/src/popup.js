@@ -1,7 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
-const DURATIONS = [15, 25, 45, 60, 90];
-let picked = { minutes: 25, groupIds: null };
+let picked = { minutes: null, groupIds: null };
 let state, tabHost = '', dam = null, lang = null;
 
 async function render() {
@@ -42,8 +41,7 @@ async function render() {
 function renderIdle() {
   const groups = state.config.groups;
   if (!picked.groupIds) picked.groupIds = (state.config.lastGroups || groups.map((g) => g.id)).filter((id) => groups.some((g) => g.id === id));
-  $('durations').innerHTML = DURATIONS.map((m) => `<button data-m="${m}" class="${m === picked.minutes ? 'on' : ''}">${m < 60 ? `${m}m` : `${m / 60}h`}</button>`).join('');
-  $('durations').querySelectorAll('button').forEach((b) => b.onclick = () => { picked.minutes = +b.dataset.m; renderIdle(); });
+  renderDuration();
   $('groups').innerHTML = groups.map((g) => `<span class="chip ${picked.groupIds.includes(g.id) ? 'on' : ''}" data-id="${g.id}">${escapeHtml(g.name)}</span>`).join('') || `<span class="small faint">${t('p.addSitesFirst')}</span>`;
   $('groups').querySelectorAll('.chip').forEach((c) => c.onclick = () => {
     const id = c.dataset.id;
@@ -52,6 +50,26 @@ function renderIdle() {
   });
   $('startBtn').disabled = !picked.groupIds.length;
 }
+
+// Délka soustředění: posuvník do 2 h (v nastavení 3 h); s pokročilou volbou i přesný čas do 24 h.
+function renderDuration() {
+  const st = state.config.settings, max = focusMax(st), any = st.focusRange === 'any';
+  picked.minutes = Math.min(max, Math.max(5, picked.minutes ?? state.config.lastMinutes ?? 25));
+  const r = $('durRange');
+  r.max = max; r.step = max > 180 ? 15 : 5;
+  if (document.activeElement !== r) r.value = picked.minutes;
+  r.style.setProperty('--pct', `${((picked.minutes - 5) / (max - 5)) * 100}%`);
+  pxSet($('durVal'), fmtMin(picked.minutes));
+  $('durExact').classList.toggle('hidden', !any);
+  if (any && document.activeElement !== $('durH') && document.activeElement !== $('durM')) {
+    $('durH').value = Math.floor(picked.minutes / 60); $('durM').value = picked.minutes % 60;
+  }
+}
+$('durRange').oninput = () => { picked.minutes = +$('durRange').value; renderDuration(); };
+$('durH').onchange = $('durM').onchange = () => {
+  picked.minutes = Math.min(1440, Math.max(5, (+$('durH').value || 0) * 60 + (+$('durM').value || 0)));
+  renderDuration();
+};
 
 function renderRunning(focus) {
   const s = state.session && state.session.end > Date.now() ? state.session : null;
@@ -126,6 +144,7 @@ function renderSite() {
 $('startBtn').onclick = async () => {
   const now = Date.now();
   state.config.lastGroups = picked.groupIds;
+  state.config.lastMinutes = picked.minutes;
   await saveConfig(state.config);
   await api.storage.local.set({
     breakUntil: 0,

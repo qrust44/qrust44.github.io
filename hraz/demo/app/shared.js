@@ -45,7 +45,7 @@ var DEFAULT_CONFIG = {
   features: { friction: true, limits: true, block: true, focus: true, schedules: false, rewards: true },
   groups: [],
   schedules: [],
-  settings: { lang: 'en', breakMinutes: 5, breaksPerSession: 2, dailyGoal: 120, breathBase: 5, breathStep: 3, breathMax: 30 },
+  settings: { lang: 'en', focusRange: 'normal', breakMinutes: 5, breaksPerSession: 2, dailyGoal: 120, breathBase: 5, breathStep: 3, breathMax: 30 },
 };
 var DEFAULT_STATS = { days: {}, stars: 0, sessionsDone: 0, longest: 0 };
 
@@ -224,6 +224,22 @@ function streak(stats, goal) {
   return n;
 }
 
+// Úspěchy po třech stupních (bronz, stříbro, zlato); hodnota se počítá ze statistik.
+var ACHIEVEMENTS = [
+  { id: 'sessions', tiers: [1, 10, 50], val: (s) => s.sessionsDone || 0 },
+  { id: 'focus', tiers: [1, 10, 100], val: (s) => Math.floor(sumDays(s, 'focus') / 60) },
+  { id: 'resist', tiers: [5, 50, 250], val: (s) => sumDays(s, 'resisted') },
+  { id: 'long', tiers: [30, 60, 120], val: (s) => Math.round(s.longest || 0) },
+  { id: 'streak', tiers: [3, 7, 30], val: (s, goal) => streak(s, goal) },
+  { id: 'calm', tiers: [1, 7, 30], val: (s, goal) => Object.values(s.days).filter((d) => (d.focus || 0) >= goal && (d.distract || 0) < 15).length },
+];
+function sumDays(s, k) { return Object.values(s.days).reduce((a, d) => a + (d[k] || 0), 0); }
+function achievementState(a, stats, goal) {
+  const v = a.val(stats, goal), tier = a.tiers.filter((x) => v >= x).length;
+  const from = tier ? a.tiers[tier - 1] : 0, to = a.tiers[Math.min(tier, 2)];
+  return { v, tier, to, done: tier === 3, prog: tier === 3 ? 1 : (v - from) / (to - from) };
+}
+
 function fmtLogs(n) { return t('logs', n); }
 function woodName(w) { return t('woods')[w.id]; }
 
@@ -233,6 +249,8 @@ function fmtMin(min) {
   const h = Math.floor(min / 60), m = min % 60;
   return m ? `${h} h ${m} min` : `${h} h`;
 }
+// Nejdelší soustředění v popupu: běžně 2 h, v nastavení 3 h, pokročile cokoli do 24 h.
+function focusMax(st) { return st.focusRange === 'any' ? 1440 : st.focusRange === 'long' ? 180 : 120; }
 function fmtClock(ms) {
   const s = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
