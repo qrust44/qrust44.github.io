@@ -380,7 +380,7 @@ function damLayer(g, set, n, stage) {
   const put = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y <= g.y0) buf[y * W + x] = c; };
   const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, typeof c === 'function' ? c(x, y) : c); };
   const logs = set.logs.slice(0, n), r = set.r, D = set.D;
-  if (!logs.length) return { buf, logsTop: g.y0, curD: 0, lamp: null, seep: null, flag: null };
+  if (!logs.length) return { buf, logsTop: g.y0, curD: 0, seep: null, logs, empty: true };
   const at = new Map(logs.map((L) => [L.id, L]));
   const gap = (x, y) => DCU.mud[hash2(x, y) > 0.75 ? 2 : 0];
   // tmavé mezery mezi kládami (jen uvnitř stavby)
@@ -412,9 +412,9 @@ function damLayer(g, set, n, stage) {
   const post = (x, yb, h, pointed = true) => {
     for (let k = 0; k < h; k++) { put(x, yb - k, k === h - 1 ? POST[1] : POST[0]); if (!pointed || k < h - 1) put(x + 1, yb - k, POST[2]); }
   };
-  const out = { buf, logsTop, curD: (g.y0 - logsTop) / g.hd, lamp: null, seep: null, flag: null };
+  const out = { buf, logsTop, curD: (g.y0 - logsTop) / g.hd, seep: null, tl, tr, x0, x1, stake: null, rail: null, logs };
   // kůly u paty drží spodní řadu
-  if (stage >= 2) { const h = Math.min(D * 2 + 1, g.y0 - logsTop); post(x0 - 3, g.y0, h); post(x1 + 2, g.y0, h); }
+  if (stage >= 2) { const h = Math.min(D * 2 + 1, g.y0 - logsTop); post(x0 - 3, g.y0, h); post(x1 + 2, g.y0, h); out.stake = { x: x0 - 3, y: g.y0 - h + 1 }; }
   // lávka po hřebeni
   let deckY = logsTop - 2;
   if (stage >= 3) {
@@ -426,8 +426,7 @@ function damLayer(g, set, n, stage) {
     for (let x = tl - 2; x <= tr + 2; x += 5) post(x, deckY - 1, 4, false);
     rect(tl - 2, deckY - 4, tr + 3, deckY - 4, POST[1]);
   }
-  if (stage >= 5) { const lx = tr + 2; post(lx, deckY - 1, 8, false); out.lamp = { x: lx, y: deckY - 10 }; }
-  if (stage >= 6) { const fx = tl - 2; post(fx, deckY - 1, 12, false); out.flag = { x: fx + 2, y: deckY - 12 }; }
+  out.deckY = deckY; out.rail = stage >= 4 ? deckY - 4 : null;
   // průsak po vzdušné straně
   if (stage >= 2 && topK >= 2) {
     const kk = Math.floor(topK * 0.4), row = logs.filter((L) => L.k === kk);
@@ -498,6 +497,8 @@ function mountDam(host, logs, opts = {}) {
       for (let i = 0; i < layer.buf.length; i++) if (layer.buf[i] && layer.top[i % W] === H) layer.top[i % W] = Math.floor(i / W);
     }
     frame.set(bg);
+    const deco = DAM_CFG !== undefined && typeof chosenDecos === 'function' ? chosenDecos(DAM_CFG, target) : null;
+    if (deco) drawSky(frame, g, deco.sky, now);
     const tick = Math.floor(now / 110); // voda se hýbe trhaně, jako ve staré hře
     // voda nad hrází
     const damTop = layer.logsTop;
@@ -564,12 +565,6 @@ function mountDam(host, logs, opts = {}) {
       const dd = y - yd;
       frame[y * W + x] = dd === 0 ? (((x + slow) % 31) < 4 ? DCU.water[0] : DCU.water[1]) : DCU.water[Math.min(nb - 1, 2 + dd)];
     }
-    const lilyR = rng(8);
-    for (let k = 0; k < Math.floor((W - g.cx) / 40); k++) {
-      const lx = Math.round(g.cx + g.br * 0.9 + 6 + lilyR() * Math.max(1, W - g.cx - g.br * 0.9 - 14));
-      for (let j = 0; j < 4; j++) if (lx + j < W) frame[yd * W + lx + j] = DCU.grass[j === 3 ? 0 : 2];
-      if (lx + 1 < W && yd > 0 && k % 2 === 0) frame[(yd - 1) * W + lx + 1] = hexU32('#f3c6d8');
-    }
     // hráz
     const lb = layer.buf;
     for (let i = 0; i < lb.length; i++) if (lb[i]) frame[i] = lb[i];
@@ -589,20 +584,7 @@ function mountDam(host, logs, opts = {}) {
       const x = s.x + ((i * 7) % 3) - 1, y = s.y + ((i * 5) % 3) - 1;
       if (x >= 0 && x < W && y >= 0 && y < H) frame[y * W + x] = hexU32(FX_SPARK[s.wood.fx]);
     }
-    // lucerna na lávce a vlajka
-    if (layer.lamp) {
-      const { x, y } = layer.lamp, fl = (Math.sin(now / 260) + Math.sin(now / 97)) > -0.6;
-      const lampPx = [[0, 0, '#2a1c12'], [1, 0, '#2a1c12'], [-1, 1, '#2a1c12'], [0, 1, fl ? '#ffe28a' : '#ffc14d'], [1, 1, fl ? '#ffd34d' : '#e0a030'], [2, 1, '#2a1c12'], [-1, 2, '#2a1c12'], [0, 2, '#ffc14d'], [1, 2, '#e0a030'], [2, 2, '#2a1c12'], [0, 3, '#2a1c12'], [1, 3, '#2a1c12']];
-      if (fl) for (const [dx, dy] of [[-2, 1], [3, 1], [0, -1], [1, -1], [-2, 2], [3, 2]]) { const X = x + dx, Y = y + dy; if (X >= 0 && X < W && Y >= 0) frame[Y * W + X] = u32(mixRgb(hexRgb(DC.sky[3]), [255, 211, 77], 0.35)); }
-      for (const [dx, dy, c] of lampPx) { const X = x + dx, Y = y + dy; if (X >= 0 && X < W && Y >= 0) frame[Y * W + X] = hexU32(c); }
-    }
-    if (layer.flag) {
-      const { x, y } = layer.flag, wv = Math.floor(now / 400) % 2;
-      for (let fy = 0; fy < 4; fy++) for (let fx = 0; fx < 6; fx++) {
-        const X = x + fx, Y = y + fy + (fx > 2 && wv ? 1 : 0);
-        if (X < W && Y >= 0) frame[Y * W + X] = hexU32(fy === 1 || fy === 2 ? (fx % 2 ? '#7cc4ff' : '#5aa8ff') : '#2a70b6');
-      }
-    }
+    if (!layer.empty) drawDecos(frame, g, layer, deco, now, yw, yd, leftEdge);
     if (!opts.calm) drawFloaters(now, yw, yd, damTop, leftEdge);
     // padající klacky
     for (const q of queue) {
@@ -711,6 +693,244 @@ function mountDam(host, logs, opts = {}) {
       if (opts.static) draw(performance.now());
     },
   };
+}
+
+/* =====================================================================
+   Dekorace hráze: vlajky, světla, zvířata, rostliny a obloha.
+   Sprity jsou řádky znaků; '.' je průhledná, ostatní znaky jsou z palety.
+   ===================================================================== */
+const DSP = {
+  'flag-blue': { rows: ['BBBBBB', 'bbbbbb', 'bbbbbb', 'BBBBBB'], pal: { B: '#2a70b6', b: '#7cc4ff' } },
+  'flag-red': { rows: ['rrrrrr', 'wwwwww', 'rrrrrr', 'wwwwww'], pal: { r: '#e04848', w: '#f2f2f2' } },
+  'flag-leaf': { rows: ['gggggg', 'ggGGgg', 'gGGGGg', 'gggGgg'], pal: { g: '#2f8a4c', G: '#9be15d' } },
+  'flag-check': { rows: ['wkwkwk', 'kwkwkw', 'wkwkwk', 'kwkwkw'], pal: { w: '#f2f2f2', k: '#1a1a1a' } },
+  'flag-pirate': { rows: ['kkkkkk', 'kkwwkk', 'kkwwkk', 'kwkkwk'], pal: { k: '#141414', w: '#f2f2f2' } },
+  'flag-rainbow': { rows: ['rrrrrr', 'oooooo', 'yyyyyy', 'gggggg', 'bbbbbb'], pal: { r: '#ff5a6a', o: '#ff9f43', y: '#ffd166', g: '#6fd6a0', b: '#5aa8ff' } },
+  'flag-star': { rows: ['nnnnnn', 'nnyynn', 'nyyyyn', 'nnyynn'], pal: { n: '#1a2a5a', y: '#ffd34d' } },
+  'flag-galaxy': { rows: ['vvvvvv', 'vwvvpv', 'vvpvvw', 'vpvvvv'], pal: { v: '#2a1a5e', p: '#b77dff', w: '#ffffff' } },
+  'lamp-warm': { rows: ['.k.', 'kyk', 'kYk', '.k.'], pal: { k: '#2a1c12', y: '#ffe28a', Y: '#e0a030' }, glow: '#ffd34d' },
+  'lamp-blue': { rows: ['.k.', 'kck', 'kCk', '.k.'], pal: { k: '#1c2430', c: '#bfe6ff', C: '#3a8ad6' }, glow: '#7cc4ff' },
+  torch: { rows: ['.f.', 'fFf', '.F.', '.k.'], pal: { f: '#ff9f43', F: '#ffe28a', k: '#4a3423' }, glow: '#ff9f43' },
+  string: { rows: ['k.k.k', 'r.y.g'], pal: { k: '#2a1c12', r: '#ff5a6a', y: '#ffd166', g: '#6fd6a0' } },
+  jar: { rows: ['kkk', 'w.w', 'wgw', 'www'], pal: { k: '#4a3423', w: '#9fc3e8', g: '#d8ff5d' }, glow: '#d8ff5d' },
+  orb: { rows: ['.p.', 'pPp', '.p.'], pal: { p: '#b77dff', P: '#f0dcff' }, glow: '#b77dff' },
+  duck: { rows: ['...gg.', '...gko', 'bbbbb.', '.bbbb.'], pal: { g: '#2f8a4c', k: '#111111', o: '#ffb347', b: '#8a6440' } },
+  frog: { rows: ['.k.k.', 'ggggg', 'gG.Gg'], pal: { k: '#111111', g: '#5fbf4a', G: '#3c8a30' } },
+  owl: { rows: ['b.b', 'yby', 'bwb', 'bwb', '.b.'], pal: { b: '#7a5532', y: '#ffd34d', w: '#d9c3a0' } },
+  heron: { rows: ['..gg.', '..gky', '..g..', '.gg..', 'gggg.', '.ggg.', '..l..', '..l..'], pal: { g: '#9aa8b8', k: '#111111', y: '#ffd34d', l: '#c9a060' } },
+  otter: { rows: ['....bb', '.bbbbk', 'bbbbbb'], pal: { b: '#5a3c26', k: '#111111' } },
+  fox: { rows: ['o.o...', 'ooo...', 'kwo.oo', '.ooooo', '.o.o.w'], pal: { o: '#e07a2f', w: '#f2f2f2', k: '#111111' } },
+  swan: { rows: ['.w....', 'ow....', '.w....', '.wwww.', 'wwwwww'], pal: { w: '#f4f4f4', o: '#ff8c2a' } },
+  reeds: { rows: ['b.b.', 'b.bb', 'g.gb', 'gggg', '.gg.'], pal: { b: '#6b4426', g: '#4b8a4c' } },
+  lilies: { rows: ['.p..', 'gggg'], pal: { p: '#f3a6c8', g: '#2f8a4c' } },
+  mushrooms: { rows: ['rwr', '.s.'], pal: { r: '#e04848', w: '#ffffff', s: '#e8dcc0' } },
+  flowers: { rows: ['y.p', 'g.g'], pal: { y: '#ffd166', p: '#f3a6c8', g: '#4b8a4c' } },
+  glowshrooms: { rows: ['ccc', '.s.'], pal: { c: '#5ee0e0', s: '#bff6f0' }, glow: '#5ee0e0' },
+  crystals: { rows: ['.c.', 'cCc', 'cCc'], pal: { c: '#9b6bff', C: '#e2d2ff' }, glow: '#b77dff' },
+  shooting: { rows: ['....w', '..ww.', 'bb...'], pal: { w: '#ffffff', b: '#5f86b3' } },
+  fireflies: { rows: ['y...', '...y', '.y..'], pal: { y: '#d8ff5d' } },
+  aurora: { rows: ['g.g.g', 'gtgtg', 't.t.t'], pal: { g: '#6fd6a0', t: '#5ee0e0' } },
+  bigmoon: { rows: ['.mmm.', 'mmMmm', 'mMmmm', '.mmm.'], pal: { m: '#e3ecf5', M: '#b9cadb' } },
+  meteors: { rows: ['r...w', '.r.w.', '..y..'], pal: { r: '#ff7ad9', w: '#ffffff', y: '#ffd166' } },
+  comet: { rows: ['......w', '...ttWw', 'tt.....'], pal: { w: '#ffffff', W: '#bfe6ff', t: '#5f86b3' } },
+};
+for (const sp of Object.values(DSP)) sp.u = Object.fromEntries(Object.entries(sp.pal).map(([k, v]) => [k, hexU32(v)]));
+function spPut(frame, g, sp, x, y, opts = {}) {
+  const { W, H } = g;
+  sp.rows.forEach((row, ry) => {
+    for (let rx = 0; rx < row.length; rx++) {
+      const ch = opts.flip ? row[row.length - 1 - rx] : row[rx];
+      if (ch === '.') continue;
+      const X = x + rx, Y = y + ry;
+      if (X < 0 || X >= W || Y < 0 || Y >= H) continue;
+      if (opts.under != null && Y > opts.under) { frame[Y * W + X] = u32(mixRgb(hexRgb(sp.pal[ch]), hexRgb(DC.water[3]), 0.55)); continue; }
+      frame[Y * W + X] = (opts.map && opts.map(ch, rx, ry)) || sp.u[ch];
+    }
+  });
+}
+function blendPx(frame, W, X, Y, rgb, k) {
+  const i = Y * W + X, v = frame[i];
+  frame[i] = u32(mixRgb([v & 255, (v >> 8) & 255, (v >> 16) & 255], rgb, k));
+}
+function glowAt(frame, g, x, y, col, r, k) {
+  const c = hexRgb(col);
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const d = Math.hypot(dx, dy); if (d > r) continue;
+    const X = x + dx, Y = y + dy; if (X < 0 || X >= g.W || Y < 0 || Y >= g.H) continue;
+    blendPx(frame, g.W, X, Y, c, k * (1 - d / (r + 1)));
+  }
+}
+const SKY_SET = new Set(DCU.sky);
+// Obloha: polární záře, velký měsíc, kometa, padající hvězdy, meteory (kreslí se hned za pozadím).
+function drawSky(frame, g, sky, now) {
+  if (!sky?.length) return;
+  const { W } = g, has = (id) => sky.includes(id);
+  if (has('aurora')) {
+    // závěsy: svislé pruhy různé síly, pomalu se vlní; jen přes oblohu, ne přes stromy
+    const top = Math.max(1, Math.round(g.horizon * 0.06)), cols = [hexRgb('#6fd6a0'), hexRgb('#5ee0e0'), hexRgb('#b77dff')];
+    for (let x = 0; x < W; x++) {
+      const a = Math.max(0, Math.sin(x / 23 + now / 4000) * 0.55 + Math.sin(x / 8.5 - now / 2600) * 0.3 + 0.1);
+      if (a <= 0.05) continue;
+      const yc = top + Math.round(Math.sin(x / 31 + now / 5000) * 3 + 3);
+      const len = Math.round(5 + a * 12);
+      for (let k = 0; k < len; k++) {
+        const Y = yc + k; if (Y < 0 || Y >= g.horizon || !SKY_SET.has(frame[Y * W + x])) continue;
+        blendPx(frame, W, x, Y, cols[k < 2 ? 2 : k < len * 0.6 ? 0 : 1], 0.3 * a * (1 - k / (len + 1)));
+      }
+    }
+  }
+  if (has('bigmoon') && g.moon) {
+    const mr = Math.round(g.moon.r * 1.8), mx = g.moon.x, my = Math.round(g.H * 0.15);
+    for (let y = -mr - 2; y <= mr + 2; y++) for (let x = -mr - 2; x <= mr + 2; x++) {
+      const d = Math.hypot(x, y), X = mx + x, Y = my + y;
+      if (X < 0 || X >= W || Y < 0) continue;
+      if (d > mr && d <= mr + 2) { blendPx(frame, W, X, Y, [220, 235, 250], 0.12); continue; }
+      if (d > mr) continue;
+      const crater = hash2(Math.floor((x + mr) / 3), Math.floor((y + mr) / 3)) > 0.8;
+      frame[Y * W + X] = DCU.moon[crater || x + y > mr * 0.7 ? 1 : 0];
+    }
+  }
+  if (has('comet')) {
+    const cx = Math.round(W * 0.2 + ((now / 90000) % 1) * W * 0.12), cy = Math.round(g.H * 0.1);
+    for (let k = 0; k < 16; k++) { const X = cx - k, Y = cy - Math.round(k * 0.45); if (X >= 0 && Y >= 0) blendPx(frame, W, X, Y, [191, 230, 255], 0.85 * (1 - k / 16)); }
+    for (let k = 1; k < 10; k++) { const X = cx - k, Y = cy - Math.round(k * 0.45) + 1; if (X >= 0 && Y >= 0) blendPx(frame, W, X, Y, [120, 160, 255], 0.4 * (1 - k / 10)); }
+    if (cx < W) frame[cy * W + cx] = hexU32('#ffffff');
+  }
+  const streak = (period, seed, cols) => {
+    const n = Math.floor(now / period), t0 = now - n * period;
+    if (t0 > 650) return;
+    const r = hash2(n, seed), sx = Math.round(r * W * 0.8), sy = Math.round(hash2(seed, n) * g.horizon * 0.4);
+    const p = t0 / 650, hx = sx + Math.round(p * 30), hy = sy + Math.round(p * 12), col = hexRgb(cols[n % cols.length]);
+    for (let k = 0; k < 9; k++) { const X = hx - k, Y = hy - Math.round(k * 0.4); if (X >= 0 && X < W && Y >= 0 && Y < g.horizon) blendPx(frame, W, X, Y, col, (1 - k / 9) * (1 - p * 0.5)); }
+  };
+  if (has('shooting')) streak(4300, 7, ['#ffffff']);
+  if (has('meteors')) { streak(1300, 11, ['#ff7ad9', '#ffd166', '#7cc4ff']); streak(1700, 23, ['#ffffff', '#b77dff']); }
+}
+// Vlajka, světlo, zvířata a rostliny na hrázi a kolem ní.
+function drawDecos(frame, g, L, deco, now, yw, yd, leftEdge) {
+  if (!deco) return;
+  const { W, H } = g, top = L.top, tick = Math.floor(now / 110);
+  const topAt = (x) => (x >= 0 && x < W ? Math.min(top[x], g.y0) : g.y0);
+  const right = L.x1 + 3;
+  const pole = (x, yb, h) => { for (let k = 0; k < h; k++) { const Y = yb - k; if (x >= 0 && x < W && Y >= 0) frame[Y * W + x] = k === h - 1 ? DCU.rock[4] : hexU32('#6b4c32'); } };
+  // rostliny
+  for (const id of deco.plant || []) {
+    const sp = DSP[id];
+    if (id === 'reeds') {
+      for (const x of [3, 9, 17]) if (x + 4 < leftEdge - 4) spPut(frame, g, sp, x, yw - 3, { under: yw });
+      if (right + 10 < W) spPut(frame, g, sp, right + 4, yd - 3, { under: yd });
+    } else if (id === 'lilies') {
+      for (let k = 0; k < 4; k++) { const x = Math.round(6 + (k / 4) * (leftEdge - 16)) + (k % 2) * 3; if (x + 4 < leftEdge - 2) spPut(frame, g, sp, x, yw - 1, { map: (ch) => (ch === 'p' && k % 2 ? DCU.water[0] : null) }); }
+      for (let k = 0; k < 2; k++) { const x = right + 14 + k * 17; if (x + 4 < W) spPut(frame, g, sp, x, yd - 1); }
+    } else {
+      // na hrázi: na kládách (houby, kytky) nebo přímo na čelech klád (svítící houby, krystaly)
+      const n = id === 'flowers' ? 6 : 4, salt = id.length * 13;
+      for (let k = 0; k < n; k++) {
+        if (id === 'glowshrooms' || id === 'crystals') {
+          const lg = L.logs[Math.floor(hash2(k, salt) * L.logs.length)]; if (!lg) continue;
+          const x = lg.x - 1, y = lg.y - lg.r - sp.rows.length + 1;
+          const on = ((tick + k * 3) % 10) < 6;
+          if (on) glowAt(frame, g, lg.x, lg.y - lg.r, sp.glow, 3, 0.35);
+          spPut(frame, g, sp, x, y);
+          if (id === 'crystals' && ((tick + k * 5) % 13) === 0) frame[(y + 1) * W + x + 1] = hexU32('#ffffff');
+        } else {
+          const x = Math.round(L.x0 + 2 + hash2(k, salt) * (L.x1 - L.x0 - 6));
+          spPut(frame, g, sp, x, topAt(x + 1) - sp.rows.length, { map: (ch) => (id === 'flowers' && ch === 'p' && k % 3 === 1 ? hexU32('#ffffff') : null) });
+        }
+      }
+    }
+  }
+  // vlajka vlevo na hřebeni
+  if (deco.flag) {
+    const sp = DSP[deco.flag], x = L.tl - 2, yb = topAt(x) - 1, h = 12;
+    pole(x, yb, h);
+    const wave = Math.floor(now / 420) % 2;
+    sp.rows.forEach((row, ry) => {
+      for (let rx = 0; rx < row.length; rx++) {
+        const X = x + 1 + rx, Y = yb - h + 2 + ry + (rx > 2 && wave ? 1 : 0);
+        if (X >= W || Y < 0) continue;
+        let c = sp.u[row[rx]];
+        if (deco.flag === 'flag-galaxy' && row[rx] === 'w' && ((tick + rx) % 4) > 1) c = sp.u.v;
+        frame[Y * W + X] = c;
+      }
+    });
+  }
+  // světlo vpravo na hřebeni
+  if (deco.light) {
+    const sp = DSP[deco.light];
+    if (deco.light === 'string') {
+      const y = (L.rail ?? topAt(Math.round((L.tl + L.tr) / 2)) - 2);
+      const cols = ['#ff5a6a', '#ffd166', '#6fd6a0', '#7cc4ff'];
+      for (let x = L.tl - 3, k = 0; x <= L.tr + 3; x += 3, k++) {
+        if (x < 0 || x >= W) continue;
+        frame[y * W + x] = DCU.mud[0];
+        const on = ((tick >> 2) + k) % 3 !== 0;
+        if (on) glowAt(frame, g, x, y + 1, cols[k % 4], 1, 0.4);
+        if (y + 1 < H) frame[(y + 1) * W + x] = hexU32(on ? cols[k % 4] : '#3a3a3a');
+      }
+    } else {
+      const x = L.tr + 2, yb = topAt(x) - 1, h = 8;
+      pole(x, yb, h);
+      const fl = (Math.sin(now / 260) + Math.sin(now / 97)) > -0.6;
+      const pulse = deco.light === 'orb' ? 0.25 + 0.2 * Math.sin(now / 500) : fl ? 0.32 : 0.2;
+      glowAt(frame, g, x, yb - h - 1, sp.glow, deco.light === 'orb' ? 5 : 4, pulse);
+      spPut(frame, g, sp, x - 1, yb - h - sp.rows.length + 1, {
+        map: (ch) => (deco.light === 'torch' && ch === 'f' && fl ? sp.u.F : deco.light === 'jar' && ch === 'g' && ((tick) % 4) === 0 ? sp.u.w : null),
+      });
+    }
+  }
+  // zvířata
+  for (const id of deco.critter || []) {
+    const sp = DSP[id], w = sp.rows[0].length, h = sp.rows.length;
+    if (id === 'duck' || id === 'otter') {
+      const span = leftEdge - w - 10; if (span < 8) continue;
+      const ph = now / (id === 'duck' ? 9000 : 6500) + (id === 'otter' ? 2 : 0);
+      const x = Math.round(4 + (Math.sin(ph) * 0.5 + 0.5) * span), flip = Math.cos(ph) < 0;
+      const y = yw - h + (id === 'otter' ? 1 : 2) + ((tick >> 2) % 2);
+      spPut(frame, g, sp, x, y, { flip, under: yw });
+      if (id === 'otter') for (const dx of [-2, w + 1]) { const X = x + dx; if (X >= 0 && X < W) frame[yw * W + X] = DCU.foam; }
+    } else if (id === 'swan') {
+      const span = W - right - 20 - w; if (span < 4) continue;
+      const ph = now / 12000, x = Math.round(right + 14 + (Math.sin(ph) * 0.5 + 0.5) * span);
+      spPut(frame, g, sp, x, yd - h + 2, { flip: Math.cos(ph) > 0, under: yd });
+    } else if (id === 'heron') {
+      const x = Math.min(W - w - 1, right + 6); if (x < right) continue;
+      spPut(frame, g, sp, x, yd - h + 2, { under: yd + 1 });
+    } else if (id === 'owl') {
+      const x = L.stake ? L.stake.x - 1 : L.tl, y = L.stake ? L.stake.y - h : topAt(x + 1) - h;
+      spPut(frame, g, sp, x, y, { map: (ch) => (ch === 'y' && (tick % 37) === 0 ? sp.u.b : null) });
+    } else if (id === 'frog') {
+      const x = L.tl + 2; spPut(frame, g, sp, x, topAt(x + 2) - h);
+    } else if (id === 'fox') {
+      const x = Math.round((L.tl + L.tr) / 2); spPut(frame, g, sp, x, topAt(x + 2) - h);
+    }
+  }
+  // světlušky kolem hráze
+  if (deco.sky?.includes('fireflies')) {
+    for (let k = 0; k < 12; k++) {
+      const bx = L.x0 - 20 + hash2(k, 3) * (L.x1 - L.x0 + 40), by = L.logsTop - 4 + hash2(3, k) * (yd - L.logsTop);
+      const x = Math.round(bx + Math.sin(now / 1300 + k) * 4), y = Math.round(by + Math.cos(now / 1700 + k * 2) * 3);
+      if (x < 0 || x >= W || y < 0 || y >= H || ((tick + k * 7) % 11) > 6) continue;
+      glowAt(frame, g, x, y, '#d8ff5d', 1, 0.3); frame[y * W + x] = hexU32('#d8ff5d');
+    }
+  }
+}
+// Náhled dekorace do sbírky.
+const decoCache = {};
+function decoImg(id, unlocked, size = 72) {
+  const k = `${id}|${unlocked}`;
+  if (!decoCache[k]) {
+    const sp = DSP[id], N = 12, cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+    const x = cv.getContext('2d'), im = x.createImageData(N, N), d = new Uint32Array(im.data.buffer);
+    const w = sp.rows[0].length, h = sp.rows.length, ox = Math.floor((N - w) / 2), oy = Math.floor((N - h) / 2);
+    sp.rows.forEach((row, ry) => [...row].forEach((ch, rx) => {
+      if (ch === '.') return;
+      d[(oy + ry) * N + ox + rx] = unlocked ? sp.u[ch] : hexU32('#1d3550');
+    }));
+    x.putImageData(im, 0, 0);
+    decoCache[k] = cv.toDataURL();
+  }
+  return `<img class="wood-img" src="${decoCache[k]}" width="${size}" height="${size}" alt="">`;
 }
 
 /* =====================================================================

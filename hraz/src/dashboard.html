@@ -49,7 +49,7 @@
   .collect { padding: 16px 18px; background: var(--panel); margin: 2px 2px 12px; }
   .collect .ph { font-size: 26px; }
   .bar.big { height: 14px; margin-top: 10px; } .bar.big > i { background: repeating-linear-gradient(90deg, var(--c) 0 10px, transparent 10px 12px); }
-  .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 2px; }
+  .goals { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 2px; }
   .goal { padding: 16px 18px; background: var(--panel); }
   .goal .row { align-items: center; gap: 14px; }
   .goal .ph { font-size: 26px; margin: 4px 0 2px; }
@@ -66,6 +66,17 @@
   .ach .tiers i.m1 { background: #d08a4e; } .ach .tiers i.m2 { background: #c9d6e3; } .ach .tiers i.m3 { background: #ffd166; } .ach .tiers i.m4 { background: #9ff3ff; }
   .woodc .bar { margin-top: 10px; height: 6px; }
   .woodc.next { --bc: var(--wood); }
+  .dslot + .dslot { margin-top: 22px; }
+  .dslot > .label { margin-bottom: 10px; }
+  .coins { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 16px; }
+  .coin { padding: 14px 16px; background: var(--panel); display: grid; gap: 8px; }
+  .coin code { font-size: 12px; word-break: break-all; color: var(--text); max-height: 4.6em; overflow: hidden; background: var(--bg); padding: 6px 8px; }
+  .coin button.sm { padding: 4px 10px; font-size: 13px; }
+  .side-sup { display: block; margin: 0 0 14px; padding: 9px 10px; text-align: center; font-size: 14px; }
+  #why { padding: 18px 20px; }
+  .wrow { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 70px; gap: 14px; align-items: center; padding: 7px 0; }
+  .wrow .bar > i { --c: var(--wc); }
+  .why-note { margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--line); }
   .woodc { --bc: color-mix(in srgb, var(--rc) 35%, var(--line)); }
   .woodc .rar { font-size: 12px; color: var(--rc); margin-top: 8px; }
   .woodc .nm { margin-top: 2px !important; }
@@ -93,7 +104,7 @@
 <aside>
   <div class="brand"><span class="ph" data-nowrap>HRAZ</span></div>
   <nav id="nav"></nav>
-  <div class="bottom"><div class="label" data-i="d.logs"></div><div class="ph wood" id="sideLogs" data-nowrap data-low="#7a4a1c">0</div></div>
+  <div class="bottom"><a class="btn side-sup" href="#podpora" data-i="d.supSide"></a><div class="label" data-i="d.logs"></div><div class="ph wood" id="sideLogs" data-nowrap data-low="#7a4a1c">0</div></div>
 </aside>
 <main>
   <div class="lock pxbox hidden" id="lockNote" data-i="d.lock"></div>
@@ -115,6 +126,10 @@
     <div class="sec">
       <div class="label" data-i="d.byGroup"></div>
       <div id="byGroup"></div>
+    </div>
+    <div class="sec" id="whySec">
+      <div class="row spread"><div class="label" data-i="d.why"></div><span class="seg sm" id="whyRange"><button data-r="7">7 d</button><button data-r="30">30 d</button><button data-r="365">365 d</button></span></div>
+      <div class="panel" id="why"></div>
     </div>
   </div>
 
@@ -147,8 +162,9 @@
     <div class="goals" id="goals"></div>
     <div class="sec"><div class="label" data-i="d.stages"></div><div class="stages" id="stages"></div></div>
     <div class="sec"><div class="row spread"><div class="label" data-i="d.woods"></div><span class="label" id="woodCount"></span></div><p class="small muted" style="margin:-4px 0 12px" data-i="d.woodsNote"></p><div class="woods" id="woods"></div></div>
+    <div class="sec"><div class="row spread"><div class="label" data-i="d.decos"></div><span class="label" id="decoCount"></span></div><p class="small muted" style="margin:-4px 0 12px" data-i="d.decosNote"></p><div id="decos"></div></div>
     <div class="collect pxbox" style="margin-top:34px" id="collect"></div>
-    <div class="sec"><div class="row spread"><div class="label" data-i="d.ach"></div><span class="label" id="achCount"></span></div><div class="achs" id="achs"></div></div>
+    <div class="sec"><div class="row spread"><div class="label" data-i="d.ach"></div><span class="label" id="achCount"></span></div><p class="small muted" style="margin:-4px 0 12px;max-width:720px" id="achLead"></p><div class="achs" id="achs"></div></div>
   </div>
 
   <!-- NASTAVENÍ -->
@@ -176,7 +192,7 @@
     <div class="sec"><div class="label" data-i="d.data"></div>
       <div class="row wrap-row"><button id="exportBtn" data-i="d.export"></button><label class="btn"><span data-i="d.import"></span><input type="file" id="importFile" accept="application/json" hidden></label><button id="rerun" data-i="d.rerun"></button></div>
     </div>
-    <div class="sec"><div class="label" data-i="d.support"></div>
+    <div class="sec" id="podporaSec"><div class="label" data-i="d.support"></div>
       <p class="muted" style="max-width:600px;margin-bottom:14px" data-i="d.supportLead"></p>
       <div id="donate"></div>
     </div>

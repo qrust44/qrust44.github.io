@@ -13,10 +13,13 @@ function route() {
   const f = state?.config.features || {};
   const visible = PAGES.filter((p) => !p.feature || f[p.feature]);
   let page = location.hash.slice(1) || 'prehled';
+  const toSupport = page === 'podpora'; // odkaz „Podpořit“ vede na sekci v nastavení
+  if (toSupport) page = 'nastaveni';
   if (!visible.some((p) => p.id === page)) page = 'prehled';
   $('nav').innerHTML = visible.map((p) => `<a href="#${p.id}" class="${p.id === page ? 'on' : ''}">${t(`nav.${p.id}`)}</a>`).join('');
   document.querySelectorAll('[data-page]').forEach((el) => el.classList.toggle('hidden', el.dataset.page !== page));
   pxAll();
+  if (toSupport) requestAnimationFrame(() => $('podporaSec').scrollIntoView({ block: 'start' }));
 }
 window.addEventListener('hashchange', route);
 
@@ -28,7 +31,7 @@ async function render() {
   locked = computeFocus(state).deep;
   // hráz se staví z vybraných dřev; když se výběr změní, překreslit
   DAM_CFG = state.config;
-  const wk = JSON.stringify(state.config.settings.buildWoods ?? null);
+  const wk = JSON.stringify([state.config.settings.buildWoods ?? null, state.config.settings.deco ?? null]);
   if (wk !== woodsKey) { woodsKey = wk; heroDam?.refresh(); stagesKey = ''; }
   $('lockNote').classList.toggle('hidden', !locked);
   route();
@@ -129,6 +132,51 @@ function renderOverview() {
       <div class="bar ${lim && pct >= .8 ? 'warn' : 'v'}"><i style="width:${Math.min(100, pct * 100)}%"></i></div>
       <span class="small" style="text-align:right">${used}${lim ? ` / ${lim}` : ''} min${lim && (g.limitPeriod || 'day') !== 'day' ? `<br><span class="faint">${periodLabel(g)}</span>` : ''}</span></div>`;
   }).join('') : `<p class="muted small">${t('d.noSites')}</p>`;
+  renderWhy();
+}
+// Proč člověk chodí na rozptylující weby: důvody z brány (u stupně Pauza) za posledních N dní.
+let whyDays = 30;
+const WHY_COL = { message: '#5aa8ff', find: '#6fd6a0', rest: '#ffd166', bored: '#ff7a5c', skip: '#4a6481' };
+function renderWhy() {
+  const { stats, config } = state;
+  const sum = {}, byG = {};
+  const d = new Date();
+  for (let i = 0; i < whyDays; i++) {
+    const day = stats.days[dayKey(d)];
+    for (const [k, v] of Object.entries(day?.intents || {})) sum[k] = (sum[k] || 0) + v;
+    for (const [gid, m] of Object.entries(day?.intentsG || {})) for (const [k, v] of Object.entries(m)) { const x = byG[k] ??= {}; x[gid] = (x[gid] || 0) + v; }
+    d.setDate(d.getDate() - 1);
+  }
+  const total = Object.values(sum).reduce((a, b) => a + b, 0);
+  const hasPause = config.groups.some((g) => g.level === 'pause');
+  $('whySec').classList.toggle('hidden', !config.features.friction || (!total && !hasPause));
+  document.querySelectorAll('#whyRange button').forEach((b) => { b.classList.toggle('on', +b.dataset.r === whyDays); b.onclick = () => { whyDays = +b.dataset.r; renderWhy(); }; });
+  if (!total) { $('why').innerHTML = `<p class="muted small">${t('d.whyEmpty')}</p>`; return; }
+  const labels = { ...t('intents'), skip: t('d.whySkip') };
+  const order = ['message', 'find', 'rest', 'bored', 'skip'].filter((k) => sum[k]);
+  const max = Math.max(...order.map((k) => sum[k]));
+  const topG = (k) => { const m = byG[k]; if (!m) return ''; const [gid] = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; return config.groups.find((g) => g.id === gid)?.name || ''; };
+  const rows = order.map((k) => `<div class="wrow" style="--wc:${WHY_COL[k]}"><div><div>${escapeHtml(labels[k])}</div>${topG(k) ? `<div class="small faint">${t('d.whyMost', escapeHtml(topG(k)))}</div>` : ''}</div>
+    <div class="bar"><i style="width:${(sum[k] / max) * 100}%"></i></div><span class="small" style="text-align:right">${sum[k]}× <span class="faint">${Math.round((sum[k] / total) * 100)} %</span></span></div>`).join('');
+  // krátká reflexe: co převažuje
+  const named = order.filter((k) => k !== 'skip'), top = named.sort((a, b) => sum[b] - sum[a])[0];
+  const note = top ? t(`d.whyNote.${top}`, Math.round((sum[top] / total) * 100)) : '';
+  $('why').innerHTML = rows + (note ? `<p class="why-note small muted">${note}</p>` : '');
+}
+// Podpora: karta (Liberapay), Buy Me a Coffee, Bitcoin, Lightning, Monero.
+function renderSupport() {
+  const S = APP.SUPPORT;
+  const links = [
+    S.liberapay && `<a class="btn solid" href="${escapeHtml(S.liberapay)}" target="_blank" rel="noopener">♥ ${t('d.supLp')}</a>`,
+    S.bmc && `<a class="btn light" href="${escapeHtml(S.bmc)}" target="_blank" rel="noopener">☕ ${t('d.supBmc')}</a>`,
+  ].filter(Boolean).join('');
+  const coins = [['btc', 'Bitcoin', '#f7931a'], ['ln', 'Lightning (BOLT12)', '#ffd166'], ['xmr', 'Monero', '#f26822']].filter(([k]) => S[k]);
+  $('donate').innerHTML = `<div class="row wrap-row gap8">${links}</div>
+    <div class="coins">${coins.map(([k, name, c]) => `<div class="coin pxbox"><div class="row spread"><b style="color:${c}">${name}</b><button class="sm" data-copy="${k}">${t('d.copy')}</button></div>
+      <code>${escapeHtml(S[k])}</code><div class="small faint">${t(`d.sup.${k}`)}</div></div>`).join('')}</div>`;
+  document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(S[b.dataset.copy]); b.textContent = t('d.copied'); setTimeout(() => { b.textContent = t('d.copy'); }, 1500); } catch { /* nic */ }
+  });
 }
 function g_limit(g) { return g.level === 'limit' ? limitTotal(state, g) : 0; }
 
@@ -255,9 +303,10 @@ function renderRewards() {
 
   const got = WOODS.filter((w) => logs >= w.cost).length;
   const nextWood = WOODS.find((w) => logs < w.cost);
+  const gotD = DECOS.filter((d) => logs >= d.cost).length, nextDeco = DECOS.find((d) => logs < d.cost);
   const goal = state.config.settings.dailyGoal;
   const ach = ACHIEVEMENTS.map((a) => ({ a, s: achievementState(a, state.stats, goal) }));
-  const wk = `${got}|${LANG}|${logs}|${ach.map((x) => x.s.v).join(',')}|${JSON.stringify(state.config.settings.buildWoods ?? null)}`;
+  const wk = `${got}|${LANG}|${logs}|${ach.map((x) => x.s.v).join(',')}|${JSON.stringify(state.config.settings.buildWoods ?? null)}|${JSON.stringify(state.config.settings.deco ?? null)}`;
   if ($('woods').dataset.k === wk) return;
   $('woods').dataset.k = wk;
 
@@ -268,21 +317,24 @@ function renderRewards() {
       <div class="small muted">${need > have ? t('d.goalLeft', need - have) : t('d.goalDone')}</div></div></div>
       <div class="bar w"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div></div>`;
   $('goals').innerHTML = (nextLv ? goalCard(t('d.nextStage'), nextLv.name, logs, nextLv.at, '', 'wood') : goalCard(t('d.nextStage'), lvl.name, 1, 1, '', 'wood'))
-    + (nextWood ? goalCard(t('d.nextWood'), woodName(nextWood), logs, nextWood.cost, woodImg(nextWood, false, 56), '') : goalCard(t('d.nextWood'), t('d.allWoods'), 1, 1, '', ''));
+    + (nextWood ? goalCard(t('d.nextWood'), woodName(nextWood), logs, nextWood.cost, woodImg(nextWood, false, 56), '') : goalCard(t('d.nextWood'), t('d.allWoods'), 1, 1, '', ''))
+    + (nextDeco ? goalCard(t('d.nextDeco'), t('deco')[nextDeco.id], logs, nextDeco.cost, decoImg(nextDeco.id, false, 56), '') : goalCard(t('d.nextDeco'), t('d.allDecos'), 1, 1, '', ''));
 
   // úspěchy
   const medals = ach.reduce((n, x) => n + x.s.tier, 0), allMedals = ACHIEVEMENTS.reduce((n, a) => n + a.tiers.length, 0);
   $('achCount').textContent = `${medals} / ${allMedals}`;
+  const earned = ach.reduce((n, x) => n + ACH_REWARD.slice(0, x.s.tier).reduce((a, b) => a + b, 0), 0);
+  $('achLead').innerHTML = t('d.achLead', ACH_REWARD.map(fmtLogs), fmtLogs(earned));
   // celkový sběratelský postup: medaile + dřeva
-  const have = medals + got, all = allMedals + WOODS.length;
+  const have = medals + got + gotD, all = allMedals + WOODS.length + DECOS.length;
   $('collect').innerHTML = `<div class="row spread"><span class="label">${t('d.collected')}</span><span class="ph wood" data-nowrap>${have} / ${all}</span></div>
     <div class="bar w big"><i style="width:${(have / all) * 100}%"></i></div>
-    <div class="small faint" style="margin-top:8px">${t('d.collectD', medals, allMedals, got, WOODS.length)}</div>`;
+    <div class="small faint" style="margin-top:8px">${t('d.collectD', medals, allMedals, got, WOODS.length, gotD, DECOS.length)}</div>`;
   $('achs').innerHTML = ach.map(({ a, s }) => `<div class="ach pxbox t${s.tier}">
       <div class="medal">${medalSvg(s.tier)}</div>
       <div><b>${t(`ach.${a.id}`)}</b><div class="small muted">${t(`ach.${a.id}.d`, s.done ? a.tiers[a.tiers.length - 1] : s.to)}</div>
       ${s.done ? `<div class="small" style="color:var(--tc);margin-top:6px">${t('d.achDone')}</div>` : `<div class="bar"><i style="width:${s.prog * 100}%"></i></div>
-        <div class="row spread small" style="margin-top:4px"><span class="faint">${s.v} / ${s.to}</span><span class="wood">+${fmtLogs(ACH_REWARD[s.tier])}</span></div>`}
+        <div class="row spread small" style="margin-top:4px"><span class="faint">${s.v} / ${s.to}</span><span class="wood">${t('d.achReward', fmtLogs(ACH_REWARD[s.tier]))}</span></div>`}
       <div class="tiers">${a.tiers.map((_, i) => `<i class="${i < s.tier ? `on m${i + 1}` : ''}"></i>`).join('')}</div></div></div>`).join('');
 
   $('woodCount').textContent = `${got} / ${WOODS.length}`;
@@ -302,7 +354,37 @@ function renderRewards() {
     st.buildWoods = WOODS.filter((w) => logs >= w.cost).every((w) => cur.has(w.id)) ? null : [...cur];
     saveConfig(state.config);
   });
+  renderDecos(logs);
   pxAll();
+}
+
+// Dekorace: po skupinách (vlajka, světlo, zvířata, rostliny, obloha), u každé vzácnost a přepínač.
+function renderDecos(logs) {
+  const ch = chosenDecos(state.config, logs);
+  const gotD = DECOS.filter((d) => logs >= d.cost).length;
+  $('decoCount').textContent = `${gotD} / ${DECOS.length}`;
+  $('decos').innerHTML = Object.keys(DECO_SLOTS).map((slot) => {
+    const items = DECOS.filter((d) => d.slot === slot), one = DECO_SLOTS[slot] === 'one';
+    return `<div class="dslot"><div class="label">${t('decoSlot')[slot]} <span class="faint">${one ? t('d.pickOne') : t('d.pickMany')}</span></div><div class="woods">${items.map((d) => {
+      const on = logs >= d.cost, used = one ? ch[slot] === d.id : ch[slot].includes(d.id), prev = DECOS[DECOS.indexOf(d) - 1]?.cost || 0;
+      return `<div class="woodc pxbox ${on ? '' : 'locked'}" style="--rc:${RARITY[d.rar]}">${decoImg(d.id, on, 72)}
+        <div class="rar">${t('rarity')[d.rar]}</div><div class="nm">${t('deco')[d.id]}</div>
+        ${on ? `<button class="use ${used ? 'on' : ''}" data-deco="${d.id}">${used ? '▣ ' + t('d.decoOn') : '□ ' + t('d.decoOff')}</button>` : ''}
+        <div class="small faint">${on ? t('d.woodFrom', d.cost) : t('d.woodLeft', d.cost - logs)}</div>
+        ${on ? '' : `<div class="bar w"><i style="width:${Math.max(0, Math.min(1, (logs - prev) / (d.cost - prev))) * 100}%"></i></div>`}</div>`;
+    }).join('')}</div></div>`;
+  }).join('');
+  document.querySelectorAll('[data-deco]').forEach((b) => b.onclick = () => {
+    const d = DECOS.find((x) => x.id === b.dataset.deco), st = state.config.settings, pick = st.deco ??= {};
+    if (DECO_SLOTS[d.slot] === 'one') pick[d.slot] = ch[d.slot] === d.id ? 'none' : d.id;
+    else {
+      const cur = new Set(ch[d.slot]);
+      cur.has(d.id) ? cur.delete(d.id) : cur.add(d.id);
+      const all = DECOS.filter((x) => x.slot === d.slot && logs >= x.cost);
+      pick[d.slot] = all.every((x) => cur.has(x.id)) ? null : [...cur];
+    }
+    saveConfig(state.config);
+  });
 }
 // Pixelová medaile: kolečko se stuhou, barva podle stupně (šedá = zatím nic)
 function medalSvg(tier) {
@@ -340,9 +422,7 @@ function renderSettings() {
   bind('setExt', 'extendMaxMin', 0, 60);
   bind('setGoal', 'dailyGoal', 10, 900); bind('setBreak', 'breakMinutes', 1, 60); bind('setBreaks', 'breaksPerSession', 0, 20);
   $('rerun').disabled = locked;
-  $('donate').innerHTML = APP.DONATE_URL
-    ? `<a class="btn" href="${escapeHtml(APP.DONATE_URL)}" target="_blank" rel="noopener">${t('d.donate')}</a>`
-    : `<p class="small faint">${t('d.noDonate')}</p>`;
+  renderSupport();
 }
 $('rerun').onclick = () => { location.href = 'welcome.html'; };
 $('exportBtn').onclick = async () => {

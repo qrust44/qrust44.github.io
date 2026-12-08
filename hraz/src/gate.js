@@ -87,18 +87,16 @@ async function start() {
 function renderBreath() {
   show(`
     <div class="kicker muted fade">${swept ? `${t('g.timeUp')}. ` : ''}${t('g.before')}</div>
-    <div class="ph breath-n fade2" id="cnt" data-nowrap>${breathLeft}</div>
-    <div class="ph phase fade3" id="ph" data-nowrap>${t('g.in')}</div>
+    <div class="ph breath-w fade2" id="ph" data-nowrap>${t('g.in')}</div>
     <div class="actions fade3"><button id="close">${t('g.dontWant')} <span class="kbd">Esc</span></button></div>`);
   document.getElementById('close').onclick = closeIt;
   const started = Date.now(), total = breathLeft;
-  let inhale = null, shown = breathLeft;
+  let inhale = null;
   const step = () => {
     const el = (Date.now() - started) / 1000;
     breathLeft = Math.max(0, Math.ceil(total - el));
-    const cnt = document.getElementById('cnt'), ph = document.getElementById('ph');
-    if (!cnt) return clearInterval(breathTimer);
-    if (breathLeft !== shown) { shown = breathLeft; pxSet(cnt, String(breathLeft)); }
+    const ph = document.getElementById('ph');
+    if (!ph) return clearInterval(breathTimer);
     const nowIn = (el % 6) < 3; // nádech 3 s, výdech 3 s (celá vlna 6 s)
     if (nowIn !== inhale) { inhale = nowIn; pxSet(ph, nowIn ? t('g.in') : t('g.out')); setWater(nowIn ? 'in' : 'out'); }
     if (breathLeft <= 0) { clearInterval(breathTimer); phase = 'decide'; renderDecide(); }
@@ -119,17 +117,14 @@ function renderDecide() {
   const used = td.usage[g.id] || 0;
   const pUsed = isLimit ? limitUsed(state, g) : 0, pTotal = isLimit ? limitTotal(state, g) : 0;
   const remaining = isLimit ? Math.max(1, pTotal - pUsed) : Infinity;
-  let options = [5, 15, 30].filter((m) => m <= remaining);
-  if (isLimit && remaining < 30 && !options.includes(remaining)) options.push(remaining);
-  options = [...new Set(options)].sort((a, b) => a - b);
-  if (!options.includes(minutes)) minutes = options[0];
+  const maxM = Math.max(1, Math.min(15, remaining));
+  minutes = Math.max(1, Math.min(maxM, minutes));
 
   const title = swept ? t('g.tTimeUp') : opens === 0 ? t('g.tFirst') : t('g.tAgain');
   const lead = swept ? t('g.lTimeUp') : opens === 0 ? t('g.lFirst') : t('g.lAgain', opens + 1);
   const intents = I18N[LANG].intents || I18N.en.intents;
 
   show(`
-    <div class="kicker muted fade">${escapeHtml(g.name)}, ${levelName(status.level).toLowerCase()}</div>
     <h1 class="fade">${title}</h1>
     <p class="lead fade2">${lead}</p>
     <div class="meta fade2">
@@ -143,13 +138,21 @@ function renderDecide() {
     <div class="actions fade3">
       <button class="solid big" id="close">${t('g.closeBack')} ${rewards ? `<span class="reward">+${fmtLogs(APP.RESIST_STARS)}</span>` : ''}</button>
       <div class="continue">
-        <div class="seg" id="mins">${options.map((m) => `<button data-m="${m}" class="${m === minutes ? 'on' : ''}">${m} min</button>`).join('')}</div>
+        <div class="mins"><span class="ph" id="minsV" data-nowrap>${minutes} min</span>
+          <input type="range" class="slider" id="mins" min="1" max="${maxM}" step="1" value="${minutes}" ${maxM === 1 ? 'disabled' : ''}></div>
         <button class="go" id="go">${t('g.continue')}</button>
       </div>
     </div>`);
   document.getElementById('close').onclick = closeIt;
   document.getElementById('go').onclick = goOn;
-  document.querySelectorAll('#mins button').forEach((b) => b.onclick = () => { minutes = +b.dataset.m; document.querySelectorAll('#mins button').forEach((x) => x.classList.toggle('on', x === b)); });
+  const mr = document.getElementById('mins');
+  const updM = () => {
+    minutes = +mr.value;
+    pxSet(document.getElementById('minsV'), `${minutes} min`);
+    mr.style.setProperty('--pct', `${maxM > 1 ? ((minutes - 1) / (maxM - 1)) * 100 : 100}%`);
+    mr.style.setProperty('--fc', minutes <= 5 ? '#6fd6a0' : minutes <= 10 ? '#ffd166' : '#ff9f43');
+  };
+  mr.oninput = updM; updM();
   document.querySelectorAll('[data-i]').forEach((c) => c.onclick = () => { intent = intent === c.dataset.i ? null : c.dataset.i; renderDecide(); });
   addQuote();
 }
@@ -286,7 +289,8 @@ async function closeIt() {
 
 async function goOn() {
   document.getElementById('go').disabled = true;
-  const res = await api.runtime.sendMessage({ type: 'gate-continue', host, minutes, intent });
+  // u pauzy se ptáme proč; i „neřekl(a)“ se počítá, ať je v přehledu vidět celý obrázek
+  const res = await api.runtime.sendMessage({ type: 'gate-continue', host, minutes, intent: intent || (status.level === 'pause' ? 'skip' : null) });
   if (res?.ok) navTo(target);
   else start();
 }

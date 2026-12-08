@@ -15,7 +15,9 @@
   h1 { font-size: clamp(56px, 9vw, 100px); }
   .lead { color: var(--muted); font-size: 19px; margin-top: 18px; max-width: 540px; }
   .actions { margin-top: 38px; display: grid; gap: 10px; max-width: 540px; }
-  .continue { display: flex; gap: 10px; align-items: center; }
+  .continue { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .continue .mins { display: grid; gap: 4px; width: 240px; }
+  .continue .mins .ph { font-size: 28px; }
   .continue button.go { flex: 1; }
   .reward { font-size: 14px; opacity: .75; font-weight: 400; }
   .meta { display: flex; gap: 34px; margin-top: 30px; }
@@ -29,7 +31,7 @@
   .water.in { transform: translateY(30%); }
   .water.rest { transform: translateY(93%); transition-duration: 1.2s; transition-timing-function: steps(12); }
   .water canvas { display: block; image-rendering: pixelated; }
-  .breath-n { font-size: clamp(150px, 24vw, 260px); }
+  .breath-w { font-size: clamp(64px, 11vw, 120px); margin-top: 18px; }
   .phase { font-size: 40px; margin-top: 8px; }
   /* minihry */
   .game { margin-top: 26px; max-width: 580px; }

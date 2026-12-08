@@ -15,7 +15,7 @@ async function render() {
   if (f.rewards && config.onboarded) {
     const lvl = levelInfo(stats.stars);
     $('damCap').innerHTML = `<b>${lvl.name}</b><span>${lvl.next ? t('toNext', lvl.next.at - stats.stars, lvl.next.name) : t('complete')}</span>`;
-    const wk = JSON.stringify(config.settings.buildWoods ?? null);
+    const wk = JSON.stringify([config.settings.buildWoods ?? null, config.settings.deco ?? null]);
     DAM_CFG = config;
     if (dam && dam.wk !== wk) { dam.wk = wk; dam.refresh(); }
     if (!dam) (dam = mountDam($('dam'), stats.stars, { p: 2, h: 112, cx: 0.62, key: 'hraz-dam-seen-popup' })).wk = wk;
@@ -175,6 +175,7 @@ $('stopBtn').onclick = async () => {
   await api.storage.local.set({ session: null, breakUntil: 0 });
 };
 $('openDash').onclick = () => { api.runtime.openOptionsPage(); window.close(); };
+$('openSet').onclick = () => { api.tabs.create({ url: api.runtime.getURL('dashboard.html#nastaveni') }); window.close(); };
 $('setupBtn').onclick = () => { api.tabs.create({ url: api.runtime.getURL('welcome.html') }); window.close(); };
 
 async function checkPerm() {

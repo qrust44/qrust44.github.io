@@ -164,7 +164,10 @@ async function handle(msg) {
       if (!st || st.level === 'block') return { ok: false };
       t.opened += 1;
       t.opens[st.group.id] = (t.opens[st.group.id] || 0) + 1;
-      if (msg.intent) { t.intents ??= {}; t.intents[msg.intent] = (t.intents[msg.intent] || 0) + 1; }
+      if (msg.intent) {
+        t.intents ??= {}; t.intents[msg.intent] = (t.intents[msg.intent] || 0) + 1;
+        t.intentsG ??= {}; const ig = t.intentsG[st.group.id] ??= {}; ig[msg.intent] = (ig[msg.intent] || 0) + 1;
+      }
       state.passes[st.domain] = Date.now() + Math.max(1, msg.minutes) * 60000;
       await api.storage.local.set({ stats: state.stats, passes: state.passes });
       await applyRules();
