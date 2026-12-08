@@ -43,7 +43,7 @@
       ["letter-for-heirs", "inheritance.html", "So your family can get to your coins if something happens to you."],
       ["seed-from-dice", "seed-dice.html", "How recovery words come from dice rolls. For learning."]]],
     ["development", "web-development.html", "Websites made to your brief, and browser extensions. I design and test, AI writes the code.", [
-      ["approach", "web-development.html#approach", "Your brief first, then the design, the code and a lot of testing."],
+      ["approach", "web-development.html#approach", "What it's for first, then the design, the code and a lot of testing."],
       ["websites", "web-development.html#websites", "Sites I've made so far.", [
         ["vytahy-kvadro", "web-development.html#websites", "Concept redesign of a Czech lift manufacturer's website (before / after). Not live yet."]]],
       ["extensions", "web-development.html#extensions", "Browser extensions.", [
