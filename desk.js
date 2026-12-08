@@ -288,13 +288,9 @@
         const c3 = mix(NEAR, b.c, v2);
         if (v2 > .5) for (const [a2, c2] of [[-1, 1], [1, 1], [-1, 2], [1, 2], [0, 3], [-2, 2], [2, 2], [0, 4]]) if (dith(b.x + a2, b.y + c2, .5 - (Math.abs(a2) + c2) * .06)) dot(g, b.x + a2, b.y + c2, b.c);
         dot(g, b.x, b.y, NEAR); dot(g, b.x, b.y + 1, c3); dot(g, b.x, b.y + 2, c3); if (v2 > .6) dot(g, b.x, b.y + 1, mix(b.c, [255, 255, 255], .5)); }); }
-    // the lamp's light, and a moth that found it
+    // a moth that found the lamp (it goes away when you switch the lamp off)
     if (lampOn) {
-      // a small pool of light on the desk under the shade, and the bulb showing under its rim
-      const L = o.lamp, cx2 = L.x + 2;
-      for (let y = dy + 1; y < dy + 6; y++) for (let x = cx2 - 9; x <= cx2 + 9; x++) { const d = Math.hypot((x - cx2) / 9.5, (y - dy - 2.5) / 3); if (d < 1 && dith(x, y, (1 - d) * .55)) dot(g, x, y, mix(NEAR, GLOW, .5)); }
-      for (let x = L.x - 2; x <= L.x + 2; x++) if (dith(x, L.y + 1, .5)) dot(g, x, L.y + 1, mix(FAR, GLOW, .5));
-      for (let x = L.x - 3; x <= L.x + 3; x++) dot(g, x, L.y, SUN);
+      const L = o.lamp;
       if (!still) o.moth += dt;
       const mx = L.x - 1 + Math.round(Math.cos(o.moth * 2.1) * 7 + Math.sin(o.moth * 5.3) * 2), my = L.y + 3 + Math.round(Math.sin(o.moth * 1.7) * 4 + Math.cos(o.moth * 4.1)), flap = Math.sin(o.moth * 30) > 0;
       dot(g, mx, my, CREAM); dot(g, mx - 1, my - (flap ? 1 : 0), RIM); dot(g, mx + 1, my - (flap ? 1 : 0), RIM);

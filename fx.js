@@ -18,14 +18,14 @@
     const html = el.innerHTML, label = el.textContent.trim();
     const setLabel = !el.hasAttribute("aria-label") && el.tagName !== "A";
     if (setLabel) el.setAttribute("aria-label", label);
-    const cells = [];
+    const cells = [], big = el.matches("main h1");   // the biggest headings get the full wave, the rest a short, light one
     (function walk(node) {
       for (const n of [...node.childNodes]) {
         if (n.nodeType === 3) {
           const f = document.createDocumentFragment();
           for (const c of n.textContent) {
             const s = document.createElement("span"); s.className = "fx-ch"; s.textContent = c; s.setAttribute("aria-hidden", "true");
-            if (c.trim()) cells.push([s, c, Math.random() < .45]);   // fewer than half the letters take part
+            if (c.trim()) cells.push([s, c, big || Math.random() < .45]);   // on the smaller headings fewer than half the letters take part
             f.appendChild(s);
           }
           n.replaceWith(f);
@@ -33,7 +33,7 @@
       }
     })(el);
     const n = cells.length, t0 = performance.now();
-    const dur = Math.min(700, 280 + n * 14);
+    const dur = big ? Math.min(1300, 420 + n * 26) : Math.min(700, 280 + n * 14);
     function frame(now) {
       const p = (now - t0) / dur;
       cells.forEach(([s, c, on], i) => {
