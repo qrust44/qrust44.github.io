@@ -74,19 +74,19 @@ function renderOverview() {
 
   const diff = td.distract - yd;
   const kpis = [
-    { l: t('d.distToday'), v: fmtMin(td.distract), s: yd || td.distract ? (diff <= 0 ? t('d.less', fmtMin(-diff)) : t('d.more', fmtMin(diff))) : t('d.none') },
-    { l: t('d.resisted'), v: `${td.resisted}×`, s: t('d.continued', td.opened) },
+    { c: 'dist', l: t('d.distToday'), v: fmtMin(td.distract), s: yd || td.distract ? (diff <= 0 ? t('d.less', fmtMin(-diff)) : t('d.more', fmtMin(diff))) : t('d.none') },
+    { c: 'res', l: t('d.resisted'), v: `${td.resisted}×`, s: t('d.continued', td.opened) },
   ];
   if (f.focus) {
     const goal = config.settings.dailyGoal;
-    kpis.push({ l: t('d.focusToday'), v: fmtMin(td.focus), s: td.focus >= goal ? t('d.goalMet') : t('d.goal', fmtMin(goal)), bar: Math.min(1, td.focus / goal) });
-    kpis.push({ l: t('d.streak'), v: t('d.streakV', streak(stats, goal)), s: t('d.sessions', stats.sessionsDone) });
+    kpis.push({ c: 'foc', l: t('d.focusToday'), v: fmtMin(td.focus), s: td.focus >= goal ? t('d.goalMet') : t('d.goal', fmtMin(goal)), bar: Math.min(1, td.focus / goal) });
+    kpis.push({ c: 'str', l: t('d.streak'), v: t('d.streakV', streak(stats, goal)), s: t('d.sessions', stats.sessionsDone) });
   }
   const kk = JSON.stringify(kpis);
   if ($('kpis').dataset.k !== kk) {
     $('kpis').dataset.k = kk;
     $('kpis').style.gridTemplateColumns = `repeat(${kpis.length}, 1fr)`;
-    $('kpis').innerHTML = kpis.map((k) => `<div class="kpi pxbox"><div class="label">${k.l}</div><div class="ph" data-nowrap>${k.v}</div>
+    $('kpis').innerHTML = kpis.map((k) => `<div class="kpi pxbox k-${k.c}"><div class="label">${k.l}</div><div class="ph" data-nowrap>${k.v}</div>
       ${k.bar !== undefined ? `<div class="bar v" style="margin:8px 0"><i style="width:${k.bar * 100}%"></i></div>` : ''}<div class="small faint">${k.s}</div></div>`).join('');
   }
 

@@ -9,6 +9,7 @@ const pick = {
   catLevel: {},
   catLimit: {},
 };
+const WIZ_FEATURES = ['friction', 'limits', 'block', 'focus']; // stavba hráze běží vždy, plány jsou v nastavení
 const STEPS = ['intro', 'features', 'sites', 'levels', 'done'];
 
 function protective() { const f = pick.features; return f.friction || f.limits || f.block || f.focus; }
@@ -52,7 +53,7 @@ function features(el) {
   el.innerHTML = `
     <h1>${t('w.featTitle')}</h1>
     <p class="lead">${t('w.featLead')}</p>
-    <div class="opts">${FEATURES.map((f) => `<div class="opt pxbox ${pick.features[f.id] ? 'on' : ''}" data-f="${f.id}">
+    <div class="opts">${FEATURES.filter((f) => WIZ_FEATURES.includes(f.id)).map((f) => `<div class="opt pxbox ${pick.features[f.id] ? 'on' : ''}" data-f="${f.id}">
       <span><b>${t(`f.${f.id}`)}</b><span class="muted small">${t(`f.${f.id}.d`)}</span></span><span class="box"></span></div>`).join('')}</div>`;
   el.querySelectorAll('[data-f]').forEach((c) => c.onclick = () => { pick.features[c.dataset.f] = !pick.features[c.dataset.f]; c.classList.toggle('on'); });
   $('next').textContent = t('w.next');
@@ -85,14 +86,13 @@ function levels(el) {
   const cats = categoriesInUse();
   const def = defaultLevel(f);
   cats.forEach((c) => { pick.catLevel[c.id] ??= c.id === 'video' && f.limits ? 'limit' : def; pick.catLimit[c.id] ??= 30; });
-  const legend = availableLevels(f).map((l) => `<div>${meterHtml(l.rank)}<span><b>${levelName(l.id)}</b><br><span class="small muted">${levelDesc(l.id)}</span></span></div>`).join('');
   el.innerHTML = `
     <h1>${t('w.levelsTitle')}</h1>
     <p class="lead">${t('w.levelsLead')}${f.focus ? t('w.levelsFocus') : ''}</p>
-    <div class="legend">${legend}</div>
     <div>${cats.map((c) => `<div class="grp pxbox">
       <div class="row spread wrap-row" style="margin-bottom:12px"><h3>${c.name}</h3><span class="small faint">${c.chosen.join(', ')}</span></div>
       ${levelPickerHtml(c.id, pick.catLevel[c.id], f)}
+      <p class="lvl-desc small muted">${levelDesc(pick.catLevel[c.id])}</p>
       ${pick.catLevel[c.id] === 'limit' ? `<div class="row small" style="margin-top:12px">${t('w.limit', `<input type="number" min="1" max="600" value="${pick.catLimit[c.id]}" data-lim="${c.id}">`)}</div>` : ''}
     </div>`).join('')}</div>`;
   el.querySelectorAll('[data-picker] .lvl').forEach((x) => x.onclick = () => { pick.catLevel[x.parentElement.dataset.picker] = x.dataset.level; levels(el); });
@@ -103,7 +103,6 @@ function levels(el) {
 function done(el) {
   const f = pick.features;
   el.innerHTML = `
-    <img class="logo done-logo" src="img/logo.png" alt="">
     <h1>${t('w.doneTitle')}</h1>
     <p class="lead">${f.rewards ? t('w.doneLeadR') : t('w.doneLead')}</p>
     <div class="panel">
@@ -115,7 +114,7 @@ function done(el) {
 
 async function save() {
   const cfg = state.config;
-  cfg.features = { ...pick.features };
+  cfg.features = { ...pick.features, rewards: true };
   const existing = new Set(cfg.groups.flatMap((g) => g.domains));
   for (const c of categoriesInUse()) {
     const fresh = c.chosen.filter((d) => !existing.has(d));

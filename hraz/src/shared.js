@@ -26,10 +26,11 @@ var FEATURES = ['friction', 'limits', 'block', 'focus', 'schedules', 'rewards'].
 
 // Nabídka webů v průvodci; zprávy a obchody podle jazyka.
 var SITE_CATALOG = {
-  social: { all: ['instagram.com', 'tiktok.com', 'facebook.com', 'x.com', 'reddit.com', 'snapchat.com', 'threads.net', 'pinterest.com'] },
-  video: { all: ['youtube.com', 'netflix.com', 'twitch.tv', 'kick.com'], cs: ['voyo.cz'], en: ['primevideo.com'] },
-  news: { en: ['bbc.com', 'cnn.com', 'nytimes.com', 'theguardian.com', 'news.google.com'], cs: ['novinky.cz', 'idnes.cz', 'seznamzpravy.cz', 'aktualne.cz', 'blesk.cz'] },
-  shop: { en: ['amazon.com', 'ebay.com', 'temu.com', 'aliexpress.com', 'shein.com'], cs: ['alza.cz', 'temu.com', 'aliexpress.com', 'vinted.cz', 'shein.com'] },
+  social: { all: ['instagram.com', 'tiktok.com', 'facebook.com', 'x.com', 'reddit.com', 'snapchat.com', 'threads.net', 'pinterest.com', 'linkedin.com', 'bsky.app'] },
+  video: { all: ['youtube.com', 'netflix.com', 'twitch.tv', 'kick.com', 'disneyplus.com', 'max.com'], cs: ['voyo.cz', 'iprima.cz', 'ivysilani.cz'], en: ['primevideo.com', 'hulu.com'] },
+  games: { all: ['roblox.com', 'store.steampowered.com', 'epicgames.com', 'chess.com', 'poki.com', 'crazygames.com', 'lichess.org'] },
+  news: { en: ['bbc.com', 'cnn.com', 'nytimes.com', 'theguardian.com', 'news.google.com', 'reuters.com', 'foxnews.com', 'msn.com'], cs: ['novinky.cz', 'idnes.cz', 'seznamzpravy.cz', 'aktualne.cz', 'blesk.cz', 'denik.cz', 'irozhlas.cz', 'ct24.ceskatelevize.cz'] },
+  shop: { en: ['amazon.com', 'ebay.com', 'temu.com', 'aliexpress.com', 'shein.com', 'etsy.com', 'walmart.com'], cs: ['alza.cz', 'temu.com', 'aliexpress.com', 'vinted.cz', 'shein.com', 'notino.cz', 'allegro.cz', 'kaufland.cz'] },
 };
 // Po změně jazyka přejmenuje seznamy, které mají pořád výchozí název kategorie.
 function renameDefaultGroups(cfg, from, to) {

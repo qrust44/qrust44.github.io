@@ -23,7 +23,6 @@
   .intents { margin-top: 26px; }
   .bigtime { font-size: clamp(72px, 12vw, 132px); margin-top: 26px; }
   .quote { position: fixed; bottom: 22px; left: 28px; right: 28px; z-index: 4; color: var(--muted); font-size: 16px; text-shadow: 0 2px 0 #000; }
-  .block-logo { width: 128px; height: 128px; margin-bottom: 24px; }
 
   /* pixelová hladina pro dýchání */
   .water { position: fixed; left: 0; right: 0; bottom: 0; height: 100vh; z-index: 1; pointer-events: none; transform: translateY(78%); transition: transform 4s steps(40); }
@@ -35,7 +34,7 @@
 </style>
 </head>
 <body>
-  <div class="top"><div class="brand"><img class="logo" src="icons/icon32.png" width="32" height="32" alt=""><span class="ph" data-nowrap>HRAZ</span></div><span class="site pxbox" id="site"></span></div>
+  <div class="top"><div class="brand"><span class="ph" data-nowrap>HRAZ</span></div><span class="site pxbox" id="site"></span></div>
   <div class="water" id="water"><canvas id="waterC"></canvas></div>
   <main id="app"></main>
   <script src="../shim.js"></script>

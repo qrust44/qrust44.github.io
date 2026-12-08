@@ -177,7 +177,6 @@ function renderBlock() {
   const breaksLeft = s ? s.breaksLeft : st.breaksPerSession;
   const canBreak = reason === 'focus' && !focus.deep;
   show(`
-    <img class="logo block-logo fade" src="img/logo.png" alt="">
     <div class="kicker muted fade">${kicker}</div>
     <h1 class="fade">${title}</h1>
     <p class="lead fade2">${lead}</p>

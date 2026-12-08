@@ -29,12 +29,12 @@ async function render() {
   renderSite();
 
   const td = today(stats);
-  const cells = [[fmtMin(td.distract), t('st.distract')], [`${td.resisted}×`, t('st.resisted')]];
-  cells.push(f.focus ? [fmtMin(td.focus), t('st.focus')] : [`${td.opened}×`, t('st.continued')]);
+  const cells = [[fmtMin(td.distract), t('st.distract'), 'dist'], [`${td.resisted}×`, t('st.resisted'), 'res']];
+  cells.push(f.focus ? [fmtMin(td.focus), t('st.focus'), 'foc'] : [`${td.opened}×`, t('st.continued'), 'dist']);
   const key = JSON.stringify(cells);
   if ($('stats').dataset.k !== key) {
     $('stats').dataset.k = key;
-    $('stats').innerHTML = cells.map(([v, l]) => `<div><div class="ph" data-nowrap>${v}</div><div class="label">${l}</div></div>`).join('');
+    $('stats').innerHTML = cells.map(([v, l, c]) => `<div class="k-${c}"><div class="ph" data-nowrap>${v}</div><div class="label">${l}</div></div>`).join('');
   }
   pxAll();
 }

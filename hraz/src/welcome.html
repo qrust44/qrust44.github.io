@@ -22,19 +22,16 @@
   .cat { margin-bottom: 26px; }
   .cat > .label { margin-bottom: 10px; color: var(--text); font-weight: 600; }
   .grp { padding: 18px 20px; margin: 2px 2px 14px; background: var(--panel); }
-  .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 28px; margin-bottom: 30px; }
-  .legend > div { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
-  .legend .meter { margin-top: 4px; } .legend .meter i.f { background: var(--text); }
+  .lvl-desc { margin-top: 12px; min-height: 1.4em; }
   .foot { position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, var(--bg) 40%); padding: 40px 32px 24px; }
   .foot .in { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
   .err { color: var(--danger); font-size: 15px; }
   .hero-dam { margin: 6px -24px 26px; }
-  .done-logo { width: 128px; height: 128px; margin-bottom: 26px; }
-  @media (max-width: 560px) { h1 { font-size: 40px; } .legend { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { h1 { font-size: 40px; } }
 </style>
 </head>
 <body>
-  <div class="top"><div class="brand"><img class="logo" src="icons/icon48.png" width="48" height="48" alt=""><span class="ph" data-nowrap>HRAZ</span></div><div id="langs"></div></div>
+  <div class="top"><div class="brand"><span class="ph" data-nowrap>HRAZ</span></div><div id="langs"></div></div>
   <main id="step"></main>
   <div class="foot"><div class="in">
     <button class="text" id="back"></button>

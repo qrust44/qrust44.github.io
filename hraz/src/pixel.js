@@ -54,63 +54,86 @@ function pxRender(el) {
   const nowrap = cs.whiteSpace === 'nowrap' || el.hasAttribute('data-nowrap');
   if (!nowrap && el.clientWidth === 0) return; // skryté – vykreslí se, až bude vidět
   const size = parseFloat(cs.fontSize);
-  const p = +el.dataset.p || (size >= 150 ? 4 : size >= 80 ? 3 : 2);
+  const p = +el.dataset.p || (size >= 150 ? 4 : size >= 80 ? 3 : size >= 34 ? 2 : 1);
   const fs = Math.max(8, Math.round(size / p));
   const maxW = nowrap ? 1e9 : Math.max(24, Math.floor(el.clientWidth / p));
   const key = [text, fs, p, maxW, cs.color, cs.textAlign, el.dataset.shadow].join('|');
   if (el._pxKey === key) return;
   el._pxKey = key;
 
-  const c = document.createElement('canvas');
-  const x = c.getContext('2d', { willReadFrequently: true });
-  const font = `${fs}px ${PX_FONT}`;
+  // Kreslí se ve dvojnásobném rozlišení po písmenech (s mezerou mezi nimi), tahy se o kousek ztenčí
+  // a pak se to zmenší na cílovou mřížku. Písmena tak nesplývají a nejsou tak tlustá.
+  const S = 2, sp = Math.max(1, Math.round(fs * S * 0.04));
+  const hc = document.createElement('canvas');
+  const x = hc.getContext('2d', { willReadFrequently: true });
+  const font = `${fs * S}px ${PX_FONT}`;
   x.font = font;
+  const cw = (ch) => x.measureText(ch === 'í' ? 'ı' : ch).width;
+  const lineW = (l) => [...l].reduce((a, ch) => a + cw(ch), 0) + sp * Math.max(0, [...l].length - 1);
   const lines = [];
   let cur = '';
   for (const w of text.split(/\s+/)) {
     const tryS = cur ? `${cur} ${w}` : w;
-    if (cur && x.measureText(tryS).width > maxW - 3) { lines.push(cur); cur = w; } else cur = tryS;
+    if (cur && lineW(tryS) > (maxW - 3) * S) { lines.push(cur); cur = w; } else cur = tryS;
   }
   if (cur || !lines.length) lines.push(cur);
   const ms = lines.map((l) => x.measureText(l || ' '));
-  const lh = Math.round(fs * (+el.dataset.lh || 1.08));
-  const asc = Math.ceil(Math.max(...ms.map((m) => m.actualBoundingBoxAscent)));
-  const desc = Math.ceil(Math.max(0, ...ms.map((m) => m.actualBoundingBoxDescent)));
-  const widths = ms.map((m) => Math.ceil(m.width));
-  const W = Math.max(...widths) + 4, H = asc + (lines.length - 1) * lh + desc + 4;
-  c.width = W; c.height = H;
+  const lh = Math.round(fs * (+el.dataset.lh || 1.08)) * S;
+  const asc = Math.ceil(Math.max(...ms.map((m) => m.actualBoundingBoxAscent)) / S) * S;
+  const desc = Math.ceil(Math.max(0, ...ms.map((m) => m.actualBoundingBoxDescent)) / S) * S;
+  const widths = lines.map((l) => Math.ceil(lineW(l)));
+  const W = Math.ceil((Math.max(...widths) + 8) / S), H = Math.ceil((asc + (lines.length - 1) * lh + desc + 8) / S);
+  hc.width = W * S; hc.height = H * S;
   x.font = font; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
   const align = cs.textAlign;
+  const xh = x.measureText('x').actualBoundingBoxAscent;
   lines.forEach((l, i) => {
-    const x0 = align === 'center' ? Math.round((W - 4 - widths[i]) / 2) + 1 : align === 'right' || align === 'end' ? W - 3 - widths[i] : 1;
-    const by = 1 + asc + i * lh;
-    // Titan One má „í“ jen s tečkou; čárku nad ním dokreslíme, ať je čeština čitelná
-    x.fillText(l.replace(/í/g, 'ı'), x0, by);
-    for (let k = l.indexOf('í'); k >= 0; k = l.indexOf('í', k + 1)) {
-      const cx = x0 + x.measureText(l.slice(0, k)).width + x.measureText('ı').width / 2;
-      const top = by - x.measureText('x').actualBoundingBoxAscent - fs * 0.07;
-      x.beginPath();
-      x.moveTo(cx - fs * 0.11, top); x.lineTo(cx + fs * 0.03, top);
-      x.lineTo(cx + fs * 0.19, top - fs * 0.21); x.lineTo(cx + fs * 0.03, top - fs * 0.21);
-      x.fill();
+    let xx = align === 'center' ? Math.round((W * S - widths[i]) / 2) : align === 'right' || align === 'end' ? W * S - 4 - widths[i] : 2;
+    const by = 2 + asc + i * lh;
+    for (const ch of l) {
+      const w = cw(ch);
+      if (ch === 'í') {
+        // Titan One má „í“ jen s tečkou; čárku dokreslíme, ať je čeština čitelná
+        x.fillText('ı', xx, by);
+        const cx = xx + w / 2, top = by - xh - fs * S * 0.07, f = fs * S;
+        x.beginPath();
+        x.moveTo(cx - f * 0.11, top); x.lineTo(cx + f * 0.03, top);
+        x.lineTo(cx + f * 0.19, top - f * 0.21); x.lineTo(cx + f * 0.03, top - f * 0.21);
+        x.fill();
+      } else x.fillText(ch, xx, by);
+      xx += w + sp;
     }
   });
-  const src = x.getImageData(0, 0, W, H).data;
+  const HW = W * S, src = x.getImageData(0, 0, HW, H * S).data;
+  const hi1 = new Uint8Array(HW * H * S);
+  for (let i = 0; i < hi1.length; i++) hi1[i] = src[i * 4 + 3] > 110 ? 1 : 0;
   const ink = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) ink[i] = src[i * 4 + 3] > 110 ? 1 : 0;
+  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
+    let n = 0;
+    for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) {
+      const X = xx * S + dx, Y = yy * S + dy, i = Y * HW + X;
+      // lehké ztenčení: pixel se počítá, jen když je plný i vlevo
+      if (hi1[i] && X > 0 && hi1[i - 1]) n++;
+    }
+    ink[yy * W + xx] = n >= 2 ? 1 : 0;
+  }
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const cx2 = c.getContext('2d');
+  const ascL = asc / S, lhL = lh / S;
 
   const m = cs.color.match(/[\d.]+/g) || [232, 240, 248];
   const base = m.slice(0, 3).map(Number);
   const hi = mixRgb(base, [255, 255, 255], 0.6);
   const lo = mixRgb(base, hexRgb(el.dataset.low || '#2c6aa8'), 0.3);
   const sh = hexRgb(el.dataset.shadow || '#010409');
-  const out = x.createImageData(W, H);
+  const out = cx2.createImageData(W, H);
   const d = out.data;
   const put = (i, c) => { d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; };
   const lowFrom = Math.round(fs * 0.24); // spodní pruh písmen
   for (let yy = 0; yy < H; yy++) {
-    const li = Math.max(0, Math.min(lines.length - 1, Math.floor((yy - 1 - asc + lh * 0.75) / lh) + 0));
-    const baseY = 1 + asc + li * lh;
+    const li = Math.max(0, Math.min(lines.length - 1, Math.floor((yy - 1 - ascL + lhL * 0.75) / lhL)));
+    const baseY = 1 + ascL + li * lhL;
     for (let xx = 0; xx < W; xx++) {
       const i = yy * W + xx;
       if (ink[i]) {
@@ -121,7 +144,7 @@ function pxRender(el) {
       }
     }
   }
-  x.putImageData(out, 0, 0);
+  cx2.putImageData(out, 0, 0);
   c.className = 'pxt';
   c.setAttribute('aria-hidden', 'true');
   c.style.width = `${W * p}px`;
@@ -158,6 +181,16 @@ const DC = {
 };
 const DCU = {}; // stejné barvy jako uint32
 for (const [k, v] of Object.entries(DC)) DCU[k] = Array.isArray(v) ? v.map((x) => (Array.isArray(x) ? x.map(hexU32) : hexU32(x))) : hexU32(v);
+
+// Rozptýlení, která hráz zadržuje: ikonky notifikací plovoucí ve vodě nad hrází.
+const DISTRACT = [
+  { rows: ['.rr.rr.', 'rWrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'], pal: { r: '#ff4d6d', W: '#ffc2cd' } },       // srdíčko
+  { rows: ['rrrrrrr', 'rrrwrrr', 'rrrwwrr', 'rrrwrrr', 'rrrrrrr'], pal: { r: '#ff3b3b', w: '#ffffff' } },                       // přehrát video
+  { rows: ['...y...', '..yYy..', '.yyyyy.', '.yyyyy.', 'yyyyyyy', '...d...'], pal: { y: '#ffc14d', Y: '#ffe9a8', d: '#c98a1f' } }, // zvoneček
+  { rows: ['wwwwwww', 'wbwbwbw', 'wwwwwww', '.ww....', 'w......'], pal: { w: '#e8f0f8', b: '#2a78d6' } },                       // zpráva
+  { rows: ['.rrr.', 'rrwrr', 'rrwrr', '.rrr.'], pal: { r: '#ff3b3b', w: '#ffffff' } },                                          // červený odznak
+];
+for (const sp of DISTRACT) sp.rgb = Object.fromEntries(Object.entries(sp.pal).map(([k, v]) => [k, hexRgb(v)]));
 
 function damGeometry(W, H, opts) {
   const y0 = H - Math.max(3, Math.round(H * 0.07));
@@ -408,6 +441,7 @@ function mountDam(host, logs, opts = {}) {
       for (let x = 0; x <= g.cx; x++) {
         let c;
         if (dd === 0) c = ((x * 5 + tick) % 17) < 6 ? DCU.water[0] : DCU.water[1];
+        else if (dd === 1 && ((x * 7 + tick * 3) % 19) < 2) c = DCU.foam;
         else if (dd === 1) c = ((x * 3 - tick) % 23) < 3 ? DCU.water[1] : DCU.water[2];
         else c = DCU.water[Math.min(nb - 1, b + (frac > 0.6 && ((x + y) & 1) ? 1 : 0))];
         frame[y * W + x] = c;
@@ -420,6 +454,40 @@ function mountDam(host, logs, opts = {}) {
         for (let x = g.moon.x - w; x <= g.moon.x + w; x++) if (y < g.y0 && x >= 0 && ((x + k + tick) % 4)) frame[y * W + x] = DCU.water[k < 2 ? 0 : 1];
       }
     }
+    // neklidná hladina: hřebínky vln nad čarou vody
+    for (let x = 0; x <= g.cx; x++) if (yw > 0 && ((x * 7 + tick * 2) % 13) < 3) frame[(yw - 1) * W + x] = DCU.water[((x + tick) % 5) ? 1 : 0];
+    // plovoucí rozptýlení (zadržená hrází)
+    const leftEdge = Math.floor(g.cx - g.bl * layer.curD * Math.max(0, 1 - ((g.y0 - yw) / Math.max(1, g.hd * layer.curD)) ** g.e) ** (1 / g.e));
+    const room = leftEdge - 6;
+    if (room > 14 && !opts.calm) {
+      const fr = rng(21);
+      const drawSprite = (sp, sx, top, fade) => sp.rows.forEach((row, ry) => {
+        const Y = top + ry;
+        if (Y < 0 || Y >= g.y0) return;
+        for (let rx = 0; rx < row.length; rx++) {
+          const ch = row[rx], X = sx + rx;
+          if (ch === '.' || X < 0 || X >= leftEdge) continue;
+          let col = sp.rgb[ch];
+          if (Y > yw) col = mixRgb(col, hexRgb(DC.water[Math.min(nb - 1, 3 + Math.floor((Y - yw) / 6))]), Math.min(0.8, fade + 0.35)); // pod hladinou
+          frame[Y * W + X] = u32(col);
+        }
+      });
+      // na hladině
+      const n = Math.max(2, Math.floor(room / 15));
+      for (let k = 0; k < n; k++) {
+        const sp = DISTRACT[k % DISTRACT.length], ph = fr() * 6.28;
+        const sx = Math.round(2 + (room - 8) * ((k + 0.5) / n) + (fr() - 0.5) * 6 + Math.sin(now / 1700 + ph) * 1.5);
+        drawSprite(sp, sx, yw - Math.ceil(sp.rows.length / 2) + Math.round(Math.sin(now / 650 + ph)), 0);
+      }
+      // ponořené, pomalu je to táhne k hrázi
+      const n2 = Math.floor(room * Math.max(0, depth - 8) / 260);
+      for (let k = 0; k < n2; k++) {
+        const sp = DISTRACT[(k + 2) % DISTRACT.length], ph = fr() * 6.28, sp0 = fr();
+        const sx = Math.round(((sp0 * room + now / 400 * (0.4 + fr() * 0.4)) % (room + 10)) - 8);
+        const sy = Math.round(yw + 5 + fr() * (depth - 12) + Math.sin(now / 900 + ph));
+        drawSprite(sp, sx, sy, 0.25 + 0.3 * ((sy - yw) / depth));
+      }
+    }
     // třpyt pod hladinou
     const sr = rng(3);
     for (let i = 0; i < g.cx / 9; i++) {
@@ -427,10 +495,18 @@ function mountDam(host, logs, opts = {}) {
       if (y < g.y0 && (tick + ph) % 9 < 2) frame[y * W + x] = DCU.water[2];
     }
     // potok pod hrází
-    const yd = g.y0 - Math.max(2, Math.round(g.H * 0.05));
+    // klidná voda pod hrází: hladká hladina, pomalé odlesky, lekníny
+    const yd = g.y0 - Math.max(3, Math.round(g.H * 0.09));
+    const slow = Math.floor(now / 700);
     for (let y = yd; y < g.y0; y++) for (let x = g.cx; x < W; x++) {
       const dd = y - yd;
-      frame[y * W + x] = dd === 0 ? (((x - tick * 2) % 11) < 3 ? DCU.water[1] : DCU.water[3]) : DCU.water[Math.min(nb - 1, 5 + dd)];
+      frame[y * W + x] = dd === 0 ? (((x + slow) % 31) < 4 ? DCU.water[0] : DCU.water[1]) : DCU.water[Math.min(nb - 1, 2 + dd)];
+    }
+    const lilyR = rng(8);
+    for (let k = 0; k < Math.floor((W - g.cx) / 40); k++) {
+      const lx = Math.round(g.cx + g.br * 0.9 + 6 + lilyR() * Math.max(1, W - g.cx - g.br * 0.9 - 14));
+      for (let j = 0; j < 4; j++) if (lx + j < W) frame[yd * W + lx + j] = DCU.grass[j === 3 ? 0 : 2];
+      if (lx + 1 < W && yd > 0 && k % 2 === 0) frame[(yd - 1) * W + lx + 1] = hexU32('#f3c6d8');
     }
     // hráz
     const lb = layer.buf;

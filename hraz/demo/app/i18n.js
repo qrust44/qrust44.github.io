@@ -24,7 +24,7 @@ var I18N = {
     'f.schedules': 'Schedules', 'f.schedules.d': 'Block automatically, for example during school or work.',
     'f.rewards': 'Build a dam', 'f.rewards.d': 'Focus and resisting earn you logs. The beaver builds a dam out of them.',
 
-    'cat.social': 'Social media', 'cat.video': 'Video and streaming', 'cat.news': 'News', 'cat.shop': 'Shopping', 'cat.custom': 'My sites',
+    'cat.social': 'Social media', 'cat.video': 'Video and streaming', 'cat.games': 'Games', 'cat.news': 'News', 'cat.shop': 'Shopping', 'cat.custom': 'My sites',
     stages: ['Twig', 'Stick pile', 'Bank', 'Dam', 'Weir', 'Reservoir', 'Waterworks'],
     woods: { willow: 'Willow', aspen: 'Aspen', poplar: 'Poplar', alder: 'Alder', birch: 'Birch', spruce: 'Spruce', pine: 'Pine', larch: 'Larch', beech: 'Beech', ash: 'Ash', maple: 'Maple', oak: 'Oak' },
 
@@ -34,7 +34,7 @@ var I18N = {
     'w.note': 'Setup takes about a minute. Everything stays in your browser.',
     'w.start': 'Start', 'w.next': 'Continue', 'w.back': '← Back', 'w.save': 'Save', 'w.openDash': 'Open overview',
     'w.featTitle': 'What will you use?',
-    'w.featLead': 'Anything you leave unchecked stays hidden. You can change it any time in settings.',
+    'w.featLead': 'Pick what you want. The beaver builds the dam on its own. You can change it any time in settings.',
     'w.sitesTitle': 'Where do you usually run off to?',
     'w.sitesLead': 'Pick the sites that distract you. You can add more later.',
     'w.custom': 'Your own', 'w.customPh': 'e.g. 9gag.com', add: 'Add',
@@ -146,7 +146,7 @@ var I18N = {
     'f.schedules': 'Plány', 'f.schedules.d': 'Automaticky blokovat třeba ve škole nebo v práci.',
     'f.rewards': 'Stavba hráze', 'f.rewards.d': 'Za soustředění a odolání dostáváš klády. Bobr z nich staví hráz.',
 
-    'cat.social': 'Sociální sítě', 'cat.video': 'Videa a streamy', 'cat.news': 'Zprávy', 'cat.shop': 'Nakupování', 'cat.custom': 'Moje weby',
+    'cat.social': 'Sociální sítě', 'cat.video': 'Videa a streamy', 'cat.games': 'Hry', 'cat.news': 'Zprávy', 'cat.shop': 'Nakupování', 'cat.custom': 'Moje weby',
     stages: ['Klacík', 'Hromádka', 'Val', 'Hráz', 'Jez', 'Přehrada', 'Vodní dílo'],
     woods: { willow: 'Vrba', aspen: 'Osika', poplar: 'Topol', alder: 'Olše', birch: 'Bříza', spruce: 'Smrk', pine: 'Borovice', larch: 'Modřín', beech: 'Buk', ash: 'Jasan', maple: 'Javor', oak: 'Dub' },
 
@@ -155,7 +155,7 @@ var I18N = {
     'w.note': 'Nastavení zabere asi minutu. Všechno zůstává jen v tvém prohlížeči.',
     'w.start': 'Začít', 'w.next': 'Pokračovat', 'w.back': '← Zpět', 'w.save': 'Uložit', 'w.openDash': 'Otevřít přehled',
     'w.featTitle': 'Co budeš používat?',
-    'w.featLead': 'Co nezaškrtneš, to se schová. Změnit to jde kdykoli v nastavení.',
+    'w.featLead': 'Vyber, co chceš. Hráz bobr staví sám. Změnit to jde kdykoli v nastavení.',
     'w.sitesTitle': 'Kam nejčastěji utíkáš?',
     'w.sitesLead': 'Vyber weby, které tě rozptylují. Další přidáš kdykoli.',
     'w.custom': 'Vlastní', 'w.customPh': 'např. 9gag.com', add: 'Přidat',

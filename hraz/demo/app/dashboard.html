@@ -30,7 +30,11 @@
   .hero .prog { padding: 12px 0 0; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 18px; padding: 2px; }
   .kpi { padding: 16px 18px; background: var(--panel); }
-  .kpi .ph { font-size: 34px; margin: 10px 0 6px; }
+  .kpi .ph { font-size: 34px; margin: 10px 0 6px; color: var(--ka); }
+  .kpi { --ka: var(--text); background: linear-gradient(var(--ka), var(--ka)) top / 100% 4px no-repeat, linear-gradient(color-mix(in srgb, var(--ka) 9%, var(--panel)), var(--panel)); }
+  .kpi .label { color: color-mix(in srgb, var(--ka) 70%, var(--muted)); }
+  .kpi .bar.v i { background: var(--ka); }
+  .k-dist { --ka: #f08a5d; --bc: #5a2a17; } .k-res { --ka: var(--ok); --bc: #1d4a2c; } .k-foc { --ka: var(--blue2); --bc: #1b4a78; } .k-str { --ka: var(--wood); --bc: #4d3519; }
   .sec { margin-top: 36px; }
   .sec > .label, .sec > .row > .label { margin-bottom: 12px; color: var(--text); font-weight: 600; font-size: 16px; }
   .legend { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
@@ -59,7 +63,7 @@
 </head>
 <body>
 <aside>
-  <div class="brand"><img class="logo" src="icons/icon48.png" width="48" height="48" alt=""><span class="ph" data-nowrap>HRAZ</span></div>
+  <div class="brand"><span class="ph" data-nowrap>HRAZ</span></div>
   <nav id="nav"></nav>
   <div class="bottom"><div class="label" data-i="d.logs"></div><div class="ph wood" id="sideLogs" data-nowrap data-low="#7a4a1c">0</div></div>
 </aside>

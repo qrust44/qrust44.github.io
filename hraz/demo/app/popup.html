@@ -19,13 +19,14 @@
   .stats > div { padding: 14px 16px 12px; }
   .stats > div + div { border-left: 2px solid var(--line); }
   .stats .ph { font-size: 24px; margin-bottom: 4px; }
+  .stats .k-dist .ph { color: #f08a5d; } .stats .k-res .ph { color: var(--ok); } .stats .k-foc .ph { color: var(--blue2); }
   .host { font-size: 17px; font-weight: 600; margin-bottom: 12px; word-break: break-all; }
   .foot { padding: 10px 16px; display: flex; justify-content: space-between; border-top: 2px solid var(--line); }
   .levels .lvl { padding: 9px 8px 8px; } .levels .nm { font-size: 13px; }
 </style>
 </head>
 <body>
-  <header><div class="brand"><img class="logo" src="icons/icon32.png" width="32" height="32" alt=""><span class="ph" data-nowrap>HRAZ</span></div><span class="logs wood" id="logs"></span></header>
+  <header><div class="brand"><span class="ph" data-nowrap>HRAZ</span></div><span class="logs wood" id="logs"></span></header>
   <div class="dam hidden" id="damWrap"><div class="cap" id="damCap"></div><div id="dam"></div></div>
 
   <section class="hidden" id="setup">
