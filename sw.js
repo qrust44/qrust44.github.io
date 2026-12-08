@@ -2,7 +2,7 @@
    so the site opens without internet too. Everything tries the network first, so you see the newest
    version when you're online; the copy is only used when you're not.
    Nothing here talks to any other server. Clear this site's data in your browser to remove the copy. */
-const V = "qr-1b29ba883c";
+const V = "qr-8411f79878";
 const CORE = [
   "./",
   "404.html",
@@ -27,9 +27,9 @@ const CORE = [
   "assets/ui/fade-h.png",
   "assets/ui/fade-v.png",
   "assets/ui/marks.png",
-  "assets/ui/icon-180.png",
-  "assets/ui/icon-192.png",
-  "assets/ui/icon-512.png",
+  "assets/ui/star-180.png",
+  "assets/ui/star-192.png",
+  "assets/ui/star-512.png",
   "assets/ui/trio.png",
   "avatar-maker.html",
   "avatar-maker.js",
@@ -57,6 +57,7 @@ const CORE = [
   "googlecheck.js",
   "glossary.html",
   "glossary-page.js",
+  "favicon.ico",
   "favicon.svg",
   "filereader.js",
   "fonts/LICENSE-DepartureMono.txt",

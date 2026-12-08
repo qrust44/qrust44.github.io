@@ -16,9 +16,9 @@ def icon(size, scale):
     im.paste(px, ((size - w * scale) // 2, (size - h * scale) // 2))
     return im
 
-icon(512, 3).save("assets/ui/icon-512.png", optimize=True)
-icon(192, 1).resize((192, 192)).save("assets/ui/icon-192.png", optimize=True)
-icon(180, 1).save("assets/ui/icon-180.png", optimize=True)
+icon(512, 3).save("assets/ui/star-512.png", optimize=True)
+icon(192, 1).resize((192, 192)).save("assets/ui/star-192.png", optimize=True)
+icon(180, 1).save("assets/ui/star-180.png", optimize=True)
 
 # favicon.svg: the same cells as rectangles, one per run in each row
 pad = 6; side = max(w, h) + 2 * pad; ox, oy = (side - w) // 2, (side - h) // 2
