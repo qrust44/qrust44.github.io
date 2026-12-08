@@ -321,38 +321,174 @@
           rows: [...S.sales].sort((a, b) => a.date.localeCompare(b.date)).map(s => [s.date, s.coin, s.amt, Math.round(s.got), Math.round(s.timeFree || 0)]) } : { k: "p", small: true, runs: [{ t: L("No sales recorded yet.", "Zatím žádné zapsané prodeje.") }] }];
     },
   });
-  function fromCSV(text) {
-    const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
-    if (!rows.length) return [];
-    const sep = rows[0].includes(";") && !rows[0].includes(",") ? ";" : ",";
-    const split = r => { const out = []; let cur = "", q = false; for (const ch of r) { if (ch === '"') q = !q; else if (ch === sep && !q) { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out.map(x => x.trim()); };
-    let cols = { date: 0, coin: 1, amount: 2, paid: 3, note: -1, stable: -1 };
-    const h = split(rows[0]).map(x => x.toLowerCase());
-    if (h.some(x => /date|datum/.test(x))) {
-      const at = re => h.findIndex(x => re.test(x));
-      cols = { date: at(/date|datum/), coin: at(/coin|asset|currency|měna|mince/), amount: at(/^(amount|množství|mnozstvi|quantity)$/) >= 0 ? at(/^(amount|množství|mnozstvi|quantity)$/) : at(/amount|množ|quantity/), paid: at(/paid|price|cost|cena|czk/), note: at(/note|pozn/), stable: at(/stable/) };
-      rows.shift();
-    }
-    const lots = [];
-    for (const r of rows) {
-      const c = split(r), date = readDate(c[cols.date]), amt = num(c[cols.amount]), coin = String(c[cols.coin] || "").toUpperCase().slice(0, 12);
-      if (!okDate(date) || !(amt > 0) || !coin) continue;
-      const paid = cols.paid >= 0 && String(c[cols.paid] || "").trim() ? num(c[cols.paid]) : null;
-      lots.push({ id: uid(), date, coin, stable: cols.stable >= 0 ? /yes|ano|true|1/i.test(c[cols.stable] || "") : /^(USDC|EURC|EURCV|EURI|EURQ|USDQ)$/.test(coin), amt, left: amt, paid: paid >= 0 ? paid : null, note: cols.note >= 0 ? String(c[cols.note] || "").slice(0, 80) : "" });
-    }
-    return lots;
+  /* ---------- import: a backup, or a table from almost any file ----------
+     sheetread.js turns CSV, Excel, ODS, PDF or a web page into rows; here we find the columns,
+     show what we found, and let you fix it before anything is added. */
+  const imp = $("#pl-imp");
+  const IMP = { rows: [], head: -1, map: {} };
+  const FIELDS = [
+    ["date", () => L("Date", "Datum"), /^(date|datum|time|čas|cas|created|executed|timestamp|day|den)\b|date|datum/i],
+    ["coin", () => L("Coin", "Mince"), /^(coin|asset|currency|crypto|symbol|ticker|měna|mena|mince|pair|market|trh|instrument|product)\b|coin|asset|měna|mena/i],
+    ["amount", () => L("Amount", "Množství"), /^(amount|quantity|qty|volume|size|filled|executed amount|množství|mnozstvi|objem|počet|pocet)\b|amount|quantity|množ|mnoz/i],
+    ["paid", () => L("Paid (CZK)", "Cena (Kč)"), /^(total|paid|cost|value|price total|celkem|cena celkem|zaplaceno|částka|castka|spent|czk)\b|total|celkem|paid|zaplac|částka|castka|cost/i],
+    ["type", () => L("Buy / sell", "Nákup / prodej"), /^(type|side|operation|direction|action|transaction type|typ|směr|smer|operace|druh)\b|side|typ|operation|operace/i],
+    ["note", () => L("Note", "Poznámka"), /^(note|notes|comment|description|memo|poznámka|poznamka|popis)\b|note|pozn|popis/i],
+  ];
+  const TICKERS = /\b(BTC|XBT|XMR|ETH|LTC|USDC|USDT|EURC|EURCV|EURI|EURQ|USDQ|SOL|ADA|DOT|DOGE|XRP|BNB|TRX|LINK|AVAX|MATIC|ATOM|XLM|BCH|ETC|DAI|SATS?)\b/i;
+  const STABLE = /^(USDC|EURC|EURCV|EURI|EURQ|USDQ)$/;
+  const BUY = /buy|bought|purchase|nákup|nakup|koupě|koupe|koupil|^b$/i, SELL = /sell|sold|prodej|^s$/i;
+  const numIn = s => {
+    s = String(s == null ? "" : s).replace(/[\s  ']/g, "");
+    const m = s.match(/-?\d[\d.,]*/); if (!m) return NaN;
+    let t = m[0].replace(/[.,]$/, "");
+    const lc = t.lastIndexOf(","), ld = t.lastIndexOf(".");
+    if (lc >= 0 && ld >= 0) t = lc > ld ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+    else if (lc >= 0) t = (t.match(/,/g).length > 1 || /,\d{3}$/.test(t) && !/^-?0,/.test(t) && t.length > 5) ? t.replace(/,/g, "") : t.replace(",", ".");
+    else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\./g, "");
+    return Number(t);
+  };
+  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, led: 1, úno: 2, uno: 2, bře: 3, bre: 3, dub: 4, kvě: 5, kve: 5, čer: 6, cer: 6, srp: 8, zář: 9, zar: 9, říj: 10, rij: 10, lis: 11, pro: 12 };
+  const dateIn = s => {
+    s = String(s == null ? "" : s).trim(); let m;
+    if (/^\d{5}(\.\d+)?$/.test(s) && +s > 20000 && +s < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(+s) * 864e5); return d.toISOString().slice(0, 10); }
+    if (/^\d{10}(\d{3})?$/.test(s)) { const d = new Date(+s * (s.length === 10 ? 1000 : 1)); return iso(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+    let r = readDate(s); if (r && okDate(r)) return r;
+    if ((m = s.match(/^(\d{4})[./](\d{1,2})[./](\d{1,2})/))) r = iso(+m[1], +m[2], +m[3]);
+    else if ((m = s.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{2})\b/))) r = iso(2000 + +m[3], +m[2], +m[1]);
+    else if ((m = s.match(/^(\d{1,2})[\s.-]+([a-zA-Zčřúž]{3})[a-zA-Zěščřžýáíéůú]*[\s.,-]+(\d{4})/)) && MON[m[2].toLowerCase()]) r = iso(+m[3], MON[m[2].toLowerCase()], +m[1]);
+    else if ((m = s.match(/^([a-zA-Z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/)) && MON[m[1].toLowerCase()]) r = iso(+m[3], MON[m[1].toLowerCase()], +m[2]);
+    return r && okDate(r) ? r : "";
+  };
+  const PAIR = new RegExp("^(" + TICKERS.source.slice(3, -3) + ")[-/_]?(CZK|EUR|USD|USDT|USDC|GBP|CHF|BTC)$", "i");
+  const coinIn = s => {
+    s = String(s || "").trim(); let m = s.match(PAIR) || s.match(TICKERS);
+    if (m) { const c = m[1].toUpperCase(); return c === "XBT" ? "BTC" : c; }
+    return /^[A-Za-z]{2,6}$/.test(s) && !/^(CZK|EUR|USD|GBP|CHF|BUY|SELL)$/i.test(s) ? s.toUpperCase() : "";
+  };
+  const FIAT = /CZK|Kč|EUR|€|USD|\$|GBP|CHF/i, CRYPTO_AMT = new RegExp("\\d\\s*(" + TICKERS.source.slice(3, -3) + ")\\b", "i");
+
+  function guess(rows) {
+    // the header is the first of the top rows that names two of our columns
+    let head = -1;
+    for (let i = 0; i < Math.min(rows.length, 25); i++) if (FIELDS.filter(f => rows[i].some(c => f[2].test(c) && c.length < 40)).length >= 2) { head = i; break; }
+    const body = rows.slice(head + 1), width = Math.max(...rows.map(r => r.length)), map = {};
+    const share = (k, test) => { const v = body.slice(0, 200).map(r => r[k]).filter(x => x != null && String(x).trim()); return v.length ? v.filter(test).length / v.length : 0; };
+    const taken = new Set(), pick = (f, k) => { if (k >= 0 && !taken.has(k)) { map[f] = k; taken.add(k); } };
+    // a column whose numbers carry a coin ("0.00512BTC") is the amount, whatever its header says
+    const width0 = Math.max(...rows.map(r => r.length));
+    const withCoin = [...Array(width0).keys()].find(k => share(k, c => CRYPTO_AMT.test(c)) > .6);
+    if (withCoin != null) pick("amount", withCoin);
+    if (head >= 0) for (const [f, , re] of FIELDS) { if (map[f] != null) continue; const k = rows[head].findIndex((c, i) => !taken.has(i) && re.test(c) && c.length < 40 && !(f === "amount" && share(i, x => FIAT.test(x)) > .6)); pick(f, k); }
+    const cols = [...Array(width).keys()];
+    if (map.date == null) pick("date", cols.filter(k => !taken.has(k)).sort((a, b) => share(b, dateIn) - share(a, dateIn)).find(k => share(k, dateIn) > .6) ?? -1);
+    if (map.coin == null) pick("coin", cols.find(k => !taken.has(k) && share(k, c => TICKERS.test(c)) > .6) ?? -1);
+    if (map.type == null) pick("type", cols.find(k => !taken.has(k) && share(k, c => (BUY.test(c) || SELL.test(c)) && String(c).length < 25) > .7) ?? -1);
+    const numeric = cols.filter(k => !taken.has(k) && share(k, c => !isNaN(numIn(c)) && !dateIn(c)) > .7);
+    if (map.amount == null) pick("amount", numeric.shift() ?? -1);
+    // the price in CZK only when the column says so: a bigger number could just as well be the price of one coin
+    if (map.paid == null) pick("paid", cols.find(k => !taken.has(k) && share(k, c => /CZK|Kč/i.test(c)) > .6) ?? -1);
+    return { head, map };
   }
-  $("#pl-import").addEventListener("change", async e => {
-    const file = e.target.files[0]; e.target.value = ""; if (!file) return;
-    const text = await file.text(); let lots = [], sales = [];
-    try { let j = JSON.parse(text);
+  const avg = (k, body) => { const v = body.slice(0, 100).map(r => Math.abs(numIn(r[k]))).filter(x => x > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+
+  function lotsFrom() {
+    const { rows, head, map } = IMP, fixed = IMP.fix || "";
+    const lots = []; let skipped = 0, sells = 0;
+    for (const r of rows.slice(head + 1)) {
+      const get = f => (map[f] != null && map[f] >= 0 ? r[map[f]] : "");
+      const date = dateIn(get("date")), amt = Math.abs(numIn(get("amount")));
+      let coin = fixed || coinIn(get("coin")) || coinIn(get("amount"));
+      if (map.type >= 0 && IMP.only !== false) { const t = String(get("type")); if (SELL.test(t) && !BUY.test(t)) { sells++; continue; } if (!BUY.test(t)) { skipped++; continue; } }
+      if (!date || !(amt > 0) || !coin || date > today()) { skipped++; continue; }
+      const p = String(get("paid")).trim() ? Math.abs(numIn(get("paid"))) : NaN;
+      lots.push({ id: uid(), date, coin: coin.slice(0, 12), stable: STABLE.test(coin), amt, left: amt, paid: p >= 0 ? Math.round(p * 100) / 100 : null, note: String(get("note") || "").trim().slice(0, 80) });
+    }
+    return { lots, skipped, sells };
+  }
+
+  function impView() {
+    const { rows, head, map } = IMP, width = Math.max(...rows.map(r => r.length));
+    const label = k => { const h = head >= 0 ? rows[head][k] : ""; return `${L("column", "sloupec")} ${k + 1}${h ? ": " + esc(String(h).slice(0, 24)) : ""}`; };
+    const sel = (f, name) => `<label>${name()}<select data-f="${f}"><option value="-1">${L("— none —", "— žádný —")}</option>${[...Array(width).keys()].map(k => `<option value="${k}"${map[f] === k ? " selected" : ""}>${label(k)}</option>`).join("")}</select></label>`;
+    const { lots, skipped, sells } = lotsFrom();
+    const prev = lots.slice(0, 8).map(l => `<tr><td>${fmtDate(l.date)}</td><td>${esc(l.coin)}</td><td class="pl-n">${fmtAmt(l.amt, l.coin)}</td><td class="pl-n">${l.paid == null ? "—" : fmtCZK(l.paid)}</td><td>${l.note ? `<small>${esc(l.note)}</small>` : ""}</td></tr>`).join("");
+    const raw = rows.slice(head + 1, head + 4).map(r => `<tr>${[...Array(width).keys()].map(k => `<td>${esc(String(r[k] || "").slice(0, 30))}</td>`).join("")}</tr>`).join("");
+    imp.innerHTML = `<p class="pl-imp-k">${L("Import", "Import")} · ${esc(IMP.name)}</p>
+      <p>${L(`I read ${rows.length - head - 1} rows. Check that each field points at the right column; the preview below updates as you change it.`, `Načetl jsem ${rows.length - head - 1} řádků. Zkontroluj, že každé pole ukazuje na správný sloupec; náhled dole se mění s tebou.`)}</p>
+      <div class="pl-form pl-imp-map">${FIELDS.map(([f, n]) => sel(f, n)).join("")}
+        <label>${L("Every row is this coin", "Všechno je tahle mince")}<input type="text" name="fixcoin" placeholder="${L("only if there's no coin column", "jen když chybí sloupec s mincí")}" value="${esc(IMP.fix || "")}"></label>
+        ${map.type >= 0 ? `<label class="pl-imp-chk"><input type="checkbox" name="onlybuy"${IMP.only === false ? "" : " checked"}> ${L("Only rows that are buys", "Jen řádky, které jsou nákupy")}</label>` : ""}</div>
+      <details class="pl-imp-raw"><summary>${L("The first rows as they are in the file", "Prvních pár řádků, jak jsou v souboru")}</summary><div class="pl-scroll"><table class="pl-t"><thead><tr>${[...Array(width).keys()].map(k => `<th>${label(k)}</th>`).join("")}</tr></thead><tbody>${raw}</tbody></table></div></details>
+      ${lots.length ? `<div class="pl-scroll"><table class="pl-t"><thead><tr><th>${L("Bought", "Nákup")}</th><th>${L("Coin", "Mince")}</th><th class="pl-n">${L("Amount", "Množství")}</th><th class="pl-n">${L("Paid", "Cena")}</th><th>${L("Note", "Poznámka")}</th></tr></thead><tbody>${prev}</tbody></table></div>` : `<p class="pl-err">${L("No purchases with this setup yet. Each one needs a date, a coin and an amount.", "S tímhle nastavením zatím žádné nákupy. Každý potřebuje datum, minci a množství.")}</p>`}
+      <p class="muted">${L(`${lots.length} ${lots.length === 1 ? "purchase" : "purchases"} ready${lots.length > 8 ? ", the first 8 shown" : ""}.`, `Připravené nákupy: ${lots.length}${lots.length > 8 ? ", ukazuju prvních 8" : ""}.`)}${sells ? " " + L(`${sells} ${sells === 1 ? "sale" : "sales"} left out: record ${sells === 1 ? "it" : "those"} below under Simulate a sale.`, `Vynechané prodeje: ${sells}. Zapiš je dole v Simulaci prodeje.`) : ""}${skipped ? " " + L(`${skipped} ${skipped === 1 ? "row" : "rows"} skipped (no date, coin or amount, or a date in the future).`, `Přeskočené řádky: ${skipped} (chybí datum, mince nebo množství, nebo je datum v budoucnu).`) : ""}</p>
+      <p class="btn-row"><button type="button" class="btn" data-imp="add"${lots.length ? "" : " disabled"}>${S.lots.length ? L(`Add ${lots.length} to my purchases`, `Přidat k mým nákupům (${lots.length})`) : L(`Import ${lots.length} ${lots.length === 1 ? "purchase" : "purchases"}`, `Importovat nákupy (${lots.length})`)}</button>${S.lots.length ? ` <button type="button" class="btn ghost" data-imp="replace"${lots.length ? "" : " disabled"}>${L("Replace my purchases with them", "Nahradit jimi moje nákupy")}</button>` : ""} <button type="button" class="btn ghost" data-imp="cancel">${L("Cancel", "Zrušit")}</button></p>`;
+    imp.hidden = false;
+  }
+  imp.addEventListener("change", e => {
+    if (!IMP.rows.length || e.target.tagName === "TEXTAREA") return;
+    const f = e.target.dataset.f;
+    if (f) { const k = +e.target.value; for (const x in IMP.map) if (IMP.map[x] === k && x !== f) IMP.map[x] = -1; IMP.map[f] = k; }
+    if (e.target.name === "onlybuy") IMP.only = e.target.checked;
+    if (e.target.name === "fixcoin") IMP.fix = coinIn(e.target.value) || e.target.value.trim().toUpperCase().slice(0, 12);
+    impView();
+  });
+  imp.addEventListener("click", e => {
+    const b = e.target.closest("[data-imp]"); if (!b) return;
+    if (b.dataset.imp !== "cancel") {
+      const { lots } = lotsFrom();
+      if (b.dataset.imp === "replace") { if (!confirm(L("Replace all your purchases with these? Your recorded sales are removed too.", "Nahradit všechny tvoje nákupy těmihle? Smažou se i zapsané prodeje."))) return; S = { lots, sales: [] }; }
+      else S.lots.push(...lots);
+      save(); render();
+    }
+    imp.hidden = true; imp.innerHTML = "";
+    $("#buys").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  async function importFile(file) {
+    showErr("");
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    if (ext === "json") {
+      let j; try { j = JSON.parse(await file.text()); } catch (x) { return showErr(L("That .json file isn't a planner backup.", "Ten .json soubor není záloha plánovače.")); }
       if (j && j.locked) { const pw = prompt(L("This backup is locked. Its password:", "Tahle záloha je zamčená. Její heslo:")); if (!pw) return; try { j = (await unseal(j, pw)).obj; } catch (x) { alert(L("That's not the password for this backup.", "Tohle heslo k záloze nepatří.")); return; } }
-      if (j && Array.isArray(j.lots)) { lots = j.lots.filter(l => okDate(l.date) && l.amt > 0 && l.coin).map(l => ({ id: l.id || uid(), date: l.date, coin: String(l.coin).slice(0, 12), stable: !!l.stable, amt: +l.amt, left: Math.min(+l.amt, Math.max(0, l.left == null ? +l.amt : +l.left)), paid: l.paid == null ? null : +l.paid, note: String(l.note || "").slice(0, 80) })); sales = Array.isArray(j.sales) ? j.sales.filter(s => okDate(s.date)) : []; } }
-    catch (x) { lots = fromCSV(text); }
-    if (!lots.length) { alert(L("Couldn't find any purchases in that file. It needs a date, a coin and an amount on every line.", "V tom souboru jsem nenašel žádné nákupy. Na každém řádku musí být datum, mince a množství.")); return; }
-    const replace = S.lots.length ? confirm(L(`Found ${lots.length} purchases. OK replaces what's here now, Cancel adds them to it.`, `Našel jsem ${lots.length} nákupů. OK nahradí to, co tu je, Zrušit je přidá.`)) : true;
-    if (replace) S = { lots, sales }; else { S.lots.push(...lots); S.sales.push(...sales); }
-    save(); render();
+      if (!j || !Array.isArray(j.lots)) return showErr(L("That .json file isn't a planner backup.", "Ten .json soubor není záloha plánovače."));
+      const lots = j.lots.filter(l => okDate(l.date) && l.amt > 0 && l.coin).map(l => ({ id: l.id || uid(), date: l.date, coin: String(l.coin).slice(0, 12), stable: !!l.stable, amt: +l.amt, left: Math.min(+l.amt, Math.max(0, l.left == null ? +l.amt : +l.left)), paid: l.paid == null ? null : +l.paid, note: String(l.note || "").slice(0, 80) }));
+      const sales = Array.isArray(j.sales) ? j.sales.filter(s => okDate(s.date)) : [];
+      const replace = S.lots.length ? confirm(L(`Found ${lots.length} purchases. OK replaces what's here now, Cancel adds them to it.`, `Našel jsem ${lots.length} nákupů. OK nahradí to, co tu je, Zrušit je přidá.`)) : true;
+      if (replace) S = { lots, sales }; else { S.lots.push(...lots); S.sales.push(...sales); }
+      save(); render(); return;
+    }
+    if (!window.QRSheet) return showErr(L("The file reader didn't load. Reload the page and try again.", "Čtečka souborů se nenačetla. Obnov stránku a zkus to znovu."));
+    imp.hidden = false; imp.innerHTML = `<p class="muted">${L("Reading", "Čtu")} ${esc(file.name)}…</p>`;
+    let rows;
+    try { rows = await QRSheet.read(file); }
+    catch (x) { imp.hidden = true; return showErr(L("Couldn't read that file: ", "Ten soubor nejde přečíst: ") + (x && x.message || x)); }
+    if (!rows.length) { imp.hidden = true; return showErr(L("There's no table in that file.", "V tom souboru není žádná tabulka.")); }
+    const g = guess(rows);
+    Object.assign(IMP, { rows, head: g.head, map: g.map, name: file.name, fix: "", only: true });
+    for (const [f] of FIELDS) if (IMP.map[f] == null) IMP.map[f] = -1;
+    impView();
+    imp.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("#pl-import").addEventListener("change", e => { const file = e.target.files[0]; e.target.value = ""; if (file) importFile(file); });
+  // drop a file anywhere on the purchases
+  const zone = $("#pl-lots");
+  ["dragenter", "dragover"].forEach(t => zone.addEventListener(t, e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); zone.classList.add("pl-drop"); } }));
+  ["dragleave", "drop"].forEach(t => zone.addEventListener(t, () => zone.classList.remove("pl-drop")));
+  zone.addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) importFile(f); });
+  // or paste a table copied from an exchange's web page
+  $("#pl-paste").addEventListener("click", () => {
+    imp.hidden = false;
+    imp.innerHTML = `<p class="pl-imp-k">${L("Paste a table", "Vložit tabulku")}</p><p>${L("Copy the rows from your exchange's history page or a spreadsheet, with the header line if there is one, and paste them here.", "Zkopíruj řádky ze stránky s historií na burze nebo z tabulky, i s řádkem nadpisů, jestli tam je, a vlož je sem.")}</p>
+      <textarea class="pl-imp-ta" rows="7" spellcheck="false"></textarea><p class="btn-row"><button type="button" class="btn" data-paste="go">${L("Read it", "Načíst")}</button> <button type="button" class="btn ghost" data-imp="cancel">${L("Cancel", "Zrušit")}</button></p>`;
+    imp.querySelector("textarea").focus();
+  });
+  imp.addEventListener("click", e => {
+    if (!e.target.closest("[data-paste]")) return;
+    const t = imp.querySelector("textarea").value; if (!t.trim()) return;
+    const rows = QRSheet.text(t); const g = guess(rows);
+    Object.assign(IMP, { rows, head: g.head, map: g.map, name: L("pasted table", "vložená tabulka"), fix: "", only: true });
+    for (const [f] of FIELDS) if (IMP.map[f] == null) IMP.map[f] = -1;
+    impView();
   });
   $("#pl-demo").addEventListener("click", () => {
     if (S.lots.length && !confirm(L("This replaces your purchases with made-up ones. Export a backup first if you want to keep them. Go on?", "Tohle nahradí tvoje nákupy vymyšlenými. Jestli je chceš zachovat, nejdřív si exportuj zálohu. Pokračovat?"))) return;

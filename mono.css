@@ -1830,3 +1830,14 @@ html body .fv .fv-item .fv-n, html body .fv .fv-toc .fv-n { color: rgb(var(--c))
 .sn { display: grid; gap: 12px; max-width: 640px; }
 .sn textarea, .sn input[type="text"], .sn input[type="password"] { width: 100%; box-sizing: border-box; }
 .sn-msg { white-space: pre-wrap; padding: 14px 18px; border: 1px solid var(--edge); border-left: 3px solid rgb(var(--grp)); background: var(--panel); font-size: 1.05rem; }
+/* Planner import: what was found in the file, before it is added */
+.pl-imp { border: 1px solid #2a2a2a; border-left: 4px solid rgb(var(--grp)); padding: 14px 18px; margin: 14px 0 18px; background: rgba(255, 255, 255, .02); max-width: 980px; }
+.pl-imp[hidden] { display: none; }
+.pl-imp-k { font: 13px var(--dm); text-transform: uppercase; letter-spacing: .06em; color: rgb(var(--grp)); margin: 0 0 6px !important; word-break: break-all; }
+.pl-imp-map { margin: 12px 0; }
+.pl-imp-map select, .pl-imp-map input[type="text"] { width: 100%; }
+.pl-imp-chk { display: flex !important; align-items: center; gap: 8px; align-self: end; }
+.pl-imp-raw { margin: 6px 0 10px; }
+.pl-imp-raw summary { cursor: pointer; color: var(--tone-2); font: 13px var(--dm); }
+.pl-imp-ta { width: 100%; font: 13px/1.45 var(--dm); color: var(--white); background: rgba(11, 11, 11, .8); border: 1px solid var(--line); padding: 9px 10px; }
+.pl-drop { outline: 2px dashed rgb(var(--grp)); outline-offset: 6px; }

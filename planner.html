@@ -78,8 +78,9 @@
       <p data-app class="pl-err" id="pl-err" role="alert" hidden></p>
       <div data-app id="pl-lots" data-doc data-no-i18n aria-live="polite"></div>
       <div data-app class="btn-row" id="pl-x"></div>
-      <p data-app class="btn-row pl-data"><label class="btn ghost pl-file">Import<input type="file" id="pl-import" accept=".json,.csv,text/csv,application/json" hidden></label> <button class="btn ghost" type="button" id="pl-demo">Try it with made-up data</button> <button class="btn ghost" type="button" id="pl-wipe">Delete everything</button></p>
-      <p data-app class="muted">Download a backup (.json) to move your data to another browser. Import takes that backup, or a CSV with the columns date, coin, amount and paid in CZK. Most exchanges let you download your history in something close to that.</p>
+      <p data-app class="btn-row pl-data"><label class="btn ghost pl-file">Import a file<input type="file" id="pl-import" accept=".json,.csv,.tsv,.txt,.xlsx,.xlsm,.ods,.pdf,.html,.htm,text/csv,application/json,application/pdf" hidden></label> <button class="btn ghost" type="button" id="pl-paste">Paste a table</button> <button class="btn ghost" type="button" id="pl-demo">Try it with made-up data</button> <button class="btn ghost" type="button" id="pl-wipe">Delete everything</button></p>
+      <p data-app class="muted">Download a backup (.json) to move your data to another browser. Import also reads the history you download from an exchange: CSV, Excel (.xlsx), LibreOffice (.ods), a PDF statement or a saved web page. You can also drop the file on the table, or paste rows copied from a page. Before anything is added, you see what was found and which column is which, and you can fix it. The file is read here in your browser and never leaves it. PDF only works if it has real text in it, not a scan.</p>
+      <div data-app class="pl-imp" id="pl-imp" data-no-i18n aria-live="polite" hidden></div>
       <div class="pl-lockbox" id="pl-lockbox" data-app data-no-i18n aria-live="polite"></div>
 
       <h2 data-app id="when">When they're tax-free</h2>
@@ -143,6 +144,7 @@
 <script src="prefs.js"></script>
 <script src="ends.js"></script>
 <script src="export.js"></script>
+<script src="sheetread.js"></script>
 <script src="planner.js"></script>
 </body>
 </html>
