@@ -99,7 +99,7 @@ function renderBreath() {
     const cnt = document.getElementById('cnt'), ph = document.getElementById('ph');
     if (!cnt) return clearInterval(breathTimer);
     if (breathLeft !== shown) { shown = breathLeft; pxSet(cnt, String(breathLeft)); }
-    const nowIn = (el % 8) < 4;
+    const nowIn = (el % 12) < 6; // nádech 6 s, výdech 6 s
     if (nowIn !== inhale) { inhale = nowIn; pxSet(ph, nowIn ? t('g.in') : t('g.out')); setWater(nowIn ? 'in' : 'out'); }
     if (breathLeft <= 0) { clearInterval(breathTimer); phase = 'decide'; renderDecide(); }
   };
@@ -233,7 +233,7 @@ function renderPick(won) {
   phase = 'game';
   const g = status.group, max = Math.max(1, state.config.settings.extendMaxMin ?? 15);
   let m = Math.min(5, max);
-  show(`<div class="kicker muted fade">${won ? t('g.gameWon') : t('g.timeUp')}</div>
+  show(`<div class="kicker muted fade">${won ? t('g.gameWon') : t('g.gameTimeUp')}</div>
     <h1 class="fade">${t('g.pickT')}</h1>
     <div class="pick fade2">
       <div class="ph bigtime" id="pickVal" data-nowrap></div>
