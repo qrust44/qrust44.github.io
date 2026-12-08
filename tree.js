@@ -122,9 +122,13 @@
   ];
   /* tool groups: every tool in a group gets the group's mark, in its colour (the colours are in mono.css, next to the guide topics) */
   const KIND = { "digital-autonomy/tools/clean/": ["✧", "tl-clean"], "digital-autonomy/tools/lock/": ["◆", "tl-lock"], "digital-autonomy/tools/interactive/": ["⚑", "tl-find"], "digital-autonomy/tools/copy/": ["↓", "tl-copy"], "bitcoin-monero/tools/": ["₿", "tl-coins"], "lab/makers/": ["✎", "tl-make"], "lab/toys/": ["✦", "tl-toys"] };
+  // single lines that get their own mark: the chapters of self-custody, and the kinds of free downloads
+  const ITEM = { "btc-keys": ["◆", "ck-keys"], monero: ["ɱ", "ck-xmr"], "btc-lightning": ["ϟ", "ck-ln"], "btc-privacy": ["◐", "ck-priv"], "btc-spend": ["¤", "ck-spend"], "btc-mistakes": ["✕", "ck-oops"],
+    avatars: ["☺", "dl-av"], landscapes: ["▲", "dl-land"], banners: ["▬", "dl-ban"], logos: ["✶", "dl-logo"] };
   (function mark(list, path) {
     for (const n of list) {
       const p = path + n.s, kind = KIND[p];
+      if (ITEM[n.s] && !n.c) Object.assign(n, { ic: ITEM[n.s][0], kd: ITEM[n.s][1] });
       if (kind && n.c) { Object.assign(n, { ic: kind[0], kd: kind[1] }); n.c.forEach(k => { if (!k.c) Object.assign(k, { ic: kind[0], kd: kind[1] }); }); }
       if (n.c) mark(n.c, n.s.endsWith("/") ? p : path);
     }

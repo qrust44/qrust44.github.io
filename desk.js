@@ -2,7 +2,7 @@
    a tiny canvas scaled up so every pixel is a real pixel, a dusk sky in bands of the page's colour, dithered where
    they meet, a big low sun, and everything in front of it as flat silhouettes in two or three tones with a lit rim.
    The other sections look out at a place; this one looks out of my window, at nothing but the sky.
-   On the desk an old computer typing away, a lamp with a moth, a mug that steams, a cactus, books, a phone.
+   On the desk an old computer typing away, a lamp with a moth, a mug that steams, a cactus, a phone.
    On the walls a clock that shows your own time, a shelf with a toy rocket, a shelf of games, a hanging plant.
    Outside, clouds drift, birds go over, the first stars come out, now and then a shooting star or a plane.
    Most things do something when you click them. It stops when it's off screen and stands still if you prefer less motion. */
@@ -53,7 +53,7 @@
 
   function build() {
     const cw = fig.clientWidth || 800;
-    P = Math.max(1, Math.floor(cw / 290));
+    P = cw < 700 ? 2 : Math.max(1, Math.floor(cw / 290));   // on a phone the pixels stay big enough to see what's on the desk
     W = Math.ceil(cw / P); H = Math.round(W / 3.1);
     if (+fig.dataset.maxh) H = Math.max(innerHeight < 820 ? 60 : 70, Math.min(Math.round(W / 2.3), Math.floor(+fig.dataset.maxh / P)));   // a wide picture stays low enough for the intro to fit
     cv.width = W; cv.height = H; cv.style.height = H * P + "px";
@@ -63,7 +63,8 @@
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!dith(x, y, Math.min(1, x / fw, (W - 1 - x) / fw, y / ft, (H - 1 - y) / fb))) m.fillRect(x, y, 1, 1);
 
     const R = rng(44), dy = Math.round(H * .7);
-    const win = { x: Math.round(W * .21), y: 3, w: Math.round(W * .58), h: dy - 6 };
+    const narrow = W < 240;   // a phone: the window takes more of the wall, the desk closes up
+    const win = narrow ? { x: Math.round(W * .18), y: 3, w: Math.round(W * .64), h: dy - 6 } : { x: Math.round(W * .21), y: 3, w: Math.round(W * .58), h: dy - 6 };
     o = { dy, win, cx: W >> 1 };
     o.sun = { x: Math.round(win.x + win.w * .63), y: win.y + win.h + 2, r: Math.round(Math.min(win.h * .46, 30)) };
 
@@ -118,14 +119,14 @@
     for (let k = 0; k < 12; k += 3) { const a = k * .5236; dot(c, o.clock.x + Math.round(Math.cos(a) * 4.6), o.clock.y + Math.round(Math.sin(a) * 4.6), FAR); }
 
     // a shelf on the left wall: books, and a toy rocket ready for the moon (drawn live, it can take off)
-    const sx = Math.round(W * .07), sw = Math.round(W * .12), sy = Math.round(H * .48);
+    const sx = Math.round(W * (narrow ? .06 : .07)), sw = Math.round(W * (narrow ? .11 : .12)), sy = Math.round(H * .48);
     rect(c, sx, sy, sw, 2, NEAR); rect(c, sx, sy, sw, 1, mix(NEAR, RIM, .6)); rect(c, sx + 2, sy + 2, 1, 3, NEAR); rect(c, sx + sw - 3, sy + 2, 1, 3, NEAR);
     let bx = sx + 2;
-    for (let i = 0; i < 6; i++) { const bh = 6 + Math.floor(R() * 4), bw = i % 3 ? 2 : 3; rect(c, bx, sy - bh, bw, bh, i % 2 ? NEAR : mix(NEAR, DARK, .5)); rect(c, bx + bw - 1, sy - bh, 1, bh, mix(NEAR, RIM, .45)); bx += bw + 1; }
+    for (let i = 0; i < (W < 240 ? 3 : 6); i++) { const bh = 6 + Math.floor(R() * 4), bw = i % 3 ? 2 : 3; rect(c, bx, sy - bh, bw, bh, i % 2 ? NEAR : mix(NEAR, DARK, .5)); rect(c, bx + bw - 1, sy - bh, 1, bh, mix(NEAR, RIM, .45)); bx += bw + 1; }
     o.rocket = { x: Math.min(sx + sw - 6, bx + 2), y: sy, hit: [bx, sy - 12, bx + 7, sy] };
 
     // a shelf of games on the right wall: two face out, the rest are spines (something is tucked between them)
-    const gx = Math.round(W * .82), gw = Math.round(W * .11), gy = Math.round(H * .46);
+    const gx = narrow ? win.x + win.w + 4 : Math.round(W * .82), gw = Math.round(W * .11), gy = Math.round(H * .46);
     rect(c, gx, gy, gw, 2, NEAR); rect(c, gx, gy, gw, 1, mix(NEAR, RIM, .6)); rect(c, gx + 2, gy + 2, 1, 3, NEAR); rect(c, gx + gw - 3, gy + 2, 1, 3, NEAR);
     let qx = gx + 1;
     for (let i = 0; i < 8 && qx < gx + gw - 3; i++) {
@@ -136,40 +137,43 @@
     }
     o.games = { hit: [gx - 1, gy - 14, gx + gw, gy + 2] };
 
+    // the things on the desk, left to right; on a narrow screen they close up so nothing overlaps
+    const mw = narrow ? 30 : 36, mh = narrow ? 22 : 26, kw = narrow ? 24 : 30, at = {};
+    { let end = 0; for (const [k, x, w] of narrow ? [["mon", W * .3 - (mw >> 1), mw + 6], ["mug", W * .48, 8], ["lamp", W * .6 - 18, 26], ["cactus", W * .7 - 7, 15]]
+      : [["mon", W * .34 - (mw >> 1), mw + 6], ["phone", W * .45 - 1, 9], ["mug", W * .52, 8], ["lamp", W * .63 - 18, 26], ["cactus", W * .73 - 7, 15]]) { at[k] = Math.max(Math.round(x), end + (narrow ? 2 : 3)); end = at[k] + w; } }
     // the monitor: an old box with a deep screen, standing against the window
-    const mw = 36, mh = 26, mx = Math.round(W * .34) - (mw >> 1), my = dy - mh - 3;
+    const mx = at.mon, my = dy - mh - 3;
     o.scr = { x: mx + 4, y: my + 3, w: mw - 8, h: mh - 9 };
     rect(c, mx, my, mw, mh, NEAR); rect(c, mx, my, mw, 1, RIM); rect(c, mx + mw - 1, my, 1, mh, mix(NEAR, RIM, .5));
-    rect(c, mx + 13, my + mh, 10, 3, NEAR); rect(c, mx + 8, dy - 1, 20, 1, mix(NEAR, RIM, .4));
+    rect(c, mx + (mw >> 1) - 5, my + mh, 10, 3, NEAR); rect(c, mx + (mw >> 1) - 10, dy - 1, 20, 1, mix(NEAR, RIM, .4));
     dot(c, mx + mw - 4, my + mh - 3, ACC);   // the power light
-    // the keyboard and the mouse
-    o.kb = { hit: [mx + 2, dy + 2, mx + 34, dy + 8] };
-    rect(c, mx + 3, dy + 3, 30, 4, NEAR); rect(c, mx + 3, dy + 3, 30, 1, RIM);
-    for (let x = 0; x < 14; x++) dot(c, mx + 5 + x * 2, dy + 5, mix(NEAR, FAR, .5));
-    rect(c, mx + 37, dy + 4, 4, 3, NEAR); rect(c, mx + 37, dy + 4, 4, 1, RIM);
-    // books lying down and a cup of pencils, on the left
-    const kx = Math.round(W * .2);
-    { let by = dy + 6; [[17, 3], [15, 2], [18, 3]].forEach(([w, h], i) => { by -= h; rect(c, kx + i, by, w, h, i % 2 ? NEAR : mix(NEAR, DARK, .4)); rect(c, kx + i, by, w, 1, RIM); rect(c, kx + i + w - 1, by, 1, h, mix(NEAR, RIM, .5)); }); }
-    shape(c, kx + 22, dy - 6, [".#..#.", ".#.#..", "..##.#", "#####.", "#####.", "#####.", "#####.", "#####.", "#####."]);
-    // the ring someone left by the books
-    o.ring = { x: kx - 6, y: dy + 7, hit: [kx - 9, dy + 4, kx - 1, dy + 12] };
+    // the keyboard and the mouse, catching the light on their top edges and keys
+    const kb = mix(NEAR, FAR, .45), key = mix(FAR, RIM, .55);
+    o.kb = { hit: [mx, dy + 2, mx + kw + 9, dy + 9] };
+    rect(c, mx + 2, dy + 3, kw, 4, kb); rect(c, mx + 2, dy + 3, kw, 1, RIM); rect(c, mx + 2, dy + 6, kw, 1, NEAR);
+    for (let x = 0; x < kw - 3; x += 2) { dot(c, mx + 4 + x, dy + 4, key); if (x > 1 && x < kw - 6) dot(c, mx + 5 + x, dy + 5, key); }
+    const ms = mx + kw + 5;
+    rect(c, ms, dy + 4, 3, 3, kb); rect(c, ms, dy + 4, 3, 1, RIM); dot(c, ms + 1, dy + 5, key);
+    for (let x = mx + kw + 2; x < ms; x++) dot(c, x, dy + 3, kb);
+    // the ring someone left by the monitor
+    o.ring = { x: mx - 8, y: dy + 7, hit: [mx - 11, dy + 4, mx - 3, dy + 12] };
     // the phone on its stand
-    o.phone = { x: Math.round(W * .45), y: dy - 9 };
-    rect(c, o.phone.x - 1, dy + 3, 9, 2, NEAR); rect(c, o.phone.x, dy - 9, 7, 12, NEAR); rect(c, o.phone.x, dy - 9, 7, 1, RIM); rect(c, o.phone.x + 1, dy - 8, 5, 10, DARK);
+    o.phone = narrow ? null : { x: at.phone + 1, y: dy - 9 };   // on a phone there's no room for another phone
+    if (o.phone) { rect(c, o.phone.x - 1, dy + 3, 9, 2, NEAR); rect(c, o.phone.x, dy - 9, 7, 12, NEAR); rect(c, o.phone.x, dy - 9, 7, 1, RIM); rect(c, o.phone.x + 1, dy - 8, 5, 10, DARK); }
     // the mug
-    const ux = Math.round(W * .52), uy = dy + 4;
+    const ux = at.mug, uy = dy + 4;
     shape(c, ux, uy - 7, ["######..", "######.#", "######.#", "######.#", "#######.", "######..", ".####..."], mix(NEAR, FAR, .6), RIM);
     for (let y = uy - 6; y < uy; y++) dot(c, ux + 5, y, mix(FAR, RIM, .5));
     o.mug = { x: ux + 3, y: uy - 8 };
     // the cactus in its pot, at the right
-    const px = Math.round(W * .73), py = dy + 7;
+    const px = at.cactus + 7, py = dy + 7;
     o.cactus = { x: px, y: py, hit: [px - 8, py - 24, px + 9, py + 1] };
     shape(c, px - 7, py - 22, [
       "......###......", ".....#####.....", ".....#####.....", ".##..#####.....", ".##..#####..##.", ".##..#####..##.", ".##..#####..##.",
       ".#########..##.", "..########.###.", ".....#########.", ".....########..", ".....#####.....", ".....#####.....", ".....#####.....",
       ".....#####.....", "..###########..", "...#########...", "...#########...", "....#######....", "....#######....", "....#######....", "....#######...."]);
     // the lamp: a heavy base, two arms, the shade leaning over the desk (its light is live)
-    const lx = Math.round(W * .63), lb = { x: lx, y: dy + 4 }, j = { x: lx + 5, y: dy - 20 }, sh = { x: lx - 9, y: dy - 12 };
+    const lx = at.lamp + 18, lb = { x: lx, y: dy + 4 }, j = { x: lx + 5, y: dy - 20 }, sh = { x: lx - 9, y: dy - 12 };
     rect(c, lb.x - 6, lb.y, 13, 3, NEAR); rect(c, lb.x - 6, lb.y, 13, 1, RIM);
     const line = (a, b) => { const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)); for (let k = 0; k <= n; k++) { dot(c, a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, NEAR); dot(c, a.x + 1 + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, mix(NEAR, RIM, .5)); } };
     line({ x: lb.x, y: lb.y - 1 }, j); line(j, { x: sh.x + 4, y: sh.y - 4 });
@@ -183,7 +187,7 @@
     const hooks = [win.x - 3, win.x + (win.w >> 2), win.x + (win.w >> 1), win.x + (3 * win.w >> 2), win.x + win.w + 3];
     for (let i = 0; i < hooks.length - 1; i++) {
       const x0 = hooks[i], x1 = hooks[i + 1], sag = (x1 - x0) * .1;
-      for (let x = x0; x <= x1; x++) { const k = (x - x0) / (x1 - x0), y = Math.round(win.y + sag * 4 * k * (1 - k)); o.wire.push([x, y]); if ((x - x0) % 6 === 3) o.bulbs.push({ x, y: y + 1, c: [...SEC, ACC][o.bulbs.length % 7], p: R() * 6.28 }); }
+      for (let x = x0; x <= x1; x++) { const k = (x - x0) / (x1 - x0), y = Math.round(win.y + sag * 4 * k * (1 - k)); o.wire.push([x, y]); if ((x - x0) % 5 === 2) o.bulbs.push({ x, y: y + 1, c: [...SEC, ACC][o.bulbs.length % 7], p: R() * 6.28 }); }
     }
     o.typed = 0; o.lines = [...Array(8)].map(() => 3 + Math.floor(R() * 18)); o.moth = 0; o.ping = 6; o.steam = [];
   }
@@ -265,7 +269,7 @@
       // the screen lights the desk in front of it a little
       if (o.mode !== 4) for (let y = dy + 1; y < dy + 4; y++) for (let x = s2.x - 2; x < s2.x + s2.w + 2; x++) if (dith(x, y, .22 - (y - dy) * .05)) dot(g, x, y, mix(NEAR, GLOW, .35)); }
     // the phone: now and then a message lights it up
-    { const p = o.phone; if (!still) o.ping -= dt; if (o.ping < 0 && o.ping > -2.5) { rect(g, p.x + 1, p.y + 1, 5, 10, mix(DARK, GLOW, .5)); rect(g, p.x + 2, p.y + 3, 3, 1, SUN); rect(g, p.x + 2, p.y + 5, 2, 1, GLOW); } if (o.ping <= -2.5) o.ping = 20 + Math.random() * 40; }
+    if (o.phone) { const p = o.phone; if (!still) o.ping -= dt; if (o.ping < 0 && o.ping > -2.5) { rect(g, p.x + 1, p.y + 1, 5, 10, mix(DARK, GLOW, .5)); rect(g, p.x + 2, p.y + 3, 3, 1, SUN); rect(g, p.x + 2, p.y + 5, 2, 1, GLOW); } if (o.ping <= -2.5) o.ping = 20 + Math.random() * 40; }
     // steam from the mug
     { if (!still && Math.random() < dt * (o.brew > t ? 9 : 3)) o.steam.push({ x: o.mug.x, y: o.mug.y, a: 0 });
       if (still && !o.steam.length) for (let k = 0; k < 6; k++) o.steam.push({ x: o.mug.x + k * .5, y: o.mug.y - k * 1.6, a: k * .5 });
@@ -279,14 +283,17 @@
     if (DAY.halloween) { const jx = o.cx + 12, jy = dy + 5, fl = .6 + .4 * Math.sin(t * 13) * Math.sin(t * 7); shape(g, jx, jy - 7, ["...#...", ".#####.", "#######", "#######", "#######", ".#####."]); const lt = mix(NEAR, SUN, fl); dot(g, jx + 2, jy - 4, lt); dot(g, jx + 4, jy - 4, lt); rect(g, jx + 2, jy - 2, 3, 1, lt); }
     if (DAY.linux) shape(g, o.rocket.x - 7, o.rocket.y - 8, [".##.", "#oo#", "#oo#", "#oo#", "####", ".#.#"]);
     // the fairy lights: each bulb breathes on its own
-    if (DAY.xmas) { for (const [x, y] of o.wire) dot(g, x, y, NEAR);
-      o.bulbs.forEach((b, i) => { const v2 = o.lights === 2 ? 0 : o.lights === 1 ? ((Math.floor(t * 8) - i) % 7 + 7) % 7 < 2 ? 1 : .15 : still ? .9 : .75 + .25 * Math.sin(t * 1.6 + b.p);
-        dot(g, b.x, b.y, mix(NEAR, b.c, v2)); if (v2 > .6) for (const [a2, c2] of [[-1, 1], [1, 1], [0, 2]]) if (dith(b.x + a2, b.y + c2, .5)) dot(g, b.x + a2, b.y + c2, mix(NEAR, b.c, .5)); }); }
+    if (DAY.xmas) { for (const [x, y] of o.wire) dot(g, x, y, mix(NEAR, RIM, .25));
+      o.bulbs.forEach((b, i) => { const v2 = o.lights === 2 ? 0 : o.lights === 1 ? ((Math.floor(t * 8) - i) % 7 + 7) % 7 < 2 ? 1 : .15 : still ? .9 : .7 + .3 * Math.sin(t * 1.6 + b.p);
+        const c3 = mix(NEAR, b.c, v2);
+        if (v2 > .5) for (const [a2, c2] of [[-1, 1], [1, 1], [-1, 2], [1, 2], [0, 3], [-2, 2], [2, 2], [0, 4]]) if (dith(b.x + a2, b.y + c2, .5 - (Math.abs(a2) + c2) * .06)) dot(g, b.x + a2, b.y + c2, b.c);
+        dot(g, b.x, b.y, NEAR); dot(g, b.x, b.y + 1, c3); dot(g, b.x, b.y + 2, c3); if (v2 > .6) dot(g, b.x, b.y + 1, mix(b.c, [255, 255, 255], .5)); }); }
     // the lamp's light, and a moth that found it
     if (lampOn) {
-      const L = o.lamp, y1 = dy + o.depth - 1;
-      for (let y = L.y; y <= y1; y++) { const k = (y - L.y) / (y1 - L.y), half = 3 + k * 14;
-        for (let x = Math.round(L.x - half); x <= L.x + half; x++) { const e = 1 - Math.abs(x - L.x) / half; if (dith(x, y, (.24 - k * .12) * Math.min(1, e * 2.5))) dot(g, x, y, y > dy ? mix(NEAR, GLOW, .55) : mix(FAR, GLOW, .4)); } }
+      // a small pool of light on the desk under the shade, and the bulb showing under its rim
+      const L = o.lamp, cx2 = L.x + 2;
+      for (let y = dy + 1; y < dy + 6; y++) for (let x = cx2 - 9; x <= cx2 + 9; x++) { const d = Math.hypot((x - cx2) / 9.5, (y - dy - 2.5) / 3); if (d < 1 && dith(x, y, (1 - d) * .55)) dot(g, x, y, mix(NEAR, GLOW, .5)); }
+      for (let x = L.x - 2; x <= L.x + 2; x++) if (dith(x, L.y + 1, .5)) dot(g, x, L.y + 1, mix(FAR, GLOW, .5));
       for (let x = L.x - 3; x <= L.x + 3; x++) dot(g, x, L.y, SUN);
       if (!still) o.moth += dt;
       const mx = L.x - 1 + Math.round(Math.cos(o.moth * 2.1) * 7 + Math.sin(o.moth * 5.3) * 2), my = L.y + 3 + Math.round(Math.sin(o.moth * 1.7) * 4 + Math.cos(o.moth * 4.1)), flap = Math.sin(o.moth * 30) > 0;
@@ -361,7 +368,7 @@
     const s2 = o.scr, ph = o.phone, st = o.mug, c3 = o.clock, v4 = o.win;
     if (inside([s2.x - 1, s2.y - 1, s2.x + s2.w, s2.y + s2.h], x, y)) return "screen";
     if (Math.hypot(x - c3.x, y - c3.y) < 8) return "clock";
-    if (inside([ph.x - 1, ph.y - 1, ph.x + 8, ph.y + 13], x, y)) return "phone";
+    if (ph && inside([ph.x - 1, ph.y - 1, ph.x + 8, ph.y + 13], x, y)) return "phone";
     if (inside([st.x - 5, st.y - 6, st.x + 6, st.y + 9], x, y)) return "mug";
     if (inside([o.vine.x - 6, 0, o.vine.x + 7, 30], x, y)) return "vine";
     if (DAY.xmas && o.wire.some(([wx, wy]) => Math.abs(wx - x) < 2 && Math.abs(wy - y) < 3)) return "lights";

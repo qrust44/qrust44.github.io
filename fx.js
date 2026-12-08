@@ -5,14 +5,15 @@
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const CIPHER = "ABCDEFabcdef0123456789+/=";
-  const SEL = "main h1, main .content h2, main .hero h2, main .content h3, .door-t, .site-header nav a, .site-header .brand, .start-t, .tc-t, .sg-t, .ov-t";
+  // only the big headings: the small ones (cards, lists, the menu) stay still
+  const SEL = "main h1, main .content h2, main .hero h2, .door-t";
   const busy = new WeakSet();
   const rnd = () => CIPHER[(Math.random() * CIPHER.length) | 0];
   function run(el) {
     // previews of documents you can download stay still: they show the final text
     if (busy.has(el) || el.closest("[data-doc]") || el.querySelector(".ch, input, svg, img")) return;
     // a long heading wraps over several lines, and changing letters would make the lines jump: it stays still
-    if (el.textContent.trim().length > 32 && !el.closest(".site-header")) return;
+    if (el.textContent.trim().length > 32) return;
     busy.add(el);
     const html = el.innerHTML, label = el.textContent.trim();
     const setLabel = !el.hasAttribute("aria-label") && el.tagName !== "A";
@@ -24,7 +25,7 @@
           const f = document.createDocumentFragment();
           for (const c of n.textContent) {
             const s = document.createElement("span"); s.className = "fx-ch"; s.textContent = c; s.setAttribute("aria-hidden", "true");
-            if (c.trim()) cells.push([s, c]);
+            if (c.trim()) cells.push([s, c, Math.random() < .45]);   // fewer than half the letters take part
             f.appendChild(s);
           }
           n.replaceWith(f);
@@ -32,11 +33,11 @@
       }
     })(el);
     const n = cells.length, t0 = performance.now();
-    const quick = !!el.closest(".site-header");
-    const dur = quick ? Math.min(420, 180 + n * 14) : Math.min(1300, 420 + n * 26);
+    const dur = Math.min(700, 280 + n * 14);
     function frame(now) {
       const p = (now - t0) / dur;
-      cells.forEach(([s, c], i) => {
+      cells.forEach(([s, c, on], i) => {
+        if (!on) return;
         const x = i / Math.max(1, n - 1);
         const enc = p * 1.6 - x * .6;          // the cipher wave
         const dec = (p - .35) * 1.6 - x * .6;  // the decryption, right behind it

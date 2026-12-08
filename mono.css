@@ -1884,3 +1884,22 @@ html body main .tcard:is([href$=".html"], [data-terminal]) .tc-tag::before { con
 html body main .tcard:is([href$=".html"], [data-terminal]) .tc-tag { color: rgba(var(--tp, 166, 166, 166), .9) !important; }
 html body main .tcard:is(:hover, :focus-visible) .tc-tag::before { color: inherit; }
 html body main #tools ~ h3:is(#planner, #heirs, #dice)::before { content: "₿"; display: inline-block; width: 1.3em; margin-right: 6px; font: .7em var(--dm); color: rgb(247, 147, 26); vertical-align: .15em; }
+
+/* communication and games: small pixel drawings instead of letters (a speech bubble, a game controller) */
+html body :is(#sg-comms, [data-kd="sg-comms"]) { --tm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h8v1h-8zM0 1h10v1h-10zM0 2h10v1h-10zM0 3h10v1h-10zM0 4h10v1h-10zM1 5h8v1h-8zM2 6h2v1h-2zM1 7h2v1h-2z'/%3E%3C/svg%3E"); }
+html body :is(#sg-games, [data-kd="sg-games"]) { --tm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h10v1h-10zM0 1h2v1h-2zM3 1h5v1h-5zM9 1h3v1h-3zM0 2h1v1h-1zM4 2h3v1h-3zM8 2h1v1h-1zM10 2h2v1h-2zM0 3h2v1h-2zM3 3h5v1h-5zM9 3h3v1h-3zM0 4h12v1h-12zM0 5h3v1h-3zM9 5h3v1h-3zM0 6h2v1h-2zM10 6h2v1h-2z'/%3E%3C/svg%3E"); }
+html body main details.sg:is(#sg-comms, #sg-games) > summary .sg-t::before, html body .qt .qt-k:is([data-kd="sg-comms"], [data-kd="sg-games"]) { color: transparent !important; background-color: rgb(var(--tp)); -webkit-mask: var(--tm) center / .95em auto no-repeat; mask: var(--tm) center / .95em auto no-repeat; }
+html body .qt .qt-row.qt-here-now .qt-k:is([data-kd="sg-comms"], [data-kd="sg-games"]) { background-color: #000; }
+
+/* self-custody chapters and the kinds of free downloads: a mark and a colour each, in the index on the left and on the page */
+html body :is([data-kd="ck-keys"], main h3#btc-keys) { --tp: 255, 122, 156; --ti: "◆"; }
+html body :is([data-kd="ck-xmr"], main h3#monero) { --tp: 242, 104, 34; --ti: "ɱ"; }
+html body :is([data-kd="ck-ln"], main h3#btc-lightning) { --tp: 240, 200, 72; --ti: "ϟ"; }
+html body :is([data-kd="ck-priv"], main h3#btc-privacy) { --tp: 124, 196, 232; --ti: "◐"; }
+html body :is([data-kd="ck-spend"], main h3#btc-spend) { --tp: 127, 224, 168; --ti: "¤"; }
+html body :is([data-kd="ck-oops"], main h3#btc-mistakes) { --tp: 236, 104, 90; --ti: "✕"; }
+html body :is([data-kd="dl-av"], main h3#avatars) { --tp: 230, 122, 169; --ti: "☺"; }
+html body :is([data-kd="dl-land"], main h3#landscapes) { --tp: 124, 196, 232; --ti: "▲"; }
+html body :is([data-kd="dl-ban"], main h3#banners) { --tp: 247, 147, 26; --ti: "▬"; }
+html body :is([data-kd="dl-logo"], main h3#logos) { --tp: 180, 156, 240; --ti: "✶"; }
+html body main h3:is(#btc-keys, #monero, #btc-lightning, #btc-privacy, #btc-spend, #btc-mistakes, #avatars, #landscapes, #banners, #logos)::before { content: var(--ti); display: inline-block; width: 1.3em; margin-right: 6px; font: .7em var(--dm); color: rgb(var(--tp)); vertical-align: .15em; text-align: center; }
