@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Lumi</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { width: 360px; min-height: 480px; padding: 16px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  header .who { flex: 1; }
+  header .name { font-weight: 800; font-size: 16px; }
+  .section { margin-top: 14px; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+  .durations .chip { min-width: 52px; text-align: center; }
+  #customMin { width: 74px; padding: 6px 10px; }
+  .foot { margin-top: 16px; display: flex; justify-content: space-between; }
+  .foot a { font-size: 13px; text-decoration: none; }
+  .warn { background: #3a2140; border: 1px solid #ff7a8a55; border-radius: 12px; padding: 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <header>
+    <div id="mascot" class="bob"></div>
+    <div class="who">
+      <div class="name" id="levelName">Lumi</div>
+      <div class="bar" title="Postup na další úroveň"><i id="levelBar" style="width:0"></i></div>
+      <div class="small muted" id="levelNext"></div>
+    </div>
+    <div class="stars" id="stars">0 ⭐</div>
+  </header>
+
+  <div id="permWarn" class="warn hidden">
+    Lumi ještě nemá povolení blokovat stránky.
+    <button class="gold" id="grantBtn" style="margin-top:8px;width:100%">Povolit</button>
+  </div>
+
+  <!-- Nic neběží -->
+  <div id="idle">
+    <div class="section">
+      <div class="label">Jak dlouho?</div>
+      <div class="chips durations" id="durations"></div>
+    </div>
+    <div class="section">
+      <div class="label">Co blokovat</div>
+      <div class="chips" id="groups"></div>
+      <label class="switch section small"><span><b>Jen povolené stránky</b><br><span class="muted">Zablokuje celý web kromě tvého seznamu povolených.</span></span><input type="checkbox" id="allowMode"></label>
+    </div>
+    <div class="section">
+      <label class="switch"><span><b>Hluboké soustředění</b> 🔒<br><span class="small muted">Nejde ukončit ani dát pauzu. Dvojnásobek hvězd.</span></span><input type="checkbox" id="deep"></label>
+    </div>
+    <div class="section">
+      <button class="primary big" id="startBtn">Začít soustředění</button>
+    </div>
+    <p class="small muted" id="scheduleInfo"></p>
+  </div>
+
+  <!-- Běží -->
+  <div id="running" class="hidden">
+    <div class="ring">
+      <svg width="190" height="190" viewBox="0 0 190 190">
+        <circle cx="95" cy="95" r="84" stroke="#2c2a58" stroke-width="12" fill="none"/>
+        <circle id="ringArc" cx="95" cy="95" r="84" stroke="url(#g)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="0"/>
+        <defs><linearGradient id="g"><stop offset="0" stop-color="#8f7cff"/><stop offset="1" stop-color="#ffd36b"/></linearGradient></defs>
+      </svg>
+      <div class="center">
+        <div class="time" id="timeLeft">--:--</div>
+        <div class="small muted" id="runLabel">zbývá</div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px" id="runPills"></div>
+    <p class="small muted" style="text-align:center" id="runWhat"></p>
+    <div class="col section">
+      <button class="ghost" id="breakBtn">☕ Pauza</button>
+      <button class="danger" id="stopBtn">Ukončit</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <a href="#" id="openDash">📊 Přehled a nastavení</a>
+    <span class="small muted" id="todayFocus"></span>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

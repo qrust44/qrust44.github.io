@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Lumi – soustředění bez rozptylování",
+  "short_name": "Lumi",
+  "version": "0.1.0",
+  "description": "Blokuj rozptylující weby, soustřeď se a sbírej hvězdy se sovičkou Lumi. Všechno zdarma, bez předplatného.",
+  "permissions": ["storage", "alarms", "declarativeNetRequest", "tabs", "notifications"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Lumi",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "options_ui": { "page": "dashboard.html", "open_in_tab": true },
+  "web_accessible_resources": [{ "resources": ["blocked.html", "blocked.js", "shared.js", "styles.css"], "matches": ["<all_urls>"] }]
+}
