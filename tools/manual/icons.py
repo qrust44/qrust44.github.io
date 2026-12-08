@@ -239,7 +239,11 @@ def draw(name, hexcol, path, k=14):
                 for a in range(k):
                     for b in range(k): px[x * k + a, y * k + b] = c
     im.save(path)
+# the same colours a shade deeper, for white paper (see ../hrot_formatovani.md)
+DEEP = {'F0C848': '9A6F00', '7FE0A8': '1E8550', '7CC4E8': '1D6FA5', 'EC685A': 'C0392B', 'E67AA9': 'B3386F', 'B49CF0': '6A4CC4', 'A9BBA0': '55704C'}
 if __name__ == '__main__':
+    os.makedirs('icons-white', exist_ok=True)
     for i, n in enumerate(ORDER):
         draw(n, COL[i % len(COL)], f'{OUT}/{i + 1:02d}.png')
+        draw(n, DEEP[COL[i % len(COL)]], f'icons-white/{i + 1:02d}.png')
     print('ok', len(ORDER))

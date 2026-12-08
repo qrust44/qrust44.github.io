@@ -1358,6 +1358,8 @@ html body .content a.tool-btn:is(:hover, :focus-visible)::after { transform: tra
 #as-x { display: inline-flex; }
 @media (max-width: 520px) { .xbar .xbar-dl { flex: 1 1 100%; } .xbar .xbar-dl select { flex: 1; } .gp-dl { margin: 10px 0 0; display: flex; } }
 @media print { .xbar, .gp-dl, .gp-x { display: none !important; } }
+.xbar .xbar-paper { align-self: stretch; min-height: 37px; }
+@media (max-width: 520px) { .xbar .xbar-paper { flex: 1 1 100%; min-height: 40px; } }
 /* planner: the lock and the charts */
 #pl.pl-locked [data-app] { display: none !important; }
 .pl-lockscreen { border: 1px solid rgba(var(--grp), .6); padding: 4px 20px 10px; margin: 18px 0 30px; max-width: 760px; }

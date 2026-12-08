@@ -416,22 +416,29 @@ ${[0, 1, 2, 3].map(lst).join("")}
     const fmts = o.formats || DOC, extra = o.extra || {};
     const key = "qr:fmt:" + (o.id || fmts.join(""));
     let pick = fmts[0]; try { const v = localStorage.getItem(key); if (v && fmts.includes(v)) pick = v; } catch (e) {}
+    // typeset documents can come on black paper (the default, like the site) or on white paper for printing
+    const papers = o.papers ? [["black", () => L("Black paper", "Černý papír")], ["white", () => L("White paper, for printing", "Bílý papír, na tisk")]] : null;
+    const pkey = "qr:paper:" + (o.id || "doc");
+    let paper = "black"; try { if (localStorage.getItem(pkey) === "white") paper = "white"; } catch (e) {}
     host.classList.add("xbar");
     const label = f => (extra[f] ? extra[f].label() : FMT[f].label());
     const paint = () => {
       const sel = host.querySelector("select"), cur = sel ? sel.value : pick;
-      host.innerHTML = `${o.print === false ? "" : `<button type="button" class="btn${o.small ? " small" : ""}" data-x="print"><i aria-hidden="true">⎙</i> ${L("Print", "Tisk")}</button>`}<span class="xbar-dl"><button type="button" class="btn ghost${o.small ? " small" : ""}" data-x="dl"><i aria-hidden="true">↓</i> ${L("Download", "Stáhnout")}</button><select aria-label="${L("File format", "Formát souboru")}" data-no-i18n>${fmts.map(f => `<option value="${f}"${f === cur ? " selected" : ""}>${xml(label(f))}</option>`).join("")}</select></span>`;
+      host.innerHTML = `${o.print === false ? "" : `<button type="button" class="btn${o.small ? " small" : ""}" data-x="print"><i aria-hidden="true">⎙</i> ${L("Print", "Tisk")}</button>`}<span class="xbar-dl"><button type="button" class="btn ghost${o.small ? " small" : ""}" data-x="dl"><i aria-hidden="true">↓</i> ${L("Download", "Stáhnout")}</button><select aria-label="${L("File format", "Formát souboru")}" data-no-i18n>${fmts.map(f => `<option value="${f}"${f === cur ? " selected" : ""}>${xml(label(f))}</option>`).join("")}</select></span>${papers ? `<select class="xbar-paper" aria-label="${L("Paper", "Papír")}" data-no-i18n${extra[cur] ? "" : " hidden"}>${papers.map(([v, l]) => `<option value="${v}"${v === paper ? " selected" : ""}>${xml(l())}</option>`).join("")}</select>` : ""}`;
     };
     paint();
-    host.addEventListener("change", e => { if (e.target.tagName === "SELECT") { pick = e.target.value; try { localStorage.setItem(key, pick); } catch (x) {} } });
+    host.addEventListener("change", e => {
+      if (e.target.classList.contains("xbar-paper")) { paper = e.target.value; try { localStorage.setItem(pkey, paper); } catch (x) {} return; }
+      if (e.target.tagName === "SELECT") { pick = e.target.value; try { localStorage.setItem(key, pick); } catch (x) {} const ps = host.querySelector(".xbar-paper"); if (ps) ps.hidden = !extra[pick]; }
+    });
     host.addEventListener("click", async e => {
       const b = e.target.closest("[data-x]"); if (!b) return;
       if (b.dataset.x === "print") { if (typeof o.print === "function") o.print(); else printBlocks(o.blocks(), o.title ? o.title() : ""); return; }
-      const fmt = host.querySelector("select").value, was = b.innerHTML;
+      const fmt = host.querySelector(".xbar-dl select").value, was = b.innerHTML;
       b.disabled = true; b.innerHTML = `<i aria-hidden="true">…</i> ${L("Making it", "Připravuju")}`;
       try {
         const name = (typeof o.name === "function" ? o.name() : o.name) || "hrot";
-        if (extra[fmt]) { const r = await extra[fmt].make(); save(r.blob, `${name}.${r.ext}`); }
+        if (extra[fmt]) { const r = await extra[fmt].make(papers ? paper : undefined); save(r.blob, `${name}${r.suffix || ""}.${r.ext}`); }
         else save(await make(fmt, o.blocks(), o.title ? o.title() : ""), `${name}.${FMT[fmt].ext}`);
         b.innerHTML = was; b.disabled = false;
         if (o.done) o.done(b);

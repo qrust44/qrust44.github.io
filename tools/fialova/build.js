@@ -9,9 +9,11 @@ const { Document, Packer, Paragraph, TextRun, ExternalHyperlink, Table, TableRow
 const B = JSON.parse(fs.readFileSync("blocks.json", "utf8"));
 
 // the house style (the same as the manual)
-const PAGE = "000000", DARK = "121212", INK = "F2F2F2", GREY = "A6A6A6", MUTED = "8C8C8C", SOFT = "0D0D0D", EDGE = "3D3D3D", DOT = "3D3D3D", LINK = "7CC4E8", YEL = "F0C848", VIOLET = "B49CF0";
+// black paper by default, white paper with PAPER=white (the palette is in ../docstyle.js)
+const S = require("../docstyle.js");
+const { PAGE, DARK, INK, GREY, MUTED, SOFT, EDGE, DOT, LINK, YEL, VIOLET, RULE } = S;
 // the chapters: violet first (it's the purple government), then the other section colours; the sources in yellow
-const COL = ["B49CF0", "E67AA9", "F0C848", "7FE0A8", "EC685A"];
+const COL = ["B49CF0", "E67AA9", "F0C848", "7FE0A8", "EC685A"].map(S.C);
 const SANS = "Redaction 10", BOLD = "Redaction 10 bold", PIX = "Departure Mono", HEAD = "Redaction 50";
 const PAGE_W = 11906, PAGE_H = 16838, MARG = 1300, TEXT_W = PAGE_W - 2 * MARG;
 const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, NOB = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
@@ -19,7 +21,7 @@ const fill = f => ({ type: ShadingType.CLEAR, fill: f, color: "auto" });
 const fnt = f => f === BOLD ? SANS : f || SANS;
 const T = (text, o = {}) => new TextRun({ text, font: fnt(o.font), size: o.size || 21, color: o.color || INK, bold: o.bold || o.font === BOLD, italics: o.italics, characterSpacing: o.sp });
 const img = (file, w, h) => new ImageRun({ type: "png", data: fs.readFileSync(file), transformation: { width: w, height: h } });
-const STAR = h => img("../manual/art/star.png", Math.round(h * 79 / 118), h);
+const STAR = h => img(S.STAR, Math.round(h * 79 / 118), h);
 const cap = s => s.slice(0, 1) + s.slice(1).toLowerCase();
 
 function R(runs, o = {}) {
@@ -64,7 +66,7 @@ const toc = new Table({
       new TableCell({ width: { size: 200, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, borders: NOB, margins: { top: 60, bottom: 60, left: 0, right: 0 },
         children: [new Paragraph({ spacing: { after: 0 }, children: [T("■", { font: PIX, size: 18, color: col })] })] }),
       new TableCell({ width: { size: 160, type: WidthType.DXA }, borders: NOB, children: [new Paragraph({ children: [] })] }),
-      new TableCell({ width: { size: TEXT_W - 360, type: WidthType.DXA }, borders: { top: none, bottom: { style: BorderStyle.DOTTED, size: 4, color: "262626" }, left: none, right: none }, margins: { top: 60, bottom: 60, left: 0, right: 0 },
+      new TableCell({ width: { size: TEXT_W - 360, type: WidthType.DXA }, borders: { top: none, bottom: { style: BorderStyle.DOTTED, size: 4, color: RULE }, left: none, right: none }, margins: { top: 60, bottom: 60, left: 0, right: 0 },
         children: [new Paragraph({ spacing: { after: 0 }, children: [T((ch.src ? "··" : String(i + 1).padStart(2, "0")) + "   ", { font: PIX, size: 18, color: col }), T(ch.t, { size: 21, color: INK }),
           ...(ch.src ? [] : [T("   " + plural(ch.items.length), { font: PIX, size: 15, color: MUTED })])] })] }),
     ] });
@@ -88,7 +90,7 @@ const groups = chapters.map((ch, i) => {
     width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: [1100, TEXT_W - 1100], layout: TableLayoutType.FIXED, borders: NOB,
     rows: [new TableRow({ cantSplit: true, children: [
       new TableCell({ width: { size: 1100, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, borders: { top: none, bottom: { style: BorderStyle.SINGLE, size: 12, color: col }, left: none, right: none }, margins: { top: 80, bottom: 160, left: 0, right: 0 },
-        children: [new Paragraph({ children: [img(`icons/${String(i + 1).padStart(2, "0")}.png`, 52, 52)] })] }),
+        children: [new Paragraph({ children: [img(`${S.ICONS}/${String(i + 1).padStart(2, "0")}.png`, 52, 52)] })] }),
       new TableCell({ width: { size: TEXT_W - 1100, type: WidthType.DXA }, verticalAlign: VerticalAlign.BOTTOM, borders: { top: none, bottom: { style: BorderStyle.SINGLE, size: 12, color: col }, left: none, right: none }, margins: { top: 80, bottom: 160, left: 0, right: 0 },
         children: [new Paragraph({ spacing: { after: 60 }, children: [T(ch.src ? "/ don't trust, verify" : `/ ${String(i + 1).padStart(2, "0")} / ${plural(ch.items.length)}`, { font: PIX, size: 17, color: col, sp: 10 })] }),
           new Paragraph({ spacing: { after: 0 }, children: [T(ch.t, { font: HEAD, size: ch.t.length > 30 ? 40 : 48, color: INK })] })] }),
@@ -148,4 +150,4 @@ const doc = new Document({
     ...groups.map(g => ({ properties: page(1200), footers: { default: pageNo }, children: g })),
   ],
 });
-Packer.toBuffer(doc).then(buf => { fs.writeFileSync("fialova-vlada.docx", buf); console.log("ok", buf.length); });
+Packer.toBuffer(doc).then(buf => { fs.writeFileSync(`fialova-vlada${S.SUFFIX}.docx`, buf); console.log("ok", buf.length); });

@@ -9,8 +9,10 @@ const B = JSON.parse(fs.readFileSync("blocks.json", "utf8"));
 
 // the house style
 // the site: black, near-white text, grey for the quiet parts, square panels with a thin edge, the section colours
-const PAGE = "000000", DARK = "121212", INK = "F2F2F2", GREY = "A6A6A6", MUTED = "8C8C8C", SOFT = "0D0D0D", EDGE = "3D3D3D", DOT = "3D3D3D", LINK = "7CC4E8", YEL = "F0C848", GREEN = "7FE0A8", LIGHT = "E6E6E6", RED = "EC685A";
-const BRIGHT = ["F0C848", "7FE0A8", "7CC4E8", "EC685A", "E67AA9", "B49CF0", "A9BBA0"], DEEP = BRIGHT;
+// black paper by default, white paper with PAPER=white (the palette is in ../docstyle.js)
+const S = require("../docstyle.js");
+const { PAGE, DARK, INK, GREY, MUTED, SOFT, EDGE, DOT, LINK, YEL, GREEN, LIGHT, RED, RULE, CHIP } = S;
+const BRIGHT = ["F0C848", "7FE0A8", "7CC4E8", "EC685A", "E67AA9", "B49CF0", "A9BBA0"].map(S.C), DEEP = BRIGHT;
 const NC = BRIGHT.length;
 // the site's fonts: Redaction for text and headings, Departure Mono for numbers and labels
 const SANS = "Redaction 10", BOLD = "Redaction 10 bold", PIX = "Departure Mono", HEAD = "Redaction 50";
@@ -25,7 +27,7 @@ const img = (file, w, h) => new ImageRun({ type: "png", data: fs.readFileSync(fi
 function R(runs, o = {}) {
   const out = [];
   for (const r of runs || []) {
-    if (r.q) { out.push(new TextRun({ text: " OVĚŘ ", font: PIX, size: 15, color: "000000", shading: fill(YEL) })); continue; }
+    if (r.q) { out.push(new TextRun({ text: " OVĚŘ ", font: PIX, size: 15, color: "000000", shading: fill(CHIP) })); continue; }
     const base = { text: r.t, font: r.code ? PIX : fnt(o.font), bold: !!(r.b || o.bold), italics: !!(r.i || o.italics), size: o.size || 21, color: o.color || INK };
     if (r.href) out.push(new ExternalHyperlink({ link: r.href, children: [new TextRun({ ...base, color: o.link || LINK, underline: {} })] }));
     else out.push(new TextRun(base));
@@ -98,7 +100,7 @@ const plural = n => n === 1 ? "1 část" : n < 5 ? `${n} části` : `${n} část
 const isSrc = ch => /^Zdroje/.test(ch.t);
 
 // ---------- the cover ----------
-const STAR = (h) => img("art/star.png", Math.round(h * 79 / 118), h);
+const STAR = (h) => img(S.STAR, Math.round(h * 79 / 118), h);
 const toc = new Table({
   width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: [200, 160, TEXT_W - 360], layout: TableLayoutType.FIXED, borders: NOB,
   rows: chapters.map((ch, i) => {
@@ -108,7 +110,7 @@ const toc = new Table({
       new TableCell({ width: { size: 200, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, borders: { top: none, bottom: none, left: none, right: none }, margins: { top: 60, bottom: 60, left: 0, right: 0 },
         children: [new Paragraph({ spacing: { after: 0 }, children: [T("■", { font: PIX, size: 18, color: col })] })] }),
       new TableCell({ width: { size: 160, type: WidthType.DXA }, borders: { top: none, bottom: none, left: none, right: none }, children: [new Paragraph({ children: [] })] }),
-      new TableCell({ width: { size: TEXT_W - 360, type: WidthType.DXA }, borders: { top: none, bottom: { style: BorderStyle.DOTTED, size: 4, color: "262626" }, left: none, right: none }, margins: { top: 60, bottom: 60, left: 0, right: 0 },
+      new TableCell({ width: { size: TEXT_W - 360, type: WidthType.DXA }, borders: { top: none, bottom: { style: BorderStyle.DOTTED, size: 4, color: RULE }, left: none, right: none }, margins: { top: 60, bottom: 60, left: 0, right: 0 },
         children: [new Paragraph({ spacing: { after: 0 }, children: [T(String(i + 1).padStart(2, "0") + "   ", { font: PIX, size: 18, color: col }), T(ch.t, { size: 21, color: INK }),
           ...(n ? [T("   " + plural(n), { font: PIX, size: 15, color: MUTED })] : [])] })] }),
     ] });
@@ -148,7 +150,7 @@ chapters.forEach((ch, i) => {
     width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: [1100, TEXT_W - 1100], layout: TableLayoutType.FIXED, borders: NOB,
     rows: [new TableRow({ cantSplit: true, children: [
       new TableCell({ width: { size: 1100, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, borders: { top: none, bottom: { style: BorderStyle.SINGLE, size: 12, color: col }, left: none, right: none }, margins: { top: 80, bottom: 160, left: 0, right: 0 },
-        children: [new Paragraph({ children: [img(`icons/${String(i + 1).padStart(2, "0")}.png`, 52, 52)] })] }),
+        children: [new Paragraph({ children: [img(`${S.ICONS}/${String(i + 1).padStart(2, "0")}.png`, 52, 52)] })] }),
       new TableCell({ width: { size: TEXT_W - 1100, type: WidthType.DXA }, verticalAlign: VerticalAlign.BOTTOM, borders: { top: none, bottom: { style: BorderStyle.SINGLE, size: 12, color: col }, left: none, right: none }, margins: { top: 80, bottom: 160, left: 0, right: 0 },
         children: [new Paragraph({ spacing: { after: 60 }, children: [T(src ? "/ zdroje" : `/ ${String(i + 1).padStart(2, "0")}${n ? " / " + plural(n) : ""}`, { font: PIX, size: 17, color: col, sp: 10 })] }),
           new Paragraph({ spacing: { after: 0 }, children: [T(ch.t, { font: HEAD, size: ch.t.length > 34 ? 40 : 48, color: INK })] })] }),
@@ -209,4 +211,4 @@ const doc = new Document({
       footers: { default: pageNo }, children: g })),
   ],
 });
-Packer.toBuffer(doc).then(buf => { fs.writeFileSync("jak-jednat-s-policii.docx", buf); console.log("ok", buf.length); });
+Packer.toBuffer(doc).then(buf => { fs.writeFileSync(`jak-jednat-s-policii${S.SUFFIX}.docx`, buf); console.log("ok", buf.length); });
