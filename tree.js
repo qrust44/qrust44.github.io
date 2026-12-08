@@ -15,7 +15,7 @@
       T("What's new", "new", "index.html#new", "The latest changes on the site."),
     ], "home"),
     T("Digital Autonomy", "digital-autonomy/", "digital-autonomy.html", "Open source, privacy and owning my data.", [
-      T("Why Linux and Mac", "why", "digital-autonomy.html#why", "Why I use Linux and a Mac, and want to end up on Linux only."),
+      T("Why leave Windows", "why", "digital-autonomy.html#why", "Why Windows got harder to live with, and what Linux or a Mac give you instead."),
       T("My stack", "stack/", "digital-autonomy.html#stack", "Every app I actually use, grouped and searchable.", [
         ["Operating systems", "sg-os", "▣"], ["Browsers", "sg-browsers", "◎"], ["Communication", "sg-comms", "✉"], ["Privacy & security", "sg-security", "⛨"],
         ["Bitcoin & money", "bitcoin", "₿"], ["Phone", "sg-phone", "☎"], ["Notes, office & books", "sg-work", "✎"], ["Images & code", "sg-create", "‹›"],

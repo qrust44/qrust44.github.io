@@ -7,7 +7,7 @@
   // [name, href, description, children]
   const ROOT = ["~", "index.html", "Home.", [
     ["digital-autonomy", "digital-autonomy.html", "Open source and owning your data: my apps, guides and tools.", [
-      ["why-linux-and-mac", "digital-autonomy.html#why", "Why Linux and a Mac, and why I want to end up on Linux only."],
+      ["why-leave-windows", "digital-autonomy.html#why", "Why Windows got harder to live with, and what Linux or a Mac give you instead."],
       ["my-stack", "digital-autonomy.html#stack", "The software I actually use, 44 apps in 12 groups."],
       ["guides", "digital-autonomy.html#guides", "Sixteen how-tos: backups, signatures, email aliases, iPhone, Signal, Linux from a USB stick, Tor, a home server, music…"],
       ["tools", "digital-autonomy.html#tools", "Little tools I made. They all run in your browser.", [

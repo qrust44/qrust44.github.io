@@ -15,7 +15,7 @@
   const EXTRA = {
     "~": "home domu doma start uvod index root",
     "digital-autonomy": "da dig digital autonomy autonomie digitalni-autonomie soukromi privacy opensource open-source",
-    "why": "linux mac macos proc why-linux",
+    "why": "linux mac macos windows leave switch why-linux windows-10 windows-11",
     "bitcoin-monero": "btc-xmr btcxmr btcmonero bitcoinmonero bm crypto krypto kryptomeny coins penize money",
     "why-btc": "proc-bitcoin why-bitcoin",
     "custody": "self-custody selfcustody klice keys uschova cold-storage",
