@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Hráz – stop rozptylování",
+  "short_name": "Hráz",
+  "version": "0.3.0",
+  "description": "Postav si hráz proti rozptylujícím webům: zpomalení před otevřením, denní limity, úplné blokování a soustředění. Zdarma, bez předplatného.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "declarativeNetRequest",
+    "tabs",
+    "notifications",
+    "idle"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Hráz",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "dashboard.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "gate.html",
+        "gate.js",
+        "shared.js",
+        "styles.css",
+        "fonts/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

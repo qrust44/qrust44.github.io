@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Hráz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { min-height: 100vh; overflow: hidden; }
+  .top { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; z-index: 5; }
+  .brand { font: 700 12px var(--mono); letter-spacing: .3em; }
+  .site { font: 400 12px var(--mono); color: var(--muted); border: 1px solid var(--line2); padding: 6px 10px; border-radius: 3px; }
+  .site b { color: var(--bone); font-weight: 400; }
+  main { position: relative; z-index: 3; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 90px 28px 60px; max-width: 760px; margin: 0 auto; }
+  .kicker { margin-bottom: 18px; }
+  h1 { font-size: clamp(56px, 9vw, 104px); line-height: .95; }
+  h1 em { color: var(--violet2); }
+  .lead { color: var(--muted); font-size: 17px; margin-top: 18px; max-width: 520px; }
+  .actions { margin-top: 40px; display: grid; gap: 10px; max-width: 520px; }
+  .continue { display: flex; gap: 10px; }
+  .continue button.go { flex: 1; }
+  .reward { font: 400 11px var(--mono); opacity: .6; }
+  .meta { display: flex; gap: 28px; margin-top: 34px; }
+  .meta .num { font-size: 22px; }
+  .intents { margin-top: 26px; }
+  .bigtime { font-size: clamp(64px, 12vw, 132px); line-height: 1; margin-top: 26px; }
+  .quote { position: fixed; bottom: 24px; left: 28px; right: 28px; z-index: 4; color: var(--faint); font: italic 15px var(--serif); }
+
+  /* hladina pro dýchání */
+  .water { position: fixed; left: 0; right: 0; bottom: 0; height: 100vh; z-index: 1; pointer-events: none; transform: translateY(78%); transition: transform 4s cubic-bezier(.45, 0, .55, 1); }
+  .water.in { transform: translateY(32%); }
+  .water.rest { transform: translateY(88%); }
+  .water .body { position: absolute; inset: 16px 0 0 0; background: linear-gradient(#5a3df0 0%, #2a1a7a 30%, #0d0826 100%); opacity: .85; }
+  .water svg { position: absolute; top: 0; left: 0; width: 200%; height: 20px; }
+  .breath-n { font-size: clamp(120px, 22vw, 240px); line-height: .9; }
+  .phase { font: 400 13px var(--mono); letter-spacing: .4em; text-transform: uppercase; margin-top: 10px; }
+</style>
+</head>
+<body class="grain">
+  <div class="top"><span class="brand">HRÁZ</span><span class="site" id="site"></span></div>
+  <div class="water" id="water"><svg viewBox="0 0 400 20" preserveAspectRatio="none"><path class="wave" d="M0 10 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V20 H0z" fill="#5a3df0" opacity=".85"/></svg><div class="body"></div></div>
+  <main id="app"></main>
+  <script src="shared.js"></script>
+  <script src="gate.js"></script>
+</body>
+</html>

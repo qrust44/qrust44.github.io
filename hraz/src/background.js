@@ -1,4 +1,4 @@
-/* Lumi – pozadí: přesměrování na bránu, propustky, limity, soustředění a hvězdy. */
+/* Hráz – pozadí: přesměrování na bránu, propustky, limity, soustředění a hvězdy. */
 if (typeof importScripts === 'function' && typeof loadAll === 'undefined') importScripts('shared.js');
 
 const RULE_ID = 1;
@@ -110,7 +110,7 @@ async function finishSession(state) {
   try {
     await api.notifications.create('lumi-done-' + Date.now(), {
       type: 'basic', iconUrl: api.runtime.getURL('icons/icon128.png'),
-      title: 'Hotovo! 🦉', message: `${fmtMin(minutes)} soustředění.${bonus ? ` Bonus +${bonus} ⭐` : ''}`,
+      title: 'Hotovo.', message: `${fmtMin(minutes)} soustředění za tebou.${bonus ? ` Bonus +${bonus} klád.` : ''}`,
     });
   } catch { /* notifikace nejsou povinné */ }
 }
@@ -154,7 +154,7 @@ async function handle(msg) {
     case 'gate-close': {
       t.resisted += 1;
       let stars = 0;
-      if (state.config.features.rewards && t.rewarded < LUMI.RESIST_DAILY_CAP) { stars = LUMI.RESIST_STARS; t.rewarded += 1; state.stats.stars += stars; }
+      if (state.config.features.rewards && t.rewarded < APP.RESIST_DAILY_CAP) { stars = APP.RESIST_STARS; t.rewarded += 1; state.stats.stars += stars; }
       await saveStats(state.stats);
       return { ok: true, stars };
     }

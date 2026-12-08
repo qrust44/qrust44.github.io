@@ -10,7 +10,7 @@ const targets = {
     background: { scripts: ['shared.js', 'background.js'] },
     browser_specific_settings: {
       gecko: {
-        id: 'lumi@qrust44.github.io',
+        id: 'hraz@qrust44.github.io',
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },
@@ -24,6 +24,6 @@ for (const [name, manifest] of Object.entries(targets)) {
   mkdirSync(dir, { recursive: true });
   cpSync('src', dir, { recursive: true });
   writeFileSync(`${dir}/manifest.json`, JSON.stringify(manifest, null, 2));
-  execFileSync('zip', ['-qr', `../lumi-${name}-${base.version}.zip`, '.'], { cwd: dir });
-  console.log(`✓ dist/lumi-${name}-${base.version}.zip`);
+  execFileSync('zip', ['-qr', `../hraz-${name}-${base.version}.zip`, '.'], { cwd: dir });
+  console.log(`✓ dist/hraz-${name}-${base.version}.zip`);
 }

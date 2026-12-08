@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Hráz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  aside { border-right: 1px solid var(--line); padding: 24px 0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+  aside .brand { font: 700 12px var(--mono); letter-spacing: .3em; padding: 0 24px 26px; display: flex; align-items: center; gap: 10px; }
+  aside nav { display: flex; flex-direction: column; }
+  aside nav a { text-decoration: none; padding: 11px 24px; color: var(--muted); font: 400 13px var(--mono); display: flex; gap: 14px; border-left: 2px solid transparent; }
+  aside nav a span { color: var(--faint); }
+  aside nav a:hover { color: var(--bone); }
+  aside nav a.on { color: var(--bone); border-left-color: var(--violet); background: linear-gradient(90deg, rgba(118, 82, 255, .1), transparent); }
+  aside .bottom { margin-top: auto; padding: 0 24px; }
+  main { padding: 34px 48px 90px; max-width: 1040px; width: 100%; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 30px; }
+  .head h1 { font-size: 52px; margin-top: 8px; }
+  .head h1 em { color: var(--violet2); }
+  .head p { color: var(--muted); margin-top: 10px; max-width: 560px; }
+  .lock { border: 1px solid #4a3620; color: var(--wood); font: 400 12px var(--mono); padding: 10px 14px; margin-bottom: 24px; letter-spacing: .04em; }
+  .hero { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: linear-gradient(var(--bg), #0b0916); }
+  .hero .cap { display: flex; justify-content: space-between; align-items: flex-end; padding: 22px 24px 0; gap: 16px; }
+  .hero .cap .display { font-size: 40px; }
+  .hero .prog { padding: 0 24px 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); border: 1px solid var(--line); border-radius: 6px; margin-top: 16px; }
+  .kpi { padding: 18px 20px; }
+  .kpi + .kpi { border-left: 1px solid var(--line); }
+  .kpi .num { font-size: 30px; margin: 10px 0 4px; }
+  .block { margin-top: 16px; }
+  .block > .label { display: flex; justify-content: space-between; margin-bottom: 14px; }
+  .legend { display: flex; gap: 16px; }
+  .legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; }
+  .urow { display: grid; grid-template-columns: 190px 1fr 90px; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .urow:last-child { border-bottom: 1px solid var(--line); }
+  .group { border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
+  .group + .group { margin-top: 12px; }
+  .group .name { font: 400 26px var(--serif); background: none; border: 1px solid transparent; padding: 2px 6px; margin-left: -7px; color: var(--bone); width: 100%; }
+  .group .name:hover { border-color: var(--line2); }
+  .domains { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sch { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .sch:last-child { border-bottom: 1px solid var(--line); }
+  .sch-edit { display: grid; gap: 16px; }
+  .stages { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .stage { padding: 12px 10px; text-align: left; }
+  .stage + .stage { border-left: 1px solid var(--line); }
+  .stage .mini { height: 70px; margin-bottom: 8px; display: flex; align-items: flex-end; }
+  .stage.locked { opacity: .35; }
+  .stage.cur { background: var(--raise); box-shadow: inset 0 -2px 0 var(--wood); }
+  .woods { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .woodc { padding: 18px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .woodc.locked { color: var(--faint); }
+  .set { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .set:last-child { border-bottom: 1px solid var(--line); }
+  .sec { margin-top: 40px; }
+  .sec > .label { margin-bottom: 14px; }
+  @media (max-width: 860px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } main { padding: 24px; } .stages { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body class="grain">
+<aside>
+  <div class="brand"><span id="beaver"></span>HRÁZ</div>
+  <nav id="nav"></nav>
+  <div class="bottom"><div class="label">Klády</div><div class="num wood" style="font-size:22px;margin-top:6px" id="sideLogs">0</div></div>
+</aside>
+<main>
+  <div class="lock hidden" id="lockNote">■ HLUBOKÉ SOUSTŘEDĚNÍ BĚŽÍ. Seznamy, plány ani nastavení teď nejde měnit.</div>
+
+  <!-- PŘEHLED -->
+  <div data-page="prehled">
+    <div class="head"><div><div class="label" id="date"></div><h1 id="hello"></h1></div><div id="liveTag"></div></div>
+    <div class="hero" id="hero"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel block">
+      <div class="label"><span>Posledních 7 dní · minuty</span><span class="legend" id="legend"></span></div>
+      <div id="week"></div>
+    </div>
+    <div class="sec">
+      <div class="label">Dnes podle seznamů</div>
+      <div id="byGroup"></div>
+    </div>
+  </div>
+
+  <!-- WEBY -->
+  <div data-page="weby" class="hidden">
+    <div class="head"><div><div class="label">Weby</div><h1>Co hráz <em>zadržuje.</em></h1><p>Každý seznam má svůj stupeň. Čím vyšší, tím pevnější hráz.</p></div><button class="solid" id="addGroup">+ Nový seznam</button></div>
+    <div id="groupList"></div>
+  </div>
+
+  <!-- PLÁNY -->
+  <div data-page="plany" class="hidden">
+    <div class="head"><div><div class="label">Plány</div><h1>Pevný <em>režim.</em></h1><p>Během plánu se vybrané seznamy úplně zavřou. Funguje i přes půlnoc.</p></div><button class="solid" id="addSch">+ Nový plán</button></div>
+    <div id="schList"></div>
+    <div class="panel hidden" id="schEditor" style="margin-top:20px">
+      <div class="label" id="schEditTitle" style="margin-bottom:16px">Nový plán</div>
+      <div class="sch-edit">
+        <input type="text" id="sName" placeholder="Název, např. Škola">
+        <div class="chips" id="sDays"></div>
+        <div class="row gap16"><label class="row small">Od <input type="time" id="sStart" value="08:00"></label><label class="row small">Do <input type="time" id="sEnd" value="16:00"></label></div>
+        <div><div class="label" style="margin-bottom:10px">Co zavřít</div><div class="chips" id="sGroups"></div></div>
+        <label class="switch"><span>Hluboké <span class="muted small">· bez pauz, během plánu nejde nic měnit</span></span><input type="checkbox" id="sDeep"></label>
+        <div class="row"><button class="solid" id="sSave">Uložit</button><button id="sCancel">Zrušit</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAVBA -->
+  <div data-page="stavba" class="hidden">
+    <div class="head"><div><div class="label">Stavba</div><h1>Kláda po <em>kládě.</em></h1>
+      <p>Kládu dostaneš za každou minutu soustředění (v hlubokém dvě), bonus za dokončení a +3 za každé zavření rozptylujícího webu (max. 10× denně).</p></div></div>
+    <div class="stages" id="stages"></div>
+    <div class="sec"><div class="label row spread"><span>Sbírka dřev</span><span id="woodCount"></span></div><div class="woods" id="woods"></div></div>
+  </div>
+
+  <!-- NASTAVENÍ -->
+  <div data-page="nastaveni" class="hidden">
+    <div class="head"><div><div class="label">Nastavení</div><h1>Nastavení<em>.</em></h1></div></div>
+    <div class="sec" style="margin-top:0"><div class="label">Funkce · co nepoužíváš, vypni</div><div id="featureList"></div></div>
+    <div class="sec" id="setBreath"><div class="label">Nádech</div>
+      <div class="set"><span>Základní délka dýchání</span><span class="row small"><input type="number" id="bBase" min="0" max="60"> s</span></div>
+      <div class="set"><span>Za každé další otevření ten den přidat</span><span class="row small"><input type="number" id="bStep" min="0" max="30"> s</span></div>
+      <div class="set"><span>Nejvýš</span><span class="row small"><input type="number" id="bMax" min="1" max="120"> s</span></div>
+    </div>
+    <div class="sec" id="setFocus"><div class="label">Soustředění</div>
+      <div class="set"><span>Denní cíl</span><span class="row small"><input type="number" id="setGoal" min="10" max="900"> min</span></div>
+      <div class="set"><span>Délka pauzy</span><span class="row small"><input type="number" id="setBreak" min="1" max="60"> min</span></div>
+      <div class="set"><span>Počet pauz na jedno soustředění</span><span class="row small"><input type="number" id="setBreaks" min="0" max="20"></span></div>
+    </div>
+    <div class="sec"><div class="label">Data · všechno je jen v tvém prohlížeči</div>
+      <div class="row wrap-row"><button id="exportBtn">Stáhnout zálohu</button><label class="btn">Nahrát zálohu<input type="file" id="importFile" accept="application/json" hidden></label><button id="rerun">Spustit průvodce znovu</button></div>
+    </div>
+    <div class="sec"><div class="label">Podpora</div>
+      <p class="muted" style="max-width:560px;margin-bottom:14px">Hráz je celá zdarma: žádné předplatné, žádné zamčené funkce. Jestli ti pomáhá, můžeš dobrovolně přispět.</p>
+      <div id="donate"></div>
+    </div>
+  </div>
+</main>
+<script src="shared.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
