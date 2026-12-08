@@ -93,6 +93,7 @@ async function tick() {
   const passes = Object.fromEntries(Object.entries(state.passes).filter(([, until]) => until > now));
 
   if (state.session && now >= state.session.end) await finishSession(state);
+  awardAchievements(state);
   await api.storage.local.set({ stats: state.stats, passes });
   await applyRules();
 }
@@ -166,6 +167,16 @@ async function handle(msg) {
       if (msg.intent) { t.intents ??= {}; t.intents[msg.intent] = (t.intents[msg.intent] || 0) + 1; }
       state.passes[st.domain] = Date.now() + Math.max(1, msg.minutes) * 60000;
       await api.storage.local.set({ stats: state.stats, passes: state.passes });
+      await applyRules();
+      return { ok: true };
+    }
+    case 'limit-extend': {
+      const g = state.config.groups.find((x) => x.id === msg.groupId);
+      const st = state.config.settings;
+      if (!g || g.level !== 'limit' || (t.extN[g.id] || 0) >= st.extendMax) return { ok: false };
+      t.extN[g.id] = (t.extN[g.id] || 0) + 1;
+      t.ext[g.id] = (t.ext[g.id] || 0) + st.extendMinutes;
+      await saveStats(state.stats);
       await applyRules();
       return { ok: true };
     }

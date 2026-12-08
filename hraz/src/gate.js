@@ -117,7 +117,8 @@ function renderDecide() {
   const rewards = state.config.features.rewards;
   const isLimit = status.level === 'limit';
   const used = td.usage[g.id] || 0;
-  const remaining = isLimit ? Math.max(1, g.limitMin - used) : Infinity;
+  const pUsed = isLimit ? limitUsed(state, g) : 0, pTotal = isLimit ? limitTotal(state, g) : 0;
+  const remaining = isLimit ? Math.max(1, pTotal - pUsed) : Infinity;
   let options = [5, 15, 30].filter((m) => m <= remaining);
   if (isLimit && remaining < 30 && !options.includes(remaining)) options.push(remaining);
   options = [...new Set(options)].sort((a, b) => a - b);
@@ -134,7 +135,7 @@ function renderDecide() {
     <div class="meta fade2">
       <div><div class="ph" data-nowrap>${opens}×</div><div class="label">${t('g.opened')}</div></div>
       <div><div class="ph" data-nowrap>${used} min</div><div class="label">${t('g.spent')}</div></div>
-      ${isLimit ? `<div><div class="ph" data-nowrap ${used / g.limitMin > .8 ? 'style="color:var(--danger)"' : ''}>${Math.max(0, g.limitMin - used)} min</div><div class="label">${t('g.remaining')}</div></div>` : ''}
+      ${isLimit ? `<div><div class="ph" data-nowrap ${pUsed / pTotal > .8 ? 'style="color:var(--danger)"' : ''}>${Math.max(0, pTotal - pUsed)} min</div><div class="label">${t('g.remainingP', periodLabel(g))}</div></div>` : ''}
     </div>
     ${status.level === 'pause' ? `<div class="intents fade3"><div class="label" style="margin-bottom:10px">${t('g.why')} <span class="faint">(${t('g.optional')})</span></div>
       <div class="chips">${Object.entries(intents).map(([id, label]) => `<span class="chip ${intent === id ? 'on' : ''}" data-i="${id}">${label}</span>`).join('')}</div>
@@ -166,10 +167,15 @@ function renderBlock() {
     lead = t('g.lNotNow');
     if (s) extra = `<div class="ph bigtime" id="left" data-nowrap>${fmtClock(s.end - Date.now())}</div><div class="label">${t('g.untilEnd')}</div>`;
   } else if (reason === 'limit') {
-    const td = today(state.stats);
-    kicker = t('g.limitK', escapeHtml(status.group.name));
-    title = t('g.tEnough');
-    lead = t('g.lEnough', td.usage[status.group.id] || 0, status.group.limitMin);
+    const g = status.group, reset = limitReset(g);
+    kicker = t('g.limitKP', escapeHtml(g.name), periodLabel(g));
+    title = (g.limitPeriod || 'day') === 'day' ? t('g.tEnough') : t('g.tEnoughP');
+    lead = status.opensCap ? t('g.lOpens', g.limitOpens)
+      : (g.limitPeriod || 'day') === 'day' ? t('g.lEnough', limitUsed(state, g), limitTotal(state, g))
+      : t('g.lEnoughP', limitUsed(state, g), limitTotal(state, g), reset ? reset.toLocaleDateString(LANG === 'cs' ? 'cs-CZ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : null);
+    // prodloužení za minihru
+    const st = state.config.settings, used = today(state.stats).extN[g.id] || 0, left = Math.max(0, st.extendMax - used);
+    if (!status.opensCap && st.extendMax > 0) extra = `<button class="game-btn" id="playBtn" ${left ? '' : 'disabled'} style="margin-top:28px">${left ? t('g.play', st.extendMinutes, left) : t('g.noPlays')}</button>`;
   } else {
     lead = t('g.lRule');
   }
@@ -187,6 +193,8 @@ function renderBlock() {
       ${reason === 'focus' && focus.deep ? `<p class="wood" style="margin-top:6px">${t('g.deepNote')}</p>` : ''}
     </div>`);
   document.getElementById('close').onclick = closeIt;
+  const pb = document.getElementById('playBtn');
+  if (pb) pb.onclick = renderGame;
   const brk = document.getElementById('brk');
   if (brk) brk.onclick = async () => {
     const upd = { breakUntil: Date.now() + st.breakMinutes * 60000 };
@@ -194,6 +202,28 @@ function renderBlock() {
     await api.storage.local.set(upd);
   };
   addQuote();
+}
+
+/* ---------- 4) minihra za pár minut navíc ---------- */
+function renderGame() {
+  phase = 'game';
+  const g = status.group, st = state.config.settings;
+  show(`<div class="kicker muted fade">${t('g.gameK', st.extendMinutes)}</div>
+    <h1 class="fade" style="font-size:56px" id="gTitle"></h1>
+    <p class="lead fade2" id="gLead"></p>
+    <div class="game fade2" id="game"></div>
+    <div class="actions fade3"><button class="text" id="gBack">${t('g.gameBack')}</button></div>`);
+  const id = playRandomGame(document.getElementById('game'), async () => {
+    const res = await api.runtime.sendMessage({ type: 'limit-extend', groupId: g.id }).catch(() => ({}));
+    show(`<div class="kicker muted fade">${t('g.gameWon')}</div><h1 class="fade">+${st.extendMinutes} min</h1>`);
+    await new Promise((r) => setTimeout(r, 900));
+    phase = 'init';
+    if (!res?.ok) return start();
+    start();
+  });
+  pxSet(document.getElementById('gTitle'), t(`gm.${id}`));
+  document.getElementById('gLead').textContent = t(`gm.${id}.d`);
+  document.getElementById('gBack').onclick = () => { phase = 'block'; renderBlock(); };
 }
 
 function addQuote() {
@@ -233,7 +263,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeIt();
 
 // Hlídá změny (konec soustředění, pauza, propustka z jiné karty).
 setInterval(async () => {
-  if (phase === 'breath') return;
+  if (phase === 'breath' || phase === 'game') return;
   const prevLevel = status?.level;
   if (!(await refresh())) return;
   if (status.level !== prevLevel) start();

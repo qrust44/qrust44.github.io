@@ -8,6 +8,7 @@ const pick = {
   custom: [],
   catLevel: {},
   catLimit: {},
+  catPeriod: {},
 };
 const WIZ_FEATURES = ['friction', 'limits', 'block', 'focus']; // stavba hráze běží vždy, plány jsou v nastavení
 // jak přísná je která funkce (sloupečky jako u stupňů); soustředění je zvlášť, na čas zavře všechno
@@ -52,14 +53,23 @@ function intro(el) {
   $('next').textContent = t('w.start');
 }
 
+// Stupnice „mírné → přísné“: dílky se rozsvěcí podle toho, co je zvolené (víc voleb = plná a bliká).
+function scaleHtml() { return `<div class="scale"><span>${t('w.gentle')}</span><b class="segs">${[1, 2, 3, 4].map((i) => `<i class="i${i}"></i>`).join('')}</b><span>${t('w.strict')}</span></div>`; }
+function fillScale(el, rank, max = rank === 4) {
+  el.querySelectorAll('.scale .segs i').forEach((x, i) => x.classList.toggle('on', i < rank));
+  el.querySelector('.scale')?.classList.toggle('max', !!max);
+}
+
 function features(el) {
   el.innerHTML = `
     <h1>${t('w.featTitle')}</h1>
     <p class="lead">${t('w.featLead')}</p>
-    <div class="scale"><span>${t('w.gentle')}</span><i></i><span>${t('w.strict')}</span></div>
+    ${scaleHtml()}
     <div class="opts">${FEATURES.filter((f) => WIZ_FEATURES.includes(f.id)).map((f) => `<div class="opt pxbox ${FEAT_RANK[f.id] ? `i${FEAT_RANK[f.id]}` : 'i0'} ${pick.features[f.id] ? 'on' : ''}" data-f="${f.id}">
       <span class="ic">${FEAT_RANK[f.id] ? meterHtml(FEAT_RANK[f.id]) : CLOCK}</span><span><b>${t(`f.${f.id}`)}</b><span class="muted small">${t(`f.${f.id}.d`)}</span></span><span class="box"></span></div>`).join('')}</div>`;
-  el.querySelectorAll('[data-f]').forEach((c) => c.onclick = () => { pick.features[c.dataset.f] = !pick.features[c.dataset.f]; c.classList.toggle('on'); });
+  const upd = () => fillScale(el, Math.max(0, ...Object.keys(FEAT_RANK).filter((k) => pick.features[k]).map((k) => FEAT_RANK[k])), Object.keys(FEAT_RANK).every((k) => pick.features[k]));
+  el.querySelectorAll('[data-f]').forEach((c) => c.onclick = () => { pick.features[c.dataset.f] = !pick.features[c.dataset.f]; c.classList.toggle('on'); upd(); });
+  upd();
   $('next').textContent = t('w.next');
 }
 
@@ -93,15 +103,19 @@ function levels(el) {
   el.innerHTML = `
     <h1>${t('w.levelsTitle')}</h1>
     <p class="lead">${t('w.levelsLead')}${f.focus ? t('w.levelsFocus') : ''}</p>
-    <div class="scale"><span>${t('w.gentle')}</span><i></i><span>${t('w.strict')}</span></div>
+    ${scaleHtml()}
     <div>${cats.map((c) => `<div class="grp pxbox">
       <div class="row spread wrap-row" style="margin-bottom:12px"><h3>${c.name}</h3><span class="small faint">${c.chosen.join(', ')}</span></div>
       ${levelPickerHtml(c.id, pick.catLevel[c.id], f)}
       <p class="lvl-desc small muted">${levelDesc(pick.catLevel[c.id])}</p>
-      ${pick.catLevel[c.id] === 'limit' ? `<div class="row small" style="margin-top:12px">${t('w.limit', `<input type="number" min="1" max="600" value="${pick.catLimit[c.id]}" data-lim="${c.id}">`)}</div>` : ''}
+      ${pick.catLevel[c.id] === 'limit' ? `<div class="row wrap-row small gap16" style="margin-top:12px"><span class="row">${t('d.limitRow2', `<input type="number" min="1" max="10000" value="${pick.catLimit[c.id]}" data-lim="${c.id}">`)}</span>
+        <span class="row wrap-row gap8">${periodPickerHtml(c.id, pick.catPeriod[c.id] ??= { limitPeriod: 'day', limitDays: 7 })}</span></div>` : ''}
     </div>`).join('')}</div>`;
   el.querySelectorAll('[data-picker] .lvl').forEach((x) => x.onclick = () => { pick.catLevel[x.parentElement.dataset.picker] = x.dataset.level; levels(el); });
   el.querySelectorAll('[data-lim]').forEach((i) => i.onchange = () => { pick.catLimit[i.dataset.lim] = Math.max(1, +i.value || 30); });
+  el.querySelectorAll('[data-per] button').forEach((b) => b.onclick = () => { pick.catPeriod[b.parentElement.dataset.per].limitPeriod = b.dataset.p; levels(el); });
+  el.querySelectorAll('[data-perd]').forEach((i) => i.onchange = () => { pick.catPeriod[i.dataset.perd].limitDays = Math.min(365, Math.max(1, +i.value || 7)); });
+  fillScale(el, Math.max(0, ...cats.map((c) => LEVEL_RANK[pick.catLevel[c.id]] || 0)));
   $('next').textContent = t('w.save');
 }
 
@@ -124,10 +138,11 @@ async function save() {
   for (const c of categoriesInUse()) {
     const fresh = c.chosen.filter((d) => !existing.has(d));
     let g = cfg.groups.find((x) => x.cat === c.id || x.name === c.name);
-    if (g) { g.domains.push(...fresh); g.level = pick.catLevel[c.id]; }
+    if (g) { g.domains.push(...fresh); g.level = pick.catLevel[c.id]; if (pick.catPeriod[c.id]) Object.assign(g, pick.catPeriod[c.id]); }
     else {
       g = newGroup(c.name, c.id, fresh, pick.catLevel[c.id]);
       g.limitMin = pick.catLimit[c.id] || 30;
+      Object.assign(g, pick.catPeriod[c.id] || {});
       cfg.groups.push(g);
     }
   }

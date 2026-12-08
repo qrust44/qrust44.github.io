@@ -31,6 +31,21 @@
   .water canvas { display: block; image-rendering: pixelated; }
   .breath-n { font-size: clamp(150px, 24vw, 260px); }
   .phase { font-size: 40px; margin-top: 8px; }
+  /* minihry */
+  .game { margin-top: 26px; max-width: 580px; }
+  .game .gq { font-size: 44px; margin: 8px 0 18px; }
+  .game .gform input { font-size: 20px; max-width: 240px; }
+  .gdots { position: relative; background: var(--panel); }
+  .gdots svg { position: absolute; inset: 0; }
+  .gdot { position: absolute; width: 34px; height: 34px; padding: 0; margin: 0; font-size: 15px; }
+  .gdot.on { background: var(--blue); color: #fff; --bc: #0d3d78; }
+  .godd { display: grid; grid-template-columns: repeat(7, 46px); gap: 6px; padding: 2px; }
+  .godd button { width: 46px; height: 42px; padding: 0; margin: 0; font-size: 20px; }
+  .gsort, .gcol { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px; margin-top: 8px; }
+  .gsort button { min-width: 72px; font-size: 18px; }
+  .gsort button.on { background: var(--bone); color: #04101e; }
+  .shake { animation: shake .3s steps(4); --bc: var(--danger) !important; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 </style>
 </head>
 <body>
@@ -40,6 +55,7 @@
   <script src="i18n.js"></script>
   <script src="shared.js"></script>
   <script src="pixel.js"></script>
+  <script src="games.js"></script>
   <script src="gate.js"></script>
 </body>
 </html>

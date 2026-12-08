@@ -45,12 +45,12 @@ var DEFAULT_CONFIG = {
   features: { friction: true, limits: true, block: true, focus: true, schedules: false, rewards: true },
   groups: [],
   schedules: [],
-  settings: { lang: 'en', focusRange: 'normal', breakMinutes: 5, breaksPerSession: 2, dailyGoal: 120, breathBase: 5, breathStep: 3, breathMax: 30 },
+  settings: { lang: 'en', focusRange: 'normal', extendMinutes: 5, extendMax: 3, breakMinutes: 5, breaksPerSession: 2, dailyGoal: 120, breathBase: 5, breathStep: 3, breathMax: 30 },
 };
 var DEFAULT_STATS = { days: {}, stars: 0, sessionsDone: 0, longest: 0 };
 
 function newGroup(name, cat, domains, level = 'pause') {
-  return { id: uid(), name, cat, domains, level, limitMin: 30, limitOpens: 0 };
+  return { id: uid(), name, cat, domains, level, limitMin: 30, limitPeriod: 'day', limitDays: 7, limitOpens: 0 };
 }
 
 /* ---------- úložiště ---------- */
@@ -81,6 +81,8 @@ function today(stats, key = dayKey()) {
   for (const k of ['focus', 'distract', 'blocked', 'sessions', 'resisted', 'opened', 'rewarded']) d[k] ??= 0;
   d.usage ??= {};  // minuty podle seznamu
   d.opens ??= {};  // otevření podle seznamu
+  d.ext ??= {};    // minuty navíc za minihru podle seznamu
+  d.extN ??= {};   // kolikrát dnes prodlouženo
   return d;
 }
 
@@ -122,13 +124,57 @@ function computeFocus(state, now = Date.now()) {
   return { active: sources.length > 0, paused, deep, sources, groupIds };
 }
 
+/* ---------- limity: na den, týden, měsíc, rok nebo vlastní počet dní ---------- */
+var LIMIT_PERIODS = ['day', 'week', 'month', 'year', 'custom'];
+function limitDays(g) { return Math.min(365, Math.max(1, Math.round(g.limitDays || 7))); }
+// Začátek období: den = dnes, týden od pondělí, měsíc od 1., rok od 1. ledna, vlastní = posledních N dní.
+function limitStart(g, now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const p = g.limitPeriod || 'day';
+  if (p === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  else if (p === 'month') d.setDate(1);
+  else if (p === 'year') d.setMonth(0, 1);
+  else if (p === 'custom') d.setDate(d.getDate() - (limitDays(g) - 1));
+  return d;
+}
+// Kdy se limit zase otevře (u vlastního období se jen posouvá okno, tak null).
+function limitReset(g, now = new Date()) {
+  const d = limitStart(g, now), p = g.limitPeriod || 'day';
+  if (p === 'day') d.setDate(d.getDate() + 1);
+  else if (p === 'week') d.setDate(d.getDate() + 7);
+  else if (p === 'month') d.setMonth(d.getMonth() + 1);
+  else if (p === 'year') d.setFullYear(d.getFullYear() + 1);
+  else return null;
+  return d;
+}
+function sumPeriod(stats, g, field) {
+  let n = 0;
+  const d = limitStart(g), end = dayKey();
+  for (let i = 0; i < 400; i++) {
+    const k = dayKey(d);
+    n += stats.days[k]?.[field]?.[g.id] || 0;
+    if (k === end) break;
+    d.setDate(d.getDate() + 1);
+  }
+  return n;
+}
+function limitUsed(state, g) { return sumPeriod(state.stats, g, 'usage'); }
+function limitTotal(state, g) { return g.limitMin + sumPeriod(state.stats, g, 'ext'); }
+function periodLabel(g) { return g.limitPeriod === 'custom' ? t('per.customN', limitDays(g)) : t(`per.${g.limitPeriod || 'day'}`); }
+function periodPickerHtml(key, g, dis = '') {
+  const p = g.limitPeriod || 'day';
+  return `<span class="seg sm" data-per="${key}">${LIMIT_PERIODS.map((x) => `<button data-p="${x}" class="${x === p ? 'on' : ''}" ${dis}>${t(`perN.${x}`)}</button>`).join('')}</span>
+    ${p === 'custom' ? `<span class="row small">${t('per.days', `<input type="number" min="1" max="365" value="${limitDays(g)}" data-perd="${key}" ${dis}>`)}</span>` : ''}`;
+}
+
 /** Efektivní stupeň seznamu právě teď. */
 function groupLevel(state, g, focus, now = Date.now()) {
   if (focus.active && !focus.paused && focus.groupIds.has(g.id)) return { level: 'block', reason: 'focus' };
   if (g.level === 'limit') {
-    const t = state.stats.days[dayKey()] || {};
-    const used = t.usage?.[g.id] || 0, opens = t.opens?.[g.id] || 0;
-    if (used >= g.limitMin || (g.limitOpens > 0 && opens >= g.limitOpens)) return { level: 'block', reason: 'limit' };
+    const td = state.stats.days[dayKey()] || {};
+    const opens = td.opens?.[g.id] || 0;
+    if (limitUsed(state, g) >= limitTotal(state, g)) return { level: 'block', reason: 'limit' };
+    if (g.limitOpens > 0 && opens >= g.limitOpens) return { level: 'block', reason: 'limit', opensCap: true };
   }
   return { level: g.level, reason: g.level === 'block' ? 'rule' : 'friction' };
 }
@@ -200,21 +246,38 @@ function levelInfo(logs) {
   // 0 až 1 přes všechny stupně; z toho se počítá velikost hráze
   return { index: i, name: LEVELS[i].name, next, progress, overall: (i + progress) / (LEVELS.length - 1) };
 }
-// Dřeva, která bobr postupně získá. Barva jádra, kůry a počet letokruhů.
+// Dřeva, která bobr postupně získá. Nejdřív běžná (podle toho, jak vzácná jsou doopravdy),
+// na konci fantasy dřeva, schválně hodně drahá. Barva jádra, kůry, letokruhy, případně efekt.
+var RARITY = { common: '#8aa3bd', uncommon: '#6fd6a0', rare: '#5aa8ff', epic: '#c77dff', legendary: '#ffd166', mythic: '#ff7ad9' };
 var WOODS = [
-  { id: 'willow', cost: 50, core: '#e9c896', bark: '#6b5a44', rings: 5 },
-  { id: 'aspen', cost: 150, core: '#efd9b0', bark: '#7d7a6e', rings: 6 },
-  { id: 'poplar', cost: 300, core: '#e5cfa5', bark: '#5f5a50', rings: 7 },
-  { id: 'alder', cost: 500, core: '#e09a63', bark: '#4f3a2c', rings: 7 },
-  { id: 'birch', cost: 800, core: '#f1dfbd', bark: '#e8e4da', rings: 8 },
-  { id: 'spruce', cost: 1150, core: '#ead2a0', bark: '#5a3d2b', rings: 10 },
-  { id: 'pine', cost: 1600, core: '#e3b66f', bark: '#7a4a2e', rings: 9 },
-  { id: 'larch', cost: 2200, core: '#cf8a55', bark: '#5c3626', rings: 11 },
-  { id: 'beech', cost: 2900, core: '#deb184', bark: '#8b8b86', rings: 12 },
-  { id: 'ash', cost: 3700, core: '#e8d3ad', bark: '#6e6658', rings: 12 },
-  { id: 'maple', cost: 4600, core: '#efd8b8', bark: '#7b6a58', rings: 13 },
-  { id: 'oak', cost: 6000, core: '#b9824f', bark: '#3e2c20', rings: 16 },
+  { id: 'willow', cost: 50, rar: 'common', core: '#e9c896', bark: '#6b5a44', rings: 5 },
+  { id: 'aspen', cost: 150, rar: 'common', core: '#efd9b0', bark: '#7d7a6e', rings: 6 },
+  { id: 'poplar', cost: 300, rar: 'common', core: '#e5cfa5', bark: '#5f5a50', rings: 7 },
+  { id: 'birch', cost: 500, rar: 'common', core: '#f1dfbd', bark: '#e8e4da', rings: 8 },
+  { id: 'pine', cost: 800, rar: 'uncommon', core: '#e3b66f', bark: '#7a4a2e', rings: 9 },
+  { id: 'spruce', cost: 1150, rar: 'uncommon', core: '#ead2a0', bark: '#5a3d2b', rings: 10 },
+  { id: 'alder', cost: 1600, rar: 'uncommon', core: '#e09a63', bark: '#4f3a2c', rings: 7 },
+  { id: 'larch', cost: 2100, rar: 'uncommon', core: '#cf8a55', bark: '#5c3626', rings: 11 },
+  { id: 'beech', cost: 2700, rar: 'rare', core: '#deb184', bark: '#8b8b86', rings: 12 },
+  { id: 'ash', cost: 3400, rar: 'rare', core: '#e8d3ad', bark: '#6e6658', rings: 12 },
+  { id: 'maple', cost: 4200, rar: 'rare', core: '#efd8b8', bark: '#7b6a58', rings: 13 },
+  { id: 'oak', cost: 5100, rar: 'rare', core: '#b9824f', bark: '#3e2c20', rings: 16 },
+  { id: 'cherry', cost: 6200, rar: 'epic', core: '#c9764f', bark: '#4a2a26', rings: 12 },
+  { id: 'walnut', cost: 7500, rar: 'epic', core: '#7a5236', bark: '#33241a', rings: 14 },
+  { id: 'mahogany', cost: 9000, rar: 'epic', core: '#a4482c', bark: '#3d1f17', rings: 15 },
+  { id: 'ebony', cost: 11000, rar: 'epic', core: '#2b2420', bark: '#14100e', rings: 18, stick: '#3a302a' },
+  { id: 'emerald', cost: 14000, rar: 'legendary', core: '#2fd67a', bark: '#0d6b3c', fx: 'gem', stick: '#2fd67a' },
+  { id: 'obsidian', cost: 18000, rar: 'legendary', core: '#1a1424', bark: '#08060c', fx: 'glass', stick: '#2e2442' },
+  { id: 'lava', cost: 23000, rar: 'legendary', core: '#ff6a1a', bark: '#2a1410', fx: 'lava', stick: '#ff6a1a' },
+  { id: 'diamond', cost: 30000, rar: 'mythic', core: '#bff6ff', bark: '#5fb8d0', fx: 'gem', stick: '#bff6ff' },
+  { id: 'void', cost: 40000, rar: 'mythic', core: '#05030a', bark: '#2b0b4a', fx: 'void', stick: '#3a1466' },
+  { id: 'galaxy', cost: 55000, rar: 'mythic', core: '#2a1450', bark: '#120a2a', fx: 'stars', stick: '#6a3cc9' },
 ];
+// Ze kterých odemčených dřev se staví (null = ze všech).
+function buildWoods(cfg, logs) {
+  const got = WOODS.filter((w) => logs >= w.cost), pick = cfg?.settings?.buildWoods;
+  return pick ? got.filter((w) => pick.includes(w.id)) : got;
+}
 
 function streak(stats, goal) {
   let n = 0;
@@ -225,19 +288,34 @@ function streak(stats, goal) {
 }
 
 // Úspěchy po třech stupních (bronz, stříbro, zlato); hodnota se počítá ze statistik.
+// Čtvrtý stupeň (diamant) je schválně těžký. Nic není skryté.
+var ACH_REWARD = [10, 30, 80, 200]; // klády za bronz, stříbro, zlato, diamant
 var ACHIEVEMENTS = [
-  { id: 'sessions', tiers: [1, 10, 50], val: (s) => s.sessionsDone || 0 },
-  { id: 'focus', tiers: [1, 10, 100], val: (s) => Math.floor(sumDays(s, 'focus') / 60) },
-  { id: 'resist', tiers: [5, 50, 250], val: (s) => sumDays(s, 'resisted') },
-  { id: 'long', tiers: [30, 60, 120], val: (s) => Math.round(s.longest || 0) },
-  { id: 'streak', tiers: [3, 7, 30], val: (s, goal) => streak(s, goal) },
-  { id: 'calm', tiers: [1, 7, 30], val: (s, goal) => Object.values(s.days).filter((d) => (d.focus || 0) >= goal && (d.distract || 0) < 15).length },
+  { id: 'sessions', tiers: [1, 10, 50, 250], val: (s) => s.sessionsDone || 0 },
+  { id: 'focus', tiers: [1, 10, 100, 500], val: (s) => Math.floor(sumDays(s, 'focus') / 60) },
+  { id: 'resist', tiers: [5, 50, 250, 1000], val: (s) => sumDays(s, 'resisted') },
+  { id: 'long', tiers: [30, 60, 120, 240], val: (s) => Math.round(s.longest || 0) },
+  { id: 'streak', tiers: [3, 7, 30, 100], val: (s, goal) => streak(s, goal) },
+  { id: 'calm', tiers: [1, 7, 30, 100], val: (s, goal) => Object.values(s.days).filter((d) => (d.focus || 0) >= goal && (d.distract || 0) < 15).length },
+  { id: 'woods', tiers: [1, 6, 12, 22], val: (s) => WOODS.filter((w) => s.stars >= w.cost).length },
 ];
 function sumDays(s, k) { return Object.values(s.days).reduce((a, d) => a + (d[k] || 0), 0); }
 function achievementState(a, stats, goal) {
   const v = a.val(stats, goal), tier = a.tiers.filter((x) => v >= x).length;
-  const from = tier ? a.tiers[tier - 1] : 0, to = a.tiers[Math.min(tier, 2)];
-  return { v, tier, to, done: tier === 3, prog: tier === 3 ? 1 : (v - from) / (to - from) };
+  const n = a.tiers.length, from = tier ? a.tiers[tier - 1] : 0, to = a.tiers[Math.min(tier, n - 1)];
+  return { v, tier, to, done: tier === n, prog: tier === n ? 1 : Math.min(1, (v - from) / (to - from)) };
+}
+// Nově dosažené stupně: připíše odměnu v kládách. Vrací počet přidaných klád.
+function awardAchievements(state) {
+  const s = state.stats, goal = state.config.settings.dailyGoal;
+  s.achTier ??= {};
+  let add = 0;
+  for (const a of ACHIEVEMENTS) {
+    const tier = achievementState(a, s, goal).tier, prev = s.achTier[a.id] || 0;
+    if (tier > prev) { for (let i = prev; i < tier; i++) add += ACH_REWARD[i]; s.achTier[a.id] = tier; }
+  }
+  if (add && state.config.features.rewards) s.stars += add;
+  return add;
 }
 
 function fmtLogs(n) { return t('logs', n); }

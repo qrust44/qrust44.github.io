@@ -20,11 +20,16 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 
+let woodsKey = null;
 async function render() {
   state = await loadAll();
   if (!state.config.onboarded) { location.href = 'welcome.html'; return; }
   if (lang !== LANG) { lang = LANG; applyI18n(); stagesKey = ''; }
   locked = computeFocus(state).deep;
+  // hráz se staví z vybraných dřev; když se výběr změní, překreslit
+  DAM_CFG = state.config;
+  const wk = JSON.stringify(state.config.settings.buildWoods ?? null);
+  if (wk !== woodsKey) { woodsKey = wk; heroDam?.refresh(); stagesKey = ''; }
   $('lockNote').classList.toggle('hidden', !locked);
   route();
   renderOverview();
@@ -115,17 +120,17 @@ function renderOverview() {
   $('week').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" shape-rendering="crispEdges" role="img" aria-label="${t('d.week')}">${bars}</svg>`;
   $('legend').innerHTML = f.focus ? `<span><i style="background:${DIST}"></i>${t('d.legDist')}</span><span><i style="background:${FOC}"></i>${t('d.legFocus')}</span>` : `<span><i style="background:${FOC}"></i>${t('d.legDist')}</span>`;
 
-  const rows = config.groups.map((g) => ({ g, used: td.usage[g.id] || 0, opens: td.opens[g.id] || 0 }));
+  const rows = config.groups.map((g) => ({ g, used: g.level === 'limit' ? limitUsed(state, g) : td.usage[g.id] || 0, opens: td.opens[g.id] || 0 }));
   const maxU = Math.max(1, ...rows.map((r) => g_limit(r.g) || r.used));
   $('byGroup').innerHTML = rows.length ? rows.map(({ g, used, opens }) => {
     const lim = g_limit(g);
     const pct = lim ? used / lim : used / maxU;
     return `<div class="urow"><div><div>${escapeHtml(g.name)}</div><div class="small faint">${levelName(g.level)}, ${t('d.opens', opens)}</div></div>
       <div class="bar ${lim && pct >= .8 ? 'warn' : 'v'}"><i style="width:${Math.min(100, pct * 100)}%"></i></div>
-      <span class="small" style="text-align:right">${used}${lim ? ` / ${lim}` : ''} min</span></div>`;
+      <span class="small" style="text-align:right">${used}${lim ? ` / ${lim}` : ''} min${lim && (g.limitPeriod || 'day') !== 'day' ? `<br><span class="faint">${periodLabel(g)}</span>` : ''}</span></div>`;
   }).join('') : `<p class="muted small">${t('d.noSites')}</p>`;
 }
-function g_limit(g) { return g.level === 'limit' ? g.limitMin : 0; }
+function g_limit(g) { return g.level === 'limit' ? limitTotal(state, g) : 0; }
 
 /* ---------- Weby ---------- */
 function renderGroups() {
@@ -143,7 +148,8 @@ function renderGroups() {
       ${levelPickerHtml(g.id, g.level, cfg.features)}
       <p class="small faint" style="margin:10px 0 0">${escapeHtml(levelDesc(g.level))}${cfg.features.focus ? t('d.closesInFocus') : ''}</p>
       ${g.level === 'limit' ? `<div class="row wrap-row small gap16" style="margin-top:12px">
-        <label class="row">${t('d.limitRow', `<input type="number" min="1" max="720" value="${g.limitMin}" data-lim="${g.id}" ${dis}>`)}</label>
+        <label class="row">${t('d.limitRow2', `<input type="number" min="1" max="10000" value="${g.limitMin}" data-lim="${g.id}" ${dis}>`)}</label>
+        <span class="row wrap-row gap8">${periodPickerHtml(g.id, g, dis)}</span>
         <label class="row">${t('d.opensRow', `<input type="number" min="0" max="200" value="${g.limitOpens}" data-lop="${g.id}" ${dis}>`)}</label></div>` : ''}
       <div class="domains" style="margin-top:14px">${g.domains.map((d) => `<span class="domain">${escapeHtml(d)}<button data-rm="${g.id}|${d}" ${dis} title="${t('d.remove')}">×</button></span>`).join('') || `<span class="small faint">${t('d.empty')}</span>`}</div>
       <div class="row" style="margin-top:12px"><input type="text" class="grow" placeholder="${t('d.addPh')}" data-add-to="${g.id}" ${dis}><button data-addbtn="${g.id}" ${dis}>${t('add')}</button></div>
@@ -164,7 +170,9 @@ function renderGroups() {
   document.querySelectorAll('[data-add-to]').forEach((i) => i.onkeydown = (e) => { if (e.key === 'Enter') addDomain(i.dataset.addTo); });
   document.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { const [gid, d] = b.dataset.rm.split('|'); const g = byId(gid); g.domains = g.domains.filter((x) => x !== d); save(); });
   document.querySelectorAll('[data-name]').forEach((i) => i.onchange = () => { byId(i.dataset.name).name = i.value.trim() || t('d.listDefault'); save(); });
-  document.querySelectorAll('[data-lim]').forEach((i) => i.onchange = () => { byId(i.dataset.lim).limitMin = Math.max(1, +i.value || 30); save(); });
+  document.querySelectorAll('[data-lim]').forEach((i) => i.onchange = () => { byId(i.dataset.lim).limitMin = Math.min(10000, Math.max(1, +i.value || 30)); save(); });
+  document.querySelectorAll('#groupList [data-per] button').forEach((b) => b.onclick = () => { if (locked) return; byId(b.parentElement.dataset.per).limitPeriod = b.dataset.p; save(); });
+  document.querySelectorAll('#groupList [data-perd]').forEach((i) => i.onchange = () => { byId(i.dataset.perd).limitDays = Math.min(365, Math.max(1, +i.value || 7)); save(); });
   document.querySelectorAll('[data-lop]').forEach((i) => i.onchange = () => { byId(i.dataset.lop).limitOpens = Math.max(0, +i.value || 0); save(); });
   document.querySelectorAll('[data-gdel]').forEach((b) => b.onclick = () => {
     if (!confirm(t('d.deleteList'))) return;
@@ -250,7 +258,7 @@ function renderRewards() {
   const nextWood = WOODS.find((w) => logs < w.cost);
   const goal = state.config.settings.dailyGoal;
   const ach = ACHIEVEMENTS.map((a) => ({ a, s: achievementState(a, state.stats, goal) }));
-  const wk = `${got}|${LANG}|${logs}|${ach.map((x) => x.s.v).join(',')}`;
+  const wk = `${got}|${LANG}|${logs}|${ach.map((x) => x.s.v).join(',')}|${JSON.stringify(state.config.settings.buildWoods ?? null)}`;
   if ($('woods').dataset.k === wk) return;
   $('woods').dataset.k = wk;
 
@@ -264,25 +272,42 @@ function renderRewards() {
     + (nextWood ? goalCard(t('d.nextWood'), woodName(nextWood), logs, nextWood.cost, woodImg(nextWood, false, 56), '') : goalCard(t('d.nextWood'), t('d.allWoods'), 1, 1, '', ''));
 
   // úspěchy
-  $('achCount').textContent = `${ach.reduce((n, x) => n + x.s.tier, 0)} / ${ACHIEVEMENTS.length * 3}`;
+  const medals = ach.reduce((n, x) => n + x.s.tier, 0), allMedals = ACHIEVEMENTS.reduce((n, a) => n + a.tiers.length, 0);
+  $('achCount').textContent = `${medals} / ${allMedals}`;
+  // celkový sběratelský postup: medaile + dřeva
+  const have = medals + got, all = allMedals + WOODS.length;
+  $('collect').innerHTML = `<div class="row spread"><span class="label">${t('d.collected')}</span><span class="ph wood" data-nowrap>${have} / ${all}</span></div>
+    <div class="bar w big"><i style="width:${(have / all) * 100}%"></i></div>
+    <div class="small faint" style="margin-top:8px">${t('d.collectD', medals, allMedals, got, WOODS.length)}</div>`;
   $('achs').innerHTML = ach.map(({ a, s }) => `<div class="ach pxbox t${s.tier}">
       <div class="medal">${medalSvg(s.tier)}</div>
-      <div><b>${t(`ach.${a.id}`)}</b><div class="small muted">${t(`ach.${a.id}.d`, s.done ? a.tiers[2] : s.to)}</div>
-      ${s.done ? `<div class="small" style="color:var(--tc);margin-top:6px">${t('d.achDone')}</div>` : `<div class="bar"><i style="width:${s.prog * 100}%"></i></div><div class="small faint" style="margin-top:4px">${s.v} / ${s.to}</div>`}
-      <div class="tiers">${[1, 2, 3].map((i) => `<i class="${i <= s.tier ? 'on' : ''}"></i>`).join('')}</div></div></div>`).join('');
+      <div><b>${t(`ach.${a.id}`)}</b><div class="small muted">${t(`ach.${a.id}.d`, s.done ? a.tiers[a.tiers.length - 1] : s.to)}</div>
+      ${s.done ? `<div class="small" style="color:var(--tc);margin-top:6px">${t('d.achDone')}</div>` : `<div class="bar"><i style="width:${s.prog * 100}%"></i></div>
+        <div class="row spread small" style="margin-top:4px"><span class="faint">${s.v} / ${s.to}</span><span class="wood">+${fmtLogs(ACH_REWARD[s.tier])}</span></div>`}
+      <div class="tiers">${a.tiers.map((_, i) => `<i class="${i < s.tier ? `on m${i + 1}` : ''}"></i>`).join('')}</div></div></div>`).join('');
 
   $('woodCount').textContent = `${got} / ${WOODS.length}`;
+  const using = new Set(buildWoods(state.config, logs).map((w) => w.id));
   $('woods').innerHTML = WOODS.map((w) => {
     const on = logs >= w.cost, prev = WOODS[WOODS.indexOf(w) - 1]?.cost || 0;
-    return `<div class="woodc pxbox ${on ? '' : 'locked'} ${w === nextWood ? 'next' : ''}">${woodImg(w, on, 72)}<div class="nm">${on ? woodName(w) : w === nextWood ? woodName(w) : '?'}</div>
+    return `<div class="woodc pxbox ${on ? '' : 'locked'} ${w === nextWood ? 'next' : ''}" style="--rc:${RARITY[w.rar]}">${woodImg(w, on, 72)}
+      <div class="rar">${t('rarity')[w.rar]}</div><div class="nm">${woodName(w)}</div>
+      ${on ? `<button class="use ${using.has(w.id) ? 'on' : ''}" data-use="${w.id}">${using.has(w.id) ? '▣ ' + t('d.buildWith') : '□ ' + t('d.buildNot')}</button>` : ''}
       <div class="small faint">${on ? t('d.woodFrom', w.cost) : t('d.woodLeft', w.cost - logs)}</div>
       ${on ? '' : `<div class="bar w"><i style="width:${Math.max(0, Math.min(1, (logs - prev) / (w.cost - prev))) * 100}%"></i></div>`}</div>`;
   }).join('');
+  document.querySelectorAll('[data-use]').forEach((b) => b.onclick = () => {
+    const st = state.config.settings, cur = new Set(buildWoods(state.config, logs).map((w) => w.id));
+    cur.has(b.dataset.use) ? cur.delete(b.dataset.use) : cur.add(b.dataset.use);
+    // nic nevybrané = staví se z obyčejných klacků; všechna odemčená = null (nová dřeva se přidají sama)
+    st.buildWoods = WOODS.filter((w) => logs >= w.cost).every((w) => cur.has(w.id)) ? null : [...cur];
+    saveConfig(state.config);
+  });
   pxAll();
 }
 // Pixelová medaile: kolečko se stuhou, barva podle stupně (šedá = zatím nic)
 function medalSvg(tier) {
-  const c = ['#2a3a50', '#d08a4e', '#c9d6e3', '#ffd166'][tier], d = ['#17222f', '#8a5426', '#7d8fa3', '#b8862a'][tier];
+  const c = ['#2a3a50', '#d08a4e', '#c9d6e3', '#ffd166', '#9ff3ff'][tier], d = ['#17222f', '#8a5426', '#7d8fa3', '#b8862a', '#2a9db0'][tier];
   return `<svg viewBox="0 0 11 11" shape-rendering="crispEdges"><path fill="${tier ? '#2a78d6' : '#1b2636'}" d="M2 0h3v3h-1v1h-2zM6 0h3v4h-2v-1h-1z"/>
     <path fill="${d}" d="M3 4h5v1h1v1h1v3h-1v1h-1v1h-5v-1h-1v-1h-1v-3h1v-1h1z"/><path fill="${c}" d="M4 5h3v1h1v3h-1v1h-3v-1h-1v-3h1z"/>
     ${tier ? `<path fill="#fff" d="M4 6h1v1h-1z"/>` : ''}</svg>`;
@@ -300,6 +325,7 @@ function renderSettings() {
   document.querySelectorAll('[data-feat]').forEach((i) => i.onchange = () => { f[i.dataset.feat] = i.checked; saveConfig(cfg); });
   $('setBreath').classList.toggle('hidden', !f.friction);
   $('setFocus').classList.toggle('hidden', !f.focus);
+  $('setLimits').classList.toggle('hidden', !f.limits);
   const bind = (id, key, min, max) => {
     const el = $(id);
     if (document.activeElement !== el) el.value = st[key];
@@ -312,6 +338,7 @@ function renderSettings() {
   if (st.focusRange === 'any') $('setLong').closest('.sec').querySelector('.adv').open = true;
   $('setLong').onchange = () => { st.focusRange = $('setLong').checked ? (st.focusRange === 'any' ? 'any' : 'long') : 'normal'; saveConfig(cfg); };
   $('setAny').onchange = () => { st.focusRange = $('setAny').checked ? 'any' : $('setLong').checked ? 'long' : 'normal'; saveConfig(cfg); };
+  bind('setExt', 'extendMinutes', 1, 60); bind('setExtN', 'extendMax', 0, 20);
   bind('setGoal', 'dailyGoal', 10, 900); bind('setBreak', 'breakMinutes', 1, 60); bind('setBreaks', 'breaksPerSession', 0, 20);
   $('rerun').disabled = locked;
   $('donate').innerHTML = APP.DONATE_URL

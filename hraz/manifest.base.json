@@ -39,6 +39,7 @@
       "resources": [
         "gate.html",
         "gate.js",
+        "games.js",
         "i18n.js",
         "shared.js",
         "pixel.js",

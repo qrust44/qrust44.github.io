@@ -278,7 +278,7 @@ function damSticks(g) {
       key: d + r() * 0.05,
       len: Math.round((branch ? 18 + r() * 16 : 6 + r() * 13) * scale * (upstream ? 0.7 : 1)),
       ang, thick: branch || r() < 0.45 ? 2 : 1,
-      pal: peeled ? DCU.peeled : DCU.sticks[Math.floor(r() * DCU.sticks.length)],
+      pal: peeled ? DCU.peeled : DCU.sticks[Math.floor(r() * DCU.sticks.length)], peeled, w: r(), wp: r(),
       chew: r() < 0.12 ? (r() < 0.5 ? 1 : -1) : 0,
       fork: branch ? 0.3 + r() * 0.4 : 0, forkDir: r() < 0.5 ? -1 : 1,
       knot: Math.floor(r() * 6) + 4,
@@ -287,6 +287,27 @@ function damSticks(g) {
   out.sort((a, b) => a.key - b.key);
   return out;
 }
+// Odemčená dřeva se zabudují do hráze: část klacků dostane jejich kůru (oloupané jejich dřevo).
+const woodPalCache = {};
+function woodPal(w, peeled) {
+  const k = w.id + peeled;
+  if (!woodPalCache[k]) {
+    const base = hexRgb(w.stick || (peeled ? w.core : w.bark));
+    woodPalCache[k] = [u32(base), u32(shadeRgb(base, 34)), u32(shadeRgb(base, -52))];
+  }
+  return woodPalCache[k];
+}
+var DAM_CFG = null; // stránka sem dá config, ať hráz ví, ze kterých dřev stavět
+function applyWoods(sticks, logs) {
+  const got = typeof WOODS === 'undefined' ? [] : buildWoods(DAM_CFG, logs);
+  for (const s of sticks) {
+    s.base ??= s.pal;
+    const w = got.length && s.wp < 0.7 ? got[Math.floor(s.w * got.length)] : null;
+    s.pal = w ? woodPal(w, s.peeled) : s.base;
+    s.fx = w?.fx || null;
+  }
+}
+const FX_SPARK = { gem: '#ffffff', stars: '#ffffff', lava: '#ffd34d', void: '#b77dff', glass: '#8a6bd1' };
 function damStickCount(sticks, logs) {
   const o = levelInfo(logs).overall;
   const dmax = 0.14 + 0.86 * Math.pow(o, 0.85);
@@ -478,6 +499,7 @@ function mountDam(host, logs, opts = {}) {
       if (dust.length < 40) for (let k = 0; k < 3; k++) dust.push({ x: s.x + (k - 1) * 2, y: s.y - 1, t: now, vx: (k - 1) * 0.6 });
     }
     if (layerN !== shownN) {
+      applyWoods(sticks, target);
       layer = damLayer(g, sticks, shownN, levelInfo(target).overall); layerN = shownN;
       layer.top = new Int16Array(W).fill(H); // nejvyšší pixel hráze v každém sloupci
       for (let i = 0; i < layer.buf.length; i++) if (layer.buf[i] && layer.top[i % W] === H) layer.top[i % W] = Math.floor(i / W);
@@ -568,6 +590,13 @@ function mountDam(host, logs, opts = {}) {
       }
       for (let k = 0; k < 4; k++) { const x = xT + Math.floor(fall / 6) + k - 1; if (x < W && (tick + k) % 3) frame[yd * W + x] = DCU.foam; }
     }
+    // vzácná dřeva se třpytí (láva žhne, vesmír bliká)
+    for (let i = 0; i < shownN; i++) {
+      const s = sticks[i];
+      if (!s.fx || ((i * 13 + tick) % 17) > 1) continue;
+      const x = Math.round(s.x + Math.cos(s.ang) * s.len * (((i * 7) % 5) / 10 - 0.2)), y = Math.round(s.y + Math.sin(s.ang) * s.len * (((i * 7) % 5) / 10 - 0.2));
+      if (x >= 0 && x < W && y >= 0 && y < H && layer.buf[y * W + x]) frame[y * W + x] = hexU32(FX_SPARK[s.fx]);
+    }
     if (!opts.calm) drawFloaters(now, yw, yd, damTop, leftEdge);
     // padající klacky
     for (const q of queue) {
@@ -595,25 +624,31 @@ function mountDam(host, logs, opts = {}) {
     const bar = leftEdge - 2;
     const dt = flT ? Math.min(120, now - flT) : 0; flT = now;
     const pick = (r) => DISTRACT[Math.floor(r * DISTRACT.length)];
+    // Kolik ikonek hráz zadrží, záleží na stupni: první nezastaví nic, další občas, velká skoro všechno.
+    // I zadržená ikonka po chvíli přeteče přes hřbet (kromě té úplně největší hráze).
+    const stage = levelInfo(target).index;
+    const holdP = [0, 0.25, 0.45, 0.65, 0.8, 0.9, 0.97][stage] ?? 1;
     if (!fl) {
       const fr = rng(21 + W), n = Math.max(3, Math.round(W / 20));
-      fl = Array.from({ length: n }, (_, k) => {
-        const sp = pick(fr());
-        // když už hráz stojí, začnou rovnou nahromaděné před ní
-        const x = blocked ? bar - (n - k) * 10 : (k + fr() * 0.6) * (W / n) - 6;
-        return { x, sp, ph: fr() * 6.28, v: 0.011 + fr() * 0.007, y: null, over: false };
-      });
+      fl = Array.from({ length: n }, (_, k) => ({ x: (k + fr() * 0.6) * (W / n) - 6, sp: pick(fr()), ph: fr() * 6.28, v: 0.011 + fr() * 0.007, y: null, over: false, dec: false }));
     }
     const order = fl.slice().sort((a, b) => b.x - a.x);
     let lim = bar;
     for (const f of order) {
       const w = f.sp.rows[0].length;
-      if (blocked && !f.over && f.x + w > bar + 1) f.over = f.x > bar - 3; // už je na hrázi nebo za ní: pluje dál
-      if (blocked && !f.over) {
+      if (!f.dec && f.x + w > bar - 8) {
+        f.dec = true;
+        f.over = !blocked || f.x > bar - 3 || Math.random() >= holdP;
+        f.until = now + (5000 + Math.random() * 14000) * (1 + holdP * 2);
+      }
+      // po chvíli zadržená ikonka buď přeteče přes hřbet, nebo (u velké hráze) nenápadně klesne ke dnu
+      if (f.dec && !f.over && f.sink == null && now > f.until) { if (Math.random() < holdP) f.sink = 0; else f.over = true; }
+      if (f.sink != null) f.sink += dt * 0.004;
+      if (blocked && f.dec && !f.over) {
         f.x = Math.min(f.x + f.v * dt, lim - w);
         lim = f.x - 2 - (f.k = (f.k ?? Math.round(Math.random() * 2)));
       } else f.x += f.v * dt;
-      if (f.x > W + 2) { f.x = -w - 4 - Math.random() * 30; f.sp = pick(Math.random()); f.over = false; f.y = null; }
+      if (f.x > W + 2 || f.sink > f.sp.rows.length + 4) { f.x = -w - 4 - Math.random() * 40; f.sp = pick(Math.random()); f.over = false; f.dec = false; f.sink = null; f.y = null; }
     }
     const lb = layer.buf, top = layer.top;
     for (const f of fl) {
@@ -624,7 +659,7 @@ function mountDam(host, logs, opts = {}) {
       let dSum = 0, dN = 0; // průměrná výška hráze pod ikonkou (jednotlivé trčící klacky nevadí)
       for (let X = Math.max(0, sx); X < Math.min(W, sx + w); X++) { dSum += Math.min(top[X], g.y0); dN++; }
       const dTop = dN ? Math.round(dSum / dN) : g.H;
-      const want = Math.min(surf - Math.ceil(h / 2) + Math.sin(now / 650 + f.ph), dTop - h);
+      const want = f.sink != null ? surf - Math.ceil(h / 2) + f.sink : Math.min(surf - Math.ceil(h / 2) + Math.sin(now / 650 + f.ph), dTop - h);
       f.y = f.y == null ? want : f.y + (want - f.y) * Math.min(1, dt / 160);
       const ty = Math.round(f.y);
       sp.rows.forEach((row, ry) => {
@@ -636,7 +671,7 @@ function mountDam(host, logs, opts = {}) {
           const sl = X <= g.cx ? yw : yd;
           if (Y > sl && lb[Y * W + X]) continue; // pod vodou je hráz vpředu
           let col = sp.rgb[ch];
-          if (Y > sl) col = mixRgb(col, hexRgb(DC.water[Math.min(nb - 1, 3)]), 0.4);
+          if (Y > sl) col = mixRgb(col, hexRgb(DC.water[Math.min(nb - 1, 3 + Math.floor((Y - sl) / 3))]), Math.min(0.9, 0.4 + (Y - sl) * 0.08));
           frame[Y * W + X] = u32(col);
         }
       });
@@ -661,6 +696,7 @@ function mountDam(host, logs, opts = {}) {
   if (opts.static) draw(performance.now()); else raf = requestAnimationFrame(loop);
 
   return {
+    refresh() { layerN = -1; if (opts.static) draw(performance.now()); },
     set(v) {
       if (v === target) return;
       target = v; label();
@@ -676,6 +712,41 @@ function mountDam(host, logs, opts = {}) {
    dřeň, prasklina a světlo zleva nahoře.
    ===================================================================== */
 const woodCache = {};
+// Výplň fantasy dřev: drahokam s fasetami, sopečné sklo, láva, prázdnota, vesmír.
+function woodFx(w, f, a, xx, y, dx, dy, core) {
+  switch (w.fx) {
+    case 'gem': {
+      const sec = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 8 + (f < 0.45 ? 0.5 : 0));
+      let c = shadeRgb(core, (sec % 2 ? 0 : -45) + (f < 0.45 ? 28 : 0));
+      if (hash2(xx * 3, y * 7) > 0.93) c = [255, 255, 255];
+      return c;
+    }
+    case 'glass': {
+      let c = shadeRgb(core, Math.round(-(dx + dy) * 1.5));
+      if (Math.abs(dx - dy + 3) < 1.1 && f < 0.8) c = hexRgb('#8a6bd1');
+      else if (Math.abs(dx - dy + 6) < 0.7 && f < 0.7) c = hexRgb('#4b3a78');
+      return c;
+    }
+    case 'lava': {
+      const n = hash2(Math.floor((xx + 1) / 3), Math.floor((y + 2) / 3));
+      if (n > 0.62) return hexRgb('#3a1a10');
+      if (n > 0.55) return hexRgb('#ffd34d');
+      return shadeRgb(core, Math.round((0.4 - f) * 70));
+    }
+    case 'void': {
+      if (f > 0.55) return mixRgb(hexRgb('#05030a'), hexRgb('#b77dff'), Math.min(1, (f - 0.55) / 0.3));
+      return hash2(xx, y) > 0.96 ? hexRgb('#3d1f66') : core;
+    }
+    case 'stars': {
+      if (f < 0.12) return hexRgb('#ffe9ff');
+      if (hash2(xx * 5, y * 3) > 0.9) return hash2(y, xx) > 0.5 ? [255, 255, 255] : hexRgb('#9fd8ff');
+      const sp = (Math.sin(a * 2 + f * 10) + 1) / 2;
+      return mixRgb(hexRgb('#1a0f3d'), hexRgb('#7a4ae0'), sp * 0.7 + (1 - f) * 0.3);
+    }
+  }
+  return core;
+}
+
 function woodImg(w, unlocked, size = 96) {
   const k = `${w.id}|${unlocked}`;
   if (!woodCache[k]) {
@@ -700,6 +771,8 @@ function woodImg(w, unlocked, size = 96) {
         col = hexRgb(f > 0.86 ? '#102338' : (Math.floor(f / 0.16) % 2 ? '#0b1a2c' : '#0d1f33'));
       } else if (f > 0.86) {
         col = shadeRgb(bark, (hash2(xx, y) > 0.6 ? 18 : 0) - (dx + dy > 4 ? 30 : 0));
+      } else if (w.fx) {
+        col = shadeRgb(woodFx(w, f, a, xx, y, dx, dy, core), Math.round(-(dx + dy) * 0.8));
       } else {
         const wob = 0.03 * Math.sin(a * 3 + harm[0][1]);
         const rf = (f + wob) / ringW;

@@ -15,7 +15,10 @@ async function render() {
   if (f.rewards && config.onboarded) {
     const lvl = levelInfo(stats.stars);
     $('damCap').innerHTML = `<b>${lvl.name}</b><span>${lvl.next ? t('toNext', lvl.next.at - stats.stars, lvl.next.name) : t('complete')}</span>`;
-    if (!dam) dam = mountDam($('dam'), stats.stars, { p: 2, h: 112, cx: 0.62, key: 'hraz-dam-seen-popup' });
+    const wk = JSON.stringify(config.settings.buildWoods ?? null);
+    DAM_CFG = config;
+    if (dam && dam.wk !== wk) { dam.wk = wk; dam.refresh(); }
+    if (!dam) (dam = mountDam($('dam'), stats.stars, { p: 2, h: 112, cx: 0.62, key: 'hraz-dam-seen-popup' })).wk = wk;
     else dam.set(stats.stars);
   }
 
@@ -52,6 +55,14 @@ function renderIdle() {
 }
 
 // Délka soustředění: posuvník do 2 h (v nastavení 3 h); s pokročilou volbou i přesný čas do 24 h.
+const DUR_RAMP = [[5, '#7cc4ff'], [25, '#5ee0c0'], [50, '#9be15d'], [75, '#ffd166'], [120, '#f08a5d'], [180, '#ff5a6a'], [600, '#c77dff'], [1440, '#ff7ad9']];
+function durColor(m) {
+  let i = DUR_RAMP.findIndex(([x]) => x >= m);
+  if (i <= 0) return DUR_RAMP[i < 0 ? DUR_RAMP.length - 1 : 0][1];
+  const [a, ca] = DUR_RAMP[i - 1], [b, cb] = DUR_RAMP[i], k = (m - a) / (b - a);
+  const c = mixRgb(hexRgb(ca), hexRgb(cb), k);
+  return `rgb(${c.join(',')})`;
+}
 function renderDuration() {
   const st = state.config.settings, max = focusMax(st), any = st.focusRange === 'any';
   picked.minutes = Math.min(max, Math.max(5, picked.minutes ?? state.config.lastMinutes ?? 25));
@@ -59,6 +70,9 @@ function renderDuration() {
   r.max = max; r.step = max > 180 ? 15 : 5;
   if (document.activeElement !== r) r.value = picked.minutes;
   r.style.setProperty('--pct', `${((picked.minutes - 5) / (max - 5)) * 100}%`);
+  // barva roste s délkou: krátké chladně modré, dlouhé teplé až červené (a celodenní fialové)
+  const c = durColor(picked.minutes);
+  r.style.setProperty('--fc', c); $('durVal').style.color = c;
   pxSet($('durVal'), fmtMin(picked.minutes));
   $('durExact').classList.toggle('hidden', !any);
   if (any && document.activeElement !== $('durH') && document.activeElement !== $('durM')) {
