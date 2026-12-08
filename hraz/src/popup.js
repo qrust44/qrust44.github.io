@@ -2,23 +2,22 @@ const $ = (id) => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const DURATIONS = [15, 25, 45, 60, 90];
 let picked = { minutes: 25, groupIds: null };
-let state, tabHost = '';
+let state, tabHost = '', dam = null, lang = null;
 
 async function render() {
   state = await loadAll();
   const { config, stats } = state;
   const f = config.features;
   const focus = computeFocus(state);
+  if (lang !== LANG) { lang = LANG; applyI18n(); }
 
   $('logs').textContent = f.rewards ? fmtLogs(stats.stars) : '';
-  show('dam', f.rewards && config.onboarded);
-  if (f.rewards) {
+  show('damWrap', f.rewards && config.onboarded);
+  if (f.rewards && config.onboarded) {
     const lvl = levelInfo(stats.stars);
-    const key = stats.stars;
-    if ($('dam').dataset.k !== String(key)) {
-      $('dam').dataset.k = key;
-      $('dam').innerHTML = `<div class="cap label"><span><b>${lvl.name}</b></span><span>${lvl.next ? `${lvl.next.at - stats.stars} do: ${lvl.next.name}` : 'hotovo'}</span></div>${damSvg(stats.stars, { w: 372, h: 96, compact: true })}`;
-    }
+    $('damCap').innerHTML = `<b>${lvl.name}</b><span>${lvl.next ? t('toNext', lvl.next.at - stats.stars, lvl.next.name) : t('complete')}</span>`;
+    if (!dam) dam = mountDam($('dam'), stats.stars, { p: 2, h: 112, cx: 0.62, key: 'hraz-dam-seen-popup' });
+    else dam.set(stats.stars);
   }
 
   show('setup', !config.onboarded);
@@ -29,18 +28,23 @@ async function render() {
 
   renderSite();
 
-  const t = today(stats);
-  const cells = [[fmtMin(t.distract), 'rozptýlení'], [`${t.resisted}×`, 'odoláno']];
-  cells.push(f.focus ? [fmtMin(t.focus), 'soustředění'] : [`${t.opened}×`, 'pokračováno']);
-  $('stats').innerHTML = cells.map(([v, l]) => `<div><div class="num">${v}</div><div class="label">${l}</div></div>`).join('');
+  const td = today(stats);
+  const cells = [[fmtMin(td.distract), t('st.distract')], [`${td.resisted}×`, t('st.resisted')]];
+  cells.push(f.focus ? [fmtMin(td.focus), t('st.focus')] : [`${td.opened}×`, t('st.continued')]);
+  const key = JSON.stringify(cells);
+  if ($('stats').dataset.k !== key) {
+    $('stats').dataset.k = key;
+    $('stats').innerHTML = cells.map(([v, l]) => `<div><div class="ph" data-nowrap>${v}</div><div class="label">${l}</div></div>`).join('');
+  }
+  pxAll();
 }
 
 function renderIdle() {
   const groups = state.config.groups;
   if (!picked.groupIds) picked.groupIds = (state.config.lastGroups || groups.map((g) => g.id)).filter((id) => groups.some((g) => g.id === id));
-  $('durations').innerHTML = DURATIONS.map((m) => `<button data-m="${m}" class="${m === picked.minutes ? 'on' : ''}">${m < 60 ? m + '′' : m / 60 + 'h'}</button>`).join('');
+  $('durations').innerHTML = DURATIONS.map((m) => `<button data-m="${m}" class="${m === picked.minutes ? 'on' : ''}">${m < 60 ? `${m}m` : `${m / 60}h`}</button>`).join('');
   $('durations').querySelectorAll('button').forEach((b) => b.onclick = () => { picked.minutes = +b.dataset.m; renderIdle(); });
-  $('groups').innerHTML = groups.map((g) => `<span class="chip ${picked.groupIds.includes(g.id) ? 'on' : ''}" data-id="${g.id}">${escapeHtml(g.name)}</span>`).join('') || '<span class="small faint">nejdřív přidej weby</span>';
+  $('groups').innerHTML = groups.map((g) => `<span class="chip ${picked.groupIds.includes(g.id) ? 'on' : ''}" data-id="${g.id}">${escapeHtml(g.name)}</span>`).join('') || `<span class="small faint">${t('p.addSitesFirst')}</span>`;
   $('groups').querySelectorAll('.chip').forEach((c) => c.onclick = () => {
     const id = c.dataset.id;
     picked.groupIds = picked.groupIds.includes(id) ? picked.groupIds.filter((x) => x !== id) : [...picked.groupIds, id];
@@ -52,25 +56,25 @@ function renderIdle() {
 function renderRunning(focus) {
   const s = state.session && state.session.end > Date.now() ? state.session : null;
   const tags = [];
-  if (focus.paused) tags.push('<span class="tag">pauza</span>');
-  else tags.push('<span class="tag live"><span class="dot"></span>běží</span>');
-  if (focus.deep) tags.push('<span class="tag deep">hluboké</span>');
+  if (focus.paused) tags.push(`<span class="tag">${t('tag.paused')}</span>`);
+  else tags.push(`<span class="tag live"><span class="dot"></span>${t('tag.running')}</span>`);
+  if (focus.deep) tags.push(`<span class="tag deep">${t('tag.deep')}</span>`);
   $('runTags').innerHTML = tags.join(' ');
   const sched = focus.sources.find((x) => x.kind === 'schedule');
   if (s) {
     const left = s.end - Date.now();
-    $('timeLeft').textContent = fmtClock(focus.paused ? state.breakUntil - Date.now() : left);
-    $('runLabel').textContent = focus.paused ? 'Pauza končí za' : 'Soustředění · zbývá';
-    $('runBar').style.width = (100 * (1 - left / (s.end - s.start))).toFixed(1) + '%';
+    pxSet($('timeLeft'), fmtClock(focus.paused ? state.breakUntil - Date.now() : left));
+    $('runLabel').textContent = focus.paused ? t('p.breakEnds') : t('p.focusLeft');
+    $('runBar').style.width = `${(100 * (1 - left / (s.end - s.start))).toFixed(1)}%`;
   } else {
-    $('timeLeft').textContent = focus.paused ? fmtClock(state.breakUntil - Date.now()) : 'Plán';
-    $('runLabel').textContent = focus.paused ? 'Pauza končí za' : `Plán · ${sched ? sched.name : ''}`;
+    pxSet($('timeLeft'), focus.paused ? fmtClock(state.breakUntil - Date.now()) : t('p.schedule'));
+    $('runLabel').textContent = focus.paused ? t('p.breakEnds') : `${t('p.schedule')}: ${sched ? sched.name : ''}`;
     $('runBar').style.width = '100%';
   }
   const st = state.config.settings;
   const breaksLeft = s ? s.breaksLeft : st.breaksPerSession;
   $('breakBtn').disabled = focus.deep || focus.paused || breaksLeft <= 0;
-  $('breakBtn').textContent = focus.deep ? 'Bez pauz' : focus.paused ? 'Pauza běží' : `Pauza ${st.breakMinutes} min · ${breaksLeft}×`;
+  $('breakBtn').textContent = focus.deep ? t('p.noBreaks') : focus.paused ? t('p.breakRunning') : t('p.break', st.breakMinutes, breaksLeft);
   show('stopBtn', !!s && !focus.deep);
 }
 
@@ -82,35 +86,41 @@ function renderSite() {
   const groups = state.config.groups;
   const deep = computeFocus(state).deep;
   const ownGroup = groups.find((g) => g.domains.some((d) => hostMatches(tabHost, d)));
+  let html, key;
   if (ownGroup) {
     const passLeft = st?.passed ? st.passUntil - Date.now() : 0;
-    card.innerHTML = `<div class="label"><span>Tento web</span><span>${escapeHtml(ownGroup.name)}</span></div>
+    key = ['own', ownGroup.id, ownGroup.level, deep, passLeft > 0 ? fmtClock(passLeft) : '', LANG].join('|');
+    html = `<div class="label"><span>${t('p.thisSite')}</span><span>${escapeHtml(ownGroup.name)}</span></div>
       <div class="host">${escapeHtml(tabHost)}</div>
-      ${passLeft > 0 ? `<div class="row spread" style="margin-bottom:12px"><span class="small muted">Puštěno ještě na <span class="mono">${fmtClock(passLeft)}</span></span><button class="sm" id="endPass">Odejít hned</button></div>` : ''}
+      ${passLeft > 0 ? `<div class="row spread" style="margin-bottom:12px"><span class="small muted">${t('p.passLeft', fmtClock(passLeft))}</span><button class="sm" id="endPass">${t('p.leaveNow')}</button></div>` : ''}
       ${levelPickerHtml(ownGroup.id, ownGroup.level, state.config.features)}
-      <p class="tiny faint" style="margin-top:8px">${deep ? 'Během hlubokého soustředění nejde měnit.' : escapeHtml(levelMeta(ownGroup.level).short) + ' Platí pro celý seznam.'}</p>`;
-    card.querySelectorAll('.lvl').forEach((x) => x.onclick = async () => {
-      if (deep) return;
-      ownGroup.level = x.dataset.level;
-      await saveConfig(state.config);
-    });
-    const ep = $('endPass');
-    if (ep) ep.onclick = async () => { await api.runtime.sendMessage({ type: 'pass-end', host: tabHost }); window.close(); };
+      <p class="tiny faint" style="margin-top:8px">${deep ? t('p.deepLocked') : escapeHtml(levelDesc(ownGroup.level)) + t('p.wholeList')}</p>`;
   } else {
-    card.innerHTML = `<div class="label"><span>Tento web</span></div>
+    key = ['add', groups.map((g) => g.id + g.name).join(), LANG].join('|');
+    html = `<div class="label"><span>${t('p.thisSite')}</span></div>
       <div class="host">${escapeHtml(tabHost)}</div>
-      <p class="small muted" style="margin-bottom:10px">Rozptyluje tě? Přidej ho do seznamu:</p>
+      <p class="small muted" style="margin-bottom:10px">${t('p.addPrompt')}</p>
       <div class="chips">${groups.map((g) => `<span class="chip" data-add="${g.id}">${escapeHtml(g.name)}</span>`).join('')}
-      <span class="chip" data-add="__new">+ nový seznam</span></div>`;
-    card.querySelectorAll('[data-add]').forEach((c) => c.onclick = async () => {
-      const domain = cleanDomain(tabHost);
-      if (!domain) return;
-      let g = groups.find((x) => x.id === c.dataset.add);
-      if (!g) { g = newGroup(domain, '', [], defaultLevel(state.config.features)); groups.push(g); }
-      g.domains.push(domain);
-      await saveConfig(state.config);
-    });
+      <span class="chip" data-add="__new">${t('p.newList')}</span></div>`;
   }
+  if (card.dataset.k === key) return;
+  card.dataset.k = key;
+  card.innerHTML = html;
+  card.querySelectorAll('.lvl').forEach((x) => x.onclick = async () => {
+    if (deep) return;
+    ownGroup.level = x.dataset.level;
+    await saveConfig(state.config);
+  });
+  const ep = $('endPass');
+  if (ep) ep.onclick = async () => { await api.runtime.sendMessage({ type: 'pass-end', host: tabHost }); window.close(); };
+  card.querySelectorAll('[data-add]').forEach((c) => c.onclick = async () => {
+    const domain = cleanDomain(tabHost);
+    if (!domain) return;
+    let g = groups.find((x) => x.id === c.dataset.add);
+    if (!g) { g = newGroup(domain, '', [], defaultLevel(state.config.features)); groups.push(g); }
+    g.domains.push(domain);
+    await saveConfig(state.config);
+  });
 }
 
 $('startBtn').onclick = async () => {
@@ -128,7 +138,7 @@ $('breakBtn').onclick = async () => {
   await api.storage.local.set(upd);
 };
 $('stopBtn').onclick = async () => {
-  if (!confirm('Opravdu ukončit? Za nedokončené soustředění nedostaneš bonus.')) return;
+  if (!confirm(t('p.stopConfirm'))) return;
   await api.storage.local.set({ session: null, breakUntil: 0 });
 };
 $('openDash').onclick = () => { api.runtime.openOptionsPage(); window.close(); };
@@ -144,7 +154,7 @@ $('grantBtn').onclick = async () => { await api.permissions.request({ origins: [
     const [tab] = await api.tabs.query({ active: true, currentWindow: true });
     const url = tab?.url || '';
     tabHost = hostOf(url);
-    // Když je karta na bráně Hráze, ukaž web, na který vede.
+    // Když je karta na bráně Hrazu, ukaž web, na který vede.
     if (!tabHost && url.startsWith(api.runtime.getURL('gate.html'))) tabHost = hostOf((url.split('#')[1] || '').replace(/^!/, ''));
   } catch { /* nic */ }
   await render();

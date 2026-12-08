@@ -1,5 +1,5 @@
-/* Hráz – pozadí: přesměrování na bránu, propustky, limity, soustředění a hvězdy. */
-if (typeof importScripts === 'function' && typeof loadAll === 'undefined') importScripts('shared.js');
+/* Hraz – pozadí: přesměrování na bránu, propustky, limity, soustředění a klády. */
+if (typeof importScripts === 'function' && typeof loadAll === 'undefined') importScripts('i18n.js', 'shared.js');
 
 const RULE_ID = 1;
 let lastKey = null;
@@ -52,7 +52,7 @@ async function updateBadge(state) {
   else if (state.session && Date.now() < state.session.end) text = String(Math.ceil((state.session.end - Date.now()) / 60000));
   else if (focus.active) text = '•';
   await action.setBadgeText({ text });
-  await action.setBadgeBackgroundColor({ color: focus.paused ? '#6b6890' : '#7a63f0' });
+  await action.setBadgeBackgroundColor({ color: focus.paused ? '#3d5470' : '#1f6fd1' });
 }
 
 async function schedulePassAlarm(state) {
@@ -108,9 +108,9 @@ async function finishSession(state) {
   state.session = null;
   await api.storage.local.set({ stats: state.stats, session: null, breakUntil: 0 });
   try {
-    await api.notifications.create('lumi-done-' + Date.now(), {
+    await api.notifications.create('hraz-done-' + Date.now(), {
       type: 'basic', iconUrl: api.runtime.getURL('icons/icon128.png'),
-      title: 'Hotovo.', message: `${fmtMin(minutes)} soustředění za tebou.${bonus ? ` Bonus +${bonus} klád.` : ''}`,
+      title: t('n.title'), message: t('n.body', fmtMin(minutes), bonus),
     });
   } catch { /* notifikace nejsou povinné */ }
 }

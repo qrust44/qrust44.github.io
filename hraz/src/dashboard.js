@@ -1,12 +1,12 @@
 const $ = (id) => document.getElementById(id);
-let state, locked = false, editingSch = null;
+let state, locked = false, editingSch = null, lang = null, heroDam = null, stagesKey = '';
 
 const PAGES = [
-  { id: 'prehled', name: 'Přehled' },
-  { id: 'weby', name: 'Weby' },
-  { id: 'plany', name: 'Plány', feature: 'schedules' },
-  { id: 'stavba', name: 'Stavba', feature: 'rewards' },
-  { id: 'nastaveni', name: 'Nastavení' },
+  { id: 'prehled' },
+  { id: 'weby' },
+  { id: 'plany', feature: 'schedules' },
+  { id: 'stavba', feature: 'rewards' },
+  { id: 'nastaveni' },
 ];
 
 function route() {
@@ -14,14 +14,16 @@ function route() {
   const visible = PAGES.filter((p) => !p.feature || f[p.feature]);
   let page = location.hash.slice(1) || 'prehled';
   if (!visible.some((p) => p.id === page)) page = 'prehled';
-  $('nav').innerHTML = visible.map((p, i) => `<a href="#${p.id}" class="${p.id === page ? 'on' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${p.name}</a>`).join('');
+  $('nav').innerHTML = visible.map((p) => `<a href="#${p.id}" class="${p.id === page ? 'on' : ''}">${t(`nav.${p.id}`)}</a>`).join('');
   document.querySelectorAll('[data-page]').forEach((el) => el.classList.toggle('hidden', el.dataset.page !== page));
+  pxAll();
 }
 window.addEventListener('hashchange', route);
 
 async function render() {
   state = await loadAll();
   if (!state.config.onboarded) { location.href = 'welcome.html'; return; }
+  if (lang !== LANG) { lang = LANG; applyI18n(); stagesKey = ''; }
   locked = computeFocus(state).deep;
   $('lockNote').classList.toggle('hidden', !locked);
   route();
@@ -30,11 +32,13 @@ async function render() {
   renderGroups();
   renderRewards();
   renderSettings();
+  pxAll();
 }
 async function renderLight() {
   state = await loadAll();
   renderOverview();
   renderRewards();
+  pxAll();
 }
 
 /* ---------- Přehled ---------- */
@@ -43,98 +47,107 @@ function renderOverview() {
   const f = config.features;
   const lvl = levelInfo(stats.stars);
   const focus = computeFocus(state);
-  $('beaver').innerHTML = beaverSvg('calm', 32, 'head');
-  $('sideLogs').textContent = stats.stars;
+  pxSet($('sideLogs'), String(stats.stars));
   $('sideLogs').parentElement.classList.toggle('hidden', !f.rewards);
 
-  const t = today(stats);
+  const td = today(stats);
   const y = new Date(); y.setDate(y.getDate() - 1);
   const yd = stats.days[dayKey(y)]?.distract || 0;
   const now = new Date();
   const h = now.getHours();
-  $('date').textContent = now.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('hello').innerHTML = h < 10 ? 'Dobré <em>ráno.</em>' : h < 18 ? 'Dobrý <em>den.</em>' : 'Dobrý <em>večer.</em>';
+  $('date').textContent = now.toLocaleDateString(t('locale'), { weekday: 'long', day: 'numeric', month: 'long' });
+  pxSet($('hello'), h < 10 ? t('d.morning') : h < 18 ? t('d.day') : t('d.evening'));
   $('liveTag').innerHTML = focus.active
-    ? (focus.paused ? '<span class="tag">pauza</span>' : `<span class="tag live"><span class="dot"></span>soustředění běží</span> ${focus.deep ? '<span class="tag deep">hluboké</span>' : ''}`)
+    ? (focus.paused ? `<span class="tag">${t('tag.paused')}</span>` : `<span class="tag live"><span class="dot"></span>${t('d.focusRunning')}</span> ${focus.deep ? `<span class="tag deep">${t('tag.deep')}</span>` : ''}`)
     : '';
 
+  $('heroWrap').classList.toggle('hidden', !f.rewards);
   if (f.rewards) {
-    const key = `${stats.stars}`;
-    if ($('hero').dataset.k !== key) {
-      $('hero').dataset.k = key;
-      $('hero').innerHTML = `<div class="cap"><div><div class="label">Tvoje hráz · stupeň ${lvl.index + 1} / ${LEVELS.length}</div><div class="display" style="margin-top:8px">${lvl.name}</div></div>
-        <div style="text-align:right"><div class="num wood" style="font-size:26px">${fmtLogs(stats.stars)}</div><div class="label">${lvl.next ? `${lvl.next.at - stats.stars} do: ${lvl.next.name}` : 'dokončeno'}</div></div></div>
-        ${damSvg(stats.stars, { w: 960, h: 230 })}
-        <div class="prog"><div class="bar"><i style="width:${(lvl.progress * 100).toFixed(1)}%;background:var(--wood)"></i></div></div>`;
-    }
+    $('heroStage').textContent = t('d.yourDam', lvl.index + 1, LEVELS.length);
+    pxSet($('heroName'), lvl.name);
+    pxSet($('heroLogs'), fmtLogs(stats.stars));
+    $('heroNext').textContent = lvl.next ? t('toNext', lvl.next.at - stats.stars, lvl.next.name) : t('complete');
+    $('heroBar').style.width = `${(lvl.progress * 100).toFixed(1)}%`;
+    if (!heroDam && $('hero').clientWidth) heroDam = mountDam($('hero'), stats.stars, { p: 3, h: 300, key: 'hraz-dam-seen-dash' });
+    else heroDam?.set(stats.stars);
   }
-  $('hero').classList.toggle('hidden', !f.rewards);
 
-  const diff = t.distract - yd;
+  const diff = td.distract - yd;
   const kpis = [
-    { l: 'Rozptýlení dnes', v: fmtMin(t.distract), s: yd || t.distract ? (diff <= 0 ? `o ${fmtMin(-diff)} méně než včera` : `o ${fmtMin(diff)} víc než včera`) : 'zatím nic' },
-    { l: 'Odoláno', v: `${t.resisted}×`, s: `pokračováno ${t.opened}×` },
+    { l: t('d.distToday'), v: fmtMin(td.distract), s: yd || td.distract ? (diff <= 0 ? t('d.less', fmtMin(-diff)) : t('d.more', fmtMin(diff))) : t('d.none') },
+    { l: t('d.resisted'), v: `${td.resisted}×`, s: t('d.continued', td.opened) },
   ];
   if (f.focus) {
     const goal = config.settings.dailyGoal;
-    kpis.push({ l: 'Soustředění dnes', v: fmtMin(t.focus), s: t.focus >= goal ? 'denní cíl splněn' : `cíl ${fmtMin(goal)}`, bar: Math.min(1, t.focus / goal) });
-    kpis.push({ l: 'Série', v: `${streak(stats, goal)} d`, s: `${stats.sessionsDone} soustředění celkem` });
+    kpis.push({ l: t('d.focusToday'), v: fmtMin(td.focus), s: td.focus >= goal ? t('d.goalMet') : t('d.goal', fmtMin(goal)), bar: Math.min(1, td.focus / goal) });
+    kpis.push({ l: t('d.streak'), v: t('d.streakV', streak(stats, goal)), s: t('d.sessions', stats.sessionsDone) });
   }
-  $('kpis').style.gridTemplateColumns = `repeat(${kpis.length}, 1fr)`;
-  $('kpis').innerHTML = kpis.map((k) => `<div class="kpi"><div class="label">${k.l}</div><div class="num">${k.v}</div>
-    ${k.bar !== undefined ? `<div class="bar v" style="margin:8px 0"><i style="width:${k.bar * 100}%"></i></div>` : ''}<div class="small faint">${k.s}</div></div>`).join('');
+  const kk = JSON.stringify(kpis);
+  if ($('kpis').dataset.k !== kk) {
+    $('kpis').dataset.k = kk;
+    $('kpis').style.gridTemplateColumns = `repeat(${kpis.length}, 1fr)`;
+    $('kpis').innerHTML = kpis.map((k) => `<div class="kpi pxbox"><div class="label">${k.l}</div><div class="ph" data-nowrap>${k.v}</div>
+      ${k.bar !== undefined ? `<div class="bar v" style="margin:8px 0"><i style="width:${k.bar * 100}%"></i></div>` : ''}<div class="small faint">${k.s}</div></div>`).join('');
+  }
 
-  // týdenní graf
+  // týdenní graf: sloupce poskládané z pixelových kostek
   const days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const x = stats.days[dayKey(d)] || {}; days.push({ d, a: x.distract || 0, b: x.focus || 0 }); }
   const max = Math.max(30, ...days.map((x) => Math.max(x.a, f.focus ? x.b : 0)));
-  const W = 900, H = 170, slot = W / 7, bw = f.focus ? 30 : 48;
-  const grid = [0.25, 0.5, 0.75, 1].map((p) => { const y = H - 24 - p * (H - 44); return `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#22202b"/><text x="${W}" y="${y - 4}" text-anchor="end" fill="#5a5666" font-family="PlexMono" font-size="10">${Math.round(max * p)}</text>`; }).join('');
+  const S = 8, G = 2, ROWS = 14, W = 900, H = ROWS * (S + G) + 30, slot = W / 7;
+  const col = (cx, v, color) => {
+    const n = v > 0 ? Math.max(1, Math.round((v / max) * ROWS)) : 0;
+    let out = '';
+    for (let r = 0; r < ROWS; r++) {
+      const yy = (ROWS - 1 - r) * (S + G);
+      for (let c = 0; c < 3; c++) out += `<rect x="${cx + c * (S + G)}" y="${yy}" width="${S}" height="${S}" fill="${r < n ? color : '#0c1b2e'}"/>`;
+    }
+    return out;
+  };
+  const DIST = '#e0784e', FOC = '#7cc4ff';
   const bars = days.map((x, i) => {
-    const cx = i * slot + slot / 2 - 20;
-    const ha = (x.a / max) * (H - 44), hb = (x.b / max) * (H - 44);
+    const cx = i * slot + slot / 2;
     const isToday = i === 6;
-    return `${f.focus ? `<rect x="${cx - bw - 1}" y="${H - 24 - ha}" width="${bw}" height="${Math.max(ha, 1)}" fill="#ff5a4f" opacity=".85"/>
-      <rect x="${cx + 1}" y="${H - 24 - hb}" width="${bw}" height="${Math.max(hb, 1)}" fill="#7652ff"/>`
-      : `<rect x="${cx - bw / 2}" y="${H - 24 - ha}" width="${bw}" height="${Math.max(ha, 1)}" fill="#7652ff"/>`}
-      <text x="${cx}" y="${H - 4}" text-anchor="middle" fill="${isToday ? '#ece7dc' : '#5a5666'}" font-family="PlexMono" font-size="11" letter-spacing="1">${isToday ? 'DNES' : APP.DAY_NAMES[x.d.getDay()].toUpperCase()}</text>`;
+    const bw = 3 * S + 2 * G;
+    return `${f.focus ? col(cx - bw - 3, x.a, DIST) + col(cx + 3, x.b, FOC) : col(cx - bw / 2, x.a, FOC)}
+      <text x="${cx}" y="${H - 6}" text-anchor="middle" fill="${isToday ? '#dde8f3' : '#4a6481'}" font-family="Pixel" font-size="20">${isToday ? t('d.today') : t('days')[x.d.getDay()]}</text>`;
   }).join('');
-  $('week').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Minuty za posledních 7 dní">${grid}${bars}</svg>`;
-  $('legend').innerHTML = f.focus ? '<span><i style="background:#ff5a4f"></i>rozptýlení</span><span><i style="background:#7652ff"></i>soustředění</span>' : '<span><i style="background:#7652ff"></i>rozptýlení</span>';
+  $('week').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" shape-rendering="crispEdges" role="img" aria-label="${t('d.week')}">${bars}</svg>`;
+  $('legend').innerHTML = f.focus ? `<span><i style="background:${DIST}"></i>${t('d.legDist')}</span><span><i style="background:${FOC}"></i>${t('d.legFocus')}</span>` : `<span><i style="background:${FOC}"></i>${t('d.legDist')}</span>`;
 
-  const rows = config.groups.map((g) => ({ g, used: t.usage[g.id] || 0, opens: t.opens[g.id] || 0 }));
+  const rows = config.groups.map((g) => ({ g, used: td.usage[g.id] || 0, opens: td.opens[g.id] || 0 }));
   const maxU = Math.max(1, ...rows.map((r) => g_limit(r.g) || r.used));
   $('byGroup').innerHTML = rows.length ? rows.map(({ g, used, opens }) => {
     const lim = g_limit(g);
     const pct = lim ? used / lim : used / maxU;
-    return `<div class="urow"><div><div>${escapeHtml(g.name)}</div><div class="label" style="margin-top:4px">${levelMeta(g.level).name} · ${opens}× otevřeno</div></div>
+    return `<div class="urow"><div><div>${escapeHtml(g.name)}</div><div class="small faint">${levelName(g.level)}, ${t('d.opens', opens)}</div></div>
       <div class="bar ${lim && pct >= .8 ? 'warn' : 'v'}"><i style="width:${Math.min(100, pct * 100)}%"></i></div>
-      <span class="mono small" style="text-align:right">${used}${lim ? ` / ${lim}` : ''} min</span></div>`;
-  }).join('') : '<p class="muted small">Zatím žádné weby.</p>';
+      <span class="small" style="text-align:right">${used}${lim ? ` / ${lim}` : ''} min</span></div>`;
+  }).join('') : `<p class="muted small">${t('d.noSites')}</p>`;
 }
 function g_limit(g) { return g.level === 'limit' ? g.limitMin : 0; }
 
 /* ---------- Weby ---------- */
 function renderGroups() {
   const cfg = state.config;
-  const t = today(state.stats);
+  const td = today(state.stats);
   const dis = locked ? 'disabled' : '';
   const focusedInput = document.activeElement?.dataset?.addTo;
   $('groupList').innerHTML = cfg.groups.map((g) => `
-    <div class="group" data-g="${g.id}">
+    <div class="group pxbox" data-g="${g.id}">
       <div class="row spread" style="margin-bottom:14px">
-        <div class="grow"><input class="name" value="${escapeHtml(g.name)}" data-name="${g.id}" ${dis}></div>
-        <span class="label">dnes ${t.usage[g.id] || 0} min · ${t.opens[g.id] || 0}×</span>
-        <button class="text sm" data-gdel="${g.id}" ${dis} title="Smazat seznam" style="margin-left:14px">Smazat</button>
+        <div class="grow"><input type="text" class="name" value="${escapeHtml(g.name)}" data-name="${g.id}" ${dis}></div>
+        <span class="small faint">${t('d.todayUse', td.usage[g.id] || 0, td.opens[g.id] || 0)}</span>
+        <button class="text sm" data-gdel="${g.id}" ${dis} style="margin-left:14px">${t('d.delete')}</button>
       </div>
       ${levelPickerHtml(g.id, g.level, cfg.features)}
-      <p class="small faint" style="margin:10px 0 0">${escapeHtml(levelMeta(g.level).short)}${cfg.features.focus ? ' Během soustředění se zavře úplně.' : ''}</p>
-      ${g.level === 'limit' ? `<div class="row wrap-row small gap12" style="margin-top:12px">
-        <label class="row">Limit <input type="number" min="1" max="720" value="${g.limitMin}" data-lim="${g.id}" ${dis}> min denně</label>
-        <label class="row">nejvýš <input type="number" min="0" max="200" value="${g.limitOpens}" data-lop="${g.id}" ${dis}> otevření <span class="faint">(0 = bez omezení)</span></label></div>` : ''}
-      <div class="domains" style="margin-top:14px">${g.domains.map((d) => `<span class="domain">${escapeHtml(d)}<button data-rm="${g.id}|${d}" ${dis} title="Odebrat">×</button></span>`).join('') || '<span class="small faint">Zatím prázdné</span>'}</div>
-      <div class="row" style="margin-top:12px"><input type="text" class="grow" placeholder="Přidat web, např. 9gag.com" data-add-to="${g.id}" ${dis}><button data-addbtn="${g.id}" ${dis}>Přidat</button></div>
-    </div>`).join('') || '<p class="muted">Zatím žádný seznam.</p>';
+      <p class="small faint" style="margin:10px 0 0">${escapeHtml(levelDesc(g.level))}${cfg.features.focus ? t('d.closesInFocus') : ''}</p>
+      ${g.level === 'limit' ? `<div class="row wrap-row small gap16" style="margin-top:12px">
+        <label class="row">${t('d.limitRow', `<input type="number" min="1" max="720" value="${g.limitMin}" data-lim="${g.id}" ${dis}>`)}</label>
+        <label class="row">${t('d.opensRow', `<input type="number" min="0" max="200" value="${g.limitOpens}" data-lop="${g.id}" ${dis}>`)}</label></div>` : ''}
+      <div class="domains" style="margin-top:14px">${g.domains.map((d) => `<span class="domain">${escapeHtml(d)}<button data-rm="${g.id}|${d}" ${dis} title="${t('d.remove')}">×</button></span>`).join('') || `<span class="small faint">${t('d.empty')}</span>`}</div>
+      <div class="row" style="margin-top:12px"><input type="text" class="grow" placeholder="${t('d.addPh')}" data-add-to="${g.id}" ${dis}><button data-addbtn="${g.id}" ${dis}>${t('add')}</button></div>
+    </div>`).join('') || `<p class="muted">${t('d.noLists')}</p>`;
   if (focusedInput) document.querySelector(`[data-add-to="${focusedInput}"]`)?.focus();
 
   const groups = cfg.groups;
@@ -143,24 +156,24 @@ function renderGroups() {
   const addDomain = async (gid) => {
     const inp = document.querySelector(`[data-add-to="${gid}"]`);
     const entries = inp.value.split(/[\s,]+/).map(cleanDomain).filter(Boolean);
-    if (!entries.length) { inp.style.borderColor = 'var(--danger)'; return; }
+    if (!entries.length) { inp.style.setProperty('--bc', 'var(--danger)'); return; }
     const g = byId(gid); g.domains = [...new Set([...g.domains, ...entries])]; await save();
   };
-  document.querySelectorAll('[data-picker] .lvl').forEach((x) => x.onclick = () => { if (locked) return; byId(x.parentElement.dataset.picker).level = x.dataset.level; save(); });
+  document.querySelectorAll('#groupList [data-picker] .lvl').forEach((x) => x.onclick = () => { if (locked) return; byId(x.parentElement.dataset.picker).level = x.dataset.level; save(); });
   document.querySelectorAll('[data-addbtn]').forEach((b) => b.onclick = () => addDomain(b.dataset.addbtn));
   document.querySelectorAll('[data-add-to]').forEach((i) => i.onkeydown = (e) => { if (e.key === 'Enter') addDomain(i.dataset.addTo); });
   document.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { const [gid, d] = b.dataset.rm.split('|'); const g = byId(gid); g.domains = g.domains.filter((x) => x !== d); save(); });
-  document.querySelectorAll('[data-name]').forEach((i) => i.onchange = () => { byId(i.dataset.name).name = i.value.trim() || 'Seznam'; save(); });
+  document.querySelectorAll('[data-name]').forEach((i) => i.onchange = () => { byId(i.dataset.name).name = i.value.trim() || t('d.listDefault'); save(); });
   document.querySelectorAll('[data-lim]').forEach((i) => i.onchange = () => { byId(i.dataset.lim).limitMin = Math.max(1, +i.value || 30); save(); });
   document.querySelectorAll('[data-lop]').forEach((i) => i.onchange = () => { byId(i.dataset.lop).limitOpens = Math.max(0, +i.value || 0); save(); });
   document.querySelectorAll('[data-gdel]').forEach((b) => b.onclick = () => {
-    if (!confirm('Smazat celý seznam?')) return;
+    if (!confirm(t('d.deleteList'))) return;
     cfg.groups = groups.filter((x) => x.id !== b.dataset.gdel); save();
   });
 }
 $('addGroup').onclick = async () => {
   if (locked) return;
-  state.config.groups.push(newGroup('Nový seznam', '', [], defaultLevel(state.config.features)));
+  state.config.groups.push(newGroup(t('d.newListName'), '', [], defaultLevel(state.config.features)));
   await saveConfig(state.config);
 };
 
@@ -170,23 +183,23 @@ function renderSchedules() {
   const sch = state.config.schedules;
   const dis = locked ? 'disabled' : '';
   $('schList').innerHTML = sch.length ? sch.map((s) => {
-    const days = WEEK.filter((d) => s.days.includes(d)).map((d) => APP.DAY_NAMES[d]).join(' ');
+    const days = WEEK.filter((d) => s.days.includes(d)).map((d) => t('days')[d]).join(' ');
     const groups = s.groupIds.map((id) => state.config.groups.find((g) => g.id === id)?.name).filter(Boolean).join(', ');
-    return `<div class="sch"><div><div class="row gap8"><h3>${escapeHtml(s.name)}</h3> ${scheduleActive(s) ? '<span class="tag live"><span class="dot"></span>běží</span>' : ''} ${s.deep ? '<span class="tag deep">hluboké</span>' : ''}</div>
-      <div class="label" style="margin-top:6px">${days} · ${s.start}–${s.end} · ${escapeHtml(groups)}</div></div>
+    return `<div class="sch"><div><div class="row gap8"><h3>${escapeHtml(s.name)}</h3> ${scheduleActive(s) ? `<span class="tag live"><span class="dot"></span>${t('tag.running')}</span>` : ''} ${s.deep ? `<span class="tag deep">${t('tag.deep')}</span>` : ''}</div>
+      <div class="small faint" style="margin-top:6px">${days}, ${s.start}–${s.end}, ${escapeHtml(groups)}</div></div>
       <div class="row"><label class="switch"><input type="checkbox" data-toggle="${s.id}" ${s.enabled ? 'checked' : ''} ${dis}></label>
-      <button class="text sm" data-edit="${s.id}" ${dis}>Upravit</button><button class="text sm" data-del="${s.id}" ${dis}>Smazat</button></div></div>`;
-  }).join('') : '<p class="muted">Zatím žádný plán. Třeba „Škola“: Po–Pá 8:00–14:00.</p>';
+      <button class="text sm" data-edit="${s.id}" ${dis}>${t('d.edit')}</button><button class="text sm" data-del="${s.id}" ${dis}>${t('d.delete')}</button></div></div>`;
+  }).join('') : `<p class="muted">${t('d.noSch')}</p>`;
   document.querySelectorAll('[data-toggle]').forEach((el) => el.onchange = () => { sch.find((x) => x.id === el.dataset.toggle).enabled = el.checked; saveConfig(state.config); });
-  document.querySelectorAll('[data-del]').forEach((el) => el.onclick = () => { if (!confirm('Smazat plán?')) return; state.config.schedules = sch.filter((x) => x.id !== el.dataset.del); saveConfig(state.config); });
+  document.querySelectorAll('[data-del]').forEach((el) => el.onclick = () => { if (!confirm(t('d.delSch'))) return; state.config.schedules = sch.filter((x) => x.id !== el.dataset.del); saveConfig(state.config); });
   document.querySelectorAll('[data-edit]').forEach((el) => el.onclick = () => openSchEditor(sch.find((x) => x.id === el.dataset.edit)));
 }
 function openSchEditor(s) {
   editingSch = s ? structuredClone(s) : { id: uid(), name: '', days: [1, 2, 3, 4, 5], start: '08:00', end: '14:00', groupIds: state.config.groups.map((g) => g.id), deep: false, enabled: true, isNew: true };
   $('schEditor').classList.remove('hidden');
-  $('schEditTitle').textContent = s ? 'Upravit plán' : 'Nový plán';
+  $('schEditTitle').textContent = s ? t('d.schEdit') : t('d.schNew');
   $('sName').value = editingSch.name; $('sStart').value = editingSch.start; $('sEnd').value = editingSch.end; $('sDeep').checked = !!editingSch.deep;
-  $('sDays').innerHTML = WEEK.map((d) => `<span class="chip ${editingSch.days.includes(d) ? 'on' : ''}" data-d="${d}">${APP.DAY_NAMES[d]}</span>`).join('');
+  $('sDays').innerHTML = WEEK.map((d) => `<span class="chip ${editingSch.days.includes(d) ? 'on' : ''}" data-d="${d}">${t('days')[d]}</span>`).join('');
   $('sGroups').innerHTML = state.config.groups.map((g) => `<span class="chip ${editingSch.groupIds.includes(g.id) ? 'on' : ''}" data-id="${g.id}">${escapeHtml(g.name)}</span>`).join('');
   document.querySelectorAll('#sDays .chip, #sGroups .chip').forEach((c) => c.onclick = () => c.classList.toggle('on'));
   $('schEditor').scrollIntoView({ behavior: 'smooth' });
@@ -195,12 +208,12 @@ $('addSch').onclick = () => { if (!locked) openSchEditor(null); };
 $('sCancel').onclick = () => { editingSch = null; $('schEditor').classList.add('hidden'); };
 $('sSave').onclick = async () => {
   const s = editingSch;
-  s.name = $('sName').value.trim() || 'Plán';
+  s.name = $('sName').value.trim() || t('d.schDefault');
   s.start = $('sStart').value; s.end = $('sEnd').value; s.deep = $('sDeep').checked;
   s.days = [...document.querySelectorAll('#sDays .chip.on')].map((c) => +c.dataset.d);
   s.groupIds = [...document.querySelectorAll('#sGroups .chip.on')].map((c) => c.dataset.id);
-  if (!s.days.length) return alert('Vyber aspoň jeden den.');
-  if (!s.groupIds.length) return alert('Vyber aspoň jeden seznam.');
+  if (!s.days.length) return alert(t('d.pickDay'));
+  if (!s.groupIds.length) return alert(t('d.pickList'));
   const isNew = s.isNew; delete s.isNew;
   state.config.schedules = isNew ? [...state.config.schedules, s] : state.config.schedules.map((x) => x.id === s.id ? s : x);
   editingSch = null;
@@ -212,26 +225,39 @@ $('sSave').onclick = async () => {
 function renderRewards() {
   const logs = state.stats.stars;
   const lvl = levelInfo(logs);
-  const key = String(logs);
-  if ($('stages').dataset.k === key) return;
-  $('stages').dataset.k = key;
-  $('stages').innerHTML = LEVELS.map((l, i) => `<div class="stage ${i === lvl.index ? 'cur' : ''} ${i > lvl.index ? 'locked' : ''}">
-    <div class="mini">${damSvg(l.at + (LEVELS[i + 1] ? (LEVELS[i + 1].at - l.at) * .6 : 0), { w: 160, h: 110, compact: true })}</div>
-    <div class="small"><b>${l.name}</b></div><div class="label" style="margin-top:3px">${l.at}</div></div>`).join('');
+  const page = document.querySelector('[data-page="stavba"]');
+  // malé hráze vykreslit, až je stránka vidět (potřebují šířku)
+  const key = `${lvl.index}|${LANG}`;
+  if (stagesKey !== key && !page.classList.contains('hidden')) {
+    stagesKey = key;
+    $('stages').innerHTML = LEVELS.map((l, i) => `<div class="stage pxbox ${i === lvl.index ? 'cur' : ''} ${i > lvl.index ? 'locked' : ''}">
+      <div class="mini" data-mini="${i}"></div>
+      <div class="txt"><div class="small"><b>${l.name}</b></div><div class="tiny faint">${fmtLogs(l.at)}</div></div></div>`).join('');
+    document.querySelectorAll('[data-mini]').forEach((el) => {
+      const i = +el.dataset.mini;
+      mountDam(el, LEVELS[i].at + (LEVELS[i + 1] ? (LEVELS[i + 1].at - LEVELS[i].at) * 0.5 : 0), { p: 2, h: 96, static: true, cx: 0.62 });
+    });
+  }
   const got = WOODS.filter((w) => logs >= w.cost).length;
   $('woodCount').textContent = `${got} / ${WOODS.length}`;
+  const wk = `${got}|${LANG}|${logs}`;
+  if ($('woods').dataset.k === wk) return;
+  $('woods').dataset.k = wk;
   $('woods').innerHTML = WOODS.map((w) => {
     const on = logs >= w.cost;
-    return `<div class="woodc ${on ? '' : 'locked'}">${ringsSvg(w, on, 80)}<div style="margin-top:10px;font:400 20px var(--serif)">${on ? w.name : '—'}</div>
-      <div class="label" style="margin-top:4px">${on ? `od ${w.cost} klád` : `ještě ${w.cost - logs}`}</div></div>`;
+    return `<div class="woodc pxbox ${on ? '' : 'locked'}">${woodImg(w, on, 72)}<div class="nm">${on ? woodName(w) : '?'}</div>
+      <div class="small faint">${on ? t('d.woodFrom', w.cost) : t('d.woodLeft', w.cost - logs)}</div></div>`;
   }).join('');
 }
+window.addEventListener('hashchange', () => state && renderLight());
 
 /* ---------- Nastavení ---------- */
 function renderSettings() {
   const cfg = state.config, f = cfg.features, st = cfg.settings;
   const dis = locked ? 'disabled' : '';
-  $('featureList').innerHTML = FEATURES.map((x) => `<label class="switch set"><span><b>${x.name}</b><br><span class="small muted">${x.desc}</span></span>
+  $('langPick').innerHTML = `<div class="seg">${LANGS.map((l) => `<button data-lang="${l.id}" class="${l.id === LANG ? 'on' : ''}">${l.name}</button>`).join('')}</div>`;
+  $('langPick').querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { renameDefaultGroups(cfg, st.lang, b.dataset.lang); st.lang = b.dataset.lang; saveConfig(cfg); });
+  $('featureList').innerHTML = FEATURES.map((x) => `<label class="switch set"><span><b>${t(`f.${x.id}`)}</b><br><span class="small muted">${t(`f.${x.id}.d`)}</span></span>
     <input type="checkbox" data-feat="${x.id}" ${f[x.id] ? 'checked' : ''} ${dis}></label>`).join('');
   document.querySelectorAll('[data-feat]').forEach((i) => i.onchange = () => { f[i.dataset.feat] = i.checked; saveConfig(cfg); });
   $('setBreath').classList.toggle('hidden', !f.friction);
@@ -246,25 +272,25 @@ function renderSettings() {
   bind('setGoal', 'dailyGoal', 10, 900); bind('setBreak', 'breakMinutes', 1, 60); bind('setBreaks', 'breaksPerSession', 0, 20);
   $('rerun').disabled = locked;
   $('donate').innerHTML = APP.DONATE_URL
-    ? `<a class="btn" style="background:var(--bone);color:#0a0a0c;border-color:var(--bone)" href="${escapeHtml(APP.DONATE_URL)}" target="_blank" rel="noopener">Přispět dobrovolně</a>`
-    : '<p class="small faint">Odkaz na příspěvek zatím není nastavený.</p>';
+    ? `<a class="btn" href="${escapeHtml(APP.DONATE_URL)}" target="_blank" rel="noopener">${t('d.donate')}</a>`
+    : `<p class="small faint">${t('d.noDonate')}</p>`;
 }
 $('rerun').onclick = () => { location.href = 'welcome.html'; };
 $('exportBtn').onclick = async () => {
   const data = await api.storage.local.get(['config', 'stats']);
-  const blob = new Blob([JSON.stringify({ app: 'hraz', version: 2, data }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'hraz', version: 3, data }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = `hraz-zaloha-${dayKey()}.json`; a.click();
+  a.href = URL.createObjectURL(blob); a.download = `hraz-backup-${dayKey()}.json`; a.click();
 };
 $('importFile').onchange = async (e) => {
   const file = e.target.files[0]; if (!file) return;
   try {
     const j = JSON.parse(await file.text());
-    if (!['hraz', 'lumi'].includes(j.app)) throw new Error('tohle není záloha Hráze');
-    if (locked) throw new Error('během hlubokého soustředění to nejde');
+    if (!['hraz', 'lumi'].includes(j.app)) throw new Error(t('d.notBackup'));
+    if (locked) throw new Error(t('d.notInDeep'));
     await api.storage.local.set({ config: j.data.config, stats: j.data.stats });
-    alert('Záloha nahrána ✓');
-  } catch (err) { alert('Nepodařilo se nahrát: ' + err.message); }
+    alert(t('d.imported'));
+  } catch (err) { alert(t('d.importFail') + err.message); }
 };
 
 // Změna samotných statistik (každou minutu) nepřekresluje formuláře, aby se nesmazalo rozepsané.

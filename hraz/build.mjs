@@ -7,7 +7,7 @@ const targets = {
   chrome: { ...base, background: { service_worker: 'background.js' } },
   firefox: {
     ...base,
-    background: { scripts: ['shared.js', 'background.js'] },
+    background: { scripts: ['i18n.js', 'shared.js', 'background.js'] },
     browser_specific_settings: {
       gecko: {
         id: 'hraz@qrust44.github.io',

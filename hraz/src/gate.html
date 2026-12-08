@@ -1,48 +1,46 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hráz</title>
+<title>Hraz</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="styles.css">
 <style>
   body { min-height: 100vh; overflow: hidden; }
-  .top { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; z-index: 5; }
-  .brand { font: 700 12px var(--mono); letter-spacing: .3em; }
-  .site { font: 400 12px var(--mono); color: var(--muted); border: 1px solid var(--line2); padding: 6px 10px; border-radius: 3px; }
-  .site b { color: var(--bone); font-weight: 400; }
-  main { position: relative; z-index: 3; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 90px 28px 60px; max-width: 760px; margin: 0 auto; }
-  .kicker { margin-bottom: 18px; }
-  h1 { font-size: clamp(56px, 9vw, 104px); line-height: .95; }
-  h1 em { color: var(--violet2); }
-  .lead { color: var(--muted); font-size: 17px; margin-top: 18px; max-width: 520px; }
-  .actions { margin-top: 40px; display: grid; gap: 10px; max-width: 520px; }
-  .continue { display: flex; gap: 10px; }
+  .top { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; z-index: 5; }
+  .site { font-size: 15px; color: var(--muted); padding: 6px 10px; background: var(--panel); }
+  .site b { color: var(--text); font-weight: 600; }
+  main { position: relative; z-index: 3; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 90px 28px 70px; max-width: 760px; margin: 0 auto; }
+  .kicker { margin-bottom: 16px; font-size: 16px; }
+  h1 { font-size: clamp(56px, 9vw, 100px); }
+  .lead { color: var(--muted); font-size: 19px; margin-top: 18px; max-width: 540px; }
+  .actions { margin-top: 38px; display: grid; gap: 10px; max-width: 540px; }
+  .continue { display: flex; gap: 10px; align-items: center; }
   .continue button.go { flex: 1; }
-  .reward { font: 400 11px var(--mono); opacity: .6; }
-  .meta { display: flex; gap: 28px; margin-top: 34px; }
-  .meta .num { font-size: 22px; }
+  .reward { font-size: 14px; opacity: .75; font-weight: 400; }
+  .meta { display: flex; gap: 34px; margin-top: 30px; }
+  .meta .ph { font-size: 34px; margin-bottom: 6px; }
   .intents { margin-top: 26px; }
-  .bigtime { font-size: clamp(64px, 12vw, 132px); line-height: 1; margin-top: 26px; }
-  .quote { position: fixed; bottom: 24px; left: 28px; right: 28px; z-index: 4; color: var(--faint); font: italic 15px var(--serif); }
+  .bigtime { font-size: clamp(72px, 12vw, 132px); margin-top: 26px; }
+  .quote { position: fixed; bottom: 22px; left: 28px; right: 28px; z-index: 4; color: var(--muted); font-size: 16px; text-shadow: 0 2px 0 #000; }
+  .block-logo { width: 128px; height: 128px; margin-bottom: 24px; }
 
-  /* hladina pro dýchání */
-  .water { position: fixed; left: 0; right: 0; bottom: 0; height: 100vh; z-index: 1; pointer-events: none; transform: translateY(78%); transition: transform 4s cubic-bezier(.45, 0, .55, 1); }
-  .water.in { transform: translateY(32%); }
-  .water.rest { transform: translateY(88%); }
-  .water .body { position: absolute; inset: 16px 0 0 0; opacity: .9; background: linear-gradient(#5a3df0 0 24px, #4a30d4 24px 64px, #3b26a8 64px 120px, #2d1b82 120px 200px, #22145f 200px 300px, #170d42 300px 420px, #0e0828 420px); }
-  .water svg { position: absolute; top: 0; left: 0; width: 100%; height: 16px; }
-  .gwave { animation: gwave 4s steps(16) infinite; }
-  @keyframes gwave { to { transform: translateX(-64px); } }
-  .breath-n { font-size: clamp(120px, 22vw, 240px); line-height: .9; }
-  .phase { font: 400 13px var(--mono); letter-spacing: .4em; text-transform: uppercase; margin-top: 10px; }
+  /* pixelová hladina pro dýchání */
+  .water { position: fixed; left: 0; right: 0; bottom: 0; height: 100vh; z-index: 1; pointer-events: none; transform: translateY(78%); transition: transform 4s steps(40); }
+  .water.in { transform: translateY(30%); }
+  .water.rest { transform: translateY(93%); transition-duration: 1.2s; transition-timing-function: steps(12); }
+  .water canvas { display: block; image-rendering: pixelated; }
+  .breath-n { font-size: clamp(150px, 24vw, 260px); }
+  .phase { font-size: 40px; margin-top: 8px; }
 </style>
 </head>
-<body class="grain">
-  <div class="top"><span class="brand">HRÁZ</span><span class="site" id="site"></span></div>
-  <div class="water" id="water"><svg viewBox="0 0 256 4" preserveAspectRatio="none" shape-rendering="crispEdges"><g class="gwave"><rect x="0" y="2" width="4" height="2" fill="#5a3df0"/><rect x="0" y="2" width="4" height="1" fill="#8a70ff"/><rect x="4" y="2" width="4" height="2" fill="#5a3df0"/><rect x="4" y="2" width="4" height="1" fill="#8a70ff"/><rect x="8" y="1" width="4" height="3" fill="#5a3df0"/><rect x="8" y="1" width="4" height="1" fill="#8a70ff"/><rect x="12" y="1" width="4" height="3" fill="#5a3df0"/><rect x="12" y="1" width="4" height="1" fill="#8a70ff"/><rect x="16" y="1" width="4" height="3" fill="#5a3df0"/><rect x="16" y="1" width="4" height="1" fill="#8a70ff"/><rect x="20" y="1" width="4" height="3" fill="#5a3df0"/><rect x="20" y="1" width="4" height="1" fill="#8a70ff"/><rect x="24" y="1" width="4" height="3" fill="#5a3df0"/><rect x="24" y="1" width="4" height="1" fill="#8a70ff"/><rect x="28" y="2" width="4" height="2" fill="#5a3df0"/><rect x="28" y="2" width="4" height="1" fill="#8a70ff"/><rect x="32" y="2" width="4" height="2" fill="#5a3df0"/><rect x="32" y="2" width="4" height="1" fill="#8a70ff"/><rect x="36" y="3" width="4" height="1" fill="#5a3df0"/><rect x="60" y="3" width="4" height="1" fill="#5a3df0"/><rect x="64" y="3" width="4" height="1" fill="#5a3df0"/><rect x="68" y="2" width="4" height="2" fill="#5a3df0"/><rect x="68" y="2" width="4" height="1" fill="#8a70ff"/><rect x="72" y="1" width="4" height="3" fill="#5a3df0"/><rect x="72" y="1" width="4" height="1" fill="#8a70ff"/><rect x="76" y="1" width="4" height="3" fill="#5a3df0"/><rect x="76" y="1" width="4" height="1" fill="#8a70ff"/><rect x="80" y="1" width="4" height="3" fill="#5a3df0"/><rect x="80" y="1" width="4" height="1" fill="#8a70ff"/><rect x="84" y="1" width="4" height="3" fill="#5a3df0"/><rect x="84" y="1" width="4" height="1" fill="#8a70ff"/><rect x="88" y="1" width="4" height="3" fill="#5a3df0"/><rect x="88" y="1" width="4" height="1" fill="#8a70ff"/><rect x="92" y="2" width="4" height="2" fill="#5a3df0"/><rect x="92" y="2" width="4" height="1" fill="#8a70ff"/><rect x="96" y="2" width="4" height="2" fill="#5a3df0"/><rect x="96" y="2" width="4" height="1" fill="#8a70ff"/><rect x="100" y="3" width="4" height="1" fill="#5a3df0"/><rect x="124" y="3" width="4" height="1" fill="#5a3df0"/><rect x="128" y="3" width="4" height="1" fill="#5a3df0"/><rect x="132" y="2" width="4" height="2" fill="#5a3df0"/><rect x="132" y="2" width="4" height="1" fill="#8a70ff"/><rect x="136" y="1" width="4" height="3" fill="#5a3df0"/><rect x="136" y="1" width="4" height="1" fill="#8a70ff"/><rect x="140" y="1" width="4" height="3" fill="#5a3df0"/><rect x="140" y="1" width="4" height="1" fill="#8a70ff"/><rect x="144" y="1" width="4" height="3" fill="#5a3df0"/><rect x="144" y="1" width="4" height="1" fill="#8a70ff"/><rect x="148" y="1" width="4" height="3" fill="#5a3df0"/><rect x="148" y="1" width="4" height="1" fill="#8a70ff"/><rect x="152" y="1" width="4" height="3" fill="#5a3df0"/><rect x="152" y="1" width="4" height="1" fill="#8a70ff"/><rect x="156" y="2" width="4" height="2" fill="#5a3df0"/><rect x="156" y="2" width="4" height="1" fill="#8a70ff"/><rect x="160" y="2" width="4" height="2" fill="#5a3df0"/><rect x="160" y="2" width="4" height="1" fill="#8a70ff"/><rect x="164" y="3" width="4" height="1" fill="#5a3df0"/><rect x="188" y="3" width="4" height="1" fill="#5a3df0"/><rect x="192" y="3" width="4" height="1" fill="#5a3df0"/><rect x="196" y="2" width="4" height="2" fill="#5a3df0"/><rect x="196" y="2" width="4" height="1" fill="#8a70ff"/><rect x="200" y="1" width="4" height="3" fill="#5a3df0"/><rect x="200" y="1" width="4" height="1" fill="#8a70ff"/><rect x="204" y="1" width="4" height="3" fill="#5a3df0"/><rect x="204" y="1" width="4" height="1" fill="#8a70ff"/><rect x="208" y="1" width="4" height="3" fill="#5a3df0"/><rect x="208" y="1" width="4" height="1" fill="#8a70ff"/><rect x="212" y="1" width="4" height="3" fill="#5a3df0"/><rect x="212" y="1" width="4" height="1" fill="#8a70ff"/><rect x="216" y="1" width="4" height="3" fill="#5a3df0"/><rect x="216" y="1" width="4" height="1" fill="#8a70ff"/><rect x="220" y="2" width="4" height="2" fill="#5a3df0"/><rect x="220" y="2" width="4" height="1" fill="#8a70ff"/><rect x="224" y="2" width="4" height="2" fill="#5a3df0"/><rect x="224" y="2" width="4" height="1" fill="#8a70ff"/><rect x="228" y="3" width="4" height="1" fill="#5a3df0"/><rect x="252" y="3" width="4" height="1" fill="#5a3df0"/><rect x="256" y="3" width="4" height="1" fill="#5a3df0"/><rect x="260" y="2" width="4" height="2" fill="#5a3df0"/><rect x="260" y="2" width="4" height="1" fill="#8a70ff"/><rect x="264" y="1" width="4" height="3" fill="#5a3df0"/><rect x="264" y="1" width="4" height="1" fill="#8a70ff"/><rect x="268" y="1" width="4" height="3" fill="#5a3df0"/><rect x="268" y="1" width="4" height="1" fill="#8a70ff"/><rect x="272" y="1" width="4" height="3" fill="#5a3df0"/><rect x="272" y="1" width="4" height="1" fill="#8a70ff"/><rect x="276" y="1" width="4" height="3" fill="#5a3df0"/><rect x="276" y="1" width="4" height="1" fill="#8a70ff"/><rect x="280" y="1" width="4" height="3" fill="#5a3df0"/><rect x="280" y="1" width="4" height="1" fill="#8a70ff"/><rect x="284" y="2" width="4" height="2" fill="#5a3df0"/><rect x="284" y="2" width="4" height="1" fill="#8a70ff"/><rect x="288" y="2" width="4" height="2" fill="#5a3df0"/><rect x="288" y="2" width="4" height="1" fill="#8a70ff"/><rect x="292" y="3" width="4" height="1" fill="#5a3df0"/><rect x="316" y="3" width="4" height="1" fill="#5a3df0"/></g></svg><div class="body"></div></div>
+<body>
+  <div class="top"><div class="brand"><img class="logo" src="icons/icon32.png" width="32" height="32" alt=""><span class="ph" data-nowrap>HRAZ</span></div><span class="site pxbox" id="site"></span></div>
+  <div class="water" id="water"><canvas id="waterC"></canvas></div>
   <main id="app"></main>
+  <script src="i18n.js"></script>
   <script src="shared.js"></script>
+  <script src="pixel.js"></script>
   <script src="gate.js"></script>
 </body>
 </html>

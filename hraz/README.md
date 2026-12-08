@@ -1,9 +1,12 @@
-# Hráz – stop rozptylování
+# Hraz – stop rozptylování
 
-Postav si hráz proti rozptýlení. Rozšíření do prohlížeče, které tě zpomalí před rozptylujícími weby, ohlídá denní limity, umí weby úplně zablokovat a odměňuje soustředění. Grafika je v pixel artu. Maskot je bobr: za každou minutu soustředění dostaneš kládu a bobr z nich staví hráz (7 stupňů od Klacíku po Vodní dílo) a sbírá 12 druhů dřeva. Všechno je zdarma, bez předplatného a paywallu. Příspěvek je jen dobrovolný.
+Postav si hráz proti rozptýlení. **Hraz** (z českého „hráz“, bez diakritiky kvůli mezinárodnímu názvu) je rozšíření do prohlížeče, které tě zpomalí před rozptylujícími weby, ohlídá denní limity, umí weby úplně zablokovat a odměňuje soustředění. Celá grafika je v pixel artu, tmavě modrá a černá. Maskot je bobr (logo je fotka bobra převedená do pixel artu): za každou minutu soustředění dostaneš kládu a bobr z nich staví hráz (7 stupňů od Klacíku po Vodní dílo) a sbírá 12 druhů dřeva. Všechno je zdarma, bez předplatného a paywallu. Příspěvek je jen dobrovolný.
 
-## Jak to funguje (verze 0.4)
-Hráz spojuje „zpomalovač“ ve stylu OneSec a tvrdé blokování v jedné aplikaci. Každý seznam webů má jeden **stupeň ochrany**:
+## Jazyky
+Výchozí jazyk je **angličtina**. Češtinu přepneš na první obrazovce průvodce (EN / CS vpravo nahoře) nebo v Nastavení. Všechny texty jsou v `src/i18n.js`, název a popis pro obchody v `src/_locales/`.
+
+## Jak to funguje (verze 0.5)
+Hraz spojuje „zpomalovač“ ve stylu OneSec a tvrdé blokování v jedné aplikaci. Každý seznam webů má jeden **stupeň ochrany**:
 
 | Stupeň | Co se stane, když web otevřeš |
 |---|---|
@@ -14,11 +17,11 @@ Hráz spojuje „zpomalovač“ ve stylu OneSec a tvrdé blokování v jedné ap
 
 Navíc:
 - **Soustředění na čas** a **plány** dočasně přepnou vybrané seznamy na Blok. **Hluboké soustředění** nejde ukončit, dát pauzu ani nic měnit.
-- Když vyprší čas, na který tě Hráz pustila, karta se vrátí na bránu („Čas vypršel“).
+- Když vyprší čas, na který tě Hraz pustil, karta se vrátí na bránu („Čas vypršel“).
 - **Úvodní průvodce**: vybereš, které funkce chceš (6 možností), weby a stupně. Co nepoužíváš, se schová.
 - **Okno v liště**: soustředění, rychlé přidání webu, na kterém právě jsi, a změna jeho stupně.
 - **Statistiky**: čas na rozptylujících webech vs. soustředění, kolikrát jsi odolal(a), limity podle seznamů.
-- **Stavba hráze (volitelné)**: kláda za každou minutu soustředění (v hlubokém dvě), bonus za dokončení a +3 klády za každé zavření na bráně (max. 10× denně).
+- **Stavba hráze (volitelné)**: kláda za každou minutu soustředění (v hlubokém dvě), bonus za dokončení a +3 klády za každé zavření na bráně (max. 10× denně). Hráz vypadá jako skutečná bobří: hromada klacků a větví prolepená bahnem, návodní strana zamazaná, dole kameny, nahoře tráva, nad ní vysoká voda a pod ní mělký potok s průsakem. Nové klacky do ní padají, když přibudou klády.
 - **Soukromí**: všechno zůstává v prohlížeči, nic se nikam neposílá.
 
 ## Jak si to vyzkoušet hned (bez obchodu)
@@ -33,6 +36,6 @@ Navíc:
 
 ## Úpravy
 - Odkaz na dobrovolný příspěvek: `APP.DONATE_URL` v `src/shared.js`.
-- Písma: Redaction a IBM Plex (licence OFL, soubory v `src/fonts/`).
+- Písma (licence OFL, soubory v `src/fonts/`): **Titan One** na nadpisy. Ten se za běhu převádí do pixel artu (`src/pixel.js`), včetně všech českých znaků. **Pixelify Sans** na běžný text.
+- Logo a ikony: `python3 make-logo.py <fotka-bobra> src` (potřebuje Pillow). **Pozor:** použitá fotka je stock s vodoznakem. Před zveřejněním v obchodech je potřeba mít k ní licenci, nebo ji nahradit vlastní fotkou.
 - Verze: `version` v `manifest.base.json`.
-- Ikony: `node make-icons.mjs` (potřebuje Playwright).

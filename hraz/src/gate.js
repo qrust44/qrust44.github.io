@@ -1,4 +1,4 @@
-/* Brána Hráze: zpomalení (styl OneSec), denní limit nebo tvrdý blok – podle stupně ochrany. */
+/* Brána Hrazu: zpomalení (styl OneSec), denní limit nebo tvrdý blok – podle stupně ochrany. */
 const app = document.getElementById('app');
 const water = document.getElementById('water');
 let raw = location.hash.slice(1);
@@ -8,23 +8,7 @@ let target = raw;
 if (target && !/^https?:/i.test(target)) { try { target = decodeURIComponent(target); } catch { target = ''; } }
 const host = hostOf(target);
 
-const QUOTES = [
-  'Za deset minut si za to poděkuješ.',
-  'Pozornost je to nejcennější, co máš.',
-  'Rozptýlení je levné. Soustředění se vyplatí.',
-  'Jedna věc najednou. Pořádně.',
-  'Web počká. Tvůj čas ne.',
-  'Hráz se staví kláda po kládě.',
-];
-const INTENTS = [
-  { id: 'message', label: 'Odpovědět na zprávu' },
-  { id: 'find', label: 'Najít něco konkrétního' },
-  { id: 'rest', label: 'Krátký odpočinek' },
-  { id: 'bored', label: 'Jen tak, z nudy' },
-];
-
-let state, status, phase = 'init', breathLeft = 0, intent = null, minutes = 5, viewSent = false, breathTimer = null;
-const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+let state, status, phase = 'init', breathLeft = 0, intent = null, minutes = 5, viewSent = false, breathTimer = null, quoteIx = Math.random();
 
 document.getElementById('site').innerHTML = host ? `→ <b>${escapeHtml(host)}</b>` : '';
 
@@ -35,10 +19,47 @@ async function refresh() {
   return true;
 }
 
+/* ---------- pixelová voda (canvas, pixel = 4 px) ---------- */
+const WP = 4;
+const wc = document.getElementById('waterC'), wx = wc.getContext('2d');
+function sizeWater() {
+  wc.width = Math.ceil(innerWidth / WP); wc.height = Math.ceil(innerHeight / WP);
+  wc.style.width = `${wc.width * WP}px`; wc.style.height = `${wc.height * WP}px`;
+}
+function drawWater(now) {
+  const W = wc.width, H = wc.height;
+  const img = wx.createImageData(W, H), d = new Uint32Array(img.data.buffer);
+  const cols = DCU.water, tick = Math.floor(now / 120);
+  const surf = (x) => 3 + Math.round(1.6 * Math.sin((x + tick * 1.5) / 9) + Math.sin((x - tick) / 4.3) * 0.8);
+  for (let x = 0; x < W; x++) {
+    const s = surf(x);
+    for (let y = s; y < H; y++) {
+      const dd = y - s;
+      let c;
+      if (dd === 0) c = ((x * 3 + tick) % 19) < 7 ? cols[0] : cols[1];
+      else if (dd < 3) c = cols[dd === 1 && ((x + tick) % 13) < 4 ? 1 : 2];
+      else {
+        const f = 3 + Math.min(1, dd / (H * 0.8)) * (cols.length - 4), b = Math.floor(f);
+        c = cols[Math.min(cols.length - 1, b + ((f - b) > 0.55 && ((x + y) & 1) ? 1 : 0))];
+      }
+      d[y * W + x] = c;
+    }
+  }
+  const r = rng(4);
+  for (let i = 0; i < W / 3; i++) { const x = Math.floor(r() * W), y = 8 + Math.floor(r() * (H - 8)), ph = Math.floor(r() * 11); if ((tick + ph) % 11 < 2) d[y * W + x] = cols[2]; }
+  wx.putImageData(img, 0, 0);
+}
+let waterOn = false;
+function waterLoop(now) { if (waterOn) { drawWater(now); setTimeout(() => requestAnimationFrame(waterLoop), 90); } }
+sizeWater(); addEventListener('resize', sizeWater);
+
 function setWater(mode) { // 'in' | 'out' | 'rest' | 'hidden'
   water.style.display = mode === 'hidden' ? 'none' : '';
   water.classList.toggle('in', mode === 'in');
   water.classList.toggle('rest', mode === 'rest');
+  const on = mode !== 'hidden';
+  if (on && !waterOn) { waterOn = true; requestAnimationFrame(waterLoop); }
+  waterOn = on;
 }
 // Animace nástupu jen poprvé, ne při každém překreslení.
 let animated = false;
@@ -46,11 +67,13 @@ function show(html) {
   app.innerHTML = html;
   if (animated) app.querySelectorAll('.fade, .fade2, .fade3').forEach((el) => el.classList.remove('fade', 'fade2', 'fade3'));
   animated = true;
+  pxAll(app);
 }
 
 async function start() {
-  if (!host) { app.innerHTML = '<h1>Neznámá adresa.</h1>'; return; }
+  if (!host) { show(`<h1>${t('g.unknown')}</h1>`); return; }
   if (!(await refresh())) return;
+  pxAll();
   if (!viewSent) { viewSent = true; api.runtime.sendMessage({ type: 'gate-view', host }).catch(() => {}); }
   clearInterval(breathTimer);
   if (status.level === 'block') { phase = 'block'; renderBlock(); return; }
@@ -62,22 +85,22 @@ async function start() {
 
 /* ---------- 1) dýchání: hladina stoupá a klesá ---------- */
 function renderBreath() {
-  app.innerHTML = `
-    <div class="label kicker fade">${swept ? 'Čas vypršel · ' : ''}Než půjdeš dál</div>
-    <div class="breath-n num fade2" id="cnt">${breathLeft}</div>
-    <div class="phase fade3" id="ph">Nádech</div>
-    <div class="actions fade3"><button id="close">Nechci tam. Zavřít <span class="kbd">Esc</span></button></div>`;
+  show(`
+    <div class="kicker muted fade">${swept ? `${t('g.timeUp')}. ` : ''}${t('g.before')}</div>
+    <div class="ph breath-n fade2" id="cnt" data-nowrap>${breathLeft}</div>
+    <div class="ph phase fade3" id="ph" data-nowrap>${t('g.in')}</div>
+    <div class="actions fade3"><button id="close">${t('g.dontWant')} <span class="kbd">Esc</span></button></div>`);
   document.getElementById('close').onclick = closeIt;
   const started = Date.now(), total = breathLeft;
-  let inhale = null;
+  let inhale = null, shown = breathLeft;
   const step = () => {
     const el = (Date.now() - started) / 1000;
     breathLeft = Math.max(0, Math.ceil(total - el));
     const cnt = document.getElementById('cnt'), ph = document.getElementById('ph');
     if (!cnt) return clearInterval(breathTimer);
-    cnt.textContent = breathLeft;
+    if (breathLeft !== shown) { shown = breathLeft; pxSet(cnt, String(breathLeft)); }
     const nowIn = (el % 8) < 4;
-    if (nowIn !== inhale) { inhale = nowIn; ph.textContent = nowIn ? 'Nádech' : 'Výdech'; setWater(nowIn ? 'in' : 'out'); }
+    if (nowIn !== inhale) { inhale = nowIn; pxSet(ph, nowIn ? t('g.in') : t('g.out')); setWater(nowIn ? 'in' : 'out'); }
     if (breathLeft <= 0) { clearInterval(breathTimer); phase = 'decide'; renderDecide(); }
   };
   setWater('out');
@@ -89,38 +112,38 @@ function renderBreath() {
 function renderDecide() {
   setWater('rest');
   const g = status.group;
-  const t = today(state.stats);
-  const opens = t.opens[g.id] || 0;
+  const td = today(state.stats);
+  const opens = td.opens[g.id] || 0;
   const rewards = state.config.features.rewards;
   const isLimit = status.level === 'limit';
-  const used = t.usage[g.id] || 0;
+  const used = td.usage[g.id] || 0;
   const remaining = isLimit ? Math.max(1, g.limitMin - used) : Infinity;
   let options = [5, 15, 30].filter((m) => m <= remaining);
   if (isLimit && remaining < 30 && !options.includes(remaining)) options.push(remaining);
   options = [...new Set(options)].sort((a, b) => a - b);
   if (!options.includes(minutes)) minutes = options[0];
 
-  const title = swept ? 'Čas <em>vypršel.</em>' : opens === 0 ? 'Opravdu <em>tam?</em>' : 'Zase <em>sem?</em>';
-  const lead = swept ? 'Chvilka, na kterou ses pustil(a), skončila. Ještě, nebo stačí?'
-    : opens === 0 ? 'Dnes poprvé. Rozhodni se vědomě, ne ze zvyku.' : `Dnes by to bylo už ${opens + 1}. otevření.`;
+  const title = swept ? t('g.tTimeUp') : opens === 0 ? t('g.tFirst') : t('g.tAgain');
+  const lead = swept ? t('g.lTimeUp') : opens === 0 ? t('g.lFirst') : t('g.lAgain', opens + 1);
+  const intents = I18N[LANG].intents || I18N.en.intents;
 
   show(`
-    <div class="label kicker fade">${escapeHtml(g.name)} · ${levelMeta(status.level).name}</div>
+    <div class="kicker muted fade">${escapeHtml(g.name)}, ${levelName(status.level).toLowerCase()}</div>
     <h1 class="fade">${title}</h1>
     <p class="lead fade2">${lead}</p>
     <div class="meta fade2">
-      <div><div class="num">${opens}×</div><div class="label">dnes otevřeno</div></div>
-      <div><div class="num">${used} min</div><div class="label">dnes stráveno</div></div>
-      ${isLimit ? `<div><div class="num" style="color:${used / g.limitMin > .8 ? 'var(--danger)' : 'var(--bone)'}">${Math.max(0, g.limitMin - used)} min</div><div class="label">zbývá z limitu</div></div>` : ''}
+      <div><div class="ph" data-nowrap>${opens}×</div><div class="label">${t('g.opened')}</div></div>
+      <div><div class="ph" data-nowrap>${used} min</div><div class="label">${t('g.spent')}</div></div>
+      ${isLimit ? `<div><div class="ph" data-nowrap ${used / g.limitMin > .8 ? 'style="color:var(--danger)"' : ''}>${Math.max(0, g.limitMin - used)} min</div><div class="label">${t('g.remaining')}</div></div>` : ''}
     </div>
-    ${status.level === 'pause' ? `<div class="intents fade3"><div class="label" style="margin-bottom:10px">Proč tam jdeš? <span class="faint">nepovinné</span></div>
-      <div class="chips">${INTENTS.map((i) => `<span class="chip ${intent === i.id ? 'on' : ''}" data-i="${i.id}">${i.label}</span>`).join('')}</div>
-      ${intent === 'bored' ? '<p class="small muted" style="margin-top:10px">Upřímné. Co se radši na dvě minuty protáhnout?</p>' : ''}</div>` : ''}
+    ${status.level === 'pause' ? `<div class="intents fade3"><div class="label" style="margin-bottom:10px">${t('g.why')} <span class="faint">(${t('g.optional')})</span></div>
+      <div class="chips">${Object.entries(intents).map(([id, label]) => `<span class="chip ${intent === id ? 'on' : ''}" data-i="${id}">${label}</span>`).join('')}</div>
+      ${intent === 'bored' ? `<p class="small muted" style="margin-top:10px">${t('g.bored')}</p>` : ''}</div>` : ''}
     <div class="actions fade3">
-      <button class="solid big" id="close">Zavřít a vrátit se ${rewards ? `<span class="reward">+${fmtLogs(APP.RESIST_STARS)}</span>` : ''}</button>
+      <button class="solid big" id="close">${t('g.closeBack')} ${rewards ? `<span class="reward">+${fmtLogs(APP.RESIST_STARS)}</span>` : ''}</button>
       <div class="continue">
         <div class="seg" id="mins">${options.map((m) => `<button data-m="${m}" class="${m === minutes ? 'on' : ''}">${m} min</button>`).join('')}</div>
-        <button class="go" id="go">Pokračovat</button>
+        <button class="go" id="go">${t('g.continue')}</button>
       </div>
     </div>`);
   document.getElementById('close').onclick = closeIt;
@@ -136,33 +159,34 @@ function renderBlock() {
   const rewards = state.config.features.rewards;
   const { reason, focus } = status;
   const s = state.session && state.session.end > Date.now() ? state.session : null;
-  let kicker = 'Zablokováno', title = 'Zavřeno<em>.</em>', lead = '', extra = '';
+  let kicker = t('g.blocked'), title = t('g.tClosed'), lead = '', extra = '';
   if (reason === 'focus') {
-    kicker = s ? 'Soustředění běží' : `Plán · ${escapeHtml(focus.sources.find((x) => x.kind === 'schedule')?.name || '')}`;
-    title = 'Teď <em>ne.</em>';
-    lead = 'Tenhle web počká, až budeš hotový(á).';
-    if (s) extra = `<div class="bigtime num" id="left">${fmtClock(s.end - Date.now())}</div><div class="label">do konce soustředění</div>`;
+    kicker = s ? t('g.focusRunning') : t('g.scheduleK', escapeHtml(focus.sources.find((x) => x.kind === 'schedule')?.name || ''));
+    title = t('g.tNotNow');
+    lead = t('g.lNotNow');
+    if (s) extra = `<div class="ph bigtime" id="left" data-nowrap>${fmtClock(s.end - Date.now())}</div><div class="label">${t('g.untilEnd')}</div>`;
   } else if (reason === 'limit') {
-    const t = today(state.stats);
-    kicker = `Denní limit · ${escapeHtml(status.group.name)}`;
-    title = 'Na dnešek <em>dost.</em>';
-    lead = `Vyčerpáno ${t.usage[status.group.id] || 0} z ${status.group.limitMin} minut. Zítra zase.`;
+    const td = today(state.stats);
+    kicker = t('g.limitK', escapeHtml(status.group.name));
+    title = t('g.tEnough');
+    lead = t('g.lEnough', td.usage[status.group.id] || 0, status.group.limitMin);
   } else {
-    lead = 'Tenhle web máš zablokovaný natrvalo. Změnit to jde v nastavení Hráze.';
+    lead = t('g.lRule');
   }
   const st = state.config.settings;
   const breaksLeft = s ? s.breaksLeft : st.breaksPerSession;
   const canBreak = reason === 'focus' && !focus.deep;
-  app.innerHTML = `
-    <div class="fade" style="margin-bottom:22px">${beaverSvg('stern', 128)}</div><div class="label fade" style="margin-bottom:14px">${kicker}</div>
+  show(`
+    <img class="logo block-logo fade" src="img/logo.png" alt="">
+    <div class="kicker muted fade">${kicker}</div>
     <h1 class="fade">${title}</h1>
     <p class="lead fade2">${lead}</p>
     ${extra}
     <div class="actions fade3">
-      <button class="solid big" id="close">Zpátky k práci ${rewards ? `<span class="reward">+${fmtLogs(APP.RESIST_STARS)}</span>` : ''}</button>
-      ${canBreak ? `<button id="brk" ${breaksLeft <= 0 ? 'disabled' : ''}>${breaksLeft > 0 ? `Pauza ${st.breakMinutes} min · zbývá ${breaksLeft}×` : 'Pauzy došly'}</button>` : ''}
-      ${reason === 'focus' && focus.deep ? '<p class="label wood" style="margin-top:6px">Hluboké soustředění · bez pauz, bez výjimek</p>' : ''}
-    </div>`;
+      <button class="solid big" id="close">${t('g.backToWork')} ${rewards ? `<span class="reward">+${fmtLogs(APP.RESIST_STARS)}</span>` : ''}</button>
+      ${canBreak ? `<button id="brk" ${breaksLeft <= 0 ? 'disabled' : ''}>${breaksLeft > 0 ? t('g.break', st.breakMinutes, breaksLeft) : t('g.noBreaks')}</button>` : ''}
+      ${reason === 'focus' && focus.deep ? `<p class="wood" style="margin-top:6px">${t('g.deepNote')}</p>` : ''}
+    </div>`);
   document.getElementById('close').onclick = closeIt;
   const brk = document.getElementById('brk');
   if (brk) brk.onclick = async () => {
@@ -175,7 +199,8 @@ function renderBlock() {
 
 function addQuote() {
   if (!document.querySelector('.quote')) {
-    const q = document.createElement('div'); q.className = 'quote'; q.textContent = quote; document.body.appendChild(q);
+    const qs = t('quotes');
+    const q = document.createElement('div'); q.className = 'quote'; q.textContent = qs[Math.floor(quoteIx * qs.length)]; document.body.appendChild(q);
   }
 }
 
@@ -183,7 +208,9 @@ function addQuote() {
 async function closeIt() {
   const res = await api.runtime.sendMessage({ type: 'gate-close', host }).catch(() => ({}));
   if (res?.stars) {
-    app.innerHTML = `<div class="label kicker fade">Dobrá volba</div><h1 class="fade">+${res.stars} <em>${logsWord(res.stars)}</em></h1>`;
+    setWater('hidden');
+    animated = false;
+    show(`<div class="kicker muted fade">${t('g.good')}</div><h1 class="fade wood" data-low="#7a4a1c">+${fmtLogs(res.stars)}</h1>`);
     await new Promise((r) => setTimeout(r, 900));
   }
   if (!swept && history.length > 1) { history.back(); return; }
@@ -210,7 +237,7 @@ setInterval(async () => {
   if (status.level !== prevLevel) start();
   else if (phase === 'block') {
     const el = document.getElementById('left');
-    if (el && state.session) el.textContent = fmtClock(state.session.end - Date.now());
+    if (el && state.session) pxSet(el, fmtClock(state.session.end - Date.now()));
   }
 }, 1000);
 
