@@ -1,8 +1,8 @@
 # Hráz – stop rozptylování
 
-Postav si hráz proti rozptýlení. Rozšíření do prohlížeče, které tě zpomalí před rozptylujícími weby, ohlídá denní limity, umí weby úplně zablokovat a odměňuje soustředění. Maskot je bobr: za každou minutu soustředění dostaneš kládu a bobr z nich staví hráz (7 stupňů od Klacíku po Vodní dílo) a sbírá 12 druhů dřeva. Všechno je zdarma, bez předplatného a paywallu. Příspěvek je jen dobrovolný.
+Postav si hráz proti rozptýlení. Rozšíření do prohlížeče, které tě zpomalí před rozptylujícími weby, ohlídá denní limity, umí weby úplně zablokovat a odměňuje soustředění. Grafika je v pixel artu. Maskot je bobr: za každou minutu soustředění dostaneš kládu a bobr z nich staví hráz (7 stupňů od Klacíku po Vodní dílo) a sbírá 12 druhů dřeva. Všechno je zdarma, bez předplatného a paywallu. Příspěvek je jen dobrovolný.
 
-## Jak to funguje (verze 0.3)
+## Jak to funguje (verze 0.4)
 Hráz spojuje „zpomalovač“ ve stylu OneSec a tvrdé blokování v jedné aplikaci. Každý seznam webů má jeden **stupeň ochrany**:
 
 | Stupeň | Co se stane, když web otevřeš |

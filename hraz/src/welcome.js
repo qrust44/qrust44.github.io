@@ -31,7 +31,7 @@ function render() {
 
 function intro(el) {
   el.innerHTML = `
-    <div class="row gap12">${beaverSvg('calm', 52)}<span class="label">Ahoj. Já jsem bobr.</span></div>
+    <div class="row gap12">${beaverSvg('calm', 64)}<span class="label">Ahoj. Já jsem bobr.</span></div>
     <h1>Postav si hráz proti <em>rozptýlení.</em></h1>
     <p class="lead">Hráz stojí mezi tebou a weby, které ti kradou čas. Umí tě zpomalit, dát ti denní limit, nebo web úplně zavřít. Za každou minutu soustředění dostaneš kládu a hráz roste.</p>
     <div class="hero-dam">${damSvg(900, { w: 720, h: 200 })}</div>
@@ -97,7 +97,7 @@ function levels(el) {
 function done(el) {
   const f = pick.features;
   el.innerHTML = `
-    <div class="row gap12">${beaverSvg('calm', 52)}<span class="label">Připraveno</span></div>
+    <div class="row gap12">${beaverSvg('calm', 64)}<span class="label">Připraveno</span></div>
     <h1>Hráz <em>stojí.</em></h1>
     <p class="lead">${f.rewards ? 'Zatím je to jen klacík. Každá minuta soustředění a každé zavření rozptylujícího webu přidá kládu.' : 'Od teď tě Hráz hlídá.'}</p>
     <div class="panel">

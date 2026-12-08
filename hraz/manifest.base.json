@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Hráz – stop rozptylování",
   "short_name": "Hráz",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Postav si hráz proti rozptylujícím webům: zpomalení před otevřením, denní limity, úplné blokování a soustředění. Zdarma, bez předplatného.",
   "permissions": [
     "storage",

@@ -43,7 +43,7 @@ function renderOverview() {
   const f = config.features;
   const lvl = levelInfo(stats.stars);
   const focus = computeFocus(state);
-  $('beaver').innerHTML = beaverSvg('calm', 26);
+  $('beaver').innerHTML = beaverSvg('calm', 32, 'head');
   $('sideLogs').textContent = stats.stars;
   $('sideLogs').parentElement.classList.toggle('hidden', !f.rewards);
 
@@ -222,7 +222,7 @@ function renderRewards() {
   $('woodCount').textContent = `${got} / ${WOODS.length}`;
   $('woods').innerHTML = WOODS.map((w) => {
     const on = logs >= w.cost;
-    return `<div class="woodc ${on ? '' : 'locked'}">${ringsSvg(w, on, 78)}<div style="margin-top:10px;font:400 20px var(--serif)">${on ? w.name : '—'}</div>
+    return `<div class="woodc ${on ? '' : 'locked'}">${ringsSvg(w, on, 80)}<div style="margin-top:10px;font:400 20px var(--serif)">${on ? w.name : '—'}</div>
       <div class="label" style="margin-top:4px">${on ? `od ${w.cost} klád` : `ještě ${w.cost - logs}`}</div></div>`;
   }).join('');
 }

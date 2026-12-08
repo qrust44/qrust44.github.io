@@ -152,3 +152,10 @@ input[type=number] { width: 72px; }
 @keyframes wave { from { transform: translateX(0); } to { transform: translateX(-200px); } }
 .wave { animation: wave 9s linear infinite; }
 .wave.slow { animation-duration: 16s; }
+
+/* pixel art */
+svg.px { image-rendering: pixelated; }
+.px-wave { animation: pxwave 1.6s steps(8) infinite; }
+@keyframes pxwave { to { transform: translateX(-8px); } }
+.px-blink { animation: pxblink 3s steps(2) infinite; }
+@keyframes pxblink { 50% { opacity: 0; } }

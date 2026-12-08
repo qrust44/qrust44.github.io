@@ -17,7 +17,7 @@ async function render() {
     const key = stats.stars;
     if ($('dam').dataset.k !== String(key)) {
       $('dam').dataset.k = key;
-      $('dam').innerHTML = `<div class="cap label"><span><b>${lvl.name}</b></span><span>${lvl.next ? `${lvl.next.at - stats.stars} do: ${lvl.next.name}` : 'hotovo'}</span></div>${damSvg(stats.stars, { w: 372, h: 96 })}`;
+      $('dam').innerHTML = `<div class="cap label"><span><b>${lvl.name}</b></span><span>${lvl.next ? `${lvl.next.at - stats.stars} do: ${lvl.next.name}` : 'hotovo'}</span></div>${damSvg(stats.stars, { w: 372, h: 96, compact: true })}`;
     }
   }
 

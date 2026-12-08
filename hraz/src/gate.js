@@ -154,7 +154,7 @@ function renderBlock() {
   const breaksLeft = s ? s.breaksLeft : st.breaksPerSession;
   const canBreak = reason === 'focus' && !focus.deep;
   app.innerHTML = `
-    <div class="row gap12 fade" style="margin-bottom:18px">${beaverSvg('stern', 44)}<span class="label">${kicker}</span></div>
+    <div class="fade" style="margin-bottom:22px">${beaverSvg('stern', 128)}</div><div class="label fade" style="margin-bottom:14px">${kicker}</div>
     <h1 class="fade">${title}</h1>
     <p class="lead fade2">${lead}</p>
     ${extra}

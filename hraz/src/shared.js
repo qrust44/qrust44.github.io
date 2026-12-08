@@ -241,93 +241,173 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-/* ---------- bobr ---------- */
-function beaverSvg(mood = 'calm', size = 96) {
-  const brow = mood === 'stern'
-    ? '<path d="M31 41l13 4M69 41l-13 4" stroke="#0b0a0d" stroke-width="3.2" stroke-linecap="round"/>'
-    : '';
-  const eyes = mood === 'sleepy'
-    ? '<path d="M33 49q5 3 10 0M57 49q5 3 10 0" stroke="#0b0a0d" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-    : '<circle cx="38" cy="49" r="4.2" fill="#0b0a0d"/><circle cx="62" cy="49" r="4.2" fill="#0b0a0d"/><circle cx="39.4" cy="47.6" r="1.3" fill="#ece7dc"/><circle cx="63.4" cy="47.6" r="1.3" fill="#ece7dc"/>';
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-label="Bobr">
-    <circle cx="24" cy="26" r="9" fill="#5b4031"/><circle cx="24" cy="26" r="4.5" fill="#3a2920"/>
-    <circle cx="76" cy="26" r="9" fill="#5b4031"/><circle cx="76" cy="26" r="4.5" fill="#3a2920"/>
-    <path d="M50 16c22 0 34 15 34 36 0 22-15 38-34 38S16 74 16 52c0-21 12-36 34-36z" fill="#6e4e3a"/>
-    <path d="M50 16c22 0 34 15 34 36 0 6-1 11-3 16-6-20-17-30-31-30S25 48 19 68c-2-5-3-10-3-16 0-21 12-36 34-36z" fill="#7d5a43"/>
-    ${brow}${eyes}
-    <ellipse cx="50" cy="66" rx="17" ry="12" fill="#c9a27c"/>
-    <path d="M44 58.5c0-3 3-4.5 6-4.5s6 1.5 6 4.5c0 2.6-3 4.5-6 4.5s-6-1.9-6-4.5z" fill="#0b0a0d"/>
-    <path d="M50 63v4" stroke="#0b0a0d" stroke-width="1.6"/>
-    <path d="M41 69q9 5 18 0" stroke="#0b0a0d" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <rect x="44.6" y="70" width="5" height="10" rx="1.2" fill="#e8b45c"/><rect x="50.4" y="70" width="5" height="10" rx="1.2" fill="#e8b45c"/>
-    <path d="M24 64l-9-2M24 68l-9 1M76 64l9-2M76 68l9 1" stroke="#c9a27c" stroke-width="1" opacity=".6"/>
-  </svg>`;
+/* ---------- pixel art: pomocné funkce ---------- */
+// Převede mřížku znaků na SVG obdélníky (sousední stejné pixely v řádku sloučí).
+function pixelRects(rows, pal, ox = 0, oy = 0) {
+  let out = '';
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const c = row[x]; let n = 1;
+      while (x + n < row.length && row[x + n] === c) n++;
+      if (pal[c]) out += `<rect x="${x + ox}" y="${y + oy}" width="${n}" height="1" fill="${pal[c]}"/>`;
+      x += n;
+    }
+  });
+  return out;
+}
+function seeded(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+
+/* ---------- bobr (32×20 pixelů, z profilu) ---------- */
+var BEAVER = [
+  '................................',
+  '................................',
+  '.....................kk.........',
+  '....................kdbkkkkkk...',
+  '...................kbbbbbbbbbkk.',
+  '..................kbbbbbbbbwebk.',
+  '..................kbbbbbbbbeebbk',
+  '..........kkkkkkkkbbbbbbbbbbbmnk',
+  '........kkbbbbbbbbbbbbbbbbbbmmmk',
+  '.......kbbBBBbbbbbbbbbbbbbbbmmk.',
+  '......kbBBbbbbbbbbbbbbbbbbbkttk.',
+  'kkkk.kbbbbbbbbbbbbbbbbbbbbkttk..',
+  'kTxTkkbbbbbbbbbbbbbbbbbbbbbkk...',
+  'kxTxTkbbbbbbbbbbbbbbbbbmmbk.....',
+  'kTxTxkbbbbbbbbbbbbbbbbbmmmk.....',
+  'kxTxTkdbbbbbbbbbbbbbbbbkkk......',
+  '.kkkkkddbbbbbbbbbbbbbdk.........',
+  '......kkddkkkkkkkkkddk..........',
+  '........kk.........kk...........',
+  '................................',
+];
+var BEAVER_HEAD = [
+  '................',
+  '.....kk.........',
+  '....kdbkkkkk....',
+  '...kbbbbbbbbkk..',
+  '..kbbbbbbbwebk..',
+  '..kbbbbbbbeebbk.',
+  '.kbbbbbbbbbbbmnk',
+  '.kbbbbbbbbbbmmmk',
+  '.kbbbbbbbbbbmmk.',
+  '.kbbBbbbbbbkttk.',
+  '.kbBBbbbbbbkttk.',
+  '..kbbbbbbbbbkk..',
+  '..kdbbbbbbbdk...',
+  '...kddddddk.....',
+  '....kkkkkk......',
+  '................',
+];
+var BEAVER_PAL = { k: '#2e2018', b: '#6e4e3a', B: '#8a6448', d: '#4a3326', m: '#c9a27c', n: '#0b0a0d', t: '#f0b85a', e: '#0b0a0d', w: '#ece7dc', T: '#3b2d2a', x: '#5a4640' };
+
+function beaverRows(mood) {
+  const rows = BEAVER.map((r) => r.split(''));
+  if (mood === 'stern') { rows[4][26] = 'k'; rows[4][27] = 'k'; rows[3][25] = 'k'; }
+  if (mood === 'sleepy') { rows[5][27] = 'b'; rows[5][28] = 'b'; rows[6][27] = 'k'; rows[6][28] = 'k'; }
+  return rows.map((r) => r.join(''));
+}
+/** size = šířka v px. crop 'head' = jen hlava (16×16) na ikony. */
+function beaverSvg(mood = 'calm', size = 96, crop) {
+  let rows = beaverRows(mood);
+  if (crop === 'head') rows = BEAVER_HEAD;
+  const w = rows[0].length, h = rows.length;
+  return `<svg viewBox="0 0 ${w} ${h}" width="${size}" height="${(size * h) / w}" shape-rendering="crispEdges" aria-label="Bobr" class="px">${pixelRects(rows, BEAVER_PAL)}</svg>`;
 }
 
-/* ---------- hráz: hlavní vizuál ---------- */
+/* ---------- hráz: hlavní vizuál v pixel artu ---------- */
 function damSvg(logs, opts = {}) {
-  const W = opts.w || 720, H = opts.h || 240;
+  const P = opts.px || (opts.compact ? 3 : 4);          // velikost jednoho „pixelu“
+  const W = Math.round((opts.w || 720) / P), H = Math.round((opts.h || 240) / P);
   const lvl = levelInfo(logs);
-  const maxRows = 12;
-  const rows = Math.max(1, Math.min(maxRows, Math.round(1 + (lvl.index + lvl.progress) * 1.75)));
-  const rowH = (H - 46) / maxRows;
-  const ground = H - 22;
-  const cx = W * 0.56;
-  const base = opts.compact ? Math.min(W * 0.3, H * 0.45) : Math.min(W * 0.16, H * 0.42);
-  let wall = '';
+  const LH = 4;                                         // výška klády v pixelech
+  const ground = H - 3;
+  const maxRows = Math.min(12, Math.floor((H - 6) / LH));
+  const rows = Math.max(1, Math.min(maxRows, Math.round(1 + (lvl.index + lvl.progress) * (maxRows - 1) / (LEVELS.length - 1))));
+  const cx = Math.round(W * 0.56);
+  const base = Math.round(opts.compact ? Math.min(W * 0.3, H * 0.6) : Math.min(W * 0.17, H * 0.7));
+  const u = Math.random().toString(36).slice(2, 7);
+  const rnd = seeded(7);
+  let out = '';
+
+  // voda před hrází (pásy podle hloubky)
+  const leftEdge = cx - base;
+  const waterY = Math.max(3, ground - (rows * LH - 2));
+  const bands = [['#b49cff', 1], ['#7652ff', 2], ['#5a3df0', 3], ['#4229b8', 4], ['#2d1b82', 5], ['#1c1150', 99]];
+  let y = waterY;
+  for (const [col, hgt] of bands) {
+    const hh = Math.min(hgt, ground - y);
+    if (hh <= 0) break;
+    out += `<rect x="0" y="${y}" width="${leftEdge}" height="${hh}" fill="${col}"/>`;
+    y += hh;
+  }
+  // vlnky na hladině + třpyt
+  let bumps = '';
+  for (let x = 0; x < leftEdge + 16; x += 8) bumps += `<rect x="${x}" y="${waterY - 1}" width="3" height="1" fill="#b49cff"/><rect x="${x + 4}" y="${waterY + 1}" width="2" height="1" fill="#a38bff" opacity=".6"/>`;
+  out += `<clipPath id="c${u}"><rect x="0" y="${waterY - 1}" width="${leftEdge}" height="${ground}"/></clipPath><g clip-path="url(#c${u})"><g class="px-wave">${bumps}</g></g>`;
+  for (let i = 0; i < Math.round(leftEdge / 6); i++) {
+    const sx = Math.floor(rnd() * leftEdge), sy = waterY + 3 + Math.floor(rnd() * Math.max(1, ground - waterY - 4));
+    if (sy < ground) out += `<rect class="px-blink" style="animation-delay:${(rnd() * 3).toFixed(1)}s" x="${sx}" y="${sy}" width="1" height="1" fill="#a38bff"/>`;
+  }
+  // voda za hrází
+  out += `<rect x="${cx + base}" y="${ground - 1}" width="${W - cx - base}" height="1" fill="#3b26a8"/>`;
+  for (let x = cx + base + 2; x < W; x += 7) out += `<rect x="${x}" y="${ground - 2}" width="2" height="1" fill="#5a3df0"/>`;
+
+  // klády, řada po řadě, nahoru se hráz zužuje
   for (let r = 0; r < rows; r++) {
-    const y = ground - (r + 1) * rowH;
-    const half = base - r * base * 0.05;  // hráz se směrem nahoru zužuje
-    const n = Math.max(2, Math.round(half / (rowH * 1.4)));
-    const lw = (half * 2) / n;
-    for (let k = 0; k < n; k++) {
-      const x = cx - half + k * lw + (r % 2 ? lw / 2 : 0) - (r % 2 && k === n - 1 ? lw : 0);
-      const shade = ['#8a5f3e', '#7a5236', '#94684a', '#6f4a31'][(r + k) % 4];
-      wall += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(lw - 2).toFixed(1)}" height="${(rowH - 2).toFixed(1)}" rx="${(rowH / 2 - 1).toFixed(1)}" fill="${shade}"/>
-        <circle cx="${(x + lw - 2 - rowH / 2 + 1).toFixed(1)}" cy="${(y + rowH / 2 - 1).toFixed(1)}" r="${(rowH / 2 - 3).toFixed(1)}" fill="#d79a52" opacity=".9"/>
-        <circle cx="${(x + lw - 2 - rowH / 2 + 1).toFixed(1)}" cy="${(y + rowH / 2 - 1).toFixed(1)}" r="${(rowH / 4 - 1).toFixed(1)}" fill="none" stroke="#8a5f3e" stroke-width="1"/>`;
+    const top = ground - (r + 1) * LH;
+    const half = Math.max(4, Math.round(base - r * base * 0.05));
+    let x = cx - half - (r % 2 ? 5 : 0);
+    const end = cx + half;
+    let k = 0;
+    while (x < end - 3) {
+      let L = 9 + Math.floor(rnd() * 6);
+      if (x + L > end) L = end - x;
+      const x0 = Math.max(x, cx - half);
+      const len = x + L - x0;
+      if (len >= 4) {
+        const shade = ['#8a5f3e', '#7a5236', '#94684a'][(r + k) % 3];
+        out += `<rect x="${x0}" y="${top}" width="${len - 1}" height="1" fill="#a87650"/>`
+          + `<rect x="${x0}" y="${top + 1}" width="${len - 1}" height="2" fill="${shade}"/>`
+          + `<rect x="${x0}" y="${top + 3}" width="${len - 1}" height="1" fill="#4e3322"/>`
+          + `<rect x="${x0 + len - 4}" y="${top}" width="3" height="4" fill="#d79a52"/>`
+          + `<rect x="${x0 + len - 3}" y="${top + 1}" width="1" height="2" fill="#8a5f3e"/>`;
+      }
+      x += L; k++;
     }
   }
-  const water = ground - Math.max(rowH * 0.6, rows * rowH - rowH * 0.7);
-  const leftEdge = cx - base;
-  const waveD = (y, amp) => { let d = `M-200 ${y}`; for (let x = -200; x <= W + 200; x += 50) d += ` q25 ${-amp} 50 0`; return d; };
- const u = Math.random().toString(36).slice(2, 7);
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMax meet" aria-label="Hráz: ${lvl.name}">
-    <defs>
-      <linearGradient id="wtr${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7652ff" stop-opacity=".55"/><stop offset="1" stop-color="#1c1240" stop-opacity=".9"/></linearGradient>
-      <clipPath id="res${u}"><rect x="0" y="${water}" width="${leftEdge + 4}" height="${ground - water}"/></clipPath>
-    </defs>
-    ${Array.from({ length: 9 }, (_, i) => `<line x1="0" x2="${W}" y1="${(H / 9) * i}" y2="${(H / 9) * i}" stroke="#ffffff" stroke-opacity=".025"/>`).join('')}
-    <g clip-path="url(#res${u})">
-      <rect x="0" y="${water}" width="${leftEdge + 4}" height="${ground - water}" fill="url(#wtr${u})"/>
-      <path class="wave" d="${waveD(water + 1, 4)} V${H} H-200z" fill="#7652ff" opacity=".35"/>
-      <path class="wave slow" d="${waveD(water + 8, 3)}" stroke="#a38bff" stroke-opacity=".35" fill="none"/>
-    </g>
-    <path d="M${cx + base} ${ground - 6} H${W}" stroke="#7652ff" stroke-opacity=".5" stroke-width="2"/>
-    <path class="wave slow" d="${waveD(ground - 4, 1.5)}" stroke="#7652ff" stroke-opacity=".25" fill="none" clip-path="inset(0 0 0 ${cx + base}px)"/>
-    ${wall}
-    <line x1="0" x2="${W}" y1="${ground}" y2="${ground}" stroke="#34313f"/>
-    ${Array.from({ length: 40 }, (_, i) => `<line x1="${i * (W / 40)}" x2="${i * (W / 40) - 6}" y1="${ground}" y2="${ground + 6}" stroke="#34313f"/>`).join('')}
- ${opts.compact ? '' : `<text x="${leftEdge - 10}" y="${water - 10}" text-anchor="end" fill="#8d8899" font-family="PlexMono, monospace" font-size="10" letter-spacing="1.5">ROZPTÝLENÍ ZADRŽENO</text>
-    <line x1="${leftEdge - 6}" x2="${leftEdge - 6}" y1="${water - 6}" y2="${water + 6}" stroke="#8d8899"/>`}
-  </svg>`;
+  // dno
+  out += `<rect x="0" y="${ground}" width="${W}" height="1" fill="#34313f"/>`;
+  for (let x = 0; x < W; x += 2) out += `<rect x="${x + ((x / 2) % 2)}" y="${ground + 1 + ((x / 2) % 2)}" width="1" height="1" fill="#22202b"/>`;
+  const label = opts.compact ? '' : `<text x="${leftEdge - 3}" y="${waterY - 4}" text-anchor="end" fill="#8d8899" font-family="PlexMono, monospace" font-size="${(10 / P).toFixed(2)}" letter-spacing="${(1.5 / P).toFixed(2)}">ROZPTÝLENÍ ZADRŽENO</text>
+    <rect x="${leftEdge - 2}" y="${waterY - 3}" width="1" height="3" fill="#8d8899"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMax meet" shape-rendering="crispEdges" class="px" aria-label="Hráz: ${lvl.name}">${out}${label}</svg>`;
 }
 
-/* ---------- průřez kmenem (sbírka) ---------- */
+/* ---------- průřez kmenem (sbírka), 16×16 pixelů ---------- */
 function ringsSvg(w, unlocked, size = 92) {
-  if (!unlocked) {
-    return `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><circle cx="50" cy="50" r="44" fill="none" stroke="#34313f" stroke-dasharray="3 4"/>
-      ${Array.from({ length: 4 }, (_, i) => `<circle cx="50" cy="50" r="${8 + i * 9}" fill="none" stroke="#22202b"/>`).join('')}</svg>`;
+  const N = 16, c = 7.5;
+  let out = '';
+  const rnd = seeded([...w.name].reduce((a, ch) => a + ch.charCodeAt(0), 0));
+  const wob = Array.from({ length: 8 }, () => (rnd() - 0.5) * 0.7);
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const dx = x - c, dy = y - c;
+      const ang = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * 8) % 8;
+      const d = Math.sqrt(dx * dx + dy * dy) + wob[ang];
+      if (d > 7.7) continue;
+      let col;
+      if (!unlocked) col = d > 6.8 ? '#34313f' : (Math.floor(d / 2) % 2 ? '#16151c' : '#0f0e14');
+      else if (d > 6.6) col = d > 7.2 ? shadeHex(w.bark, -30) : w.bark;
+      else if (d < 0.9) col = shadeHex(w.core, -70);
+      else col = Math.floor(d / Math.max(1.2, 6.6 / Math.max(3, w.rings / 2))) % 2 ? shadeHex(w.core, -45) : w.core;
+      out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
+    }
   }
-  let seed = [...w.name].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-  const rings = Array.from({ length: w.rings }, (_, i) => {
-    const r = 4 + (i + 1) * (36 / w.rings);
-    const dx = (rnd() - .5) * 2.2, dy = (rnd() - .5) * 2.2;
-    return `<ellipse cx="${50 + dx}" cy="${50 + dy}" rx="${r}" ry="${r * (0.94 + rnd() * .08)}" fill="none" stroke="#000" stroke-opacity="${0.18 + rnd() * .14}" stroke-width="${0.7 + rnd() * .9}"/>`;
-  }).join('');
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}">
-    <circle cx="50" cy="50" r="46" fill="${w.bark}"/><circle cx="50" cy="50" r="41" fill="${w.core}"/>${rings}
-    <path d="M50 50L${50 + 30} ${50 - 18}" stroke="#000" stroke-opacity=".18" stroke-width="1"/>
-  </svg>`;
+  return `<svg viewBox="0 0 ${N} ${N}" width="${size}" height="${size}" shape-rendering="crispEdges" class="px">${out}</svg>`;
+}
+function shadeHex(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.max(0, Math.min(255, v + amt));
+  return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
