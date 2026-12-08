@@ -12,20 +12,20 @@
       ["guides", "digital-autonomy.html#guides", "Sixteen how-tos: backups, signatures, email aliases, iPhone, Signal, Linux from a USB stick, Tor, a home server, music…"],
       ["tools", "digital-autonomy.html#tools", "Little tools I made. They all run in your browser.", [
         ["clean-up-what-you-share", "digital-autonomy.html#clean", "See what a photo, document or link says about you.", [
-          ["photo-check", "photo-check.html", "See what your photos give away and download a clean copy."],
-          ["document-check", "doc-check.html", "See what your documents give away: author, company, comments, deleted text."],
-          ["link-cleaner", "link-cleaner.html", "Strips tracking tags from links before you share them."],
-          ["save-media", "save-media.html", "Makes a yt-dlp command to save a video or just its sound."],
+          ["photo-check", "photo-check.html", "See what your photos give away, like where you took them."],
+          ["document-check", "doc-check.html", "See what your documents give away, and get a clean copy."],
+          ["link-cleaner", "link-cleaner.html", "Removes tracking tags from links before you share them."],
+          ["save-media", "save-media.html", "Makes the exact yt-dlp command to save a video, or just the sound."],
           ["account-cleanup", "accounts.html", "Find forgotten accounts and close the ones you don't need."],
-          ["what-sites-see", "what-sites-see.html", "Your browser fingerprint, and how to hide it."]]],
+          ["what-sites-see", "what-sites-see.html", "What your browser tells every website, and how to hide it."]]],
         ["lock-and-verify", "digital-autonomy.html#lock", "Strong secrets, private messages, files you can trust.", [
           ["password-generator", "password.html", "Strong passphrases from random words."],
-          ["secret-note", "secret-note.html", "Lock a message with a passphrase. Only someone with it can read it."],
-          ["letter-for-heirs", "inheritance.html", "How your family gets to your bitcoin or Monero."],
-          ["checksum-checker", "checksum.html", "Checks a download is really the file its makers put out."]]],
+          ["secret-note", "secret-note.html", "Lock a message or a file with a passphrase."],
+          ["letter-for-heirs", "inheritance.html", "So your family can get to your coins if something happens to you."],
+          ["checksum-checker", "checksum.html", "Checks that a download is really the file its makers put out."]]],
         ["find-your-way", "digital-autonomy.html#interactive", "A plan, a check and a quiz.", [
           ["exit-plan", "exit-plan.html", "Leaving Windows and the apps that track you, as a step-by-step checklist."],
-          ["what-google-knows", "google.html", "Tick the Google things you use, see how much it knows."],
+          ["what-google-knows", "google.html", "Tick the Google things you use and see how much it knows."],
           ["google-photos-fixed", "takeout.html", "Puts the dates back into photos from Google Takeout."],
           ["which-linux", "linux-quiz.html", "A quiz in three levels: 8, 14 or 16 questions, 35 distros."]]]]]]],
     ["bitcoin-and-monero", "bitcoin-monero.html", "Why Bitcoin and Monero, how to keep your own coins, and Czech tax rules.", [
@@ -55,18 +55,18 @@
       ["makers", "lab.html#makers", "Make a study prompt, an avatar, a banner, a wallpaper, a button or ASCII art.", [
         ["promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."],
         ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],
-        ["banner-maker", "banner-maker.html", "A header for X, Nostr or YouTube."],
+        ["banner-maker", "banner-maker.html", "A header for X, Nostr or YouTube, with your own text."],
         ["wallpaper-maker", "wallpaper.html", "A pixel wallpaper for your phone or computer, or a lock + home screen pair."],
-        ["badge-maker", "badge-maker.html", "The classic 88 x 31 website button."],
+        ["badge-maker", "badge-maker.html", "The classic 88 × 31 website button."],
         ["ascii-art", "ascii.html", "Turns any picture into text."]]],
       ["toys", "lab.html#toys", "Little things that are just fun.", [
-        ["music", "music.html", "Endless 8-bit songs made up by your browser."],
+        ["music", "music.html", "Make your own 8-bit beat, or let the radio play."],
         ["game-of-life", "life.html", "Four rules, nobody in charge, and order shows up on its own."],
-        ["achievements", "achievements.html", "Little things to find on this site."]]],
+        ["achievements", "achievements.html", "Little things to find on this site. Some are secret."]]],
       ["free-downloads", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
-        ["avatars", "lab.html#avatars", "38 profile pictures: the cross with the eye, and the old cat."],
+        ["avatars", "lab.html#avatars", "45 profile pictures: the cross with the eye, and the old cat."],
         ["landscapes", "lab.html#landscapes", "The little world from the top of these pages, at dusk and at night."],
-        ["banners", "lab.html#banners", "24 headers for X, Nostr and YouTube."],
+        ["banners", "lab.html#banners", "31 headers for X, Nostr and YouTube."],
         ["logos", "lab.html#logos", "Peace, love, anarchy."]]]]],
     ["contact", "contact.html", "How to reach me.", [
       ["email-and-profiles", "contact.html#email", "Email me, or find me somewhere else."],

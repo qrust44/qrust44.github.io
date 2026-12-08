@@ -74,8 +74,8 @@
     ], "btc"),
     T("Research & Writing", "research/", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
       T("Texts", "texts/", "research.html#texts", "Guides and longer pieces, and my thesis.", [
-        X(T("Fialova vláda", "fialova-vlada", "fialova-vlada.html", "Fialova vláda 2021–2025: kritika z pohledu svobody. Česky."), { lang: "cs" }),
-        X(T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. Česky."), { lang: "cs" }),
+        X(T("Fialova vláda", "fialova-vlada", "fialova-vlada.html", "Fialova vláda 2021–2025: kritika z pohledu svobody. In Czech."), { lang: "cs" }),
+        X(T("Silniční kontrola", "silnicni-kontrola", "silnicni-kontrola.html", "Jak jednat s policií při silniční kontrole. In Czech."), { lang: "cs" }),
         T("Thesis", "thesis/", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
           X(T("Rough draft", "bakalarka-navrh", "bakalarka-navrh.html", "The structure of the thesis, in Czech."), { lang: "cs" }),
         ]),
@@ -98,9 +98,9 @@
         X(T("Terminal", "terminal", "#", "Walk the site like a file system. Type help to start."), { act: "terminal" }),
       ]),
       T("Free downloads", "downloads/", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
-        T("Avatars", "avatars", "lab.html#avatars", "35 profile pictures, in two zoom levels."),
+        T("Avatars", "avatars", "lab.html#avatars", "45 profile pictures: the cross with the eye, and the old cat."),
         T("Landscapes", "landscapes", "lab.html#landscapes", "The eight places at dusk and at night, still and animated."),
-        T("Banners", "banners", "lab.html#banners", "11 headers for X, Nostr and YouTube."),
+        T("Banners", "banners", "lab.html#banners", "31 headers for X, Nostr and YouTube."),
         T("Logos", "logos", "lab.html#logos", "Peace, love, anarchy, on black or see-through."),
       ]),
     ], "lab"),
