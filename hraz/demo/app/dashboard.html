@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hraz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+  aside { border-right: 2px solid var(--line); padding: 22px 0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: #02050a; }
+  aside .brand { padding: 0 22px 26px; }
+  aside nav { display: flex; flex-direction: column; }
+  aside nav a { text-decoration: none; padding: 10px 22px; color: var(--muted); font-size: 17px; display: flex; gap: 12px; align-items: center; }
+  aside nav a::before { content: ""; width: 8px; height: 8px; background: transparent; }
+  aside nav a:hover { color: var(--text); }
+  aside nav a.on { color: var(--text); background: linear-gradient(90deg, #0a1d36, transparent); }
+  aside nav a.on::before { background: var(--blue2); }
+  aside .bottom { margin-top: auto; padding: 0 22px; }
+  aside .bottom .ph { font-size: 28px; margin-top: 6px; }
+  main { padding: 34px 48px 90px; max-width: 1060px; width: 100%; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
+  .head h1 { font-size: 52px; margin-top: 6px; }
+  .head > div:first-child { flex: 1; min-width: 0; }
+  .head p { color: var(--muted); margin-top: 12px; max-width: 600px; }
+  .lock { color: var(--wood); padding: 10px 14px; margin: 2px 2px 24px; --bc: #4d3519; background: #120c05; }
+  .hero { position: relative; margin: 2px; }
+  .hero .cap { position: absolute; left: 20px; right: 20px; top: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; pointer-events: none; text-shadow: 0 2px 0 #000; }
+  .hero .cap h2 { font-size: 40px; margin-top: 6px; }
+  .hero .cap .ph { font-size: 30px; }
+  .hero .prog { padding: 12px 0 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 18px; padding: 2px; }
+  .kpi { padding: 16px 18px; background: var(--panel); }
+  .kpi .ph { font-size: 34px; margin: 10px 0 6px; }
+  .sec { margin-top: 36px; }
+  .sec > .label, .sec > .row > .label { margin-bottom: 12px; color: var(--text); font-weight: 600; font-size: 16px; }
+  .legend { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+  .urow { display: grid; grid-template-columns: 210px 1fr 100px; gap: 16px; align-items: center; padding: 12px 0; border-top: 2px solid var(--line); }
+  .group { padding: 20px; background: var(--panel); margin: 2px 2px 14px; }
+  .group .name { font: 600 22px var(--body); background: none; box-shadow: none; padding: 2px 6px; margin-left: -6px; width: 100%; }
+  .group .name:hover, .group .name:focus { box-shadow: 0 -2px 0 var(--line2), 0 2px 0 var(--line2), -2px 0 0 var(--line2), 2px 0 0 var(--line2); }
+  .domains { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sch { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border-top: 2px solid var(--line); }
+  .sch-edit { display: grid; gap: 16px; }
+  .stages { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; padding: 2px; }
+  .stage { background: var(--panel); overflow: hidden; }
+  .stage .mini { height: 96px; overflow: hidden; }
+  .stage .txt { padding: 8px 10px 10px; }
+  .stage.locked .mini { filter: grayscale(1) brightness(.45); }
+  .stage.locked .txt { color: var(--faint); }
+  .stage.cur { --bc: var(--wood); }
+  .woods { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 2px; }
+  .woodc { padding: 16px 14px; background: var(--panel); }
+  .woodc .nm { font-size: 18px; font-weight: 600; margin-top: 10px; }
+  .woodc.locked { color: var(--faint); }
+  .set { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; border-top: 2px solid var(--line); }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } main { padding: 24px; } .stages { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><img class="logo" src="icons/icon48.png" width="48" height="48" alt=""><span class="ph" data-nowrap>HRAZ</span></div>
+  <nav id="nav"></nav>
+  <div class="bottom"><div class="label" data-i="d.logs"></div><div class="ph wood" id="sideLogs" data-nowrap data-low="#7a4a1c">0</div></div>
+</aside>
+<main>
+  <div class="lock pxbox hidden" id="lockNote" data-i="d.lock"></div>
+
+  <!-- PŘEHLED -->
+  <div data-page="prehled">
+    <div class="head"><div><div class="label" id="date"></div><h1 id="hello"></h1></div><div id="liveTag"></div></div>
+    <div id="heroWrap">
+      <div class="hero pxbox"><div class="cap"><div><div class="label" id="heroStage"></div><h2 id="heroName"></h2></div>
+        <div style="text-align:right"><div class="ph wood" id="heroLogs" data-nowrap data-low="#7a4a1c" style="display:inline-block"></div><div class="label" id="heroNext"></div></div></div>
+        <div id="hero"></div></div>
+      <div class="prog"><div class="bar w"><i id="heroBar"></i></div></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="sec">
+      <div class="row spread"><div class="label" data-i="d.week"></div><span class="legend" id="legend"></span></div>
+      <div class="panel" id="week"></div>
+    </div>
+    <div class="sec">
+      <div class="label" data-i="d.byGroup"></div>
+      <div id="byGroup"></div>
+    </div>
+  </div>
+
+  <!-- WEBY -->
+  <div data-page="weby" class="hidden">
+    <div class="head"><div><h1 data-i="d.sitesTitle"></h1><p data-i="d.sitesLead"></p></div><button class="solid" id="addGroup" data-i="d.newList"></button></div>
+    <div id="groupList"></div>
+  </div>
+
+  <!-- PLÁNY -->
+  <div data-page="plany" class="hidden">
+    <div class="head"><div><h1 data-i="d.schTitle"></h1><p data-i="d.schLead"></p></div><button class="solid" id="addSch" data-i="d.newSch"></button></div>
+    <div id="schList"></div>
+    <div class="panel hidden" id="schEditor" style="margin-top:20px">
+      <h3 id="schEditTitle" style="margin-bottom:16px"></h3>
+      <div class="sch-edit">
+        <input type="text" id="sName" data-i-ph="d.schNamePh">
+        <div class="chips" id="sDays"></div>
+        <div class="row gap16"><label class="row small"><span data-i="d.from"></span> <input type="time" id="sStart" value="08:00"></label><label class="row small"><span data-i="d.to"></span> <input type="time" id="sEnd" value="16:00"></label></div>
+        <div><div class="label" style="margin-bottom:10px" data-i="d.whatClose"></div><div class="chips" id="sGroups"></div></div>
+        <label class="switch"><span><b data-i="p.deep"></b> <span class="muted small" data-i="d.deepSch"></span></span><input type="checkbox" id="sDeep"></label>
+        <div class="row"><button class="solid" id="sSave" data-i="d.save"></button><button id="sCancel" data-i="d.cancel"></button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAVBA -->
+  <div data-page="stavba" class="hidden">
+    <div class="head"><div><h1 data-i="d.damTitle"></h1><p data-i="d.damLead"></p></div></div>
+    <div class="sec" style="margin-top:0"><div class="label" data-i="d.stages"></div><div class="stages" id="stages"></div></div>
+    <div class="sec"><div class="row spread"><div class="label" data-i="d.woods"></div><span class="label" id="woodCount"></span></div><div class="woods" id="woods"></div></div>
+  </div>
+
+  <!-- NASTAVENÍ -->
+  <div data-page="nastaveni" class="hidden">
+    <div class="head"><div><h1 data-i="d.setTitle"></h1></div></div>
+    <div class="sec" style="margin-top:0"><div class="label" data-i="lang"></div><div id="langPick"></div></div>
+    <div class="sec"><div class="label" data-i="d.features"></div><div id="featureList"></div></div>
+    <div class="sec" id="setBreath"><div class="label" data-i="d.breath"></div>
+      <div class="set"><span data-i="d.bBase"></span><span class="row small"><input type="number" id="bBase" min="0" max="60"> s</span></div>
+      <div class="set"><span data-i="d.bStep"></span><span class="row small"><input type="number" id="bStep" min="0" max="30"> s</span></div>
+      <div class="set"><span data-i="d.bMax"></span><span class="row small"><input type="number" id="bMax" min="1" max="120"> s</span></div>
+    </div>
+    <div class="sec" id="setFocus"><div class="label" data-i="d.focusSet"></div>
+      <div class="set"><span data-i="d.goalSet"></span><span class="row small"><input type="number" id="setGoal" min="10" max="900"> min</span></div>
+      <div class="set"><span data-i="d.breakLen"></span><span class="row small"><input type="number" id="setBreak" min="1" max="60"> min</span></div>
+      <div class="set"><span data-i="d.breaksN"></span><span class="row small"><input type="number" id="setBreaks" min="0" max="20"></span></div>
+    </div>
+    <div class="sec"><div class="label" data-i="d.data"></div>
+      <div class="row wrap-row"><button id="exportBtn" data-i="d.export"></button><label class="btn"><span data-i="d.import"></span><input type="file" id="importFile" accept="application/json" hidden></label><button id="rerun" data-i="d.rerun"></button></div>
+    </div>
+    <div class="sec"><div class="label" data-i="d.support"></div>
+      <p class="muted" style="max-width:600px;margin-bottom:14px" data-i="d.supportLead"></p>
+      <div id="donate"></div>
+    </div>
+  </div>
+</main>
+<script src="../shim.js"></script>
+  <script src="i18n.js"></script>
+<script src="shared.js"></script>
+<script src="pixel.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

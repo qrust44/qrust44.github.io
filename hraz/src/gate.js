@@ -15,7 +15,7 @@ document.getElementById('site').innerHTML = host ? `→ <b>${escapeHtml(host)}</
 async function refresh() {
   state = await loadAll();
   status = siteStatus(state, host);
-  if (!status || status.passed) { location.replace(target); return false; }
+  if (!status || status.passed) { navTo(target); return false; }
   return true;
 }
 
@@ -205,6 +205,8 @@ function addQuote() {
 }
 
 /* ---------- akce ---------- */
+// Ve webové ukázce se nenaviguje doopravdy, stránky obstará ukázkový „prohlížeč“.
+function navTo(url) { if (globalThis.hrazDemo) hrazDemo.open(url); else location.replace(url); }
 async function closeIt() {
   const res = await api.runtime.sendMessage({ type: 'gate-close', host }).catch(() => ({}));
   if (res?.stars) {
@@ -213,6 +215,7 @@ async function closeIt() {
     show(`<div class="kicker muted fade">${t('g.good')}</div><h1 class="fade wood" data-low="#7a4a1c">+${fmtLogs(res.stars)}</h1>`);
     await new Promise((r) => setTimeout(r, 900));
   }
+  if (globalThis.hrazDemo) { hrazDemo.close(); return; } // webová ukázka
   if (!swept && history.length > 1) { history.back(); return; }
   const tab = await api.tabs.getCurrent();
   const others = await api.tabs.query({ windowId: tab.windowId });
@@ -223,7 +226,7 @@ async function closeIt() {
 async function goOn() {
   document.getElementById('go').disabled = true;
   const res = await api.runtime.sendMessage({ type: 'gate-continue', host, minutes, intent });
-  if (res?.ok) location.replace(target);
+  if (res?.ok) navTo(target);
   else start();
 }
 

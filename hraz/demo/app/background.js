@@ -1,0 +1,194 @@
+/* Hraz – pozadí: přesměrování na bránu, propustky, limity, soustředění a klády. */
+if (typeof importScripts === 'function' && typeof loadAll === 'undefined') importScripts('i18n.js', 'shared.js');
+
+const RULE_ID = 1;
+let lastKey = null;
+let queue = Promise.resolve();
+let lock = Promise.resolve();
+// Zápisy statistik a propustek jdou jeden po druhém (minutový tik vs. kliknutí na bráně).
+function serial(fn) { const p = lock.then(fn, fn); lock = p.catch(() => {}); return p; }
+
+// Pravidla se přepočítávají postupně, aby se dvě změny nepřetahovaly.
+function applyRules() { queue = queue.then(doApplyRules, doApplyRules); return queue; }
+
+async function doApplyRules() {
+  const state = await loadAll();
+  const domains = interceptDomains(state);
+  const gate = api.runtime.getURL('gate.html');
+  const rules = domains.length ? [{
+    id: RULE_ID, priority: 1,
+    action: { type: 'redirect', redirect: { regexSubstitution: gate + '#\\1' } },
+    condition: { regexFilter: '^(https?://.*)$', requestDomains: domains, resourceTypes: ['main_frame'] },
+  }] : [];
+  const key = JSON.stringify(rules);
+  if (key !== lastKey) {
+    const existing = await api.declarativeNetRequest.getDynamicRules();
+    await api.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id), addRules: rules });
+    const firstRun = lastKey === null;
+    lastKey = key;
+    if (!firstRun || domains.length) await sweepOpenTabs(state, gate);
+  }
+  await updateBadge(state);
+  await schedulePassAlarm(state);
+}
+
+// Karty, které jsou na webu, kam se teď nesmí (vypršela propustka, začalo soustředění…), pošle na bránu.
+async function sweepOpenTabs(state, gate) {
+  const tabs = await api.tabs.query({});
+  const now = Date.now();
+  for (const t of tabs) {
+    const st = siteStatus(state, hostOf(t.url || ''), now);
+    if (st && !st.passed) {
+      try { await api.tabs.update(t.id, { url: gate + '#!' + t.url }); } catch { /* karta mezitím zmizela */ }
+    }
+  }
+}
+
+async function updateBadge(state) {
+  const action = api.action || api.browserAction;
+  const focus = computeFocus(state);
+  let text = '';
+  if (focus.active && focus.paused) text = '||';
+  else if (state.session && Date.now() < state.session.end) text = String(Math.ceil((state.session.end - Date.now()) / 60000));
+  else if (focus.active) text = '•';
+  await action.setBadgeText({ text });
+  await action.setBadgeBackgroundColor({ color: focus.paused ? '#3d5470' : '#1f6fd1' });
+}
+
+async function schedulePassAlarm(state) {
+  const now = Date.now();
+  const next = Object.values(state.passes).filter((t) => t > now).sort((a, b) => a - b)[0];
+  if (next) api.alarms.create('pass-expiry', { when: next + 500 });
+  else api.alarms.clear('pass-expiry');
+}
+
+/* ---------- každou minutu: čas soustředění a čas na rozptylujících webech ---------- */
+async function tick() {
+  const state = await loadAll();
+  const now = Date.now();
+  const t = today(state.stats);
+  const focus = computeFocus(state, now);
+
+  if (focus.active && !focus.paused) {
+    t.focus += 1;
+    if (state.config.features.rewards) state.stats.stars += focus.deep ? 2 : 1;
+  }
+
+  // Kde uživatel právě je (aktivní karta, okno v popředí, není nečinný)?
+  try {
+    const idle = api.idle ? await api.idle.queryState(60) : 'active';
+    const win = await api.windows.getLastFocused({ populate: true });
+    if (idle === 'active' && win?.focused) {
+      const tab = win.tabs.find((x) => x.active);
+      const host = hostOf(tab?.url || '');
+      const counted = new Set();
+      for (const g of state.config.groups) {
+        if (host && g.domains.some((d) => hostMatches(host, d))) { t.usage[g.id] = (t.usage[g.id] || 0) + 1; counted.add(g.id); }
+      }
+      if (counted.size) t.distract += 1;
+    }
+  } catch { /* okno nemusí existovat */ }
+
+  // propustky, které už vypršely, smazat
+  const passes = Object.fromEntries(Object.entries(state.passes).filter(([, until]) => until > now));
+
+  if (state.session && now >= state.session.end) await finishSession(state);
+  await api.storage.local.set({ stats: state.stats, passes });
+  await applyRules();
+}
+
+async function finishSession(state) {
+  const s = state.session;
+  const minutes = Math.round((s.end - s.start) / 60000);
+  const bonus = state.config.features.rewards ? Math.round(minutes / 5) * (s.deep ? 2 : 1) : 0;
+  state.stats.stars += bonus;
+  state.stats.sessionsDone += 1;
+  state.stats.longest = Math.max(state.stats.longest || 0, minutes);
+  today(state.stats).sessions += 1;
+  state.session = null;
+  await api.storage.local.set({ stats: state.stats, session: null, breakUntil: 0 });
+  try {
+    await api.notifications.create('hraz-done-' + Date.now(), {
+      type: 'basic', iconUrl: api.runtime.getURL('icons/icon128.png'),
+      title: t('n.title'), message: t('n.body', fmtMin(minutes), bonus),
+    });
+  } catch { /* notifikace nejsou povinné */ }
+}
+
+async function scheduleSessionAlarms() {
+  const { session, breakUntil } = await loadAll();
+  await api.alarms.clear('session-end');
+  await api.alarms.clear('break-end');
+  if (session && session.end > Date.now()) api.alarms.create('session-end', { when: session.end });
+  if (breakUntil > Date.now()) api.alarms.create('break-end', { when: breakUntil });
+}
+
+function ensureTick() {
+  api.alarms.get('tick').then((a) => { if (!a) api.alarms.create('tick', { periodInMinutes: 1 }); });
+}
+
+api.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name === 'tick') return serial(tick);
+  if (alarm.name === 'session-end') {
+    const state = await loadAll();
+    if (state.session && Date.now() >= state.session.end - 1000) await finishSession(state);
+  }
+  return applyRules();
+});
+
+api.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== 'local') return;
+  if (changes.session || changes.breakUntil) await scheduleSessionAlarms();
+  if (changes.session || changes.breakUntil || changes.config || changes.passes) await applyRules();
+});
+
+/* ---------- zprávy z brány ---------- */
+async function handle(msg) {
+  const state = await loadAll();
+  const t = today(state.stats);
+  switch (msg.type) {
+    case 'gate-view':
+      t.blocked += 1;
+      await saveStats(state.stats);
+      return { ok: true };
+    case 'gate-close': {
+      t.resisted += 1;
+      let stars = 0;
+      if (state.config.features.rewards && t.rewarded < APP.RESIST_DAILY_CAP) { stars = APP.RESIST_STARS; t.rewarded += 1; state.stats.stars += stars; }
+      await saveStats(state.stats);
+      return { ok: true, stars };
+    }
+    case 'gate-continue': {
+      const st = siteStatus(state, msg.host);
+      if (!st || st.level === 'block') return { ok: false };
+      t.opened += 1;
+      t.opens[st.group.id] = (t.opens[st.group.id] || 0) + 1;
+      if (msg.intent) { t.intents ??= {}; t.intents[msg.intent] = (t.intents[msg.intent] || 0) + 1; }
+      state.passes[st.domain] = Date.now() + Math.max(1, msg.minutes) * 60000;
+      await api.storage.local.set({ stats: state.stats, passes: state.passes });
+      await applyRules();
+      return { ok: true };
+    }
+    case 'pass-end': {
+      for (const g of state.config.groups) for (const d of g.domains) if (hostMatches(msg.host, d)) delete state.passes[d];
+      await api.storage.local.set({ passes: state.passes });
+      await applyRules();
+      return { ok: true };
+    }
+  }
+  return { ok: false };
+}
+api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg?.type) return false;
+  serial(() => handle(msg)).then(sendResponse, (e) => sendResponse({ ok: false, error: String(e) }));
+  return true;
+});
+
+api.runtime.onInstalled.addListener(async (details) => {
+  ensureTick();
+  await applyRules();
+  if (details.reason === 'install') api.tabs.create({ url: api.runtime.getURL('welcome.html') });
+});
+api.runtime.onStartup.addListener(() => { ensureTick(); applyRules(); });
+ensureTick();
+applyRules();

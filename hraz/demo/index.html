@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hraz – web demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try Hraz, a free browser extension that builds a dam against distracting sites.">
+<link rel="icon" href="app/icons/icon32.png">
+<link rel="stylesheet" href="app/styles.css">
+<style>
+  body { padding: 18px 24px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1280px; margin: 0 auto 14px; }
+  .intro { max-width: 1280px; margin: 0 auto 16px; color: var(--muted); }
+  .browser { max-width: 1280px; margin: 0 auto; background: #0a121e; position: relative; }
+  .toolbar { display: flex; gap: 8px; align-items: center; padding: 10px; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
+  .toolbar form { flex: 1; display: flex; min-width: 220px; }
+  .toolbar input { flex: 1; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border-bottom: 2px solid var(--line); }
+  .quick .chip { font-size: 13px; }
+  .ext { position: relative; padding: 6px 8px; }
+  .ext img { display: block; image-rendering: pixelated; }
+  .ext .badge { position: absolute; right: -6px; bottom: -6px; background: var(--blue); color: #fff; font-size: 11px; line-height: 1; padding: 3px 4px; min-width: 16px; text-align: center; }
+  #frame { display: block; width: 100%; height: 78vh; min-height: 560px; border: 0; background: var(--bg); }
+  .pop { position: absolute; right: 10px; top: 58px; z-index: 10; width: 384px; height: 700px; background: var(--bg); }
+  .pop iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--panel); padding: 14px 18px; max-width: 340px; z-index: 50; }
+  .toast b { display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><img class="logo" src="app/icons/icon48.png" width="48" height="48" alt=""><span class="ph" data-nowrap>HRAZ</span><span class="muted" id="t-demo"></span></div>
+    <div class="row wrap-row">
+      <a class="btn" id="dlChrome" href="#"></a>
+      <a class="btn" id="dlFirefox" href="#"></a>
+      <button class="text" id="reset"></button>
+    </div>
+  </header>
+  <p class="intro" id="t-intro"></p>
+  <div class="browser pxbox">
+    <div class="toolbar">
+      <button class="sm" id="home" title="New tab">⌂</button>
+      <form id="go"><input type="text" id="url" spellcheck="false" autocomplete="off"></form>
+      <button class="ext" id="extBtn" title="Hraz"><img src="app/icons/icon32.png" width="32" height="32" alt="Hraz"><span class="badge hidden" id="badge"></span></button>
+    </div>
+    <div class="quick" id="quick"></div>
+    <div class="pop pxbox hidden" id="pop"><iframe id="popFrame" title="Hraz popup"></iframe></div>
+    <iframe id="frame" title="Demo browser"></iframe>
+  </div>
+  <div class="toast pxbox hidden" id="toast"></div>
+
+  <script src="version.js"></script>
+  <script src="shim.js"></script>
+  <script src="shell.js"></script>
+  <script src="app/i18n.js"></script>
+  <script src="app/shared.js"></script>
+  <script src="app/pixel.js"></script>
+  <script src="app/background.js"></script>
+  <script>startDemo();</script>
+</body>
+</html>
