@@ -1913,3 +1913,11 @@ html body .pays { margin: 1.6rem 0 0; max-width: 760px; }
 html body .pays .pay { margin-bottom: 22px; }
 html body .pays .addr code { min-width: 0; }
 html body .pays .coin { filter: none !important; }
+/* browser extension cards (Development): wide screenshots instead of tall phone pages */
+html body .proj.ext { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+html body .proj.ext .proj-shots { grid-template-columns: 1fr; gap: 10px; }
+html body .proj.ext .proj-shot { height: auto; aspect-ratio: 16 / 10; }
+html body .proj.ext .proj-shot img { height: 100%; object-fit: cover; object-position: center; }
+html body .proj.ext .proj-shot:is(:hover, :focus-visible) img { transform: none; }
+html body .proj.ext .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 760px) { html body .proj.ext { grid-template-columns: 1fr; } html body .proj.ext .proj-shots { grid-template-columns: 1fr 1fr; } }

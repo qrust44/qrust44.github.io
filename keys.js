@@ -1,8 +1,8 @@
 /* Keyboard shortcuts. Press ? for the list. Ignored while you type in a field. */
 (function () {
-  const GO = { h: ["index.html", "Home"], d: ["digital-autonomy.html", "Digital Autonomy"], b: ["bitcoin-monero.html", "Bitcoin & Monero"], w: ["web-development.html", "Web Development"],
+  const GO = { h: ["index.html", "Home"], d: ["digital-autonomy.html", "Digital Autonomy"], b: ["bitcoin-monero.html", "Bitcoin & Monero"], w: ["web-development.html", "Development"],
                r: ["research.html", "Research & Writing"], c: ["contact.html", "Contact"], s: ["digital-autonomy.html#tools", "Tools"] };
-  const LIST = [["?", "this list"], ["/", "go to a page"], ["g then h", "Home"], ["g then d", "Digital Autonomy"], ["g then s", "Tools"], ["g then w", "Web Development"],
+  const LIST = [["?", "this list"], ["/", "go to a page"], ["g then h", "Home"], ["g then d", "Digital Autonomy"], ["g then s", "Tools"], ["g then w", "Development"],
                 ["g then b", "Bitcoin & Monero"], ["g then r", "Research & Writing"], ["g then c", "Contact"], ["g then t", "Terminal"], ["v", "detective mode"], ["r", "retro mode: an old green monitor"],
                 ["Esc", "close whatever is open"]];
   let dlg = null, g = 0;

@@ -1,7 +1,7 @@
 /* ends.js: one small pixel world, drawn the same way everywhere on the site, a different place for each part of it.
      home ............ the mountain from my window, a village below: yellow at dusk on top, under the northern lights at the bottom
      Digital Autonomy  a cabin off the grid: forest, a lake, a solar panel, smoke from the chimney
-     Web Development . a town of lit windows
+     Development ..... a town of lit windows
      Research ........ open fields, a road and one big tree to think under
      Lab ............. an observatory on a hill and a hot-air balloon
      Contact ......... a coast with a lighthouse, a little boat and paper planes carrying messages
@@ -504,7 +504,7 @@ function backdrop() {
   if (document.readyState === "complete") setTimeout(lap, 0); else addEventListener("load", () => setTimeout(lap, 0));
 })();
 
-/* Lap times for projects (Web Development): the old site and mine, side by side, from the numbers in data-lap. */
+/* Lap times for projects (Development): the old site and mine, side by side, from the numbers in data-lap. */
 (function () {
   const cs = document.documentElement.lang === "cs";
   document.querySelectorAll(".proj[data-lap]").forEach(p => {

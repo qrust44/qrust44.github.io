@@ -44,7 +44,7 @@
     ["da", "digital-autonomy.html#g-start", "New to all this?", "Start with three steps", "Browser, passwords, chat. Ten minutes each."],
     ["da", "exit-plan.html", "Fed up with Windows or Google tracking you?", "Make an exit plan", "Tick what you use, get a step-by-step checklist."],
     ["da", "what-sites-see.html", "Wondering what websites know about you?", "See it for yourself", "Your browser fingerprint, and how to hide it."],
-    ["web", "web-development.html", "Need a website?", "See how I build them", "My approach, and a before / after redesign."],
+    ["web", "web-development.html", "Need a website?", "See how I build things", "My approach, a before / after redesign and a browser extension."],
     ["res", "research.html#bookshelf", "Looking for something to read?", "Browse my bookshelf", "Fourteen books that changed how I think."],
     ["da", "password.html", "Same password everywhere?", "Make a strong one", "Random words, easy to type, hard to guess."],
     ["da", "photo-check.html", "About to post a photo?", "Check what it gives away", "Photos can show where you took them. Remove it."],
