@@ -1693,10 +1693,10 @@ html body .qt .lang-badge { margin-left: 6px; padding: 0 5px 0 3px; font-size: 1
 html body .content :is(h1, h2, h3) { overflow-wrap: break-word; hyphens: auto; }
 
 /* the card button in the tip window: in Liberapay yellow, so it stands out next to the addresses */
-html body a.btn[data-bmc] { white-space: nowrap; background: #ffdd00 !important; border: 2px solid #ffdd00 !important; color: #111 !important; font-weight: 700 !important; font-size: 1rem !important; padding: 9px 18px !important; box-shadow: 4px 4px 0 0 rgba(255, 221, 0, .35) !important; text-decoration: none !important; }
-html body a.btn[data-bmc]:is(:hover, :focus-visible) { background: #111 !important; color: #ffdd00 !important; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 0 rgba(255, 221, 0, .5) !important; }
-html body a.btn[data-liberapay] { white-space: nowrap; background: #f6c915 !important; border: 2px solid #f6c915 !important; color: #111 !important; font-weight: 700 !important; font-size: 1rem !important; padding: 9px 18px !important; box-shadow: 4px 4px 0 0 rgba(246, 201, 21, .35) !important; text-decoration: none !important; }
-html body a.btn[data-liberapay]:is(:hover, :focus-visible) { background: #111 !important; color: #f6c915 !important; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 0 rgba(246, 201, 21, .5) !important; }
+html body :is(main, dialog) a.btn.btn[data-bmc][href] { white-space: nowrap; background: #ffdd00 !important; border: 2px solid #ffdd00 !important; color: #111 !important; font-weight: 700 !important; font-size: 1rem !important; padding: 9px 18px !important; box-shadow: 4px 4px 0 0 rgba(255, 221, 0, .35) !important; text-decoration: none !important; }
+html body :is(main, dialog) a.btn.btn[data-bmc][href]:is(:hover, :focus-visible) { background: #111 !important; color: #ffdd00 !important; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 0 rgba(255, 221, 0, .5) !important; }
+html body :is(main, dialog) a.btn.btn[data-liberapay][href] { white-space: nowrap; background: #f6c915 !important; border: 2px solid #f6c915 !important; color: #111 !important; font-weight: 700 !important; font-size: 1rem !important; padding: 9px 18px !important; box-shadow: 4px 4px 0 0 rgba(246, 201, 21, .35) !important; text-decoration: none !important; }
+html body :is(main, dialog) a.btn.btn[data-liberapay][href]:is(:hover, :focus-visible) { background: #111 !important; color: #f6c915 !important; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 0 rgba(246, 201, 21, .5) !important; }
 
 /* a long address in the news wraps on a narrow phone instead of pushing the page sideways */
 html body .news-t, html body .log li { overflow-wrap: anywhere; min-width: 0; }
@@ -1908,3 +1908,8 @@ html body :is([data-kd="dl-land"], main h3#landscapes) { --tp: 124, 196, 232; --
 html body :is([data-kd="dl-ban"], main h3#banners) { --tp: 247, 147, 26; --ti: "▬"; }
 html body :is([data-kd="dl-logo"], main h3#logos) { --tp: 180, 156, 240; --ti: "✶"; }
 html body main h3:is(#btc-keys, #monero, #btc-lightning, #btc-privacy, #btc-spend, #btc-mistakes, #avatars, #landscapes, #banners, #logos)::before { content: var(--ti); display: inline-block; width: 1.3em; margin-right: 6px; font: .7em var(--dm); color: rgb(var(--tp)); vertical-align: .15em; text-align: center; }
+/* payment options shown straight in the Support section */
+html body .pays { margin: 1.6rem 0 0; max-width: 760px; }
+html body .pays .pay { margin-bottom: 22px; }
+html body .pays .addr code { min-width: 0; }
+html body .pays .coin { filter: none !important; }
