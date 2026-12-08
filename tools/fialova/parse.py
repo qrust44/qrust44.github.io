@@ -1,9 +1,9 @@
-"""Fialova vláda: the Word file -> blocks.json for the web page.
+"""Fialova vláda: the original Word file (source.docx) -> blocks.json, for the web page (gen.py) and the typeset document (build.js).
 Reads the .docx itself (word/document.xml), so the page always says exactly what the document says."""
 import json, re, sys, zipfile
 from lxml import etree
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else '../../assets/texts/fialova-vlada.docx'
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'source.docx'   # the original Word file; the one on the site is made from it by build.js
 z = zipfile.ZipFile(SRC)
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'

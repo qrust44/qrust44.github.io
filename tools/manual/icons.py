@@ -1,9 +1,9 @@
-"""Pixel icons for the chapters of the police-stop manual, in the style of the Fialova vláda document:
+"""Pixel icons for the chapters of the police-stop manual, in the look of the site:
 a 12×12 grid, one colour, scaled up 14× with hard edges. Writes icons/NN.png and copies the cover art."""
 import os, sys
 from PIL import Image
 OUT = 'icons'; os.makedirs(OUT, exist_ok=True)
-COL = ['E879F9', 'FB7185', 'FB923C', '4ADE80', '22D3EE']
+COL = ['F0C848', '7FE0A8', '7CC4E8', 'EC685A', 'E67AA9', 'B49CF0', 'A9BBA0']   # the site's section colours
 I = {
  'info': """
 ....####....
@@ -200,6 +200,32 @@ I = {
 ....#.......
 ............
 ............""",
+ 'speech': """
+.##########.
+#..........#
+#..##..##..#
+#..........#
+#..######..#
+#..........#
+.###.######.
+...#.#......
+...##.......
+...#........
+............
+............""",
+ 'chart': """
+..........##
+.........#.#
+........#..#
+..##...#....
+.#..#.#.....
+#....#......
+............
+#.#.#.#.#.#.
+#.#.#.#.#.#.
+#.#.#.#.#.#.
+###########.
+............""",
 }
 ORDER = ['info', 'pin', 'star', 'camera', 'steps', 'doc', 'light', 'no', 'eye', 'scales', 'coins', 'bulb', 'x', 'q', 'check']
 def draw(name, hexcol, path, k=14):
@@ -215,5 +241,5 @@ def draw(name, hexcol, path, k=14):
     im.save(path)
 if __name__ == '__main__':
     for i, n in enumerate(ORDER):
-        draw(n, 'F5B82E' if n == 'check' else COL[i % len(COL)], f'{OUT}/{i + 1:02d}.png')
+        draw(n, COL[i % len(COL)], f'{OUT}/{i + 1:02d}.png')
     print('ok', len(ORDER))
