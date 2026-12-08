@@ -174,8 +174,7 @@ function renderBlock() {
       : (g.limitPeriod || 'day') === 'day' ? t('g.lEnough', limitUsed(state, g), limitTotal(state, g))
       : t('g.lEnoughP', limitUsed(state, g), limitTotal(state, g), reset ? reset.toLocaleDateString(LANG === 'cs' ? 'cs-CZ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : null);
     // prodloužení za minihru
-    const st = state.config.settings, used = today(state.stats).extN[g.id] || 0, left = Math.max(0, st.extendMax - used);
-    if (!status.opensCap && st.extendMax > 0) extra = `<button class="game-btn" id="playBtn" ${left ? '' : 'disabled'} style="margin-top:28px">${left ? t('g.play', st.extendMinutes, left) : t('g.noPlays')}</button>`;
+    if (!status.opensCap && (state.config.settings.extendMaxMin ?? 15) > 0) extra = `<button class="game-btn" id="playBtn" style="margin-top:28px">${t('g.play')}</button>`;
   } else {
     lead = t('g.lRule');
   }
@@ -204,26 +203,59 @@ function renderBlock() {
   addQuote();
 }
 
-/* ---------- 4) minihra za pár minut navíc ---------- */
+/* ---------- 4) minihra za pár minut navíc ----------
+   Hra trvá nejvýš 30 s. Kdo ji vyhraje, vybírá hned; kdo ne, po 30 s stejně.
+   Čím víc her ten den (napříč seznamy), tím je další těžší. */
+const GAME_SECONDS = 30;
+function gamesToday() { return Object.values(today(state.stats).extN || {}).reduce((a, b) => a + b, 0); }
 function renderGame() {
   phase = 'game';
-  const g = status.group, st = state.config.settings;
-  show(`<div class="kicker muted fade">${t('g.gameK', st.extendMinutes)}</div>
+  const lv = gamesToday();
+  show(`<div class="kicker muted fade">${t('g.gameLv', Math.min(7, lv + 1))}</div>
     <h1 class="fade" style="font-size:56px" id="gTitle"></h1>
     <p class="lead fade2" id="gLead"></p>
+    <div class="bar v gtimer fade2"><i id="gTimer" style="width:100%"></i></div>
     <div class="game fade2" id="game"></div>
-    <div class="actions fade3"><button class="text" id="gBack">${t('g.gameBack')}</button></div>`);
-  const id = playRandomGame(document.getElementById('game'), async () => {
-    const res = await api.runtime.sendMessage({ type: 'limit-extend', groupId: g.id }).catch(() => ({}));
-    show(`<div class="kicker muted fade">${t('g.gameWon')}</div><h1 class="fade">+${st.extendMinutes} min</h1>`);
-    await new Promise((r) => setTimeout(r, 900));
-    phase = 'init';
-    if (!res?.ok) return start();
-    start();
-  });
+    <div class="actions fade3"><p class="small muted">${t('g.lvNote')}</p><button class="text" id="gBack">${t('g.gameBack')}</button></div>`);
+  let over = false;
+  const finish = (won) => { if (over) return; over = true; clearTimeout(to); renderPick(won); };
+  const to = setTimeout(() => finish(false), GAME_SECONDS * 1000);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const b = document.getElementById('gTimer');
+    if (b) { b.style.transition = `width ${GAME_SECONDS}s steps(${GAME_SECONDS})`; b.style.width = '0%'; }
+  }));
+  const id = playRandomGame(document.getElementById('game'), () => finish(true), lv);
   pxSet(document.getElementById('gTitle'), t(`gm.${id}`));
   document.getElementById('gLead').textContent = t(`gm.${id}.d`);
+  document.getElementById('gBack').onclick = () => { over = true; clearTimeout(to); phase = 'block'; renderBlock(); };
+}
+function renderPick(won) {
+  phase = 'game';
+  const g = status.group, max = Math.max(1, state.config.settings.extendMaxMin ?? 15);
+  let m = Math.min(5, max);
+  show(`<div class="kicker muted fade">${won ? t('g.gameWon') : t('g.timeUp')}</div>
+    <h1 class="fade">${t('g.pickT')}</h1>
+    <div class="pick fade2">
+      <div class="ph bigtime" id="pickVal" data-nowrap></div>
+      <input type="range" class="slider" id="pickR" min="1" max="${max}" step="1" value="${m}" style="width:min(420px,80vw)">
+    </div>
+    <div class="actions fade3"><button class="solid big" id="pickGo"></button><button class="text" id="gBack">${t('g.gameBack')}</button></div>`);
+  const r = document.getElementById('pickR');
+  const upd = () => {
+    m = +r.value;
+    pxSet(document.getElementById('pickVal'), `+${m} min`);
+    r.style.setProperty('--pct', `${max > 1 ? ((m - 1) / (max - 1)) * 100 : 100}%`);
+    document.getElementById('pickGo').textContent = t('g.add', m);
+  };
+  r.oninput = upd; upd();
   document.getElementById('gBack').onclick = () => { phase = 'block'; renderBlock(); };
+  document.getElementById('pickGo').onclick = async () => {
+    await api.runtime.sendMessage({ type: 'limit-extend', groupId: g.id, minutes: m }).catch(() => ({}));
+    show(`<div class="kicker muted fade">${t('g.gameWon')}</div><h1 class="fade">${t('g.added', m)}</h1>`);
+    await new Promise((res) => setTimeout(res, 900));
+    phase = 'init';
+    start();
+  };
 }
 
 function addQuote() {

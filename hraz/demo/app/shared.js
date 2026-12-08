@@ -45,12 +45,12 @@ var DEFAULT_CONFIG = {
   features: { friction: true, limits: true, block: true, focus: true, schedules: false, rewards: true },
   groups: [],
   schedules: [],
-  settings: { lang: 'en', focusRange: 'normal', extendMinutes: 5, extendMax: 3, breakMinutes: 5, breaksPerSession: 2, dailyGoal: 120, breathBase: 5, breathStep: 3, breathMax: 30 },
+  settings: { lang: 'en', focusRange: 'normal', extendMaxMin: 15, breakMinutes: 5, breaksPerSession: 2, dailyGoal: 120, breathBase: 5, breathStep: 3, breathMax: 30 },
 };
 var DEFAULT_STATS = { days: {}, stars: 0, sessionsDone: 0, longest: 0 };
 
 function newGroup(name, cat, domains, level = 'pause') {
-  return { id: uid(), name, cat, domains, level, limitMin: 30, limitPeriod: 'day', limitDays: 7, limitOpens: 0 };
+  return { id: uid(), name, cat, domains, level, limitMin: 30, limitPeriod: 'day', limitN: 7, limitUnit: 'day', limitOpens: 0 };
 }
 
 /* ---------- úložiště ---------- */
@@ -126,15 +126,25 @@ function computeFocus(state, now = Date.now()) {
 
 /* ---------- limity: na den, týden, měsíc, rok nebo vlastní počet dní ---------- */
 var LIMIT_PERIODS = ['day', 'week', 'month', 'year', 'custom'];
-function limitDays(g) { return Math.min(365, Math.max(1, Math.round(g.limitDays || 7))); }
-// Začátek období: den = dnes, týden od pondělí, měsíc od 1., rok od 1. ledna, vlastní = posledních N dní.
+// Vlastní období: posledních N hodin / dní / týdnů / měsíců (klouzavé okno, nejvýš rok).
+var LIMIT_UNITS = { hour: 168, day: 365, week: 52, month: 12 };
+function limitUnit(g) { return LIMIT_UNITS[g.limitUnit] ? g.limitUnit : 'day'; }
+function limitN(g) { return Math.min(LIMIT_UNITS[limitUnit(g)], Math.max(1, Math.round(g.limitN ?? g.limitDays ?? 7))); }
+function hourKey(d = new Date()) { return `${dayKey(d)}T${String(d.getHours()).padStart(2, '0')}`; }
+// Začátek období: den = dnes, týden od pondělí, měsíc od 1., rok od 1. ledna, vlastní = posledních N jednotek.
 function limitStart(g, now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const p = g.limitPeriod || 'day';
   if (p === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   else if (p === 'month') d.setDate(1);
   else if (p === 'year') d.setMonth(0, 1);
-  else if (p === 'custom') d.setDate(d.getDate() - (limitDays(g) - 1));
+  else if (p === 'custom') {
+    const u = limitUnit(g), n = limitN(g);
+    if (u === 'hour') return new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() - (n - 1));
+    if (u === 'day') d.setDate(d.getDate() - (n - 1));
+    else if (u === 'week') d.setDate(d.getDate() - (7 * n - 1));
+    else { d.setMonth(d.getMonth() - n); d.setDate(d.getDate() + 1); }
+  }
   return d;
 }
 // Kdy se limit zase otevře (u vlastního období se jen posouvá okno, tak null).
@@ -149,6 +159,17 @@ function limitReset(g, now = new Date()) {
 }
 function sumPeriod(stats, g, field) {
   let n = 0;
+  if (g.limitPeriod === 'custom' && limitUnit(g) === 'hour') {
+    // po hodinách: stats.hours[„den T hodina“] = { usage: {...}, ext: {...} }
+    const d = limitStart(g), end = hourKey();
+    for (let i = 0; i < 200; i++) {
+      const k = hourKey(d);
+      n += stats.hours?.[k]?.[field]?.[g.id] || 0;
+      if (k === end) break;
+      d.setHours(d.getHours() + 1);
+    }
+    return n;
+  }
   const d = limitStart(g), end = dayKey();
   for (let i = 0; i < 400; i++) {
     const k = dayKey(d);
@@ -158,13 +179,31 @@ function sumPeriod(stats, g, field) {
   }
   return n;
 }
+// Zápis do hodinového koše (minuty i prodloužení); drží se jen posledních 8 dní.
+function addHour(stats, field, gid, v) {
+  stats.hours ??= {};
+  const k = hourKey(), h = stats.hours[k] ??= {};
+  (h[field] ??= {})[gid] = (h[field][gid] || 0) + v;
+  const old = hourKey(new Date(Date.now() - 8 * 86400000));
+  for (const x of Object.keys(stats.hours)) if (x < old) delete stats.hours[x];
+}
 function limitUsed(state, g) { return sumPeriod(state.stats, g, 'usage'); }
 function limitTotal(state, g) { return g.limitMin + sumPeriod(state.stats, g, 'ext'); }
-function periodLabel(g) { return g.limitPeriod === 'custom' ? t('per.customN', limitDays(g)) : t(`per.${g.limitPeriod || 'day'}`); }
+function periodLabel(g) { return g.limitPeriod === 'custom' ? t('per.customN', limitN(g), limitUnit(g)) : t(`per.${g.limitPeriod || 'day'}`); }
 function periodPickerHtml(key, g, dis = '') {
-  const p = g.limitPeriod || 'day';
+  const p = g.limitPeriod || 'day', u = limitUnit(g);
   return `<span class="seg sm" data-per="${key}">${LIMIT_PERIODS.map((x) => `<button data-p="${x}" class="${x === p ? 'on' : ''}" ${dis}>${t(`perN.${x}`)}</button>`).join('')}</span>
-    ${p === 'custom' ? `<span class="row small">${t('per.days', `<input type="number" min="1" max="365" value="${limitDays(g)}" data-perd="${key}" ${dis}>`)}</span>` : ''}`;
+    ${p === 'custom' ? `<span class="row small gap8">${t('per.every')} <input type="number" min="1" max="${LIMIT_UNITS[u]}" value="${limitN(g)}" data-perd="${key}" ${dis}>
+      <span class="seg sm" data-peru="${key}">${Object.keys(LIMIT_UNITS).map((x) => `<button data-u="${x}" class="${x === u ? 'on' : ''}" ${dis}>${t('unitN')[x]}</button>`).join('')}</span></span>` : ''}`;
+}
+// Obsluha výběru období (seznam podle klíče → objekt se skupinou).
+function bindPeriodPicker(root, get, after) {
+  root.querySelectorAll('[data-per] button').forEach((b) => b.onclick = () => { get(b.parentElement.dataset.per).limitPeriod = b.dataset.p; after(); });
+  root.querySelectorAll('[data-peru] button').forEach((b) => b.onclick = () => {
+    const g = get(b.parentElement.dataset.peru);
+    g.limitUnit = b.dataset.u; g.limitN = limitN(g); after();
+  });
+  root.querySelectorAll('[data-perd]').forEach((i) => i.onchange = () => { const g = get(i.dataset.perd); g.limitN = Math.max(1, +i.value || 1); g.limitN = limitN(g); after(); });
 }
 
 /** Efektivní stupeň seznamu právě teď. */
@@ -246,7 +285,7 @@ function levelInfo(logs) {
   // 0 až 1 přes všechny stupně; z toho se počítá velikost hráze
   return { index: i, name: LEVELS[i].name, next, progress, overall: (i + progress) / (LEVELS.length - 1) };
 }
-// Dřeva, která bobr postupně získá. Nejdřív běžná (podle toho, jak vzácná jsou doopravdy),
+// Dřeva, která postupně získáš. Nejdřív běžná (podle toho, jak vzácná jsou doopravdy),
 // na konci fantasy dřeva, schválně hodně drahá. Barva jádra, kůry, letokruhy, případně efekt.
 var RARITY = { common: '#8aa3bd', uncommon: '#6fd6a0', rare: '#5aa8ff', epic: '#c77dff', legendary: '#ffd166', mythic: '#ff7ad9' };
 var WOODS = [

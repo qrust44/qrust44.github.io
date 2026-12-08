@@ -171,8 +171,7 @@ function renderGroups() {
   document.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { const [gid, d] = b.dataset.rm.split('|'); const g = byId(gid); g.domains = g.domains.filter((x) => x !== d); save(); });
   document.querySelectorAll('[data-name]').forEach((i) => i.onchange = () => { byId(i.dataset.name).name = i.value.trim() || t('d.listDefault'); save(); });
   document.querySelectorAll('[data-lim]').forEach((i) => i.onchange = () => { byId(i.dataset.lim).limitMin = Math.min(10000, Math.max(1, +i.value || 30)); save(); });
-  document.querySelectorAll('#groupList [data-per] button').forEach((b) => b.onclick = () => { if (locked) return; byId(b.parentElement.dataset.per).limitPeriod = b.dataset.p; save(); });
-  document.querySelectorAll('#groupList [data-perd]').forEach((i) => i.onchange = () => { byId(i.dataset.perd).limitDays = Math.min(365, Math.max(1, +i.value || 7)); save(); });
+  if (!locked) bindPeriodPicker($('groupList'), byId, save);
   document.querySelectorAll('[data-lop]').forEach((i) => i.onchange = () => { byId(i.dataset.lop).limitOpens = Math.max(0, +i.value || 0); save(); });
   document.querySelectorAll('[data-gdel]').forEach((b) => b.onclick = () => {
     if (!confirm(t('d.deleteList'))) return;
@@ -338,7 +337,7 @@ function renderSettings() {
   if (st.focusRange === 'any') $('setLong').closest('.sec').querySelector('.adv').open = true;
   $('setLong').onchange = () => { st.focusRange = $('setLong').checked ? (st.focusRange === 'any' ? 'any' : 'long') : 'normal'; saveConfig(cfg); };
   $('setAny').onchange = () => { st.focusRange = $('setAny').checked ? 'any' : $('setLong').checked ? 'long' : 'normal'; saveConfig(cfg); };
-  bind('setExt', 'extendMinutes', 1, 60); bind('setExtN', 'extendMax', 0, 20);
+  bind('setExt', 'extendMaxMin', 0, 60);
   bind('setGoal', 'dailyGoal', 10, 900); bind('setBreak', 'breakMinutes', 1, 60); bind('setBreaks', 'breaksPerSession', 0, 20);
   $('rerun').disabled = locked;
   $('donate').innerHTML = APP.DONATE_URL

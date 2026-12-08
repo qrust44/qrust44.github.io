@@ -108,17 +108,6 @@ function pxRender(el) {
       } else {
         x.fillText(ch, xx, by);
         if (dc && ch >= '0' && ch <= '9') dx2.fillText(ch, xx, by);
-        if (ch === '8') {
-          // Titan One má v osmičce jen štěrbiny; vyřízneme pořádná očka, ať je to po zmenšení pořád osmička
-          const m8 = x.measureText('8'), h8 = m8.actualBoundingBoxAscent, l8 = xx - m8.actualBoundingBoxLeft, w8 = m8.actualBoundingBoxRight + m8.actualBoundingBoxLeft;
-          for (const c of [x, dx2]) {
-            c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath();
-            const mn = S * 1.1; // aspoň jeden pixel díry i v malém písmu
-            c.ellipse(l8 + w8 * 0.5, by - h8 * 0.735, Math.max(mn, w8 * 0.15), Math.max(mn, h8 * 0.1), 0, 0, Math.PI * 2);
-            c.ellipse(l8 + w8 * 0.5, by - h8 * 0.27, Math.max(mn, w8 * 0.18), Math.max(mn, h8 * 0.11), 0, 0, Math.PI * 2);
-            c.fill(); c.restore();
-          }
-        }
       }
       xx += w + sp;
     }
@@ -196,11 +185,10 @@ function pxRender(el) {
 }
 
 /* =====================================================================
-   Bobří hráz. Podle skutečných hrází: nepravidelná hromada klacků
-   a větví propletená bahnem, široká u dna, strana proti proudu
-   zamazaná bahnem, dole kameny, nahoře trčící klacky a tráva.
-   Nad hrází vysoká voda, pod ní mělký potok a průsak.
-   Klacky přibývají podle klád a nové padají na místo.
+   Hráz z klád. Klády leží napříč řekou, takže z boku jsou vidět jejich
+   čela, naskládaná do vazby jako hranice dřeva. Každá je z některého
+   odemčeného dřeva. S dalšími stupni přibudou kůly, lávka, zábradlí,
+   lucerna a vlajka. Nad hrází vysoká voda, pod ní klidná a průsak.
    ===================================================================== */
 const DC = {
   sky: ['#010206', '#01040a', '#020610', '#030916', '#050d1e', '#071327'],
@@ -254,90 +242,85 @@ function damD(g, dx, dy) {
   return (Math.abs(dx / B) ** g.e + Math.abs(dy / g.hd) ** g.e) ** (1 / g.e);
 }
 
-function damSticks(g) {
-  const r = rng(9001 + g.W * 31 + g.H);
-  const area = 0.8 * (g.bl + g.br) * g.hd;
-  const N = Math.round(area / 8);
-  const scale = Math.max(0.7, g.H / 80);
-  const out = [];
-  let guard = 0;
-  while (out.length < N && guard++ < N * 20) {
-    const dx = -g.bl + r() * (g.bl + g.br), dy = r() * g.hd;
-    const d = damD(g, dx, dy);
-    if (d > 1) continue;
-    const downstream = dx > 0 && d > 0.55;
-    const upstream = dx < 0 && d > 0.7;
-    let ang = (r() - 0.5) * (downstream ? 2.0 : 0.85);
-    if (r() < 0.12) ang = (r() < 0.5 ? -1 : 1) * (0.9 + r() * 0.5); // šikmé klacky
-    const peeled = r() < (upstream ? 0.03 : 0.08);
-    const branch = !upstream && r() < 0.07; // větší větev, často s vidličkou
-    const surface = d > 0.82;
-    if (surface && dx > 0 && r() < 0.5) ang = (r() < 0.6 ? -1 : 1) * (0.5 + r() * 0.7); // na vzdušné straně trčí šikmo
-    out.push({
-      x: g.cx + dx, y: g.y0 - dy, d,
-      key: d + r() * 0.05,
-      len: Math.round((branch ? 18 + r() * 16 : 6 + r() * 13) * scale * (upstream ? 0.7 : 1)),
-      ang, thick: branch || r() < 0.45 ? 2 : 1,
-      pal: peeled ? DCU.peeled : DCU.sticks[Math.floor(r() * DCU.sticks.length)], peeled, w: r(), wp: r(),
-      chew: r() < 0.12 ? (r() < 0.5 ? 1 : -1) : 0,
-      fork: branch ? 0.3 + r() * 0.4 : 0, forkDir: r() < 0.5 ? -1 : 1,
-      knot: Math.floor(r() * 6) + 4,
-    });
+// Klády ležící napříč řekou: z boku je vidět jen jejich čelo (kolečko s kůrou a letokruhy).
+// Skládají se úhledně do vazby jako hranice dřeva: každá kláda leží na dvou pod sebou.
+function damLogs(g) {
+  const D = Math.max(5, Math.min(11, Math.round(g.H * 0.08))) | 1, r = (D - 1) / 2;
+  const vy = Math.max(D - 1, Math.round(D * 0.87));
+  const K = Math.max(1, Math.floor((g.hd - D) / vy) + 1);
+  const baseL = g.cx - g.bl * 0.9, baseR = g.cx + g.br * 0.9;
+  const topW = Math.max(D * 4, (g.bl + g.br) * 0.32);
+  const topL = g.cx - topW * 0.6, topR = g.cx + topW * 0.4;
+  const rr = rng(4242 + g.W * 7 + g.H);
+  const all = [], have = new Set();
+  for (let k = 0; k < K; k++) {
+    const f = K > 1 ? k / (K - 1) : 0;
+    const xl = baseL + (topL - baseL) * f, xr = baseR + (topR - baseR) * f;
+    const y = Math.round(g.y0 - r - k * vy);
+    for (let j = 0; ; j++) {
+      const xf = baseL + r + (k % 2 ? D / 2 : 0) + j * D;
+      if (xf + r > xr + 0.5) break;
+      if (xf - r < xl - 0.5) continue;
+      const sup = k === 0 ? [] : k % 2 ? [`${k - 1}:${j}`, `${k - 1}:${j + 1}`] : [`${k - 1}:${j - 1}`, `${k - 1}:${j}`];
+      if (!sup.every((q) => have.has(q))) continue;
+      have.add(`${k}:${j}`);
+      all.push({ k, j, id: `${k}:${j}`, x: Math.round(xf), y, r, sup, w: rr(), key: damD(g, xf - g.cx, g.y0 - y) + rr() * 0.04 });
+    }
   }
-  out.sort((a, b) => a.key - b.key);
-  return out;
-}
-// Odemčená dřeva se zabudují do hráze: část klacků dostane jejich kůru (oloupané jejich dřevo).
-const woodPalCache = {};
-function woodPal(w, peeled) {
-  const k = w.id + peeled;
-  if (!woodPalCache[k]) {
-    const base = hexRgb(w.stick || (peeled ? w.core : w.bark));
-    woodPalCache[k] = [u32(base), u32(shadeRgb(base, 34)), u32(shadeRgb(base, -52))];
+  // stavět od středu paty ven a nahoru, ale žádná kláda nesmí viset ve vzduchu
+  all.sort((a, b) => a.key - b.key);
+  const out = [], placed = new Set();
+  while (all.length) {
+    const ix = all.findIndex((L) => L.sup.every((q) => placed.has(q)));
+    const [L] = all.splice(ix < 0 ? 0 : ix, 1);
+    placed.add(L.id); out.push(L);
   }
-  return woodPalCache[k];
+  return { logs: out, D, r, vy, K };
 }
+// Obyčejné klády, dokud žádné dřevo nemáš (nebo žádné nevybereš).
+const PLAIN_WOODS = [
+  { id: 'p0', bark: '#4a3221', core: '#b88a56', rings: 3 },
+  { id: 'p1', bark: '#5a3c26', core: '#c69a66', rings: 3 },
+  { id: 'p2', bark: '#3e2a1c', core: '#a87b4b', rings: 3 },
+];
+const POST = ['#4a3423', '#6b4c32', '#2a1c12'].map(hexU32); // střed, světlo, stín
+const PLANK = ['#8a6440', '#b48858', '#4e3522'].map(hexU32);
 var DAM_CFG = null; // stránka sem dá config, ať hráz ví, ze kterých dřev stavět
-function applyWoods(sticks, logs) {
-  const got = typeof WOODS === 'undefined' ? [] : buildWoods(DAM_CFG, logs);
-  for (const s of sticks) {
-    s.base ??= s.pal;
-    const w = got.length && s.wp < 0.7 ? got[Math.floor(s.w * got.length)] : null;
-    s.pal = w ? woodPal(w, s.peeled) : s.base;
-    s.fx = w?.fx || null;
+function applyWoods(logs, total) {
+  const got = typeof WOODS === 'undefined' ? [] : buildWoods(DAM_CFG, total);
+  const pool = got.length ? got : PLAIN_WOODS;
+  for (const L of logs) {
+    const w = pool[Math.floor(L.w * pool.length)];
+    if (L.wood !== w) { L.wood = w; L.px = null; }
   }
 }
 const FX_SPARK = { gem: '#ffffff', stars: '#ffffff', lava: '#ffd34d', void: '#b77dff', glass: '#8a6bd1' };
-function damStickCount(sticks, logs) {
-  const o = levelInfo(logs).overall;
-  const dmax = 0.14 + 0.86 * Math.pow(o, 0.85);
-  let lo = 0, hi = sticks.length;
-  while (lo < hi) { const m = (lo + hi) >> 1; if (sticks[m].key <= dmax) lo = m + 1; else hi = m; }
-  return Math.max(6, lo);
+function damLogCount(set, logs) {
+  const o = levelInfo(logs).overall, N = set.logs.length;
+  return Math.max(1, Math.min(N, 1 + Math.round((N - 1) * Math.pow(o, 1.15))));
 }
-
-// pixely jednoho klacku (střed, délka, úhel) – vrací seznam [x, y, barva]
-function stickPixels(s, oy = 0) {
-  const px = [];
-  const hx = Math.cos(s.ang) * s.len / 2, hy = Math.sin(s.ang) * s.len / 2;
-  let x0 = Math.round(s.x - hx), y0 = Math.round(s.y - hy + oy);
-  const x1 = Math.round(s.x + hx), y1 = Math.round(s.y + hy + oy);
-  const pts = [];
-  const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
-  let err = dx + dy;
-  for (;;) { pts.push([x0, y0]); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
-  const [mid, hi, dark] = s.pal;
-  const steep = Math.abs(s.ang) > 0.8;
-  for (const [x, y] of pts) px.push(steep ? [x + 1, y, dark] : [x, y + 1, dark]);
-  if (s.thick === 2) for (const [x, y] of pts) px.push(steep ? [x - 1, y, hi] : [x, y - 1, hi]);
-  pts.forEach(([x, y], i) => px.push([x, y, i % s.knot === 0 && i ? dark : mid]));
-  if (s.chew) { const [x, y] = s.chew > 0 ? pts[pts.length - 1] : pts[0]; px.push([x, y, DCU.chew]); }
-  if (s.fork) { // odbočka větve
-    const [fx, fy] = pts[Math.floor(pts.length * s.fork)];
-    const a = s.ang + s.forkDir * 0.7, L = Math.max(3, Math.round(s.len * 0.35));
-    for (let k = 1; k <= L; k++) { const X = Math.round(fx + Math.cos(a) * k), Y = Math.round(fy - Math.abs(Math.sin(a)) * k - k * 0.3); px.push([X, Y + 1, dark], [X, Y, mid]); }
+// Čelo klády: kůra, dřevo s letokruhem a dření, světlo zleva nahoře. Vrací [dx, dy, barva].
+function logPixels(L) {
+  if (L.px) return L.px;
+  const w = L.wood, core = hexRgb(w.core), bark = hexRgb(w.bark), R = L.r + 0.45, out = [];
+  for (let dy = -L.r; dy <= L.r; dy++) for (let dx = -L.r; dx <= L.r; dx++) {
+    const dist = Math.hypot(dx, dy);
+    if (dist > R) continue;
+    const f = dist / R, edge = dist > R - 1.05;
+    let c;
+    if (edge) c = shadeRgb(bark, dx + dy < 0 ? 16 : dx + dy > 1 ? -40 : -12);
+    else {
+      if (w.fx) c = woodFx(w, f, Math.atan2(dy, dx), L.x + dx, L.y + dy, dx, dy, core);
+      else {
+        c = core;
+        if (L.r >= 3 && Math.abs(f - 0.52) < 0.11) c = shadeRgb(core, -36); // letokruh
+        if (dist < 0.6) c = shadeRgb(core, -72);                           // dřeň
+      }
+      c = shadeRgb(c, Math.round(-(dx + dy) * (14 / Math.max(1, L.r))));
+    }
+    out.push([dx, dy, u32(c)]);
   }
-  return px;
+  return (L.px = out);
 }
 
 function damBackground(g) {
@@ -391,56 +374,66 @@ function damBackground(g) {
   return buf;
 }
 
-function damLayer(g, sticks, n, overall) {
-  const { W, H } = g;
-  const buf = new Uint32Array(W * H);
-  const curD = n ? sticks[n - 1].key * 0.97 : 0;
-  const set = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < g.y0 + 1) buf[y * W + x] = c; };
-  // bahno (výplň mezi klacky); strana proti proudu zamazaná
-  const top = new Int16Array(W).fill(-1);
-  for (let y = Math.max(0, Math.floor(g.y0 - g.hd * curD) - 1); y <= g.y0; y++) {
-    for (let x = Math.floor(g.cx - g.bl * curD) - 1; x <= g.cx + g.br * curD + 1; x++) {
-      if (x < 0 || x >= W) continue;
-      const dx = x - g.cx, dy = g.y0 - y;
-      const d = damD(g, dx, dy);
-      if (d > curD) continue;
-      if (top[x] < 0) top[x] = y;
-      const n2 = hash2(x, y);
-      let c;
-      if (dx < 0 && d > curD - 0.12) c = DCU.plaster[y === top[x] ? 3 : n2 > 0.8 ? 2 : n2 > 0.35 ? 1 : 0];
-      else c = DCU.mud[n2 > 0.9 ? 0 : n2 > 0.6 ? 3 : n2 > 0.3 ? 2 : 1];
-      set(x, y, c);
-    }
+function damLayer(g, set, n, stage) {
+  const { W } = g;
+  const buf = new Uint32Array(W * g.H);
+  const put = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y <= g.y0) buf[y * W + x] = c; };
+  const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, typeof c === 'function' ? c(x, y) : c); };
+  const logs = set.logs.slice(0, n), r = set.r, D = set.D;
+  if (!logs.length) return { buf, logsTop: g.y0, curD: 0, lamp: null, seep: null, flag: null };
+  const at = new Map(logs.map((L) => [L.id, L]));
+  const gap = (x, y) => DCU.mud[hash2(x, y) > 0.75 ? 2 : 0];
+  // tmavé mezery mezi kládami (jen uvnitř stavby)
+  for (const L of logs) {
+    if (at.has(`${L.k}:${L.j + 1}`)) rect(L.x, L.y - r + 1, L.x + D - 1, L.y + r - 1, gap);
+    if (L.k > 0) rect(L.x - r, L.y, L.x + r, L.y + set.vy, gap);
   }
   // kameny u paty
-  const rr = rng(5 + W);
-  for (let i = 0; i < 9; i++) {
-    const side = i % 2 ? 1 : -1;
-    const dx = side * (side < 0 ? g.bl : g.br) * (0.25 + rr() * 0.7) * curD;
-    const rw = 2 + Math.floor(rr() * Math.max(2, g.H / 22)), rh = Math.max(2, Math.round(rw * 0.7));
-    const cx = Math.round(g.cx + dx), cy = g.y0 - rh + 1;
-    for (let y = -rh; y <= 0; y++) for (let x = -rw; x <= rw; x++) {
-      if ((x / rw) ** 2 + (y / rh) ** 2 > 1) continue;
-      const lit = x + y < -rw * 0.6 ? 4 : x + y < 0 ? 3 : x + y < rw * 0.5 ? 2 : 1;
-      set(cx + x, cy + y, DCU.rock[(x / rw) ** 2 + (y / rh) ** 2 > 0.75 ? 0 : lit]);
+  const row0 = logs.filter((L) => L.k === 0);
+  const x0 = Math.min(...row0.map((L) => L.x)) - r, x1 = Math.max(...row0.map((L) => L.x)) + r;
+  if (n > 3) {
+    const rr = rng(5 + W);
+    for (let i = 0; i < 6; i++) {
+      const side = i % 2 ? 1 : -1;
+      const rw = 1 + Math.floor(rr() * Math.max(2, g.H / 26)), rh = Math.max(1, Math.round(rw * 0.7));
+      const cx = Math.round(side < 0 ? x0 - 1 - rr() * 4 - rw : x1 + 1 + rr() * 4 + rw), cy = g.y0 - rh + 1;
+      for (let y = -rh; y <= 0; y++) for (let x = -rw; x <= rw; x++) {
+        if ((x / rw) ** 2 + (y / rh) ** 2 > 1) continue;
+        const lit = x + y < -rw * 0.6 ? 4 : x + y < 0 ? 3 : x + y < rw * 0.5 ? 2 : 1;
+        put(cx + x, cy + y, DCU.rock[(x / rw) ** 2 + (y / rh) ** 2 > 0.75 ? 0 : lit]);
+      }
     }
   }
-  // klacky
-  for (let i = 0; i < n; i++) {
-    const st = sticks[i];
-    // návodní strana je zamazaná bahnem, klacky z ní vykukují jen málo
-    if (st.x < g.cx && st.key > curD - 0.1 && hash2(i, 3) < 0.7) continue;
-    for (const [x, y, c] of stickPixels(st)) set(x, y, c);
+  for (const L of logs) for (const [dx, dy, c] of logPixels(L)) put(L.x + dx, L.y + dy, c);
+  const logsTop = Math.min(...logs.map((L) => L.y - r));
+  const topK = Math.max(...logs.map((L) => L.k));
+  const topRow = logs.filter((L) => L.k === topK);
+  const tl = Math.min(...topRow.map((L) => L.x)) - r, tr = Math.max(...topRow.map((L) => L.x)) + r;
+  const post = (x, yb, h, pointed = true) => {
+    for (let k = 0; k < h; k++) { put(x, yb - k, k === h - 1 ? POST[1] : POST[0]); if (!pointed || k < h - 1) put(x + 1, yb - k, POST[2]); }
+  };
+  const out = { buf, logsTop, curD: (g.y0 - logsTop) / g.hd, lamp: null, seep: null, flag: null };
+  // kůly u paty drží spodní řadu
+  if (stage >= 2) { const h = Math.min(D * 2 + 1, g.y0 - logsTop); post(x0 - 3, g.y0, h); post(x1 + 2, g.y0, h); }
+  // lávka po hřebeni
+  let deckY = logsTop - 2;
+  if (stage >= 3) {
+    rect(tl - 3, deckY, tr + 3, deckY, PLANK[1]); rect(tl - 3, deckY + 1, tr + 3, deckY + 1, PLANK[0]);
+    for (let x = tl - 3; x <= tr + 3; x += 4) put(x, deckY + 1, PLANK[2]);
+  } else deckY = logsTop;
+  // zábradlí
+  if (stage >= 4) {
+    for (let x = tl - 2; x <= tr + 2; x += 5) post(x, deckY - 1, 4, false);
+    rect(tl - 2, deckY - 4, tr + 3, deckY - 4, POST[1]);
   }
-  // tráva a výhonky na vršku (hráz časem zarůstá)
-  if (overall > 0.3) {
-    for (let x = 0; x < W; x++) {
-      if (top[x] < 0 || hash2(x, 7) > 0.22) continue;
-      const h = 1 + Math.floor(hash2(x, 9) * 3);
-      for (let k = 1; k <= h; k++) set(x + (k === h && hash2(x, 3) > 0.5 ? 1 : 0), top[x] - k, DCU.grass[Math.min(3, k + (hash2(x, 5) > 0.5 ? 1 : 0))]);
-    }
+  if (stage >= 5) { const lx = tr + 2; post(lx, deckY - 1, 8, false); out.lamp = { x: lx, y: deckY - 10 }; }
+  if (stage >= 6) { const fx = tl - 2; post(fx, deckY - 1, 12, false); out.flag = { x: fx + 2, y: deckY - 12 }; }
+  // průsak po vzdušné straně
+  if (stage >= 2 && topK >= 2) {
+    const kk = Math.floor(topK * 0.4), row = logs.filter((L) => L.k === kk);
+    out.seep = { x: Math.max(...row.map((L) => L.x)) + r + 1, y: row[0].y };
   }
-  return { buf, curD, top };
+  return out;
 }
 
 /**
@@ -456,7 +449,7 @@ function mountDam(host, logs, opts = {}) {
   const ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const memKey = opts.key || 'hraz-dam-seen';
-  let g, sticks, bg, layer, layerN = -1, img, frame;
+  let g, dset, bg, layer, layerN = -1, img, frame;
   let target = logs, shownN = 0, queue = [], dust = [], lastW = 0, raf = 0, last = 0;
   let fl = null, flT = 0; // plovoucí rozptýlení: dokud hráz nečouhá nad vodu, přeplavou ji
 
@@ -466,7 +459,7 @@ function mountDam(host, logs, opts = {}) {
     canvas.width = W; canvas.height = H;
     canvas.style.width = `${W * p}px`; canvas.style.height = `${H * p}px`;
     g = damGeometry(W, H, opts);
-    sticks = damSticks(g);
+    dset = damLogs(g);
     bg = damBackground(g);
     img = ctx.createImageData(W, H);
     frame = new Uint32Array(img.data.buffer);
@@ -475,8 +468,8 @@ function mountDam(host, logs, opts = {}) {
   function label() { canvas.setAttribute('aria-label', `${levelInfo(target).name}: ${fmtLogs(target)}`); }
 
   function schedule(fromLogs) {
-    const tN = damStickCount(sticks, target);
-    if (fromLogs != null) shownN = Math.min(tN, fromLogs < 0 ? 0 : damStickCount(sticks, fromLogs));
+    const tN = damLogCount(dset, target);
+    if (fromLogs != null) shownN = Math.min(tN, fromLogs < 0 ? 0 : damLogCount(dset, fromLogs));
     if (reduce || opts.static) { shownN = tN; queue = []; return; }
     if (tN < shownN) { shownN = tN; queue = []; return; }
     const queued = queue.length ? queue[queue.length - 1].i + 1 : shownN;
@@ -495,19 +488,19 @@ function mountDam(host, logs, opts = {}) {
     while (queue.length && now >= queue[0].start + 380) {
       const q = queue.shift();
       shownN = q.i + 1;
-      const s = sticks[q.i];
-      if (dust.length < 40) for (let k = 0; k < 3; k++) dust.push({ x: s.x + (k - 1) * 2, y: s.y - 1, t: now, vx: (k - 1) * 0.6 });
+      const s = dset.logs[q.i];
+      if (dust.length < 40) for (let k = 0; k < 3; k++) dust.push({ x: s.x + (k - 1) * 2, y: s.y + s.r, t: now, vx: (k - 1) * 0.6 });
     }
     if (layerN !== shownN) {
-      applyWoods(sticks, target);
-      layer = damLayer(g, sticks, shownN, levelInfo(target).overall); layerN = shownN;
+      applyWoods(dset.logs, target);
+      layer = damLayer(g, dset, shownN, levelInfo(target).index); layerN = shownN;
       layer.top = new Int16Array(W).fill(H); // nejvyšší pixel hráze v každém sloupci
       for (let i = 0; i < layer.buf.length; i++) if (layer.buf[i] && layer.top[i % W] === H) layer.top[i % W] = Math.floor(i / W);
     }
     frame.set(bg);
     const tick = Math.floor(now / 110); // voda se hýbe trhaně, jako ve staré hře
     // voda nad hrází
-    const damTop = g.y0 - g.hd * layer.curD;
+    const damTop = layer.logsTop;
     const yd = g.y0 - Math.max(3, Math.round(g.H * 0.09)); // klidná hladina pod hrází
     const yw = Math.min(yd, Math.round(damTop + Math.max(2, g.hd * layer.curD * 0.14)));
     const depth = g.y0 - yw, nb = DCU.water.length;
@@ -533,7 +526,8 @@ function mountDam(host, logs, opts = {}) {
     // neklidná hladina: hřebínky vln nad čarou vody
     for (let x = 0; x <= g.cx; x++) if (yw > 0 && ((x * 7 + tick * 2) % 13) < 3) frame[(yw - 1) * W + x] = DCU.water[((x + tick) % 5) ? 1 : 0];
     // plovoucí rozptýlení (zadržená hrází)
-    const leftEdge = Math.floor(g.cx - g.bl * layer.curD * Math.max(0, 1 - ((g.y0 - yw) / Math.max(1, g.hd * layer.curD)) ** g.e) ** (1 / g.e));
+    let leftEdge = g.cx; // kde návodní strana hráze protíná hladinu
+    for (let x = 0, ry = Math.min(g.y0 - 1, yw + 1); x < g.cx; x++) if (layer.buf[ry * W + x]) { leftEdge = x; break; }
     const room = leftEdge - 6;
     if (room > 14 && !opts.calm && yw < yd) {
       const fr = rng(21);
@@ -579,32 +573,44 @@ function mountDam(host, logs, opts = {}) {
     // hráz
     const lb = layer.buf;
     for (let i = 0; i < lb.length; i++) if (lb[i]) frame[i] = lb[i];
-    // průsak po vzdušné straně
-    if (layer.curD > 0.28) {
-      const dyT = g.hd * layer.curD * 0.45;
-      const xT = Math.round(g.cx + g.br * layer.curD * (1 - 0.45 ** g.e) ** (1 / g.e)) + 1, yT = Math.round(g.y0 - dyT);
-      const fall = Math.max(2, yd - yT);
+    // průsak mezi kládami na vzdušné straně
+    if (layer.seep) {
+      const xT = layer.seep.x, yT = layer.seep.y, fall = Math.max(2, yd - yT);
       for (let k = 0; k < 4; k++) {
         const y = yT + ((tick * 2 + k * Math.ceil(fall / 4)) % fall), x = xT + Math.floor((y - yT) / 6);
-        if (x < W && y < yd) frame[y * W + x] = DCU.water[k % 2 ? 1 : 2];
+        if (x < W && y < yd && !layer.buf[y * W + x]) frame[y * W + x] = DCU.water[k % 2 ? 1 : 2];
       }
       for (let k = 0; k < 4; k++) { const x = xT + Math.floor(fall / 6) + k - 1; if (x < W && (tick + k) % 3) frame[yd * W + x] = DCU.foam; }
     }
     // vzácná dřeva se třpytí (láva žhne, vesmír bliká)
     for (let i = 0; i < shownN; i++) {
-      const s = sticks[i];
-      if (!s.fx || ((i * 13 + tick) % 17) > 1) continue;
-      const x = Math.round(s.x + Math.cos(s.ang) * s.len * (((i * 7) % 5) / 10 - 0.2)), y = Math.round(s.y + Math.sin(s.ang) * s.len * (((i * 7) % 5) / 10 - 0.2));
-      if (x >= 0 && x < W && y >= 0 && y < H && layer.buf[y * W + x]) frame[y * W + x] = hexU32(FX_SPARK[s.fx]);
+      const s = dset.logs[i];
+      if (!s.wood?.fx || ((i * 13 + tick) % 17) > 1) continue;
+      const x = s.x + ((i * 7) % 3) - 1, y = s.y + ((i * 5) % 3) - 1;
+      if (x >= 0 && x < W && y >= 0 && y < H) frame[y * W + x] = hexU32(FX_SPARK[s.wood.fx]);
+    }
+    // lucerna na lávce a vlajka
+    if (layer.lamp) {
+      const { x, y } = layer.lamp, fl = (Math.sin(now / 260) + Math.sin(now / 97)) > -0.6;
+      const lampPx = [[0, 0, '#2a1c12'], [1, 0, '#2a1c12'], [-1, 1, '#2a1c12'], [0, 1, fl ? '#ffe28a' : '#ffc14d'], [1, 1, fl ? '#ffd34d' : '#e0a030'], [2, 1, '#2a1c12'], [-1, 2, '#2a1c12'], [0, 2, '#ffc14d'], [1, 2, '#e0a030'], [2, 2, '#2a1c12'], [0, 3, '#2a1c12'], [1, 3, '#2a1c12']];
+      if (fl) for (const [dx, dy] of [[-2, 1], [3, 1], [0, -1], [1, -1], [-2, 2], [3, 2]]) { const X = x + dx, Y = y + dy; if (X >= 0 && X < W && Y >= 0) frame[Y * W + X] = u32(mixRgb(hexRgb(DC.sky[3]), [255, 211, 77], 0.35)); }
+      for (const [dx, dy, c] of lampPx) { const X = x + dx, Y = y + dy; if (X >= 0 && X < W && Y >= 0) frame[Y * W + X] = hexU32(c); }
+    }
+    if (layer.flag) {
+      const { x, y } = layer.flag, wv = Math.floor(now / 400) % 2;
+      for (let fy = 0; fy < 4; fy++) for (let fx = 0; fx < 6; fx++) {
+        const X = x + fx, Y = y + fy + (fx > 2 && wv ? 1 : 0);
+        if (X < W && Y >= 0) frame[Y * W + X] = hexU32(fy === 1 || fy === 2 ? (fx % 2 ? '#7cc4ff' : '#5aa8ff') : '#2a70b6');
+      }
     }
     if (!opts.calm) drawFloaters(now, yw, yd, damTop, leftEdge);
     // padající klacky
     for (const q of queue) {
       if (now < q.start) break;
       const k = Math.min(1, (now - q.start) / 380);
-      const s = sticks[q.i];
-      const oy = -(1 - k * k) * (s.y + 12);
-      for (const [x, y, c] of stickPixels(s, Math.round(oy))) if (x >= 0 && x < W && y >= 0 && y < H) frame[y * W + x] = c;
+      const s = dset.logs[q.i];
+      const oy = Math.round(-(1 - k * k) * (s.y + 12));
+      for (const [dx, dy, c] of logPixels(s)) { const x = s.x + dx, y = s.y + dy + oy; if (x >= 0 && x < W && y >= 0 && y < H) frame[y * W + x] = c; }
     }
     // prach a cákance po dopadu
     dust = dust.filter((d) => now - d.t < 420);

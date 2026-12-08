@@ -109,12 +109,11 @@ function levels(el) {
       ${levelPickerHtml(c.id, pick.catLevel[c.id], f)}
       <p class="lvl-desc small muted">${levelDesc(pick.catLevel[c.id])}</p>
       ${pick.catLevel[c.id] === 'limit' ? `<div class="row wrap-row small gap16" style="margin-top:12px"><span class="row">${t('d.limitRow2', `<input type="number" min="1" max="10000" value="${pick.catLimit[c.id]}" data-lim="${c.id}">`)}</span>
-        <span class="row wrap-row gap8">${periodPickerHtml(c.id, pick.catPeriod[c.id] ??= { limitPeriod: 'day', limitDays: 7 })}</span></div>` : ''}
+        <span class="row wrap-row gap8">${periodPickerHtml(c.id, pick.catPeriod[c.id] ??= { limitPeriod: 'day', limitN: 7, limitUnit: 'day' })}</span></div>` : ''}
     </div>`).join('')}</div>`;
   el.querySelectorAll('[data-picker] .lvl').forEach((x) => x.onclick = () => { pick.catLevel[x.parentElement.dataset.picker] = x.dataset.level; levels(el); });
   el.querySelectorAll('[data-lim]').forEach((i) => i.onchange = () => { pick.catLimit[i.dataset.lim] = Math.max(1, +i.value || 30); });
-  el.querySelectorAll('[data-per] button').forEach((b) => b.onclick = () => { pick.catPeriod[b.parentElement.dataset.per].limitPeriod = b.dataset.p; levels(el); });
-  el.querySelectorAll('[data-perd]').forEach((i) => i.onchange = () => { pick.catPeriod[i.dataset.perd].limitDays = Math.min(365, Math.max(1, +i.value || 7)); });
+  bindPeriodPicker(el, (k) => pick.catPeriod[k], () => levels(el));
   fillScale(el, Math.max(0, ...cats.map((c) => LEVEL_RANK[pick.catLevel[c.id]] || 0)));
   $('next').textContent = t('w.save');
 }

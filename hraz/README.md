@@ -21,7 +21,7 @@ Navíc:
 - **Úvodní průvodce**: vybereš, které funkce chceš (6 možností), weby a stupně. Co nepoužíváš, se schová.
 - **Okno v liště**: soustředění, rychlé přidání webu, na kterém právě jsi, a změna jeho stupně.
 - **Statistiky**: čas na rozptylujících webech vs. soustředění, kolikrát jsi odolal(a), limity podle seznamů.
-- **Stavba hráze (volitelné)**: kláda za každou minutu soustředění (v hlubokém dvě), bonus za dokončení a +3 klády za každé zavření na bráně (max. 10× denně). Hráz vypadá jako skutečná bobří: hromada klacků a větví prolepená bahnem, návodní strana zamazaná, dole kameny, nahoře tráva, nad ní vysoká voda a pod ní mělký potok s průsakem. Nové klacky do ní padají, když přibudou klády.
+- **Stavba hráze (volitelné)**: kláda za každou minutu soustředění (v hlubokém dvě), bonus za dokončení a +3 klády za každé zavření na bráně (max. 10× denně). Hráz je z klád naskládaných do vazby jako hranice dřeva (z boku jsou vidět jejich čela). Každá kláda je z některého odemčeného dřeva a v Stavbě si vybereš, ze kterých stavět. S dalšími stupni přibudou kůly, lávka, zábradlí, lucerna a vlajka. Nové klády do ní padají, když přibudou.
 - **Soukromí**: všechno zůstává v prohlížeči, nic se nikam neposílá.
 
 ## Jak si to vyzkoušet hned (bez obchodu)
@@ -37,5 +37,5 @@ Navíc:
 ## Úpravy
 - Odkaz na dobrovolný příspěvek: `APP.DONATE_URL` v `src/shared.js`.
 - Písma (licence OFL, soubory v `src/fonts/`): **Titan One** na nadpisy. Ten se za běhu převádí do pixel artu (`src/pixel.js`), včetně všech českých znaků. **Pixelify Sans** na běžný text.
-- Logo a ikony: `python3 make-logo.py <fotka-bobra> src` (potřebuje Pillow). Detailní bobr z fotky je pro obchod a stránku rozšíření (`icon128`, `icon48`), do lišty prohlížeče jde jednoduché H z klád (`toolbar16/32/48`). **Pozor:** použitá fotka je stock s vodoznakem. Před zveřejněním v obchodech je potřeba mít k ní licenci, nebo ji nahradit vlastní fotkou.
+- Ikony: `python3 make-logo.py src` (potřebuje Pillow). Všude stejné H ze dvou klád a příčky, kreslené na mřížce 16×16: do lišty (`toolbar16/32/48`) i do obchodů (`icon48`, `icon128` = 96 px kresby + 16 px okraj).
 - Verze: `version` v `manifest.base.json`.

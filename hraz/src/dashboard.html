@@ -144,11 +144,11 @@
   <!-- STAVBA -->
   <div data-page="stavba" class="hidden">
     <div class="head"><div><h1 data-i="d.damTitle"></h1><p data-i="d.damLead"></p></div></div>
-    <div class="collect pxbox" id="collect"></div>
     <div class="goals" id="goals"></div>
     <div class="sec"><div class="label" data-i="d.stages"></div><div class="stages" id="stages"></div></div>
-    <div class="sec"><div class="row spread"><div class="label" data-i="d.ach"></div><span class="label" id="achCount"></span></div><div class="achs" id="achs"></div></div>
     <div class="sec"><div class="row spread"><div class="label" data-i="d.woods"></div><span class="label" id="woodCount"></span></div><p class="small muted" style="margin:-4px 0 12px" data-i="d.woodsNote"></p><div class="woods" id="woods"></div></div>
+    <div class="collect pxbox" style="margin-top:34px" id="collect"></div>
+    <div class="sec"><div class="row spread"><div class="label" data-i="d.ach"></div><span class="label" id="achCount"></span></div><div class="achs" id="achs"></div></div>
   </div>
 
   <!-- NASTAVENÍ -->
@@ -162,8 +162,7 @@
       <div class="set"><span data-i="d.bMax"></span><span class="row small"><input type="number" id="bMax" min="1" max="120"> s</span></div>
     </div>
     <div class="sec" id="setLimits"><div class="label" data-i="d.limSet"></div>
-      <div class="set"><span data-i="d.extMin"></span><span class="row small"><input type="number" id="setExt" min="1" max="60"> min</span></div>
-      <div class="set"><span data-i="d.extMax"></span><span class="row small"><input type="number" id="setExtN" min="0" max="20"></span></div>
+      <div class="set"><span data-i="d.extMin"></span><span class="row small"><input type="number" id="setExt" min="0" max="60"> min</span></div>
     </div>
     <div class="sec" id="setFocus"><div class="label" data-i="d.focusSet"></div>
       <label class="switch set"><span><b data-i="d.longFocus"></b><br><span class="small muted" data-i="d.longFocusD"></span></span><input type="checkbox" id="setLong"></label>

@@ -83,7 +83,7 @@ async function tick() {
       const host = hostOf(tab?.url || '');
       const counted = new Set();
       for (const g of state.config.groups) {
-        if (host && g.domains.some((d) => hostMatches(host, d))) { t.usage[g.id] = (t.usage[g.id] || 0) + 1; counted.add(g.id); }
+        if (host && g.domains.some((d) => hostMatches(host, d))) { t.usage[g.id] = (t.usage[g.id] || 0) + 1; addHour(state.stats, 'usage', g.id, 1); counted.add(g.id); }
       }
       if (counted.size) t.distract += 1;
     }
@@ -173,9 +173,11 @@ async function handle(msg) {
     case 'limit-extend': {
       const g = state.config.groups.find((x) => x.id === msg.groupId);
       const st = state.config.settings;
-      if (!g || g.level !== 'limit' || (t.extN[g.id] || 0) >= st.extendMax) return { ok: false };
+      const m = Math.round(+msg.minutes);
+      if (!g || g.level !== 'limit' || !(m >= 1 && m <= (st.extendMaxMin ?? 15))) return { ok: false };
       t.extN[g.id] = (t.extN[g.id] || 0) + 1;
-      t.ext[g.id] = (t.ext[g.id] || 0) + st.extendMinutes;
+      t.ext[g.id] = (t.ext[g.id] || 0) + m;
+      addHour(state.stats, 'ext', g.id, m);
       await saveStats(state.stats);
       await applyRules();
       return { ok: true };
