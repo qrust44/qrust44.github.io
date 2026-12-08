@@ -166,13 +166,13 @@ function renderWhy() {
 // Podpora: karta (Liberapay), Buy Me a Coffee, Bitcoin, Lightning, Monero.
 function renderSupport() {
   const S = APP.SUPPORT;
-  const links = [
-    S.liberapay && `<a class="btn solid" href="${escapeHtml(S.liberapay)}" target="_blank" rel="noopener">♥ ${t('d.supLp')}</a>`,
-    S.bmc && `<a class="btn light" href="${escapeHtml(S.bmc)}" target="_blank" rel="noopener">☕ ${t('d.supBmc')}</a>`,
-  ].filter(Boolean).join('');
+  // všech pět možností jako stejné karty: karta a kafe vedou na stránku, krypto se kopíruje
+  const pay = [['liberapay', 'Liberapay', '#f6c915'], ['bmc', 'Buy Me a Coffee', '#ffdd00']].filter(([k]) => S[k]);
   const coins = [['btc', 'Bitcoin', '#f7931a'], ['ln', 'Lightning (BOLT12)', '#ffd166'], ['xmr', 'Monero', '#f26822']].filter(([k]) => S[k]);
-  $('donate').innerHTML = `<div class="row wrap-row gap8">${links}</div>
-    <div class="coins">${coins.map(([k, name, c]) => `<div class="coin pxbox"><div class="row spread"><b style="color:${c}">${name}</b><button class="sm" data-copy="${k}">${t('d.copy')}</button></div>
+  $('donate').innerHTML = `<div class="coins">${pay.map(([k, name, c]) => `<div class="coin pxbox"><div class="row spread"><b style="color:${c}">${name}</b></div>
+      <div class="small muted">${t(`d.sup.${k}`)}</div>
+      <a class="btn solid" href="${escapeHtml(S[k])}" target="_blank" rel="noopener">${k === 'bmc' ? '☕ ' + t('d.supBmc') : '♥ ' + t('d.supLp')}</a></div>`).join('')}
+    ${coins.map(([k, name, c]) => `<div class="coin pxbox"><div class="row spread"><b style="color:${c}">${name}</b><button class="sm" data-copy="${k}">${t('d.copy')}</button></div>
       <code>${escapeHtml(S[k])}</code><div class="small faint">${t(`d.sup.${k}`)}</div></div>`).join('')}</div>`;
   document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => {
     try { await navigator.clipboard.writeText(S[b.dataset.copy]); b.textContent = t('d.copied'); setTimeout(() => { b.textContent = t('d.copy'); }, 1500); } catch { /* nic */ }

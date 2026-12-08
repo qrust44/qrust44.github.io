@@ -242,7 +242,7 @@ function siteStatus(state, host, now = Date.now()) {
   return best;
 }
 
-/** Domény, které se teď mají přesměrovat na bránu Hráze. */
+/** Domény, které se teď mají přesměrovat na bránu Hrazu. */
 function interceptDomains(state, now = Date.now()) {
   const focus = computeFocus(state, now);
   const out = new Set();

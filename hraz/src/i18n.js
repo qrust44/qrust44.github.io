@@ -175,8 +175,8 @@ var I18N = {
     'd.focusSet': 'Focus', 'd.longFocus': 'Longer focus', 'd.longFocusD': 'The slider in the popup goes up to 3 hours.', 'd.advanced': 'Advanced', 'd.anyFocus': 'Any length', 'd.anyFocusD': 'Type in any time, up to 24 hours.', 'd.goalSet': 'Daily goal', 'd.breakLen': 'Break length', 'd.breaksN': 'Breaks per session',
     'd.data': 'Data. Everything stays in your browser.', 'd.export': 'Download backup', 'd.import': 'Load backup', 'd.rerun': 'Run setup again',
     'd.support': 'Support', 'd.supportLead': 'Hraz is completely free. No subscription, no locked features. If it helps you, you can chip in.',
-    'd.supSide': '♥ Support Hraz', 'd.supLp': 'Card · Liberapay', 'd.supBmc': 'Buy me a coffee', 'd.copy': 'Copy', 'd.copied': 'Copied',
-    'd.sup.btc': 'On-chain, native SegWit address.', 'd.sup.ln': 'A reusable Lightning offer. Fast and cheap.', 'd.sup.xmr': 'Private by default: amounts and addresses stay hidden.',
+    'd.supSide': '♥ Support Hraz', 'd.supBmc': 'Buy me a coffee', 'd.copy': 'Copy', 'd.copied': 'Copied',
+    'd.sup.liberapay': 'Pay by card. Liberapay is open source and takes no cut of its own.', 'd.sup.bmc': 'A one-off tip by card, in a couple of clicks.', 'd.supLp': 'Donate', 'd.sup.btc': 'On-chain, native SegWit address.', 'd.sup.ln': 'A reusable Lightning offer. Fast and cheap.', 'd.sup.xmr': 'Private by default: amounts and addresses stay hidden.',
     'd.notBackup': 'this is not a Hraz backup', 'd.notInDeep': 'not possible during deep focus', 'd.imported': 'Backup loaded.', 'd.importFail': 'Could not load: ',
   },
 
@@ -346,8 +346,8 @@ var I18N = {
     'd.focusSet': 'Soustředění', 'd.longFocus': 'Delší soustředění', 'd.longFocusD': 'Posuvník v okně rozšíření půjde až do 3 hodin.', 'd.advanced': 'Pokročilé', 'd.anyFocus': 'Libovolná délka', 'd.anyFocusD': 'Napíšeš jakýkoli čas, až 24 hodin.', 'd.goalSet': 'Denní cíl', 'd.breakLen': 'Délka pauzy', 'd.breaksN': 'Počet pauz na jedno soustředění',
     'd.data': 'Data. Všechno je jen v tvém prohlížeči.', 'd.export': 'Stáhnout zálohu', 'd.import': 'Nahrát zálohu', 'd.rerun': 'Spustit průvodce znovu',
     'd.support': 'Podpora', 'd.supportLead': 'Hraz je celý zdarma. Žádné předplatné, žádné zamčené funkce. Jestli ti pomáhá, můžeš dobrovolně přispět.',
-    'd.supSide': '♥ Podpořit Hráz', 'd.supLp': 'Kartou · Liberapay', 'd.supBmc': 'Kup mi kafe', 'd.copy': 'Kopírovat', 'd.copied': 'Zkopírováno',
-    'd.sup.btc': 'Na řetězci, nativní SegWit adresa.', 'd.sup.ln': 'Opakovaně použitelná Lightning nabídka. Rychlé a levné.', 'd.sup.xmr': 'Soukromé už ze základu: částky i adresy zůstanou skryté.',
+    'd.supSide': '♥ Podpořit Hraz', 'd.supLp': 'Přispět', 'd.supBmc': 'Kup mi kafe', 'd.copy': 'Kopírovat', 'd.copied': 'Zkopírováno',
+    'd.sup.liberapay': 'Platba kartou. Liberapay je open source a nebere si vlastní provizi.', 'd.sup.bmc': 'Jednorázové spropitné kartou, na pár kliknutí.', 'd.sup.btc': 'Na řetězci, nativní SegWit adresa.', 'd.sup.ln': 'Opakovaně použitelná Lightning nabídka. Rychlé a levné.', 'd.sup.xmr': 'Soukromé už ze základu: částky i adresy zůstanou skryté.',
     'd.notBackup': 'tohle není záloha Hrazu', 'd.notInDeep': 'během hlubokého soustředění to nejde', 'd.imported': 'Záloha nahrána.', 'd.importFail': 'Nepodařilo se nahrát: ',
   },
 };

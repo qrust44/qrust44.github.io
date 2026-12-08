@@ -33,9 +33,11 @@ Navíc:
 - **Chrome Web Store:** jednorázový poplatek 5 USD za vývojářský účet. Nahraješ `hraz-chrome-x.y.z.zip`. Při kontrole Google zdůvodníš oprávnění `<all_urls>` a `tabs` (potřebné k blokování stránek).
 - **Firefox Add-ons (AMO):** zdarma. Na addons.mozilla.org nahraješ `hraz-firefox-x.y.z.zip`.
 - **Microsoft Edge Add-ons:** zdarma, použije se stejný zip jako pro Chrome.
+- **Obrázky do obchodů:** `store/en/` a `store/cs/`, vždy 6 screenshotů 1280×800 (Chrome jich bere nejvýš 5) a propagační dlaždice `promo-440x280.png`.
+- **Zásady soukromí** (obchody chtějí odkaz): https://hrot.org/hraz/privacy.html
 
 ## Úpravy
-- Odkaz na dobrovolný příspěvek: `APP.DONATE_URL` v `src/shared.js`.
+- Podpora (Liberapay, Buy Me a Coffee, Bitcoin, Lightning, Monero): `APP.SUPPORT` v `src/shared.js`.
 - Písma (licence OFL, soubory v `src/fonts/`): **Titan One** na nadpisy. Ten se za běhu převádí do pixel artu (`src/pixel.js`), včetně všech českých znaků. **Pixelify Sans** na běžný text.
 - Ikony: `python3 make-logo.py src` (potřebuje Pillow). Všude stejné H ze dvou klád a příčky, kreslené na mřížce 16×16: do lišty (`toolbar16/32/48`) i do obchodů (`icon48`, `icon128` = 96 px kresby + 16 px okraj).
 - Verze: `version` v `manifest.base.json`.
