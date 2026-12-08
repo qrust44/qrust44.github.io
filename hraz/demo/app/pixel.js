@@ -188,7 +188,7 @@ function pxRender(el) {
    Hráz z klád. Klády leží napříč řekou, takže z boku jsou vidět jejich
    čela, naskládaná do vazby jako hranice dřeva. Každá je z některého
    odemčeného dřeva. S dalšími stupni přibudou kůly, lávka, zábradlí,
-   lucerna a vlajka. Nad hrází vysoká voda, pod ní klidná a průsak.
+   dekorace podle výběru. Nad hrází vysoká voda, pod ní klidná a průsak.
    ===================================================================== */
 const DC = {
   sky: ['#010206', '#01040a', '#020610', '#030916', '#050d1e', '#071327'],
@@ -198,11 +198,7 @@ const DC = {
   water: ['#9ad6ff', '#56a6e6', '#3685cc', '#2a70b6', '#215d9f', '#1a4c88', '#143e72', '#10325f', '#0c274d', '#081d3c', '#06162f'],
   mud: ['#120c08', '#18100a', '#1f150e', '#271a11'],
   plaster: ['#3b2a1c', '#4a3524', '#5a422c', '#6b5036'],
-  sticks: [['#5e4029', '#80603f', '#2c1d12'], ['#6b5946', '#91806a', '#372c22'], ['#4a3221', '#6c4c33', '#22170e'], ['#7a5532', '#a07649', '#38240f'], ['#584a3c', '#7b6a58', '#2a221a']],
-  peeled: ['#bfa57a', '#e4d2a6', '#7d6848'],
-  chew: '#f2e6c4',
   rock: ['#151a22', '#232a35', '#323b48', '#46515f', '#5c6879'],
-  grass: ['#12301b', '#1f4a2a', '#2f6a3a', '#4b8a4c'],
   bed: ['#04070b', '#080d13', '#0d141d', '#141d28'],
   foam: '#cfe9ff',
 };

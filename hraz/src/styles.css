@@ -44,15 +44,13 @@ canvas.pxt { display: block; image-rendering: pixelated; image-rendering: crisp-
 
 .label { font-size: 15px; color: var(--muted); }
 .label b { color: var(--text); font-weight: 600; }
-.num { font-weight: 600; font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); } .faint { color: var(--faint); }
 .small { font-size: 15px; } .tiny { font-size: 13.5px; }
 .hidden { display: none !important; }
 .row { display: flex; gap: 8px; align-items: center; }
 .wrap-row { flex-wrap: wrap; }
 .spread { justify-content: space-between; }
-.stack { display: flex; flex-direction: column; }
-.gap4 { gap: 4px; } .gap8 { gap: 8px; } .gap12 { gap: 12px; } .gap16 { gap: 16px; } .gap24 { gap: 24px; }
+.gap8 { gap: 8px; } .gap16 { gap: 16px; }
 .grow { flex: 1; min-width: 0; }
 .center { text-align: center; }
 .wood { color: var(--wood); }
@@ -102,7 +100,6 @@ input[type=number] { width: 72px; }
 .seg button { padding: 9px 12px; font-size: 14px; font-weight: 400; color: var(--muted); margin: 0; }
 .seg button.on { background: var(--bone); color: #04101e; --bc: #8aa3bd; font-weight: 600; }
 .seg.sm button { padding: 6px 9px; font-size: 13px; }
-.seg.full { display: flex; } .seg.full button { flex: 1; }
 
 /* přepínač ve stylu pixelů */
 /* pixelový posuvník */
@@ -164,7 +161,6 @@ input[type=number] { width: 72px; }
 .langs button { padding: 6px 8px; font-size: 13px; font-weight: 400; color: var(--muted); background: none; }
 .langs button.on { color: var(--text); --bc: var(--blue); }
 
-.logo { image-rendering: pixelated; display: block; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand .ph { font-size: 26px; }
 .dam-c { display: block; image-rendering: pixelated; }

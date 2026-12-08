@@ -3,7 +3,6 @@
 var api = globalThis.browser ?? globalThis.chrome;
 
 var APP = {
-  NAME: 'Hraz',
   // Dobrovolná podpora: karta přes Liberapay, Buy Me a Coffee a kryptoměny (stejné jako na hrot.org/contact.html).
   SUPPORT: {
     liberapay: 'https://liberapay.com/qRust44/',
@@ -213,7 +212,7 @@ function bindPeriodPicker(root, get, after) {
 }
 
 /** Efektivní stupeň seznamu právě teď. */
-function groupLevel(state, g, focus, now = Date.now()) {
+function groupLevel(state, g, focus) {
   if (focus.active && !focus.paused && focus.groupIds.has(g.id)) return { level: 'block', reason: 'focus' };
   if (g.level === 'limit') {
     const td = state.stats.days[dayKey()] || {};
@@ -232,7 +231,7 @@ function siteStatus(state, host, now = Date.now()) {
   for (const g of state.config.groups) {
     const domain = g.domains.find((d) => hostMatches(host, d));
     if (!domain) continue;
-    const eff = groupLevel(state, g, focus, now);
+    const eff = groupLevel(state, g, focus);
     if (!best || LEVEL_RANK[eff.level] > LEVEL_RANK[best.level]) best = { ...eff, group: g, domain };
   }
   if (!best || best.level === 'off') return null;
@@ -247,14 +246,13 @@ function interceptDomains(state, now = Date.now()) {
   const focus = computeFocus(state, now);
   const out = new Set();
   for (const g of state.config.groups) {
-    const eff = groupLevel(state, g, focus, now);
+    const eff = groupLevel(state, g, focus);
     if (eff.level === 'off') continue;
     for (const d of g.domains) {
       if (eff.level !== 'block' && (state.passes[d] || 0) > now) continue;
       out.add(d);
     }
   }
-  // doména s volnou propustkou, ale zároveň v blokovaném seznamu, zůstává blokovaná
   return [...out];
 }
 
@@ -310,15 +308,14 @@ var WOODS = [
   { id: 'cherry', cost: 6200, rar: 'epic', core: '#c9764f', bark: '#4a2a26', rings: 12 },
   { id: 'walnut', cost: 7500, rar: 'epic', core: '#7a5236', bark: '#33241a', rings: 14 },
   { id: 'mahogany', cost: 9000, rar: 'epic', core: '#a4482c', bark: '#3d1f17', rings: 15 },
-  { id: 'ebony', cost: 11000, rar: 'epic', core: '#2b2420', bark: '#14100e', rings: 18, stick: '#3a302a' },
-  { id: 'emerald', cost: 14000, rar: 'legendary', core: '#2fd67a', bark: '#0d6b3c', fx: 'gem', stick: '#2fd67a' },
-  { id: 'obsidian', cost: 18000, rar: 'legendary', core: '#1a1424', bark: '#08060c', fx: 'glass', stick: '#2e2442' },
-  { id: 'lava', cost: 23000, rar: 'legendary', core: '#ff6a1a', bark: '#2a1410', fx: 'lava', stick: '#ff6a1a' },
-  { id: 'diamond', cost: 30000, rar: 'mythic', core: '#bff6ff', bark: '#5fb8d0', fx: 'gem', stick: '#bff6ff' },
-  { id: 'void', cost: 40000, rar: 'mythic', core: '#05030a', bark: '#2b0b4a', fx: 'void', stick: '#3a1466' },
-  { id: 'galaxy', cost: 55000, rar: 'mythic', core: '#2a1450', bark: '#120a2a', fx: 'stars', stick: '#6a3cc9' },
+  { id: 'ebony', cost: 11000, rar: 'epic', core: '#2b2420', bark: '#14100e', rings: 18 },
+  { id: 'emerald', cost: 14000, rar: 'legendary', core: '#2fd67a', bark: '#0d6b3c', fx: 'gem' },
+  { id: 'obsidian', cost: 18000, rar: 'legendary', core: '#1a1424', bark: '#08060c', fx: 'glass' },
+  { id: 'lava', cost: 23000, rar: 'legendary', core: '#ff6a1a', bark: '#2a1410', fx: 'lava' },
+  { id: 'diamond', cost: 30000, rar: 'mythic', core: '#bff6ff', bark: '#5fb8d0', fx: 'gem' },
+  { id: 'void', cost: 40000, rar: 'mythic', core: '#05030a', bark: '#2b0b4a', fx: 'void' },
+  { id: 'galaxy', cost: 55000, rar: 'mythic', core: '#2a1450', bark: '#120a2a', fx: 'stars' },
 ];
-// Ze kterých odemčených dřev se staví (null = ze všech).
 // Dekorace hráze: vlajka a světlo (vždy jedno), zvířata, rostliny a obloha (kolik chceš).
 // Odemykají se kládami jako dřeva; nic není skryté. Kreslí je pixel.js.
 var DECO_SLOTS = { flag: 'one', light: 'one', critter: 'many', plant: 'many', sky: 'many' };
@@ -367,6 +364,7 @@ function chosenDecos(cfg, logs) {
   }
   return out;
 }
+// Ze kterých odemčených dřev se staví (null = ze všech).
 function buildWoods(cfg, logs) {
   const got = WOODS.filter((w) => logs >= w.cost), pick = cfg?.settings?.buildWoods;
   return pick ? got.filter((w) => pick.includes(w.id)) : got;
@@ -380,8 +378,8 @@ function streak(stats, goal) {
   return n;
 }
 
-// Úspěchy po třech stupních (bronz, stříbro, zlato); hodnota se počítá ze statistik.
-// Čtvrtý stupeň (diamant) je schválně těžký. Nic není skryté.
+// Úspěchy po čtyřech stupních (bronz, stříbro, zlato, diamant); hodnota se počítá ze statistik.
+// Diamant je schválně těžký. Nic není skryté.
 var ACH_REWARD = [10, 30, 80, 200]; // klády za bronz, stříbro, zlato, diamant
 var ACHIEVEMENTS = [
   { id: 'sessions', tiers: [1, 10, 50, 250], val: (s) => s.sessionsDone || 0 },
