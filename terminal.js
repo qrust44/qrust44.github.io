@@ -15,19 +15,20 @@
           ["photo-check", "photo-check.html", "See what your photos give away, like where you took them."],
           ["document-check", "doc-check.html", "See what your documents give away, and get a clean copy."],
           ["link-cleaner", "link-cleaner.html", "Removes tracking tags from links before you share them."],
-          ["save-media", "save-media.html", "Makes the exact yt-dlp command to save a video, or just the sound."],
+          ["qr-code-maker", "qr.html", "A QR code for a link, Wi-Fi, Bitcoin, Monero or a contact. Nothing hidden inside."],
           ["account-cleanup", "accounts.html", "Find forgotten accounts and close the ones you don't need."],
           ["what-sites-see", "what-sites-see.html", "What your browser tells every website, and how to hide it."]]],
         ["lock-and-verify", "digital-autonomy.html#lock", "Strong secrets, private messages, files you can trust.", [
           ["password-generator", "password.html", "Strong passphrases from random words."],
           ["secret-note", "secret-note.html", "Lock a message or a file with a passphrase."],
-          ["letter-for-heirs", "inheritance.html", "So your family can get to your coins if something happens to you."],
           ["checksum-checker", "checksum.html", "Checks that a download is really the file its makers put out."]]],
         ["find-your-way", "digital-autonomy.html#interactive", "A plan, a check and a quiz.", [
           ["exit-plan", "exit-plan.html", "Leaving Windows and the apps that track you, as a step-by-step checklist."],
           ["what-google-knows", "google.html", "Tick the Google things you use and see how much it knows."],
           ["google-photos-fixed", "takeout.html", "Puts the dates back into photos from Google Takeout."],
-          ["which-linux", "linux-quiz.html", "A quiz in three levels: 8, 14 or 16 questions, 35 distros."]]]]]]],
+          ["which-linux", "linux-quiz.html", "A quiz in three levels: 8, 14 or 16 questions, 35 distros."]]],
+        ["keep-your-own-copy", "digital-autonomy.html#copy", "Save what you watch and listen to.", [
+          ["save-media", "save-media.html", "Makes the exact yt-dlp command to save a video, or just the sound."]]]]]]],
     ["bitcoin-and-monero", "bitcoin-monero.html", "Why Bitcoin and Monero, how to keep your own coins, and Czech tax rules.", [
       ["why", "bitcoin-monero.html#why", "Money nobody can print or freeze, and money nobody can watch."],
       ["self-custody", "bitcoin-monero.html#custody", "Not your keys, not your coins: how to keep them yourself.", [
@@ -39,6 +40,7 @@
         ["mistakes-to-avoid", "bitcoin-monero.html#btc-mistakes", "How people lose their coins."]]],
       ["czech-tax-rules", "bitcoin-monero.html#tax", "The time test and the value test, as of November 2026."],
       ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."],
+      ["letter-for-heirs", "inheritance.html", "So your family can get to your coins if something happens to you."],
       ["seed-from-dice", "seed-dice.html", "How recovery words come from dice rolls. For learning."]]],
     ["web-development", "web-development.html", "Websites made to your brief. I design and test, AI writes the code.", [
       ["approach", "web-development.html#approach", "Your brief first, then the design, the code and a lot of testing."],
@@ -106,6 +108,16 @@
       if (p === "..") parts.pop(); else parts.push(p.replace(/\.html$/, ""));
     }
     return nodeAt(parts) ? parts : null;
+  }
+  // open and cat also find a name anywhere in the tree, so "cat thesis" works from any folder
+  function lookup(arg) {
+    const p = resolve(arg); if (p || !arg || arg.includes("/")) return p;
+    const want = arg.replace(/\.html$/, ""), queue = [[ROOT, []]];
+    while (queue.length) {
+      const [n, path] = queue.shift();
+      for (const c of n[3] || []) { const cp = path.concat(c[0]); if (c[0] === want) return cp; if (isDir(c)) queue.push([c, cp]); }
+    }
+    return null;
   }
   const pathStr = p => "~" + (p.length ? "/" + p.join("/") : "");
 
@@ -194,7 +206,7 @@
     },
     pwd() { print(esc(pathStr(cwd))); },
     open(a) {
-      const p = resolve(a[0] || ".");
+      const p = lookup(a[0] || ".");
       if (!p) return print(`open: ${esc(a[0])}: No such file or directory`, "t-err");
       const n = nodeAt(p); go(n[1], n[0]);
     },
@@ -202,7 +214,7 @@
       if (!a[0]) return print(`<pre class="t-pre t-g"> /\\_/\\
 ( •.• )   meow?
  > ^ <</pre><span class="t-dim">cat: missing operand. Try <b>cat thesis</b></span>`);
-      const p = resolve(a[0]);
+      const p = lookup(a[0]);
       if (!p) return print(`cat: ${esc(a[0])}: No such file or directory`, "t-err");
       const n = nodeAt(p);
       print(`${esc(n[2])} <span class="t-dim">→</span> ${link(n)}`);
@@ -228,7 +240,7 @@
         "-------------",
         `<span class="t-g">OS</span>: plain HTML, CSS, a little JS`,
         `<span class="t-g">Host</span>: your browser`,
-        `<span class="t-g">Pages</span>: 16`,
+        `<span class="t-g">Pages</span>: ${new Set((function all(n) { return (n[3] || []).flatMap(c => [c[1], ...all(c)]); })(ROOT).filter(h => /\.html/.test(h || "")).map(h => h.split("#")[0])).size}`,
         `<span class="t-g">Trackers</span>: 0`,
         `<span class="t-g">Cookies</span>: 0`,
         `<span class="t-g">License</span>: no rights reserved`,
@@ -302,7 +314,7 @@
     const [cmd, ...args] = line.split(/\s+/);
     const c = cmd.toLowerCase();
     if (C[c]) return C[c](args);
-    const p = resolve(cmd);                       // typing a name opens it
+    const p = lookup(cmd);                        // typing a name opens it
     if (p) { const n = nodeAt(p); return isDir(n) ? C.cd([cmd]) : go(n[1], n[0]); }
     print(`${esc(cmd)}: command not found. Type <b>help</b>.`, "t-err");
   }

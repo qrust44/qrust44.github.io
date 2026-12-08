@@ -117,7 +117,7 @@
   });
   $("#ac-reset").addEventListener("click", () => { if (!confirm(L("Forget everything you marked on this device?", "Zapomenout vše, co jsi na tomhle zařízení označil?"))) return; st = { marks: {}, mine: [], step: 1 }; save(); go(1); });
   // copy the search words for your mailbox
-  document.querySelectorAll(".ac-terms code").forEach(c => c.addEventListener("click", () => { navigator.clipboard && navigator.clipboard.writeText(c.textContent); c.classList.add("copied"); setTimeout(() => c.classList.remove("copied"), 900); }));
+  document.querySelectorAll(".ac-terms code").forEach(c => c.addEventListener("click", () => { copyText(c.textContent); c.classList.add("copied"); setTimeout(() => c.classList.remove("copied"), 900); }));
   go(st.step);
   addEventListener("qr:i18n", render);
 })();
@@ -163,7 +163,7 @@
   }
   f.addEventListener("input", build); f.addEventListener("change", build);
   if (document.documentElement.lang === "cs") f.querySelector('[name="lang"][value="cs"]').checked = true;
-  document.getElementById("gd-copy").addEventListener("click", e => { navigator.clipboard && navigator.clipboard.writeText(out.textContent); const b = e.currentTarget, o = b.textContent; b.textContent = document.documentElement.lang === "cs" ? "Zkopírováno" : "Copied"; setTimeout(() => b.textContent = o, 1200); });
+  document.getElementById("gd-copy").addEventListener("click", e => { copyText(out.textContent); const b = e.currentTarget, o = b.textContent; b.textContent = document.documentElement.lang === "cs" ? "Zkopírováno" : "Copied"; setTimeout(() => b.textContent = o, 1200); });
   window.QRX && QRX.bar(document.getElementById("gd-x"), {
     id: "gdpr", name: "gdpr-request", title: () => "GDPR",
     blocks: () => out.textContent.trim().split(/\n{2,}/).map(par => ({ k: "p", runs: [{ t: par }] })),

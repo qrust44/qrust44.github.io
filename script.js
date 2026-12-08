@@ -7,6 +7,18 @@ const SITE = {
   source: "https://github.com/qrust44/qrust44.github.io",  // the repository with this site
 };
 
+/* My avatar comes in six colours on black. Every page load picks one (never the same twice in a row),
+   and the big one on the home page and the small one in the footer always match. */
+(function () {
+  const AV = [["", "255, 61, 151"], ["white", "242, 242, 242"], ["purple", "155, 77, 255"], ["gold", "255, 200, 46"], ["red", "224, 38, 46"], ["acid", "182, 255, 46"]];
+  let last = null; try { last = localStorage.getItem("qr:av"); } catch (e) {}
+  const pool = AV.filter(a => a[0] !== last), [c, rgb] = pool[Math.floor(Math.random() * pool.length)];
+  try { localStorage.setItem("qr:av", c); } catch (e) {}
+  const sfx = c ? "-" + c : "";
+  document.querySelectorAll(".foot-av").forEach(i => { i.src = "assets/px/me" + sfx + ".png"; });
+  document.querySelectorAll(".me-av").forEach(i => { i.src = "assets/px/me-big" + sfx + ".png"; i.style.setProperty("--av", rgb); });
+})();
+
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hasHover = window.matchMedia("(hover: hover)").matches;
 

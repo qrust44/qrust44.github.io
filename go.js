@@ -114,7 +114,7 @@
       if (n.c) walk(n.c, chain);
     }
   })(QR_SITE, []);
-  const ABOUT = { n: { l: "About me", h: "index.html#me-name", d: "Who I am, in one card on the home page." }, s: "whoami", chain: ["whoami"], parents: [], path: "whoami", depth: 1,
+  const ABOUT = { n: { l: "About me", h: "index.html#me", d: "Who I am, in one card on the home page." }, s: "whoami", chain: ["whoami"], parents: [], path: "whoami", depth: 1,
     weak: new Set(), names: new Set(["whoami", "about", "aboutme", "about-me", "me", "ja", "omne", "o-mne", "kdo", "kdojsem"]) };
   nodes.push(ABOUT);
 

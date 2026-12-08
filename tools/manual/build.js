@@ -199,7 +199,7 @@ const coverFoot = new Footer({ children: [new Paragraph({ alignment: AlignmentTy
 const pageNo = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [STAR(15), new TextRun({ text: "  ", font: PIX, size: 16 }), new TextRun({ children: [PageNumber.CURRENT], font: PIX, size: 16, color: MUTED })] })] });
 const FONTS = [["Redaction 10", "redaction-10-latin-400-normal"], ["Redaction 50", "redaction-50-latin-400-normal"], ["Departure Mono", "departure-mono-400"]];
 const doc = new Document({
-  creator: "Hrot", title, description: "hrot.org/silnicni-kontrola",
+  creator: "Hrot", lastModifiedBy: "Hrot", title, description: "hrot.org/silnicni-kontrola",
   background: { color: PAGE },
   // the fonts go inside the file, so Word and LibreOffice show the site's letters even where they aren't installed
   fonts: FONTS.map(([name, f]) => ({ name, data: fs.readFileSync(`fonts/${f}.ttf`), characterSet: CharacterSet.ANSI })),

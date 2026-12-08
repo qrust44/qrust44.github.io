@@ -140,7 +140,7 @@ const pageNo = new Footer({ children: [new Paragraph({ alignment: AlignmentType.
 const FONTS = [["Redaction 10", "redaction-10-latin-400-normal"], ["Redaction 50", "redaction-50-latin-400-normal"], ["Departure Mono", "departure-mono-400"]];
 const page = top => ({ page: { size: { width: PAGE_W, height: PAGE_H }, margin: { top, bottom: 1100, left: MARG, right: MARG, header: 0, footer: 708 } } });
 const doc = new Document({
-  creator: "Hrot", title: `${name} ${yrs}`, description: "hrot.org/fialova-vlada",
+  creator: "Hrot", lastModifiedBy: "Hrot", title: `${name} ${yrs}`, description: "hrot.org/fialova-vlada",
   background: { color: PAGE },
   fonts: FONTS.map(([n, f]) => ({ name: n, data: fs.readFileSync(`../manual/fonts/${f}.ttf`), characterSet: CharacterSet.ANSI })),
   styles: { default: { document: { run: { font: SANS, size: 21, color: INK } } } },

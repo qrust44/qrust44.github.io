@@ -2,7 +2,7 @@
    so the site opens without internet too. Everything tries the network first, so you see the newest
    version when you're online; the copy is only used when you're not.
    Nothing here talks to any other server. Clear this site's data in your browser to remove the copy. */
-const V = "qr-90f979a748";
+const V = "qr-e45532445c";
 const CORE = [
   "./",
   "404.html",
@@ -13,20 +13,12 @@ const CORE = [
   "achievements.js",
   "ascii.html",
   "ascii.js",
-  "assets/cat/box-blink.png",
-  "assets/cat/box.png",
-  "assets/cat/head-blink.png",
   "assets/cat/head-l.png",
   "assets/cat/head-r.png",
   "assets/cat/head.png",
-  "assets/cat/loaf-blink.png",
-  "assets/cat/loaf.png",
   "assets/cat/lying-blink.png",
   "assets/cat/lying.png",
   "assets/cat/sit.png",
-  "assets/cat/sleeping.png",
-  "assets/cat/stretch-blink.png",
-  "assets/cat/stretch.png",
   "assets/cat/walk-0.png",
   "assets/cat/walk-1.png",
   "assets/cat/walk-2.png",
@@ -75,7 +67,6 @@ const CORE = [
   "fonts/departure-mono-400.woff2",
   "fonts/ibm-plex-mono-latin-400-italic.woff2",
   "fonts/ibm-plex-mono-latin-400-normal.woff2",
-  "fonts/ibm-plex-mono-latin-500-normal.woff2",
   "fonts/ibm-plex-mono-latin-700-normal.woff2",
   "fonts/ibm-plex-mono-latin-ext-400-italic.woff2",
   "fonts/ibm-plex-mono-latin-ext-400-normal.woff2",

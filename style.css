@@ -617,7 +617,7 @@ pre.has-copy .btn { position: absolute; top: 8px; right: 8px; }
 
 /* ---------- Linux quiz ---------- */
 .qz { margin: 1.5rem 0 2rem; scroll-margin-top: 96px; }
-.qz-levels { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.qz-levels { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); }
 .qz-level { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; cursor: pointer; padding: 20px; color: var(--white); font: inherit;
   border: 1px solid var(--line); border-radius: var(--radius); background: rgba(12, 12, 12, .42); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
   transition: border-color .3s, transform .35s var(--ease); }
@@ -659,7 +659,7 @@ pre.has-copy .btn { position: absolute; top: 8px; right: 8px; }
 
 /* ---------- Tools hub + guides ---------- */
 .content .index { margin: 1.2rem 0 2rem; }
-.howto, .lvl { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin: 1.2rem 0 1.5rem; }
+.howto, .lvl { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); margin: 1.2rem 0 1.5rem; }
 .howto-card, .lvl-card { padding: 18px 20px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(12, 12, 12, .42); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); transition: border-color .3s; }
 .howto-card:hover, .lvl-card:hover { border-color: rgba(232, 229, 220, .3); }
 .howto-card h3, .lvl-card h3 { margin: 0 0 .8rem; }
@@ -667,7 +667,7 @@ pre.has-copy .btn { position: absolute; top: 8px; right: 8px; }
 .howto-card li, .lvl-steps li { margin-bottom: .6em; font-size: .9rem; }
 .howto-card li::marker, .lvl-steps li::marker { color: var(--accent); font-family: var(--mono); }
 .howto-card code, .lvl-steps code { overflow-wrap: anywhere; }
-.lvl { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.lvl { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 .lvl-tag { font-family: var(--mono); font-size: .7rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; display: flex; gap: 10px; align-items: center; }
 .lvl-tag span { color: var(--black); background: var(--accent); padding: 2px 7px; border-radius: 2px; font-weight: 700; }
 .lvl-card:nth-child(2) .lvl-tag span { background: var(--white); }

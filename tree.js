@@ -10,7 +10,7 @@
   const X = (n, extra) => Object.assign(n, extra);
   const SITE = [
     T("Home", "~", "index.html", "Start here: who I am and what this site is.", [
-      T("Who I am", "me", "index.html#me", "Political science, Linux, my own keys, and too many games."),
+      T("Who I am", "me", "index.html#me", "Freedom, Linux, my own keys, and too many games."),
       T("Most useful", "useful", "index.html#useful", "The most useful tools and pages."),
       T("What's new", "new", "index.html#new", "The latest changes on the site."),
     ], "home"),
