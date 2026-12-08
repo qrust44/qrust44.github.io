@@ -185,20 +185,6 @@ async function copyText(text, btn) {
   }
 }
 
-/* ---------- Support dialog ---------- */
-const dlg = document.getElementById("support-dialog");
-document.querySelectorAll("[data-open-support]").forEach(b =>
-  b.addEventListener("click", () => dlg && dlg.showModal())
-);
-if (dlg) {
-  dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-}
-// Footer "Support" links from other pages arrive as contact.html#support
-if (dlg && location.hash === "#support") dlg.showModal();
-document.querySelectorAll('.site-footer a[href="#support"]').forEach(a =>
-  a.addEventListener("click", e => { if (dlg) { e.preventDefault(); dlg.showModal(); } })
-);
 /* a Copy button inside a code block stays put on the right while the code scrolls sideways under it */
 document.querySelectorAll("pre.has-copy").forEach(pre => {
   if (pre.parentElement.classList.contains("copy-wrap")) return;
