@@ -263,53 +263,72 @@ if (form) {
   form.addEventListener("reset", () => { outBox.classList.add("hidden"); if (emptyNote) emptyNote.classList.remove("hidden"); });
 }
 
-/* Screenshot galleries: small thumbnails, click to enlarge, \u2715 / Esc / click outside to close.
-   Tall page screenshots (data-tall) open in a scrollable lightbox. */
+/* Screenshot galleries: small thumbnails, click to enlarge, ✕ / Esc / click outside to close.
+   Tall page screenshots (data-tall) open in a scrollable lightbox.
+   Pictures that sit together form a set: arrows, the ← / → keys or a swipe step through it.
+   A set is the nearest gallery box (.shots, .proj-shots, .bns, .avs or anything marked data-gallery);
+   anything else groups with its neighbours in the same parent, so new galleries get arrows on their own. */
 (function () {
-  const btns = document.querySelectorAll(".shot-btn, .frame-zoom");
-  const frames = document.querySelectorAll(".frame img");
-  const avs = document.querySelectorAll("a.av");
-  if (!btns.length && !frames.length && !avs.length) return;
+  const ITEM = ".shot-btn, .frame-zoom, a.av, .frame img";
   const dlg = document.createElement("dialog");
   dlg.className = "lightbox";
   dlg.setAttribute("aria-label", "Screenshot");
-  dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">\u2715</button><button type="button" class="lb-nav lb-prev" aria-label="Previous screenshot" hidden>\u2190</button><button type="button" class="lb-nav lb-next" aria-label="Next screenshot" hidden>\u2192</button><img alt=""><p class="lb-count" hidden></p><p class="lb-dl" hidden></p>';
+  dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">✕</button><button type="button" class="lb-nav lb-prev" aria-label="Previous picture" hidden>←</button><button type="button" class="lb-nav lb-next" aria-label="Next picture" hidden>→</button><img alt=""><p class="lb-count" hidden></p><p class="lb-dl" hidden></p>';
   document.body.appendChild(dlg);
-  const img = dlg.querySelector("img");
-  const dl = dlg.querySelector(".lb-dl");
-  // screenshots that sit together (one app, one project) form a set: arrows and ← / → step through it
+  const img = dlg.querySelector("img"), dl = dlg.querySelector(".lb-dl");
   const prev = dlg.querySelector(".lb-prev"), next = dlg.querySelector(".lb-next"), count = dlg.querySelector(".lb-count");
+  const STOP = "main, section, article, details, .body, .content, body";
+  const groupOf = el => {
+    const box = el.closest(".shots, .proj-shots, .bns, .avs, [data-gallery]");
+    if (box) {
+      const own = [...box.querySelectorAll(ITEM)];
+      // a lone gallery box joins the other boxes of the same entry (Bitwarden and Ente Auth, say)
+      const entry = own.length < 2 && box.closest("details, article");
+      const all = entry ? [...entry.querySelectorAll(ITEM)] : own;
+      return all.length > own.length && !entry.querySelector(":scope details " + ITEM.split(",")[0]) ? all : own;
+    }
+    let p = el.parentElement;
+    for (let i = 0; p && i < 3 && !p.matches(STOP); i++, p = p.parentElement) {
+      const all = [...p.querySelectorAll(ITEM)];
+      if (all.length > 1) return all;
+    }
+    return [el];
+  };
+  const info = el => {
+    if (el.matches("a.av")) { el.dataset.lbl = "Download"; return { src: el.getAttribute("href"), alt: "Avatar: " + (el.title || el.textContent || "").replace(/^Download\s*/, "").trim(), tall: false, links: [el] }; }
+    if (el.tagName === "IMG") return { src: el.currentSrc || el.src, alt: el.alt, tall: true, links: [] };
+    const fig = el.closest("figure");
+    return { src: el.dataset.full, alt: el.dataset.alt, tall: "tall" in el.dataset, links: fig ? [...fig.querySelectorAll("figcaption a[download], figcaption a[href$='.png'], figcaption a[href$='.gif']")] : [] };
+  };
   let set = [], at = 0;
-  const show = i => { at = (i + set.length) % set.length; const b = set[at]; img.src = b.dataset.full; img.alt = b.dataset.alt || ""; count.textContent = (at + 1) + " / " + set.length; };
+  const show = i => {
+    at = (i + set.length) % set.length;
+    const it = info(set[at]);
+    img.src = it.src; img.alt = it.alt || "";
+    // things you can take away: see them full size first, then the download buttons underneath
+    dl.innerHTML = ""; dl.hidden = !it.links.length;
+    it.links.forEach(a => { const b = document.createElement("a"); b.className = "btn small"; b.href = a.getAttribute("href"); if (a.hasAttribute("download")) b.setAttribute("download", a.getAttribute("download")); b.textContent = "↓ " + (a.dataset.lbl || a.textContent.replace(/^\s*↓\s*/, "")); dl.appendChild(b); });
+    dlg.classList.toggle("tall", it.tall);
+    dlg.scrollTop = 0;
+    const many = set.length > 1;
+    prev.hidden = next.hidden = count.hidden = !many;
+    count.textContent = (at + 1) + " / " + set.length;
+  };
   const step = d => { if (set.length > 1) show(at + d); };
+  // one listener for the whole page, so pictures added later (by a script, or in a new section) work too
+  document.addEventListener("click", e => {
+    const el = e.target.closest && e.target.closest(ITEM);
+    if (!el || dlg.contains(el)) return;
+    if (el.matches("a")) e.preventDefault();
+    set = groupOf(el); show(Math.max(0, set.indexOf(el)));
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+  });
   prev.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
   dlg.addEventListener("keydown", e => { if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); step(1); } });
-  let tx = null;
-  dlg.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
-  dlg.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50 && !dlg.classList.contains("tall")) step(dx < 0 ? 1 : -1); }, { passive: true });
-  const open = (src, alt, tall, links) => {
-    img.src = src;
-    img.alt = alt || "";
-    // things you can take away: see them full size first, then the download buttons underneath
-    dl.innerHTML = ""; dl.hidden = !(links && links.length);
-    (links || []).forEach(a => { const b = document.createElement("a"); b.className = "btn small"; b.href = a.getAttribute("href"); if (a.hasAttribute("download")) b.setAttribute("download", a.getAttribute("download")); b.textContent = "↓ " + (a.dataset.lbl || a.textContent.replace(/^\s*↓\s*/, "")); dl.appendChild(b); });
-    dlg.classList.toggle("tall", !!tall);
-    dlg.scrollTop = 0;
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
-  };
-  btns.forEach(b => b.addEventListener("click", () => {
-    const box = b.closest(".shots, .proj-shots");
-    set = box && !("tall" in b.dataset) ? [...box.querySelectorAll(".shot-btn, .frame-zoom")].filter(x => !("tall" in x.dataset)) : [b];
-    at = Math.max(0, set.indexOf(b));
-    const many = set.length > 1; prev.hidden = next.hidden = count.hidden = !many;
-    if (many) count.textContent = (at + 1) + " / " + set.length;
-    const fig = b.closest("figure"); open(b.dataset.full, b.dataset.alt, "tall" in b.dataset, fig ? [...fig.querySelectorAll("figcaption a[download], figcaption a[href$='.png'], figcaption a[href$='.gif']")] : []); }));
-  const single = () => { set = []; prev.hidden = next.hidden = count.hidden = true; };
-  avs.forEach(a => a.addEventListener("click", single, true));
-  frames.forEach(f => f.addEventListener("click", single, true));
-  avs.forEach(a => { a.dataset.lbl = "Download"; a.addEventListener("click", e => { e.preventDefault(); open(a.getAttribute("href"), "Avatar: " + (a.textContent || "").trim(), false, [a]); }); });
-  frames.forEach(f => f.addEventListener("click", () => open(f.currentSrc || f.src, f.alt, true)));
+  let tx = null, ty = 0;
+  dlg.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  dlg.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1); }, { passive: true });
   dlg.querySelector(".lb-close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", e => { if (e.target !== img && !e.target.closest(".lb-close, .lb-dl, .lb-nav")) dlg.close(); });
 })();
