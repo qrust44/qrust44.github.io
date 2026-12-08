@@ -31,7 +31,7 @@ function answerRounds(el, rounds, make, onDone, type = 'number') {
 
 const GAME_IMPL = {
   // tři příklady: sčítání, odčítání, násobení
-  math(el, done, lv) {
+  math(el, done, lv = 0) {
     const top = 89 + lv * 40;
     answerRounds(el, 3 + (lv >= 3 ? 1 : 0), () => {
       const k = gRand(0, 2);
@@ -41,7 +41,7 @@ const GAME_IMPL = {
     }, done);
   },
   // průměr čtyř čísel (vždy vyjde celé číslo)
-  avg(el, done, lv) {
+  avg(el, done, lv = 0) {
     const cnt = 4 + Math.floor(lv / 2), spread = 9 + lv * 3;
     answerRounds(el, 1, () => {
       for (;;) {
@@ -51,7 +51,7 @@ const GAME_IMPL = {
     }, done);
   },
   // spojovačka: klikej na čísla 1 až 8 popořadě
-  dots(el, done, lv) {
+  dots(el, done, lv = 0) {
     const N = 8 + lv, W = Math.min(560, el.clientWidth || 560), H = 240 + lv * 12, pts = [];
     let guard = 0;
     while (pts.length < N && guard++ < 5000) {
@@ -70,7 +70,7 @@ const GAME_IMPL = {
     });
   },
   // jaké číslo bude dál
-  seq(el, done, lv) {
+  seq(el, done, lv = 0) {
     // od třetí hry přibudou těžší řady: čtverce, fibonacci, rostoucí krok
     answerRounds(el, 2 + (lv >= 4 ? 1 : 0), () => {
       const k = gRand(0, lv >= 2 ? 5 : 2);
@@ -89,7 +89,7 @@ const GAME_IMPL = {
     }, done);
   },
   // zapamatuj si šestimístný kód
-  memory(el, done, lv) {
+  memory(el, done, lv = 0) {
     const len = 6 + Math.min(3, Math.floor((lv + 1) / 2));
     const round = () => {
       const code = Array.from({ length: len }, (_, i) => gRand(i ? 0 : 1, 9)).join('');
@@ -106,7 +106,7 @@ const GAME_IMPL = {
     round();
   },
   // najdi jiný znak
-  odd(el, done, lv) {
+  odd(el, done, lv = 0) {
     const PAIRS = [['O', 'Q'], ['E', 'F'], ['b', 'd'], ['p', 'q'], ['M', 'N'], ['C', 'G'], ['u', 'v'], ['3', '8'], ['m', 'n'], ['I', 'l']];
     let r = 0;
     const next = () => {
@@ -119,7 +119,7 @@ const GAME_IMPL = {
     next();
   },
   // seřaď od nejmenšího
-  sort(el, done, lv) {
+  sort(el, done, lv = 0) {
     const nums = new Set(), lo = lv >= 3 ? -99 : 10, hi = 199 + lv * 120;
     while (nums.size < 6 + lv) nums.add(gRand(lo, hi));
     const order = [...nums].sort((a, b) => a - b);
@@ -133,12 +133,12 @@ const GAME_IMPL = {
     });
   },
   // napiš slovo pozpátku
-  reverse(el, done, lv) {
+  reverse(el, done, lv = 0) {
     const words = gShuffle([...t('gm.words')]).sort((a, b) => (lv >= 3 ? b.length - a.length : 0));
     answerRounds(el, 2 + (lv >= 2 ? 1 : 0), (r) => ({ q: words[r], a: [...words[r]].reverse().join('') }), done, 'text');
   },
   // klikni na barvu písma, ne na to, co je napsané
-  color(el, done, lv) {
+  color(el, done, lv = 0) {
     const C = { red: '#ff5a6a', blue: '#5aa8ff', green: '#6fd6a0', yellow: '#ffd166', ...(lv >= 2 ? { purple: '#b48cff', orange: '#ff9f43' } : {}) }, names = t('gm.colors');
     const R = 3 + Math.floor(lv / 2);
     let r = 0;
