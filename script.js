@@ -273,10 +273,21 @@ if (form) {
   const dlg = document.createElement("dialog");
   dlg.className = "lightbox";
   dlg.setAttribute("aria-label", "Screenshot");
-  dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">\u2715</button><img alt=""><p class="lb-dl" hidden></p>';
+  dlg.innerHTML = '<button type="button" class="lb-close" aria-label="Close">\u2715</button><button type="button" class="lb-nav lb-prev" aria-label="Previous screenshot" hidden>\u2190</button><button type="button" class="lb-nav lb-next" aria-label="Next screenshot" hidden>\u2192</button><img alt=""><p class="lb-count" hidden></p><p class="lb-dl" hidden></p>';
   document.body.appendChild(dlg);
   const img = dlg.querySelector("img");
   const dl = dlg.querySelector(".lb-dl");
+  // screenshots that sit together (one app, one project) form a set: arrows and ← / → step through it
+  const prev = dlg.querySelector(".lb-prev"), next = dlg.querySelector(".lb-next"), count = dlg.querySelector(".lb-count");
+  let set = [], at = 0;
+  const show = i => { at = (i + set.length) % set.length; const b = set[at]; img.src = b.dataset.full; img.alt = b.dataset.alt || ""; count.textContent = (at + 1) + " / " + set.length; };
+  const step = d => { if (set.length > 1) show(at + d); };
+  prev.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => step(1));
+  dlg.addEventListener("keydown", e => { if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); step(1); } });
+  let tx = null;
+  dlg.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50 && !dlg.classList.contains("tall")) step(dx < 0 ? 1 : -1); }, { passive: true });
   const open = (src, alt, tall, links) => {
     img.src = src;
     img.alt = alt || "";
@@ -287,11 +298,20 @@ if (form) {
     dlg.scrollTop = 0;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   };
-  btns.forEach(b => b.addEventListener("click", () => { const fig = b.closest("figure"); open(b.dataset.full, b.dataset.alt, "tall" in b.dataset, fig ? [...fig.querySelectorAll("figcaption a[download], figcaption a[href$='.png'], figcaption a[href$='.gif']")] : []); }));
+  btns.forEach(b => b.addEventListener("click", () => {
+    const box = b.closest(".shots, .proj-shots");
+    set = box && !("tall" in b.dataset) ? [...box.querySelectorAll(".shot-btn, .frame-zoom")].filter(x => !("tall" in x.dataset)) : [b];
+    at = Math.max(0, set.indexOf(b));
+    const many = set.length > 1; prev.hidden = next.hidden = count.hidden = !many;
+    if (many) count.textContent = (at + 1) + " / " + set.length;
+    const fig = b.closest("figure"); open(b.dataset.full, b.dataset.alt, "tall" in b.dataset, fig ? [...fig.querySelectorAll("figcaption a[download], figcaption a[href$='.png'], figcaption a[href$='.gif']")] : []); }));
+  const single = () => { set = []; prev.hidden = next.hidden = count.hidden = true; };
+  avs.forEach(a => a.addEventListener("click", single, true));
+  frames.forEach(f => f.addEventListener("click", single, true));
   avs.forEach(a => { a.dataset.lbl = "Download"; a.addEventListener("click", e => { e.preventDefault(); open(a.getAttribute("href"), "Avatar: " + (a.textContent || "").trim(), false, [a]); }); });
   frames.forEach(f => f.addEventListener("click", () => open(f.currentSrc || f.src, f.alt, true)));
   dlg.querySelector(".lb-close").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", e => { if (e.target !== img && !e.target.closest(".lb-close, .lb-dl")) dlg.close(); });
+  dlg.addEventListener("click", e => { if (e.target !== img && !e.target.closest(".lb-close, .lb-dl, .lb-nav")) dlg.close(); });
 })();
 
 /* Before / after switch (small screens): show one frame at a time */

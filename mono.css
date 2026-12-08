@@ -1914,18 +1914,27 @@ html body .pays .pay { margin-bottom: 22px; }
 html body .pays .addr code { min-width: 0; }
 html body .pays .coin { filter: none !important; }
 /* browser extension cards (Development): wide screenshots instead of tall phone pages */
-html body .proj.ext { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+html body .proj.ext { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
+html body .proj.ext .proj-info { position: sticky; top: 84px; align-self: start; }
 html body .proj.ext .proj-shots { grid-template-columns: 1fr; gap: 10px; }
 html body .proj.ext .proj-shot { height: auto; aspect-ratio: 16 / 10; }
 html body .proj.ext .proj-shot img { height: 100%; object-fit: cover; object-position: center; }
 html body .proj.ext .proj-shot:is(:hover, :focus-visible) img { transform: none; }
 html body .proj.ext .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
-@media (max-width: 760px) { html body .proj.ext { grid-template-columns: 1fr; } html body .proj.ext .proj-shots { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { html body .proj.ext { grid-template-columns: 1fr; } html body .proj.ext .proj-info { position: static; order: -1; } }
 /* phone screenshots in My stack: tall, shown whole, side by side */
 html body .shots.phone { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 190px)); }
 html body .shots.phone .shot-btn { aspect-ratio: 600 / 1229; }
 html body .shots.phone .shot-btn img { object-fit: contain; }
 @media (max-width: 520px) { html body .shots.phone { grid-template-columns: repeat(2, minmax(0, 1fr)); } html body .shots.phone .shot-btn { aspect-ratio: 600 / 1229; } }
-html body .proj.ext .proj-shots { grid-template-columns: 1fr 1fr; gap: 8px; }
 html body .proj.ext a.store-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }
 html body .proj.ext .store-btn .soon { margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; font-size: .72em; text-transform: uppercase; letter-spacing: .06em; }
+/* lightbox: step through a set of screenshots */
+html body dialog.lightbox .lb-nav { position: fixed; top: 50%; transform: translateY(-50%); z-index: 6; width: 46px; height: 46px; border: 1px solid #fff; background: rgba(0, 0, 0, .75); color: #fff; font: 22px/1 var(--code); cursor: pointer; }
+html body dialog.lightbox .lb-nav[hidden] { display: none; }
+html body dialog.lightbox .lb-nav:is(:hover, :focus-visible) { background: #fff; color: #000; }
+html body dialog.lightbox .lb-prev { left: 14px; }
+html body dialog.lightbox .lb-next { right: 14px; }
+html body dialog.lightbox .lb-count { margin: 10px 0 0; text-align: center; color: #bbb; font: 13px var(--code); }
+html body dialog.lightbox .lb-count[hidden] { display: none; }
+@media (max-width: 600px) { html body dialog.lightbox .lb-nav { top: auto; bottom: 18px; transform: none; } }
