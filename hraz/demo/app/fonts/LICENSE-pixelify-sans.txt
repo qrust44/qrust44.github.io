@@ -1,3 +1,5 @@
+Modified by the Hraz project: glyph "H" redrawn without the crossbar bump; renamed to "Hraz Pixel".
+
 Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

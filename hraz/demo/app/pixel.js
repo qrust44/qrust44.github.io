@@ -87,6 +87,10 @@ function pxRender(el) {
   x.font = font; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
   const align = cs.textAlign;
   const xh = x.measureText('x').actualBoundingBoxAscent;
+  // číslice kreslíme ještě zvlášť, ať jim zůstanou díry (8, 0, 6, 9); písmena mají plná bříška
+  const hasDig = /\d/.test(text);
+  const dc = hasDig ? document.createElement('canvas') : null, dx2 = dc?.getContext('2d', { willReadFrequently: true });
+  if (dc) { dc.width = W * S; dc.height = H * S; dx2.font = font; dx2.fillStyle = '#fff'; dx2.textBaseline = 'alphabetic'; }
   lines.forEach((l, i) => {
     let xx = align === 'center' ? Math.round((W * S - widths[i]) / 2) : align === 'right' || align === 'end' ? W * S - 4 - widths[i] : 2;
     const by = 2 + asc + i * lh;
@@ -100,13 +104,45 @@ function pxRender(el) {
         x.moveTo(cx - f * 0.11, top); x.lineTo(cx + f * 0.03, top);
         x.lineTo(cx + f * 0.19, top - f * 0.21); x.lineTo(cx + f * 0.03, top - f * 0.21);
         x.fill();
-      } else x.fillText(ch, xx, by);
+      } else {
+        x.fillText(ch, xx, by);
+        if (dc && ch >= '0' && ch <= '9') dx2.fillText(ch, xx, by);
+        if (ch === '8') {
+          // Titan One má v osmičce jen štěrbiny; vyřízneme pořádná očka, ať je to po zmenšení pořád osmička
+          const m8 = x.measureText('8'), h8 = m8.actualBoundingBoxAscent, l8 = xx - m8.actualBoundingBoxLeft, w8 = m8.actualBoundingBoxRight + m8.actualBoundingBoxLeft;
+          for (const c of [x, dx2]) {
+            c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath();
+            const mn = S * 1.3; // aspoň jeden pixel díry i v malém písmu
+            c.ellipse(l8 + w8 * 0.5, by - h8 * 0.735, Math.max(mn, w8 * 0.15), Math.max(mn, h8 * 0.1), 0, 0, Math.PI * 2);
+            c.ellipse(l8 + w8 * 0.5, by - h8 * 0.27, Math.max(mn, w8 * 0.18), Math.max(mn, h8 * 0.11), 0, 0, Math.PI * 2);
+            c.fill(); c.restore();
+          }
+        }
+      }
       xx += w + sp;
     }
   });
   const HW = W * S, src = x.getImageData(0, 0, HW, H * S).data;
   const hi1 = new Uint8Array(HW * H * S);
   for (let i = 0; i < hi1.length; i++) hi1[i] = src[i * 4 + 3] > 110 ? 1 : 0;
+  // díry číslic: prázdná místa uvnitř číslice, kam se nedá dojít zvenku
+  let hole = null;
+  if (dc) {
+    const dd = dx2.getImageData(0, 0, HW, H * S).data, N = HW * H * S;
+    const out = new Uint8Array(N), st = [];
+    for (let i = 0; i < N; i++) if (dd[i * 4 + 3] > 110) out[i] = 2; // inkoust číslice
+    for (let X = 0; X < HW; X++) st.push(X, (H * S - 1) * HW + X);
+    for (let Y = 0; Y < H * S; Y++) st.push(Y * HW, Y * HW + HW - 1);
+    while (st.length) {
+      const i = st.pop();
+      if (out[i]) continue;
+      out[i] = 1;
+      const X = i % HW;
+      if (X > 0) st.push(i - 1); if (X < HW - 1) st.push(i + 1);
+      if (i >= HW) st.push(i - HW); if (i < N - HW) st.push(i + HW);
+    }
+    hole = out; // 0 = díra
+  }
   const ink = new Uint8Array(W * H);
   for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
     let n = 0;
@@ -115,7 +151,9 @@ function pxRender(el) {
       // lehké ztenčení: pixel se počítá, jen když je plný i vlevo
       if (hi1[i] && X > 0 && hi1[i - 1]) n++;
     }
-    ink[yy * W + xx] = n >= 2 ? 1 : 0;
+    let hl = false;
+    if (hole) for (let dy = 0; dy < S && !hl; dy++) for (let dx = 0; dx < S; dx++) if (hole[(yy * S + dy) * HW + xx * S + dx] === 0) { hl = true; break; }
+    ink[yy * W + xx] = n >= 2 && !hl ? 1 : 0;
   }
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -188,7 +226,16 @@ const DISTRACT = [
   { rows: ['rrrrrrr', 'rrrwrrr', 'rrrwwrr', 'rrrwrrr', 'rrrrrrr'], pal: { r: '#ff3b3b', w: '#ffffff' } },                       // přehrát video
   { rows: ['...y...', '..yYy..', '.yyyyy.', '.yyyyy.', 'yyyyyyy', '...d...'], pal: { y: '#ffc14d', Y: '#ffe9a8', d: '#c98a1f' } }, // zvoneček
   { rows: ['wwwwwww', 'wbwbwbw', 'wwwwwww', '.ww....', 'w......'], pal: { w: '#e8f0f8', b: '#2a78d6' } },                       // zpráva
-  { rows: ['.rrr.', 'rrwrr', 'rrwrr', '.rrr.'], pal: { r: '#ff3b3b', w: '#ffffff' } },                                          // červený odznak
+  { rows: ['.rrr.', 'rrwrr', 'rrwrr', 'rrrrr', '.rrr.'], pal: { r: '#ff3b3b', w: '#ffffff' } },                                 // červený odznak
+  { rows: ['....o..', 'ppppppp', 'ppwwwpp', 'pwwkwwp', 'ppwwwpp', 'ppppppp'], pal: { p: '#e4407a', o: '#ffb347', w: '#ffffff', k: '#3a1030' } }, // foťák
+  { rows: ['..cccc', '..c..c', '..c..c', 'ccc.cc', 'ccc.cc'], pal: { c: '#5ee0e0' } },                                          // hudba
+  { rows: ['o......', '.oooooo', '.ooooo.', '..oooo.', '..o..o.'], pal: { o: '#ff9f43' } },                                   // košík
+  { rows: ['.vvvvvv.', 'vvwvvvrv', 'vwwwvrvv', 'vvwvvvvv', 'vv....vv'], pal: { v: '#8e6cff', w: '#ffffff', r: '#ff6b9a' } },   // ovladač
+  { rows: ['...y...', '..yyy..', 'yyyyyyy', '.yyyyy.', '.yy.yy.', 'y.....y'], pal: { y: '#ffd84d' } },                         // hvězda
+  { rows: ['...r...', '..rr...', '.rrr.r.', '.rryrr.', 'rryyyrr', '.ryyyr.'], pal: { r: '#ff6a2b', y: '#ffd34d' } },           // trend, oheň
+  { rows: ['ggggggg', 'gwgggwg', 'ggwgwgg', 'gggwggg', 'ggggggg'], pal: { g: '#e8f0f8', w: '#8aa3bd' } },                       // e-mail
+  { rows: ['ggggg', 'gbbbg', 'gbwbg', 'gbbbg', 'gbbbg', 'ggwgg'], pal: { g: '#cfd8e3', b: '#2a78d6', w: '#ffffff' } },           // mobil
+  { rows: ['.ggg.', 'gGgGg', 'ggggg', 'g.g.g'], pal: { g: '#9be15d', G: '#1b3a10' } },                                         // hra
 ];
 for (const sp of DISTRACT) sp.rgb = Object.fromEntries(Object.entries(sp.pal).map(([k, v]) => [k, hexRgb(v)]));
 
@@ -389,6 +436,7 @@ function mountDam(host, logs, opts = {}) {
   const memKey = opts.key || 'hraz-dam-seen';
   let g, sticks, bg, layer, layerN = -1, img, frame;
   let target = logs, shownN = 0, queue = [], dust = [], lastW = 0, raf = 0, last = 0;
+  let fl = null, flT = 0; // plovoucí rozptýlení: dokud hráz nečouhá nad vodu, přeplavou ji
 
   function build() {
     const W = Math.max(48, Math.ceil(host.clientWidth / p)), H = Math.round((opts.h || 240) / p);
@@ -400,7 +448,7 @@ function mountDam(host, logs, opts = {}) {
     bg = damBackground(g);
     img = ctx.createImageData(W, H);
     frame = new Uint32Array(img.data.buffer);
-    layerN = -1; queue = [];
+    layerN = -1; queue = []; fl = null;
   }
   function label() { canvas.setAttribute('aria-label', `${levelInfo(target).name}: ${fmtLogs(target)}`); }
 
@@ -428,12 +476,17 @@ function mountDam(host, logs, opts = {}) {
       const s = sticks[q.i];
       if (dust.length < 40) for (let k = 0; k < 3; k++) dust.push({ x: s.x + (k - 1) * 2, y: s.y - 1, t: now, vx: (k - 1) * 0.6 });
     }
-    if (layerN !== shownN) { layer = damLayer(g, sticks, shownN, levelInfo(target).overall); layerN = shownN; }
+    if (layerN !== shownN) {
+      layer = damLayer(g, sticks, shownN, levelInfo(target).overall); layerN = shownN;
+      layer.top = new Int16Array(W).fill(H); // nejvyšší pixel hráze v každém sloupci
+      for (let i = 0; i < layer.buf.length; i++) if (layer.buf[i] && layer.top[i % W] === H) layer.top[i % W] = Math.floor(i / W);
+    }
     frame.set(bg);
     const tick = Math.floor(now / 110); // voda se hýbe trhaně, jako ve staré hře
     // voda nad hrází
     const damTop = g.y0 - g.hd * layer.curD;
-    const yw = Math.min(g.y0 - 2, Math.round(damTop + Math.max(2, g.hd * layer.curD * 0.14)));
+    const yd = g.y0 - Math.max(3, Math.round(g.H * 0.09)); // klidná hladina pod hrází
+    const yw = Math.min(yd, Math.round(damTop + Math.max(2, g.hd * layer.curD * 0.14)));
     const depth = g.y0 - yw, nb = DCU.water.length;
     for (let y = yw; y < g.y0; y++) {
       const dd = y - yw;
@@ -459,7 +512,7 @@ function mountDam(host, logs, opts = {}) {
     // plovoucí rozptýlení (zadržená hrází)
     const leftEdge = Math.floor(g.cx - g.bl * layer.curD * Math.max(0, 1 - ((g.y0 - yw) / Math.max(1, g.hd * layer.curD)) ** g.e) ** (1 / g.e));
     const room = leftEdge - 6;
-    if (room > 14 && !opts.calm) {
+    if (room > 14 && !opts.calm && yw < yd) {
       const fr = rng(21);
       const drawSprite = (sp, sx, top, fade) => sp.rows.forEach((row, ry) => {
         const Y = top + ry;
@@ -472,13 +525,6 @@ function mountDam(host, logs, opts = {}) {
           frame[Y * W + X] = u32(col);
         }
       });
-      // na hladině
-      const n = Math.max(2, Math.floor(room / 15));
-      for (let k = 0; k < n; k++) {
-        const sp = DISTRACT[k % DISTRACT.length], ph = fr() * 6.28;
-        const sx = Math.round(2 + (room - 8) * ((k + 0.5) / n) + (fr() - 0.5) * 6 + Math.sin(now / 1700 + ph) * 1.5);
-        drawSprite(sp, sx, yw - Math.ceil(sp.rows.length / 2) + Math.round(Math.sin(now / 650 + ph)), 0);
-      }
       // ponořené, pomalu je to táhne k hrázi
       const n2 = Math.floor(room * Math.max(0, depth - 8) / 260);
       for (let k = 0; k < n2; k++) {
@@ -496,7 +542,6 @@ function mountDam(host, logs, opts = {}) {
     }
     // potok pod hrází
     // klidná voda pod hrází: hladká hladina, pomalé odlesky, lekníny
-    const yd = g.y0 - Math.max(3, Math.round(g.H * 0.09));
     const slow = Math.floor(now / 700);
     for (let y = yd; y < g.y0; y++) for (let x = g.cx; x < W; x++) {
       const dd = y - yd;
@@ -522,6 +567,7 @@ function mountDam(host, logs, opts = {}) {
       }
       for (let k = 0; k < 4; k++) { const x = xT + Math.floor(fall / 6) + k - 1; if (x < W && (tick + k) % 3) frame[yd * W + x] = DCU.foam; }
     }
+    if (!opts.calm) drawFloaters(now, yw, yd, damTop, leftEdge);
     // padající klacky
     for (const q of queue) {
       if (now < q.start) break;
@@ -538,6 +584,62 @@ function mountDam(host, logs, opts = {}) {
       if (x >= 0 && x < W && y >= 0 && y < H) frame[y * W + x] = DCU.plaster[3];
     }
     ctx.putImageData(img, 0, 0);
+  }
+
+  // Ikonky rozptýlení plují zleva doprava. Hráz, která čouhá nad hladinu, je zastaví a hromadí se před ní;
+  // nízkou hráz přeplavou po jejím hřbetu.
+  function drawFloaters(now, yw, yd, damTop, leftEdge) {
+    const { W } = g, nb = DCU.water.length;
+    const blocked = yd - damTop >= 5;
+    const bar = leftEdge - 2;
+    const dt = flT ? Math.min(120, now - flT) : 0; flT = now;
+    const pick = (r) => DISTRACT[Math.floor(r * DISTRACT.length)];
+    if (!fl) {
+      const fr = rng(21 + W), n = Math.max(3, Math.round(W / 20));
+      fl = Array.from({ length: n }, (_, k) => {
+        const sp = pick(fr());
+        // když už hráz stojí, začnou rovnou nahromaděné před ní
+        const x = blocked ? bar - (n - k) * 10 : (k + fr() * 0.6) * (W / n) - 6;
+        return { x, sp, ph: fr() * 6.28, v: 0.011 + fr() * 0.007, y: null, over: false };
+      });
+    }
+    const order = fl.slice().sort((a, b) => b.x - a.x);
+    let lim = bar;
+    for (const f of order) {
+      const w = f.sp.rows[0].length;
+      if (blocked && !f.over && f.x + w > bar + 1) f.over = f.x > bar - 3; // už je na hrázi nebo za ní: pluje dál
+      if (blocked && !f.over) {
+        f.x = Math.min(f.x + f.v * dt, lim - w);
+        lim = f.x - 2 - (f.k = (f.k ?? Math.round(Math.random() * 2)));
+      } else f.x += f.v * dt;
+      if (f.x > W + 2) { f.x = -w - 4 - Math.random() * 30; f.sp = pick(Math.random()); f.over = false; f.y = null; }
+    }
+    const lb = layer.buf, top = layer.top;
+    for (const f of fl) {
+      const sp = f.sp, w = sp.rows[0].length, h = sp.rows.length, sx = Math.round(f.x);
+      const mid = sx + (w >> 1);
+      const surf = mid <= g.cx ? yw : yd;
+      // nízkou hráz přejede po jejím hřbetu
+      let dSum = 0, dN = 0; // průměrná výška hráze pod ikonkou (jednotlivé trčící klacky nevadí)
+      for (let X = Math.max(0, sx); X < Math.min(W, sx + w); X++) { dSum += Math.min(top[X], g.y0); dN++; }
+      const dTop = dN ? Math.round(dSum / dN) : g.H;
+      const want = Math.min(surf - Math.ceil(h / 2) + Math.sin(now / 650 + f.ph), dTop - h);
+      f.y = f.y == null ? want : f.y + (want - f.y) * Math.min(1, dt / 160);
+      const ty = Math.round(f.y);
+      sp.rows.forEach((row, ry) => {
+        const Y = ty + ry;
+        if (Y < 0 || Y >= g.y0) return;
+        for (let rx = 0; rx < w; rx++) {
+          const ch = row[rx], X = sx + rx;
+          if (ch === '.' || X < 0 || X >= W) continue;
+          const sl = X <= g.cx ? yw : yd;
+          if (Y > sl && lb[Y * W + X]) continue; // pod vodou je hráz vpředu
+          let col = sp.rgb[ch];
+          if (Y > sl) col = mixRgb(col, hexRgb(DC.water[Math.min(nb - 1, 3)]), 0.4);
+          frame[Y * W + X] = u32(col);
+        }
+      });
+    }
   }
 
   function loop(now) {

@@ -10,6 +10,9 @@ const pick = {
   catLimit: {},
 };
 const WIZ_FEATURES = ['friction', 'limits', 'block', 'focus']; // stavba hráze běží vždy, plány jsou v nastavení
+// jak přísná je která funkce (sloupečky jako u stupňů); soustředění je zvlášť, na čas zavře všechno
+const FEAT_RANK = { friction: 2, limits: 3, block: 4 };
+const CLOCK = '<svg class="clock" viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" fill="currentColor"><path d="M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1h-2v1h-4v-1h-2v-1h-1v-2h-1v-4h1v-2h1v-1h2zM4 2v1h-1v1h-1v4h1v1h1v1h4v-1h1v-1h1v-4h-1v-1h-1v-1zM5 3h2v3h2v2h-4z"/></svg>';
 const STEPS = ['intro', 'features', 'sites', 'levels', 'done'];
 
 function protective() { const f = pick.features; return f.friction || f.limits || f.block || f.focus; }
@@ -53,8 +56,9 @@ function features(el) {
   el.innerHTML = `
     <h1>${t('w.featTitle')}</h1>
     <p class="lead">${t('w.featLead')}</p>
-    <div class="opts">${FEATURES.filter((f) => WIZ_FEATURES.includes(f.id)).map((f) => `<div class="opt pxbox ${pick.features[f.id] ? 'on' : ''}" data-f="${f.id}">
-      <span><b>${t(`f.${f.id}`)}</b><span class="muted small">${t(`f.${f.id}.d`)}</span></span><span class="box"></span></div>`).join('')}</div>`;
+    <div class="scale"><span>${t('w.gentle')}</span><i></i><span>${t('w.strict')}</span></div>
+    <div class="opts">${FEATURES.filter((f) => WIZ_FEATURES.includes(f.id)).map((f) => `<div class="opt pxbox ${FEAT_RANK[f.id] ? `i${FEAT_RANK[f.id]}` : 'i0'} ${pick.features[f.id] ? 'on' : ''}" data-f="${f.id}">
+      <span class="ic">${FEAT_RANK[f.id] ? meterHtml(FEAT_RANK[f.id]) : CLOCK}</span><span><b>${t(`f.${f.id}`)}</b><span class="muted small">${t(`f.${f.id}.d`)}</span></span><span class="box"></span></div>`).join('')}</div>`;
   el.querySelectorAll('[data-f]').forEach((c) => c.onclick = () => { pick.features[c.dataset.f] = !pick.features[c.dataset.f]; c.classList.toggle('on'); });
   $('next').textContent = t('w.next');
 }
@@ -89,6 +93,7 @@ function levels(el) {
   el.innerHTML = `
     <h1>${t('w.levelsTitle')}</h1>
     <p class="lead">${t('w.levelsLead')}${f.focus ? t('w.levelsFocus') : ''}</p>
+    <div class="scale"><span>${t('w.gentle')}</span><i></i><span>${t('w.strict')}</span></div>
     <div>${cats.map((c) => `<div class="grp pxbox">
       <div class="row spread wrap-row" style="margin-bottom:12px"><h3>${c.name}</h3><span class="small faint">${c.chosen.join(', ')}</span></div>
       ${levelPickerHtml(c.id, pick.catLevel[c.id], f)}

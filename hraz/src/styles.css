@@ -124,19 +124,24 @@ input[type=number] { width: 72px; }
 .dot { width: 6px; height: 6px; background: currentColor; animation: pulse 1.2s steps(2) infinite; }
 @keyframes pulse { 50% { opacity: .2; } }
 
-/* stupně ochrany: sloupečky jako signál */
+/* stupně ochrany: sloupečky jako signál, barva roste s přísností (modrá → žlutá → oranžová → červená) */
+:root { --i1: #7cc4ff; --i2: #ffd166; --i3: #f08a5d; --i4: #ff5a6a; }
+.i1, .b1 { --ic: var(--i1); } .i2, .b2 { --ic: var(--i2); } .i3, .b3 { --ic: var(--i3); } .i4, .b4 { --ic: var(--i4); }
+.scale { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-size: 13px; color: var(--muted); margin: 0 2px 14px; }
+.scale i { height: 6px; background: linear-gradient(90deg, var(--i1) 0 25%, var(--i2) 25% 50%, var(--i3) 50% 75%, var(--i4) 75%); }
 .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 2px; }
 .levels.n3 { grid-template-columns: repeat(3, 1fr); } .levels.n2 { grid-template-columns: repeat(2, 1fr); } .levels.n1 { grid-template-columns: 1fr; }
-.lvl { padding: 10px 10px 9px; cursor: pointer; color: var(--muted); background: var(--panel); }
+.lvl { padding: 10px 10px 9px; cursor: pointer; color: var(--muted); background: linear-gradient(var(--ic), var(--ic)) top / 100% 3px no-repeat, var(--panel); }
 .meter { display: flex; gap: 3px; align-items: flex-end; height: 12px; margin-bottom: 8px; }
 .meter i { width: 6px; background: var(--line2); }
+.meter i.f { background: var(--ic, var(--muted)) !important; }
 .meter i:nth-child(1) { height: 4px; } .meter i:nth-child(2) { height: 6px; } .meter i:nth-child(3) { height: 9px; } .meter i:nth-child(4) { height: 12px; }
 .meter i.f { background: var(--muted); }
 .lvl .nm { font-size: 14px; font-weight: 600; }
 .lvl:hover { color: var(--text); --bc: var(--muted); }
-.lvl.on { background: var(--bone); color: #04101e; --bc: #8aa3bd; }
-.lvl.on .meter i { background: #b3c4d6; } .lvl.on .meter i.f { background: #04101e; }
-.lvl.on.b4 { background: var(--blue); color: #fff; --bc: #0d3d78; } .lvl.on.b4 .meter i { background: #1b5aa8; } .lvl.on.b4 .meter i.f { background: #fff; }
+.lvl.on { background: color-mix(in srgb, var(--ic) 18%, var(--panel)); color: var(--text); --bc: var(--ic); }
+.lvl.on .nm { color: var(--ic); }
+.lvl.on .meter i { background: color-mix(in srgb, var(--ic) 30%, var(--panel)); }
 
 .domain { font-size: 14px; padding: 3px 4px 3px 9px; display: inline-flex; gap: 2px; align-items: center; color: var(--text); background: var(--panel); margin: 2px; }
 .domain button { box-shadow: none; background: none; padding: 0 5px; margin: 0; color: var(--faint); font-weight: 400; font-size: 15px; }
