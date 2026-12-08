@@ -42,10 +42,12 @@
       ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."],
       ["letter-for-heirs", "inheritance.html", "So your family can get to your coins if something happens to you."],
       ["seed-from-dice", "seed-dice.html", "How recovery words come from dice rolls. For learning."]]],
-    ["web-development", "web-development.html", "Websites made to your brief. I design and test, AI writes the code.", [
+    ["development", "web-development.html", "Websites made to your brief, and browser extensions. I design and test, AI writes the code.", [
       ["approach", "web-development.html#approach", "Your brief first, then the design, the code and a lot of testing."],
-      ["projects", "web-development.html#projects", "What I've made so far.", [
-        ["vytahy-kvadro", "web-development.html#projects", "Concept redesign of a Czech lift manufacturer's website (before / after). Not live yet."]]]]],
+      ["websites", "web-development.html#websites", "Sites I've made so far.", [
+        ["vytahy-kvadro", "web-development.html#websites", "Concept redesign of a Czech lift manufacturer's website (before / after). Not live yet."]]],
+      ["extensions", "web-development.html#extensions", "Browser extensions.", [
+        ["hraz", "hraz/", "A dam against distraction: nudges, breathing, limits and blocks, plus a pixel dam that grows while you focus."]]]]],
     ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
       ["texts", "research.html#texts", "Guides and longer pieces, and my thesis.", [
         ["fialova-vlada", "fialova-vlada.html", "Fialova vláda 2021–2025: kritika z pohledu svobody. In Czech."],
