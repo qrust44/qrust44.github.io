@@ -52,16 +52,17 @@
           ["rough-draft", "bakalarka-navrh.html", "The structure of the thesis, in Czech."]]]]],
       ["bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."]]],
     ["lab", "lab.html", "Makers, toys and free downloads.", [
-      ["makers", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
+      ["makers", "lab.html#makers", "Make a study prompt, an avatar, a banner, a wallpaper, a button or ASCII art.", [
+        ["promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."],
         ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],
         ["banner-maker", "banner-maker.html", "A header for X, Nostr or YouTube."],
-        ["wallpaper-maker", "wallpaper.html", "A pixel wallpaper for your phone or computer."],
+        ["wallpaper-maker", "wallpaper.html", "A pixel wallpaper for your phone or computer, or a lock + home screen pair."],
         ["badge-maker", "badge-maker.html", "The classic 88 x 31 website button."],
         ["ascii-art", "ascii.html", "Turns any picture into text."]]],
       ["toys", "lab.html#toys", "Little things that are just fun.", [
         ["music", "music.html", "Endless 8-bit songs made up by your browser."],
-        ["achievements", "achievements.html", "Little things to find on this site."],
-        ["promptcraft", "promptcraft.html", "Builds a precise study prompt for any AI assistant."]]],
+        ["game-of-life", "life.html", "Four rules, nobody in charge, and order shows up on its own."],
+        ["achievements", "achievements.html", "Little things to find on this site."]]],
       ["free-downloads", "lab.html#downloads", "My avatars, landscapes, banners and logos, free to use.", [
         ["avatars", "lab.html#avatars", "38 profile pictures: the cross with the eye, and the old cat."],
         ["landscapes", "lab.html#landscapes", "The little world from the top of these pages, at dusk and at night."],

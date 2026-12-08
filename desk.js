@@ -481,10 +481,23 @@
     }
     // a tiny spider: now and then it lets itself down from the ceiling on a thread, hangs for a bit, and climbs back
     if (!still) spider(dt);
+    grade();
     g.globalCompositeOperation = "destination-out"; g.drawImage(mask, 0, 0); g.globalCompositeOperation = "source-over";
     if (!still && visible) raf = requestAnimationFrame(frame);
   }
   const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+  /* the same palette as the pictures at the top of the other sections: every pixel goes onto one ramp,
+     from night through dusk to the home page's yellow and a pale cream, dithered where two steps meet */
+  const RAMP = [[6, 6, 14], [18, 14, 34], mix(ACC, [28, 20, 58], .78), mix(ACC, [40, 26, 60], .45), mix(ACC, [60, 34, 50], .15), ACC, mix(ACC, [255, 238, 205], .6)];
+  function grade() {
+    const id = g.getImageData(0, 0, W, H), d = id.data, n = RAMP.length - 1;
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+      const L = (d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15) / 255, f = Math.min(n - .001, Math.pow(L, .72) * n * 1.08), k = Math.floor(f);
+      const fr = f - k, c = fr < .3 ? RAMP[k] : fr > .7 ? RAMP[k + 1] : dith(x, y, (fr - .3) / .4) ? RAMP[k + 1] : RAMP[k];   // flat steps, dither only where they meet
+      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+    }
+    g.putImageData(id, 0, 0);
+  }
 
   /* ---------- the spider ----------
      A big house spider, about 9 cm with its legs, so 9 pixels here (the monitor is 40 cm, 40 pixels). It hangs in front of the wall,

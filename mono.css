@@ -1820,5 +1820,13 @@ html body .fv h3.fv-sh .fv-n { min-width: 1.7em; margin-right: .35em; }
 html body .fv .fv-item .fv-n, html body .fv .fv-toc .fv-n { color: rgb(var(--c)) !important; }
 
 /* Wallpaper: ready-made lock + home screen pairs */
-.wps { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.wps { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
 .wp-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; background: #0b0b0b; }
+.mk-sub { display: grid; gap: 8px; margin: 6px 0 4px; }
+/* Toys: Game of Life and Secret note */
+.lf { display: grid; gap: 10px; }
+.lf-cv { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--edge); cursor: crosshair; touch-action: none; background: #000; }
+.lf-speed { min-width: 180px; }
+.sn { display: grid; gap: 12px; max-width: 640px; }
+.sn textarea, .sn input[type="text"], .sn input[type="password"] { width: 100%; box-sizing: border-box; }
+.sn-msg { white-space: pre-wrap; padding: 14px 18px; border: 1px solid var(--edge); border-left: 3px solid rgb(var(--grp)); background: var(--panel); font-size: 1.05rem; }

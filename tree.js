@@ -83,16 +83,17 @@
       T("Bookshelf", "bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."),
     ], "res"),
     T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
-      T("Makers", "makers/", "lab.html#makers", "Make your own avatar, banner, button or ASCII art.", [
+      T("Makers", "makers/", "lab.html#makers", "Make a study prompt, an avatar, a banner, a wallpaper, a button or ASCII art.", [
+        T("PromptCraft", "promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."),
         T("Avatar maker", "avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."),
         T("Banner maker", "banner-maker", "banner-maker.html", "A header for X, Nostr or YouTube, with your own text."),
-        T("Wallpaper maker", "wallpaper", "wallpaper.html", "A pixel wallpaper for your phone or computer."),
+        T("Wallpaper maker", "wallpaper", "wallpaper.html", "A pixel wallpaper for your phone or computer, or a lock + home screen pair."),
         T("Badge maker", "badge-maker", "badge-maker.html", "The classic 88 × 31 website button."),
         T("ASCII art", "ascii", "ascii.html", "Turns any picture into text."),
-        T("PromptCraft", "promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."),
       ]),
       T("Toys", "toys/", "lab.html#toys", "Little things that are just fun.", [
         T("Music", "music", "music.html", "Make your own 8-bit beat, or let the radio play."),
+        T("Game of Life", "life", "life.html", "Four rules, nobody in charge, and order shows up on its own."),
         X(T("Achievements", "achievements", "achievements.html", "Little things to find on this site. Some are secret.")),
         X(T("Terminal", "terminal", "#", "Walk the site like a file system. Type help to start."), { act: "terminal" }),
       ]),

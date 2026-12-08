@@ -38,7 +38,7 @@
   // the texts filter
   const tf = document.querySelector(".tfilter");
   if (tf) {
-    const cards = [...document.querySelectorAll("[data-tags]")];
+    const cards = [...document.querySelectorAll(".tcards [data-tags]")];
     const btns = [...tf.querySelectorAll("button")];
     btns.forEach(b => {
       const t = b.dataset.tag, n = t ? cards.filter(c => c.dataset.tags.split(" ").includes(t)).length : cards.length;

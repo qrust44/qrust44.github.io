@@ -3,11 +3,11 @@
   const $ = s => document.querySelector(s);
   const cv = $("#bn-cv"); if (!cv) return;
 
-  const SIZES = { x: [1500, 500], yt: [2560, 1440], phone: [1170, 2532], desk: [3840, 2160] };
-  const NAMES = { x: "banner-x-nostr-1500x500", yt: "banner-youtube-2560x1440", phone: "wallpaper-phone-1170x2532", desk: "wallpaper-desktop-3840x2160" };
+  const SIZES = { x: [1500, 500], yt: [2560, 1440], phone: [1440, 3200], desk: [3840, 2160] };
+  const NAMES = { x: "banner-x-nostr-1500x500", yt: "banner-youtube-2560x1440", phone: "wallpaper-phone-1440x3200", desk: "wallpaper-desktop-3840x2160" };
   const WALL = cv.dataset.mode === "wallpaper", KEY = WALL ? "qr:wallpaper" : "qr:banner";
   const S = { fmt: WALL ? "phone" : "x", bg: "aurora", c1: "#5b1fa6", c2: "#0f6b5a", c3: "#0b0b10", layout: "trio", text: "Peace, love, anarchy.", tc: "#f1efe8",
-    sym: { peace: true, heart: true, anarchy: true }, size: 100, box: false, safe: true, seed: 44, grain: 5 };
+    sym: { peace: true, heart: true, anarchy: true }, size: 100, box: false, safe: true, seed: 44, grain: 5, mark: "trio", own: false, tint: true };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   if (!Array.isArray(S.els)) S.els = [];
   if (!SIZES[S.fmt] || (WALL !== ['phone', 'desk'].includes(S.fmt))) S.fmt = WALL ? "phone" : "x";
@@ -27,6 +27,26 @@
     });
     draw();
   };
+
+  /* ---------- the big marks for a lock screen: assets/ui/marks.png, one pixel per cell (tools/wallpapers/marks.py) ---------- */
+  // [x in the sheet, width, height, x inside the trio]; the heart sits one cell right so the gaps on both sides match
+  const MK = { peace: [0, 22, 27, 0], heart: [23, 22, 27, 35], anarchy: [46, 23, 27, 70], star: [70, 79, 118, 0] };
+  const OWN = { peace: "#3cd7ff", heart: "#ff4d6d", anarchy: "#ffd23f" };   // the trio's own colours
+  const LOCK_Y = 1250 / 2532;   // the middle of the marks: under the clock and the widgets, above the music player
+  const marks = new Image(); marks.src = "assets/ui/marks.png"; marks.onload = () => draw();
+  function mark(g, k, x, y, u, col) {
+    if (!marks.complete || !marks.naturalWidth) return;
+    const [sx, w, h] = MK[k], c = document.createElement("canvas"); c.width = w; c.height = h;
+    const cg = c.getContext("2d"); cg.drawImage(marks, sx, 0, w, h, 0, 0, w, h); cg.globalCompositeOperation = "source-in"; cg.fillStyle = col; cg.fillRect(0, 0, w, h);
+    g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(x), Math.round(y), w * u, h * u);
+  }
+  const lockY = (fmt, H) => Math.round(H * (fmt === "phone" ? LOCK_Y : .5));
+  function lock(g, fmt, W, H) {
+    const cy = lockY(fmt, H), base = Math.min(W, H * .45);
+    if (S.mark === "star") { const u = Math.max(1, Math.round(base * 7 / 1440)); mark(g, "star", W / 2 - Math.floor(79 * u / 2), cy - Math.floor(118 * u / 2), u, S.tc); return; }
+    const u = Math.max(1, Math.round(base * 11 / 1440)), ox = Math.round(W / 2 - 46 * u), y = cy - Math.floor(27 * u / 2);
+    ["peace", "heart", "anarchy"].filter(k => S.sym[k]).forEach(k => mark(g, k, ox + MK[k][3] * u, y, u, S.own ? OWN[k] : S.tc));
+  }
 
   /* ---------- noise and dithering ---------- */
   const B8 = [[0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26], [12, 44, 4, 36, 14, 46, 6, 38], [60, 28, 52, 20, 62, 30, 54, 22], [3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25], [15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21]];
@@ -67,11 +87,17 @@
       const v = n(x / 40, y / 40) * 18, f = v - Math.floor(v); set(x, y, f < .09 ? (Math.floor(v) % 4 === 0 ? 0 : 1) : 2); } },
     onebit: (w, h, set) => { const n = noise2(S.seed); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) set(x, y, n(x / 30, y / 30) * 1.2 - .1 > th(x, y) ? 0 : 2); },
     grid: (w, h, set) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) set(x, y, (x % 12 === 0 || y % 12 === 0) ? 1 : 2); },
+    // the blueprint banner's paper: a thin line every 9 cells, a strong one every 45, crossing where the lock screen's marks sit
+    blueprint: (w, h, set) => { const cx = Math.floor(w / 2), cy = Math.floor(lockY(S.fmt, h * S.grain) / S.grain);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = ((x - cx) % 45 + 45) % 45, dy = ((y - cy) % 45 + 45) % 45; set(x, y, !dx || !dy ? 0 : dx % 9 === 0 || dy % 9 === 0 ? 1 : 2); } },
+    // the six stripes of the pride flag (its own colours, whatever the colour pickers say)
+    pride: (w, h, set) => { const P = [[228, 3, 3], [255, 140, 0], [255, 237, 0], [0, 128, 38], [0, 77, 255], [117, 7, 135]];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) set(x, y, P[Math.min(5, Math.floor(y * 6 / h))]); },
   };
   const PRESET = {
     aurora: ["#7b4dff", "#13c49a", "#07080d"], plasma: ["#a03cff", "#1d8f6a", "#0b0b14"], stars: ["#ffd23f", "#1a2a66", "#04050a"], sunset: ["#ffb347", "#c2368f", "#140a2a"],
     waves: ["#3cd7ff", "#2a3f6b", "#070b14"], topo: ["#3dff6e", "#13552a", "#03100a"], onebit: ["#e8e8e8", "#777777", "#0a0a0a"], gradient: ["#3b1468", "#120a24", "#0b0b10"],
-    solid: ["#ffd23f", "#111213", "#111213"], grid: ["#ffd23f", "#2a2416", "#0e0c08"],
+    solid: ["#ffd23f", "#111213", "#111213"], grid: ["#ffd23f", "#2a2416", "#0e0c08"], blueprint: ["#2a5ca8", "#1c4a92", "#123a7a"], pride: ["#e40303", "#004dff", "#0c0b10"],
   };
 
   /* ---------- drawing ---------- */
@@ -80,7 +106,7 @@
     const p = S.grain, w = Math.ceil(W / p), h = Math.ceil(H / p);
     const buf = document.createElement("canvas"); buf.width = w; buf.height = h; const bg = buf.getContext("2d"), id = bg.createImageData(w, h);
     const pal = [hex(S.c1), hex(S.c2), hex(S.c3), [255, 255, 255]];
-    const set = (x, y, i) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const o = (y * w + x) * 4, c = pal[i]; id.data[o] = c[0]; id.data[o + 1] = c[1]; id.data[o + 2] = c[2]; id.data[o + 3] = 255; };
+    const set = (x, y, i) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const o = (y * w + x) * 4, c = Array.isArray(i) ? i : pal[i]; id.data[o] = c[0]; id.data[o + 1] = c[1]; id.data[o + 2] = c[2]; id.data[o + 3] = 255; };
     (BG[S.bg] || BG.solid)(w, h, set);
     bg.putImageData(id, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(buf, 0, 0, w * p, h * p);
   }
@@ -147,6 +173,7 @@
   function paint(g, fmt, mark) {
     const [W, H] = SIZES[fmt]; g.clearRect(0, 0, W, H); background(g, W, H);
     if (S.layout === "free") free(g, fmt, mark);
+    else if (S.layout === "lock") lock(g, fmt, W, H);
     else { const [bx, by, bw, bh] = boxOf(fmt); content(g, bx + bw / 2, by + bh / 2, bw, bh); }
   }
   const ctx = cv.getContext("2d");
@@ -164,10 +191,14 @@
     ["peace", "heart", "anarchy"].forEach(k => { $("#bn-s-" + k).checked = !!S.sym[k]; });
     $("#bn-safe").closest("label").hidden = S.fmt !== "yt";
     cv.classList.toggle("free", S.layout === "free");
+    const lk = $("#bn-lock"); if (lk) { lk.hidden = S.layout !== "lock"; $("#bn-own").checked = S.own; }
+    const tn = $("#bn-tint"); if (tn) tn.checked = S.tint;
   }
   document.querySelectorAll("[data-seg]").forEach(sg => sg.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return; const k = sg.dataset.seg; S[k] = b.dataset.v;
     if (k === "bg" && PRESET[S.bg]) [S.c1, S.c2, S.c3] = PRESET[S.bg];
+    if (k === "bg" && S.bg === "blueprint") { S.grain = 4; S.tc = "#e8f0ff"; }
+    if (k === "bg" && S.bg === "pride") S.tc = "#0c0b10";
     if (k === "layout" && S.layout === "free") toFree();
     sync(); draw();
   }));
@@ -177,6 +208,8 @@
   $("#bn-grain").addEventListener("input", e => { S.grain = +e.target.value; draw(); });
   $("#bn-box").addEventListener("change", e => { S.box = e.target.checked; draw(); });
   $("#bn-safe").addEventListener("change", e => { S.safe = e.target.checked; draw(); });
+  if ($("#bn-own")) $("#bn-own").addEventListener("change", e => { S.own = e.target.checked; draw(); });
+  if ($("#bn-tint")) $("#bn-tint").addEventListener("change", e => { S.tint = e.target.checked; save(); });
   ["peace", "heart", "anarchy"].forEach(k => $("#bn-s-" + k).addEventListener("change", e => { S.sym[k] = e.target.checked; draw(); }));
   /* ---------- free layout: add, pick, drag, edit ---------- */
   const ed = $("#bn-ed");
@@ -229,10 +262,21 @@
   $("#bn-free-clear").addEventListener("click", () => { S.els = []; sel = -1; draw(); });
 
   $("#bn-seed").addEventListener("click", () => { S.seed = Math.floor(Math.random() * 1e6); draw(); });
-  function dl(fmt) {
-    const [W, H] = SIZES[fmt], c = document.createElement("canvas"); c.width = W; c.height = H; paint(c.getContext("2d"), fmt, false);
-    c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `hrot-${NAMES[fmt]}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+  /* a pair: the picture as it is for the lock screen, the background alone for the home screen.
+     iOS shows the home screen a touch greyer (about +12 red, −3 blue), so for an iPhone the lock screen gets the same shift. */
+  function render(fmt, only) {
+    const [W, H] = SIZES[fmt], c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    if (only === "home") { g.clearRect(0, 0, W, H); background(g, W, H); } else paint(g, fmt, false);
+    if (only === "lock" && S.tint) { const id = g.getImageData(0, 0, W, H), d = id.data; for (let i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] + 12); d[i + 2] = Math.max(0, d[i + 2] - 3); } g.putImageData(id, 0, 0); }
+    return c;
   }
+  const save2 = (c, name) => c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+  function dl(fmt) {
+    if (fmt === "pair") { const [W, H] = SIZES.phone; save2(render("phone", "lock"), `hrot-wallpaper-lock-${W}x${H}.png`); setTimeout(() => save2(render("phone", "home"), `hrot-wallpaper-home-${W}x${H}.png`), 400); return; }
+    save2(render(fmt), `hrot-${NAMES[fmt]}.png`);
+  }
+  // for tools/wallpapers/premade.js, which makes the ready-made pairs with this same code
+  window.qrWall = { set: o => { Object.assign(S, o); sync(); draw(); }, png: (fmt, only) => render(fmt, only).toDataURL("image/png"), ready: () => marks.complete && !!SYM.peace };
   document.querySelectorAll("[data-dl]").forEach(b => b.addEventListener("click", () => dl(b.dataset.dl)));
   sync();
   (document.fonts ? document.fonts.load('500 40px "Pixelify Sans Variable"').catch(() => {}) : Promise.resolve()).then(draw);
