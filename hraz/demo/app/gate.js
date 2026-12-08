@@ -99,7 +99,7 @@ function renderBreath() {
     const cnt = document.getElementById('cnt'), ph = document.getElementById('ph');
     if (!cnt) return clearInterval(breathTimer);
     if (breathLeft !== shown) { shown = breathLeft; pxSet(cnt, String(breathLeft)); }
-    const nowIn = (el % 12) < 6; // nádech 6 s, výdech 6 s
+    const nowIn = (el % 6) < 3; // nádech 3 s, výdech 3 s (celá vlna 6 s)
     if (nowIn !== inhale) { inhale = nowIn; pxSet(ph, nowIn ? t('g.in') : t('g.out')); setWater(nowIn ? 'in' : 'out'); }
     if (breathLeft <= 0) { clearInterval(breathTimer); phase = 'decide'; renderDecide(); }
   };

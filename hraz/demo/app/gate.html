@@ -25,7 +25,7 @@
   .quote { position: fixed; bottom: 22px; left: 28px; right: 28px; z-index: 4; color: var(--muted); font-size: 16px; text-shadow: 0 2px 0 #000; }
 
   /* pixelová hladina pro dýchání */
-  .water { position: fixed; left: 0; right: 0; bottom: 0; height: 100vh; z-index: 1; pointer-events: none; transform: translateY(78%); transition: transform 6s steps(60); }
+  .water { position: fixed; left: 0; right: 0; bottom: 0; height: 100vh; z-index: 1; pointer-events: none; transform: translateY(78%); transition: transform 3s steps(30); }
   .water.in { transform: translateY(30%); }
   .water.rest { transform: translateY(93%); transition-duration: 1.2s; transition-timing-function: steps(12); }
   .water canvas { display: block; image-rendering: pixelated; }
