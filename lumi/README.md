@@ -1,18 +1,25 @@
-# Lumi 🦉 – soustředění bez rozptylování
+# Lumi 🦉 – méně rozptylování, víc soustředění
 
-Rozšíření do prohlížeče, které během soustředění blokuje rozptylující weby. Za každou minutu soustředění sbíráš hvězdy, sovička Lumi z nich roste a skládá na obloze souhvězdí. Všechno je zdarma, bez předplatného a paywallu. Příspěvek je jen dobrovolný.
+Rozšíření do prohlížeče, které tě zpomalí před rozptylujícími weby, ohlídá denní limity, umí weby úplně zablokovat a odměňuje soustředění. Všechno je zdarma, bez předplatného a paywallu. Příspěvek je jen dobrovolný.
 
-## Funkce (verze 0.1)
-- **Soustředění na čas** (15 min – 2 h nebo vlastní délka) s odpočtem na ikonce v liště.
-- **Seznamy blokovaných stránek** (sociální sítě, videa, zprávy, nákupy + vlastní). Blokují se i subdomény.
-- **Režim „Jen povolené stránky“**: zablokuje celý web kromě povolených stránek.
-- **Hluboké soustředění 🔒**: nejde ukončit, dát pauzu ani měnit seznamy. Dává dvojnásobek hvězd.
-- **Pauzy**: nastavitelná délka i počet na jedno soustředění.
-- **Plány**: automatické blokování podle dní a času, funguje i přes půlnoc.
-- **Zablokuje i už otevřené karty** a po skončení tě vrátí na původní stránku.
-- **Statistiky**: dnešní čas, denní cíl, série dní 🔥, týdenní graf, kolikrát tě Lumi zastavila.
-- **Odměny**: 7 úrovní sovy a 12 souhvězdí k odemčení.
-- **Záloha a obnova dat** (JSON). Nic se neposílá na internet.
+## Jak to funguje (verze 0.2)
+Lumi spojuje „zpomalovač“ ve stylu OneSec a tvrdé blokování v jedné aplikaci. Každý seznam webů má jeden **stupeň ochrany**:
+
+| Stupeň | Co se stane, když web otevřeš |
+|---|---|
+| 🌿 **Připomenutí** | Lumi se zeptá, jestli tam opravdu chceš. Pak zavřeš, nebo pokračuješ na 5/15/30 min. |
+| 🌬️ **Nádech** | Nejdřív pár vteřin dýcháš (s každým dalším otevřením ten den déle), pak se rozhodneš a můžeš říct proč. |
+| ⏳ **Denní limit** | Pustí tě jen na X minut (a případně X otevření) denně, pak je do půlnoci zavřeno. |
+| 🧱 **Blok** | Web je zavřený úplně. |
+
+Navíc:
+- **Soustředění na čas** a **plány** dočasně přepnou vybrané seznamy na Blok. **Hluboké soustředění 🔒** nejde ukončit, dát pauzu ani nic měnit.
+- Když vyprší čas, na který tě Lumi pustila, karta se vrátí na bránu („Čas vypršel“).
+- **Úvodní průvodce**: vybereš, které funkce chceš (6 možností), weby a stupně. Co nepoužíváš, se schová.
+- **Okno v liště**: soustředění, rychlé přidání webu, na kterém právě jsi, a změna jeho stupně.
+- **Statistiky**: čas na rozptylujících webech vs. soustředění, kolikrát jsi odolal(a), limity podle seznamů.
+- **Odměny (volitelné)**: ⭐ za minuty soustředění a +3 ⭐ za každé zavření na bráně (max. 10× denně). Sovička roste přes 7 úrovní a odemyká 12 souhvězdí.
+- **Soukromí**: všechno zůstává v prohlížeči, nic se nikam neposílá.
 
 ## Jak si to vyzkoušet hned (bez obchodu)
 1. Spusť `node build.mjs` (nebo použij hotové zipy ve složce `dist/`).

@@ -1,90 +1,121 @@
-/* Lumi – pozadí: nastavuje blokovací pravidla, počítá čas soustředění a hvězdy. */
+/* Lumi – pozadí: přesměrování na bránu, propustky, limity, soustředění a hvězdy. */
 if (typeof importScripts === 'function' && typeof loadAll === 'undefined') importScripts('shared.js');
 
 const RULE_ID = 1;
-let lastKey = '';
+let lastKey = null;
+let queue = Promise.resolve();
+let lock = Promise.resolve();
+// Zápisy statistik a propustek jdou jeden po druhém (minutový tik vs. kliknutí na bráně).
+function serial(fn) { const p = lock.then(fn, fn); lock = p.catch(() => {}); return p; }
 
-async function applyRules() {
+// Pravidla se přepočítávají postupně, aby se dvě změny nepřetahovaly.
+function applyRules() { queue = queue.then(doApplyRules, doApplyRules); return queue; }
+
+async function doApplyRules() {
   const state = await loadAll();
-  const block = computeBlock(state);
-  const blockedPage = api.runtime.getURL('blocked.html');
-  const rules = [];
-  if (block.active && !block.paused) {
-    const base = { id: RULE_ID, priority: 1, action: { type: 'redirect', redirect: { regexSubstitution: blockedPage + '#\\1' } } };
-    if (block.allowMode) {
-      rules.push({ ...base, condition: { regexFilter: '^(https?://.*)$', excludedRequestDomains: block.allowList.length ? block.allowList : ['localhost'], resourceTypes: ['main_frame'] } });
-    } else if (block.domains.length) {
-      rules.push({ ...base, condition: { regexFilter: '^(https?://.*)$', requestDomains: block.domains, resourceTypes: ['main_frame'] } });
-    }
-  }
+  const domains = interceptDomains(state);
+  const gate = api.runtime.getURL('gate.html');
+  const rules = domains.length ? [{
+    id: RULE_ID, priority: 1,
+    action: { type: 'redirect', redirect: { regexSubstitution: gate + '#\\1' } },
+    condition: { regexFilter: '^(https?://.*)$', requestDomains: domains, resourceTypes: ['main_frame'] },
+  }] : [];
   const key = JSON.stringify(rules);
   if (key !== lastKey) {
     const existing = await api.declarativeNetRequest.getDynamicRules();
     await api.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id), addRules: rules });
+    const firstRun = lastKey === null;
     lastKey = key;
-    if (rules.length) await sweepOpenTabs(block, blockedPage);
+    if (!firstRun || domains.length) await sweepOpenTabs(state, gate);
   }
-  await updateBadge(state, block);
-  return block;
+  await updateBadge(state);
+  await schedulePassAlarm(state);
 }
 
-// Zablokuje i stránky, které už byly otevřené před začátkem soustředění.
-async function sweepOpenTabs(block, blockedPage) {
+// Karty, které jsou na webu, kam se teď nesmí (vypršela propustka, začalo soustředění…), pošle na bránu.
+async function sweepOpenTabs(state, gate) {
   const tabs = await api.tabs.query({});
+  const now = Date.now();
   for (const t of tabs) {
-    if (t.url && isUrlBlocked(t.url, block)) {
-      try { await api.tabs.update(t.id, { url: blockedPage + '#' + t.url }); } catch { /* karta mezitím zmizela */ }
+    const st = siteStatus(state, hostOf(t.url || ''), now);
+    if (st && !st.passed) {
+      try { await api.tabs.update(t.id, { url: gate + '#!' + t.url }); } catch { /* karta mezitím zmizela */ }
     }
   }
 }
 
-async function updateBadge(state, block) {
+async function updateBadge(state) {
   const action = api.action || api.browserAction;
+  const focus = computeFocus(state);
   let text = '';
-  if (block.active && block.paused) text = '||';
+  if (focus.active && focus.paused) text = '||';
   else if (state.session && Date.now() < state.session.end) text = String(Math.ceil((state.session.end - Date.now()) / 60000));
-  else if (block.active) text = '•';
+  else if (focus.active) text = '•';
   await action.setBadgeText({ text });
-  await action.setBadgeBackgroundColor({ color: block.paused ? '#888' : '#7c67e8' });
+  await action.setBadgeBackgroundColor({ color: focus.paused ? '#6b6890' : '#7a63f0' });
 }
 
+async function schedulePassAlarm(state) {
+  const now = Date.now();
+  const next = Object.values(state.passes).filter((t) => t > now).sort((a, b) => a - b)[0];
+  if (next) api.alarms.create('pass-expiry', { when: next + 500 });
+  else api.alarms.clear('pass-expiry');
+}
+
+/* ---------- každou minutu: čas soustředění a čas na rozptylujících webech ---------- */
 async function tick() {
   const state = await loadAll();
   const now = Date.now();
-  const block = computeBlock(state, now);
+  const t = today(state.stats);
+  const focus = computeFocus(state, now);
 
-  if (block.active && !block.paused) {
-    const t = today(state.stats);
+  if (focus.active && !focus.paused) {
     t.focus += 1;
-    state.stats.stars += block.deep ? 2 : 1;
+    if (state.config.features.rewards) state.stats.stars += focus.deep ? 2 : 1;
   }
 
-  if (state.session && now >= state.session.end) await finishSession(state);
-  else await saveStats(state.stats);
+  // Kde uživatel právě je (aktivní karta, okno v popředí, není nečinný)?
+  try {
+    const idle = api.idle ? await api.idle.queryState(60) : 'active';
+    const win = await api.windows.getLastFocused({ populate: true });
+    if (idle === 'active' && win?.focused) {
+      const tab = win.tabs.find((x) => x.active);
+      const host = hostOf(tab?.url || '');
+      const counted = new Set();
+      for (const g of state.config.groups) {
+        if (host && g.domains.some((d) => hostMatches(host, d))) { t.usage[g.id] = (t.usage[g.id] || 0) + 1; counted.add(g.id); }
+      }
+      if (counted.size) t.distract += 1;
+    }
+  } catch { /* okno nemusí existovat */ }
 
+  // propustky, které už vypršely, smazat
+  const passes = Object.fromEntries(Object.entries(state.passes).filter(([, until]) => until > now));
+
+  if (state.session && now >= state.session.end) await finishSession(state);
+  await api.storage.local.set({ stats: state.stats, passes });
   await applyRules();
 }
 
 async function finishSession(state) {
   const s = state.session;
   const minutes = Math.round((s.end - s.start) / 60000);
-  const bonus = Math.round(minutes / 5) * (s.deep ? 2 : 1);
+  const bonus = state.config.features.rewards ? Math.round(minutes / 5) * (s.deep ? 2 : 1) : 0;
   state.stats.stars += bonus;
   state.stats.sessionsDone += 1;
   state.stats.longest = Math.max(state.stats.longest || 0, minutes);
   today(state.stats).sessions += 1;
+  state.session = null;
   await api.storage.local.set({ stats: state.stats, session: null, breakUntil: 0 });
   try {
     await api.notifications.create('lumi-done-' + Date.now(), {
-      type: 'basic',
-      iconUrl: api.runtime.getURL('icons/icon128.png'),
-      title: 'Hotovo! Lumi je na tebe pyšná 🦉',
-      message: `${fmtMin(minutes)} soustředění. Bonus +${bonus} ⭐`,
+      type: 'basic', iconUrl: api.runtime.getURL('icons/icon128.png'),
+      title: 'Hotovo! 🦉', message: `${fmtMin(minutes)} soustředění.${bonus ? ` Bonus +${bonus} ⭐` : ''}`,
     });
   } catch { /* notifikace nejsou povinné */ }
 }
 
-async function scheduleSessionAlarm() {
+async function scheduleSessionAlarms() {
   const { session, breakUntil } = await loadAll();
   await api.alarms.clear('session-end');
   await api.alarms.clear('break-end');
@@ -97,37 +128,66 @@ function ensureTick() {
 }
 
 api.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name === 'tick') return tick();
+  if (alarm.name === 'tick') return serial(tick);
   if (alarm.name === 'session-end') {
     const state = await loadAll();
     if (state.session && Date.now() >= state.session.end - 1000) await finishSession(state);
-    return applyRules();
   }
-  if (alarm.name === 'break-end') return applyRules();
+  return applyRules();
 });
 
 api.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'local') return;
-  if (changes.session || changes.breakUntil) await scheduleSessionAlarm();
-  if (changes.session || changes.breakUntil || changes.config) await applyRules();
+  if (changes.session || changes.breakUntil) await scheduleSessionAlarms();
+  if (changes.session || changes.breakUntil || changes.config || changes.passes) await applyRules();
 });
 
-api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg?.type === 'blocked-hit') {
-    loadAll().then(async (state) => {
-      today(state.stats).blocked += 1;
+/* ---------- zprávy z brány ---------- */
+async function handle(msg) {
+  const state = await loadAll();
+  const t = today(state.stats);
+  switch (msg.type) {
+    case 'gate-view':
+      t.blocked += 1;
       await saveStats(state.stats);
-      sendResponse({ ok: true });
-    });
-    return true;
+      return { ok: true };
+    case 'gate-close': {
+      t.resisted += 1;
+      let stars = 0;
+      if (state.config.features.rewards && t.rewarded < LUMI.RESIST_DAILY_CAP) { stars = LUMI.RESIST_STARS; t.rewarded += 1; state.stats.stars += stars; }
+      await saveStats(state.stats);
+      return { ok: true, stars };
+    }
+    case 'gate-continue': {
+      const st = siteStatus(state, msg.host);
+      if (!st || st.level === 'block') return { ok: false };
+      t.opened += 1;
+      t.opens[st.group.id] = (t.opens[st.group.id] || 0) + 1;
+      if (msg.intent) { t.intents ??= {}; t.intents[msg.intent] = (t.intents[msg.intent] || 0) + 1; }
+      state.passes[st.domain] = Date.now() + Math.max(1, msg.minutes) * 60000;
+      await api.storage.local.set({ stats: state.stats, passes: state.passes });
+      await applyRules();
+      return { ok: true };
+    }
+    case 'pass-end': {
+      for (const g of state.config.groups) for (const d of g.domains) if (hostMatches(msg.host, d)) delete state.passes[d];
+      await api.storage.local.set({ passes: state.passes });
+      await applyRules();
+      return { ok: true };
+    }
   }
-  return false;
+  return { ok: false };
+}
+api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg?.type) return false;
+  serial(() => handle(msg)).then(sendResponse, (e) => sendResponse({ ok: false, error: String(e) }));
+  return true;
 });
 
 api.runtime.onInstalled.addListener(async (details) => {
   ensureTick();
   await applyRules();
-  if (details.reason === 'install') api.tabs.create({ url: api.runtime.getURL('dashboard.html#vitej') });
+  if (details.reason === 'install') api.tabs.create({ url: api.runtime.getURL('welcome.html') });
 });
 api.runtime.onStartup.addListener(() => { ensureTick(); applyRules(); });
 ensureTick();

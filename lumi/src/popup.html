@@ -5,79 +5,74 @@
 <title>Lumi</title>
 <link rel="stylesheet" href="styles.css">
 <style>
-  body { width: 360px; min-height: 480px; padding: 16px; }
-  header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-  header .who { flex: 1; }
-  header .name { font-weight: 800; font-size: 16px; }
-  .section { margin-top: 14px; }
-  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
-  .durations .chip { min-width: 52px; text-align: center; }
-  #customMin { width: 74px; padding: 6px 10px; }
-  .foot { margin-top: 16px; display: flex; justify-content: space-between; }
-  .foot a { font-size: 13px; text-decoration: none; }
-  .warn { background: #3a2140; border: 1px solid #ff7a8a55; border-radius: 12px; padding: 10px; font-size: 13px; }
+  body { width: 368px; padding: 14px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  header .name { font-weight: 700; font-size: 15px; }
+  .card { padding: 14px; margin-bottom: 10px; }
+  .label { margin-bottom: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .stat .v { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .site { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  #customMin { width: 64px; padding: 6px 8px; font-size: 13px; }
+  .foot { display: flex; justify-content: space-between; margin-top: 4px; }
+  .levels .lvl { padding: 7px 4px; font-size: 11.5px; }
+  .levels .lvl .ic { font-size: 15px; }
 </style>
 </head>
 <body>
   <header>
-    <div id="mascot" class="bob"></div>
-    <div class="who">
-      <div class="name" id="levelName">Lumi</div>
-      <div class="bar" title="Postup na další úroveň"><i id="levelBar" style="width:0"></i></div>
-      <div class="small muted" id="levelNext"></div>
+    <div id="mascot"></div>
+    <div class="grow">
+      <div class="name" id="title">Lumi</div>
+      <div class="bar gold hidden" id="lvlBarWrap" style="margin-top:4px"><i id="lvlBar"></i></div>
     </div>
-    <div class="stars" id="stars">0 ⭐</div>
+    <div class="stars" id="stars"></div>
   </header>
 
-  <div id="permWarn" class="warn hidden">
-    Lumi ještě nemá povolení blokovat stránky.
-    <button class="gold" id="grantBtn" style="margin-top:8px;width:100%">Povolit</button>
+  <div class="card hidden" id="setup">
+    <b>Vítej! 👋</b>
+    <p class="small muted" style="margin:4px 0 10px">Nastav si Lumi, zabere to minutu.</p>
+    <button class="primary big" id="setupBtn">Nastavit Lumi</button>
   </div>
 
-  <!-- Nic neběží -->
-  <div id="idle">
-    <div class="section">
-      <div class="label">Jak dlouho?</div>
-      <div class="chips durations" id="durations"></div>
-    </div>
-    <div class="section">
-      <div class="label">Co blokovat</div>
-      <div class="chips" id="groups"></div>
-      <label class="switch section small"><span><b>Jen povolené stránky</b><br><span class="muted">Zablokuje celý web kromě tvého seznamu povolených.</span></span><input type="checkbox" id="allowMode"></label>
-    </div>
-    <div class="section">
-      <label class="switch"><span><b>Hluboké soustředění</b> 🔒<br><span class="small muted">Nejde ukončit ani dát pauzu. Dvojnásobek hvězd.</span></span><input type="checkbox" id="deep"></label>
-    </div>
-    <div class="section">
-      <button class="primary big" id="startBtn">Začít soustředění</button>
-    </div>
-    <p class="small muted" id="scheduleInfo"></p>
+  <div class="card hidden" id="permWarn">
+    <p class="small">Lumi ještě nemá povolení hlídat weby.</p>
+    <button class="primary big" id="grantBtn" style="margin-top:8px">Povolit</button>
   </div>
 
-  <!-- Běží -->
-  <div id="running" class="hidden">
+  <!-- Soustředění -->
+  <div class="card hidden" id="focusIdle">
+    <div class="row spread label"><span class="eyebrow">🎯 Soustředění</span></div>
+    <div class="seg full" id="durations"></div>
+    <div class="row spread" style="margin-top:10px"><span class="small muted">Zavřít</span><div class="chips" id="groups"></div></div>
+    <label class="switch" style="margin-top:12px"><span class="small"><b>Hluboké</b> <span class="muted">· nejde ukončit ani dát pauzu</span></span><input type="checkbox" id="deep"></label>
+    <button class="primary big" id="startBtn" style="margin-top:12px">Začít soustředění</button>
+  </div>
+
+  <div class="card hidden" id="focusRun">
     <div class="ring">
-      <svg width="190" height="190" viewBox="0 0 190 190">
-        <circle cx="95" cy="95" r="84" stroke="#2c2a58" stroke-width="12" fill="none"/>
-        <circle id="ringArc" cx="95" cy="95" r="84" stroke="url(#g)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="0"/>
-        <defs><linearGradient id="g"><stop offset="0" stop-color="#8f7cff"/><stop offset="1" stop-color="#ffd36b"/></linearGradient></defs>
+      <svg width="176" height="176" viewBox="0 0 176 176">
+        <circle cx="88" cy="88" r="78" stroke="rgba(255,255,255,.07)" stroke-width="10" fill="none"/>
+        <circle id="ringArc" cx="88" cy="88" r="78" stroke="#8b78ff" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="490.1" stroke-dashoffset="0"/>
       </svg>
-      <div class="center">
-        <div class="time" id="timeLeft">--:--</div>
-        <div class="small muted" id="runLabel">zbývá</div>
-      </div>
+      <div class="center"><div class="time" id="timeLeft">--:--</div><div class="small muted" id="runLabel">zbývá</div></div>
     </div>
-    <div class="row" style="justify-content:center;margin-top:10px" id="runPills"></div>
-    <p class="small muted" style="text-align:center" id="runWhat"></p>
-    <div class="col section">
-      <button class="ghost" id="breakBtn">☕ Pauza</button>
-      <button class="danger" id="stopBtn">Ukončit</button>
+    <div class="row" style="justify-content:center;margin:10px 0" id="runPills"></div>
+    <div class="row gap8">
+      <button class="grow" id="breakBtn">☕ Pauza</button>
+      <button class="danger grow" id="stopBtn">Ukončit</button>
     </div>
   </div>
+
+  <!-- Tento web -->
+  <div class="card hidden" id="siteCard"></div>
+
+  <div class="stats" id="stats"></div>
 
   <div class="foot">
-    <a href="#" id="openDash">📊 Přehled a nastavení</a>
-    <span class="small muted" id="todayFocus"></span>
+    <button class="text small" id="openDash">Přehled a nastavení →</button>
   </div>
 
   <script src="shared.js"></script>

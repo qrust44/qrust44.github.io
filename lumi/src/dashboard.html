@@ -2,149 +2,129 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<title>Lumi · Přehled</title>
+<title>Lumi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="styles.css">
 <style>
-  body { padding: 0 20px 60px; }
-  .wrap { max-width: 980px; margin: 0 auto; }
-  .top { display: flex; align-items: center; gap: 14px; padding: 22px 0 10px; }
-  .top .brand { font-size: 24px; font-weight: 800; flex: 1; }
-  nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 20px; position: sticky; top: 0; padding: 10px 0; background: linear-gradient(var(--bg) 70%, transparent); z-index: 5; }
-  nav a { padding: 9px 16px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 700; }
-  nav a.on { background: var(--card); color: var(--text); border: 1px solid var(--line); }
-  .kpi .v { font-size: 28px; font-weight: 800; }
-  .kpi .l { color: var(--muted); font-size: 13px; }
+  body { padding: 0 24px 80px; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 22px 0 6px; }
+  .top .brand { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  nav { display: flex; gap: 4px; margin: 14px 0 26px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; width: fit-content; position: sticky; top: 12px; z-index: 5; backdrop-filter: blur(10px); }
+  nav a { padding: 8px 14px; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 13.5px; }
+  nav a:hover { color: var(--text); }
+  nav a.on { background: var(--card2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line2); }
+  section + section { margin-top: 14px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+  .head p { color: var(--muted); margin-top: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .kpi .v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
   .hero { display: flex; gap: 20px; align-items: center; }
-  .list > * + * { border-top: 1px solid var(--line); }
-  .item { padding: 12px 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-  .domains { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .dom { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 3px 4px 3px 9px; font-size: 13px; display: inline-flex; gap: 4px; align-items: center; }
-  .dom button { padding: 0 6px; background: none; color: var(--muted); }
-  .sky { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-  .const { text-align: center; padding: 10px; }
-  .const.locked { opacity: .65; }
-  .path { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
-  .path .step { text-align: center; min-width: 110px; padding: 10px; border-radius: 16px; border: 1px solid var(--line); }
-  .path .step.cur { border-color: var(--gold); background: #2c2856; }
-  .path .step.locked svg { filter: grayscale(1) brightness(.5); }
-  .days { display: flex; gap: 4px; }
-  .days .chip { padding: 5px 9px; }
-  .welcome { border-color: var(--gold); }
-  section { margin-bottom: 18px; }
-  .sch-edit { display: grid; gap: 10px; }
+  .group { padding: 18px; }
+  .group .name { font-weight: 700; font-size: 15px; background: none; border: 1px solid transparent; padding: 4px 6px; margin-left: -6px; }
+  .group .name:hover { border-color: var(--line2); }
+  .group .emo { width: 40px; text-align: center; padding: 4px; font-size: 18px; background: var(--card2); border: 1px solid transparent; }
+  .domains { display: flex; flex-wrap: wrap; gap: 6px; }
+  .usage-row { display: grid; grid-template-columns: 160px 1fr 70px; gap: 12px; align-items: center; padding: 8px 0; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .sky { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .const { text-align: center; padding: 12px; }
+  .const.locked { opacity: .6; }
+  .path { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .path .step { text-align: center; min-width: 104px; padding: 10px 6px; border-radius: 14px; border: 1px solid var(--line); }
+  .path .step.cur { border-color: var(--gold); background: rgba(255,210,122,.06); }
+  .path .step.locked svg { filter: grayscale(1) brightness(.45); }
+  .set-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; }
+  .set-row + .set-row { border-top: 1px solid var(--line); }
+  .sch { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; }
+  .sch + .sch { border-top: 1px solid var(--line); }
+  .sch-edit { display: grid; gap: 14px; }
+  .lock-note { background: rgba(255,210,122,.08); color: var(--gold); border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
 </style>
 </head>
-<body>
-<div class="twinkle" id="sky"></div>
+<body class="glow">
 <div class="wrap">
   <div class="top">
     <div id="topMascot"></div>
-    <div class="brand">Lumi</div>
+    <div class="brand grow">Lumi</div>
     <div class="stars" id="topStars"></div>
   </div>
-  <nav id="nav">
-    <a href="#prehled">📊 Přehled</a>
-    <a href="#plany">🗓️ Plány</a>
-    <a href="#seznamy">🧱 Seznamy</a>
-    <a href="#odmeny">✨ Odměny</a>
-    <a href="#nastaveni">⚙️ Nastavení</a>
-  </nav>
+  <nav id="nav"></nav>
+  <div class="lock-note hidden" id="lockNote">🔒 Běží hluboké soustředění. Seznamy, plány ani nastavení teď nejde měnit.</div>
 
   <!-- PŘEHLED -->
   <div data-page="prehled">
-    <section class="card welcome hidden" id="welcome">
-      <h2>Vítej! Já jsem Lumi 🦉</h2>
-      <p>Když se soustředíš, sbírám pro tebe hvězdy. Z nich rostu a skládám na obloze souhvězdí. Během soustředění zablokuju stránky, které tě rozptylují.</p>
-      <p class="muted">Tip: připni si Lumi na lištu prohlížeče (ikonka puzzle → špendlík). Soustředění spustíš kliknutím na sovičku.</p>
-    </section>
-    <section class="card hero">
-      <div id="heroMascot" class="bob"></div>
-      <div style="flex:1">
-        <h2 id="heroLevel"></h2>
-        <div class="bar"><i id="heroBar"></i></div>
-        <p class="muted small" id="heroNext"></p>
-        <p id="heroLive"></p>
-      </div>
-    </section>
-    <section class="grid">
-      <div class="card kpi"><div class="v" id="kToday"></div><div class="l">Dnes soustředěně</div><div class="bar" style="margin-top:8px"><i id="kGoal"></i></div><div class="small muted" id="kGoalTxt"></div></div>
-      <div class="card kpi"><div class="v" id="kStreak"></div><div class="l">Dní v řadě se splněným cílem</div></div>
-      <div class="card kpi"><div class="v" id="kBlocked"></div><div class="l">Dnes zastaveno rozptýlení</div></div>
-      <div class="card kpi"><div class="v" id="kTotal"></div><div class="l">Celkem soustředění</div><div class="small muted" id="kSessions"></div></div>
-    </section>
+    <section class="card hero" id="hero"></section>
+    <section class="kpis" id="kpis"></section>
     <section class="card">
-      <div class="row spread"><h3>Posledních 7 dní</h3><span class="muted small" id="weekSum"></span></div>
+      <div class="row spread" style="margin-bottom:14px"><h3>Posledních 7 dní</h3><div class="legend" id="legend"></div></div>
       <div id="week"></div>
     </section>
+    <section class="card">
+      <h3 style="margin-bottom:6px">Dnes podle seznamů</h3>
+      <div id="byGroup"></div>
+    </section>
+  </div>
+
+  <!-- WEBY -->
+  <div data-page="weby" class="hidden">
+    <div class="head"><div><h1>Weby</h1><p>Seznamy rozptylujících webů a jak přísně je Lumi hlídá.</p></div><button class="primary" id="addGroup">＋ Nový seznam</button></div>
+    <div class="stack gap12" id="groupList"></div>
   </div>
 
   <!-- PLÁNY -->
   <div data-page="plany" class="hidden">
-    <section class="card">
-      <div class="row spread"><h2>Naplánované blokování</h2><button class="primary" id="addSch">+ Nový plán</button></div>
-      <p class="muted">Lumi bude blokovat automaticky, např. každý všední den 8:00–16:00. Plán přes půlnoc (22:00–7:00) taky funguje.</p>
-      <div class="list" id="schList"></div>
-    </section>
+    <div class="head"><div><h1>Plány</h1><p>Během plánu se vybrané seznamy úplně zavřou. Funguje i přes půlnoc.</p></div><button class="primary" id="addSch">＋ Nový plán</button></div>
+    <section class="card" id="schListCard"><div id="schList"></div></section>
     <section class="card hidden" id="schEditor">
-      <h3 id="schEditTitle">Nový plán</h3>
+      <h3 id="schEditTitle" style="margin-bottom:14px">Nový plán</h3>
       <div class="sch-edit">
         <input type="text" id="sName" placeholder="Název, např. Škola">
-        <div class="days" id="sDays"></div>
-        <div class="row"><label>Od <input type="time" id="sStart" value="08:00"></label><label>Do <input type="time" id="sEnd" value="16:00"></label></div>
-        <div><div class="small muted" style="margin-bottom:6px">Co blokovat</div><div class="chips" id="sGroups"></div></div>
-        <label class="switch"><span>Jen povolené stránky (blokovat vše ostatní)</span><input type="checkbox" id="sAllow"></label>
-        <label class="switch"><span>Hluboké soustředění 🔒 (bez pauz, během plánu nejde upravit)</span><input type="checkbox" id="sDeep"></label>
+        <div class="chips" id="sDays"></div>
+        <div class="row gap12"><label class="row">Od <input type="time" id="sStart" value="08:00"></label><label class="row">Do <input type="time" id="sEnd" value="16:00"></label></div>
+        <div><div class="eyebrow" style="margin-bottom:8px">Co zavřít</div><div class="chips" id="sGroups"></div></div>
+        <label class="switch"><span>Hluboké 🔒 <span class="muted small">· bez pauz, během plánu nejde nic měnit</span></span><input type="checkbox" id="sDeep"></label>
         <div class="row"><button class="primary" id="sSave">Uložit</button><button class="ghost" id="sCancel">Zrušit</button></div>
       </div>
     </section>
   </div>
 
-  <!-- SEZNAMY -->
-  <div data-page="seznamy" class="hidden">
-    <section class="card">
-      <div class="row spread"><h2>Seznamy blokovaných stránek</h2><button class="primary" id="addGroup">+ Nový seznam</button></div>
-      <p class="muted">Zadej doménu (např. <code>instagram.com</code>). Blokují se i všechny její subdomény.</p>
-      <div class="list" id="groupList"></div>
-    </section>
-    <section class="card">
-      <h2>Povolené stránky</h2>
-      <p class="muted">Použije se v režimu „Jen povolené stránky“. Všechno ostatní bude zablokované.</p>
-      <div class="domains" id="allowList"></div>
-      <div class="row" style="margin-top:10px"><input type="text" id="allowInput" placeholder="např. moodle.cz"><button id="allowAdd">Přidat</button></div>
-    </section>
-  </div>
-
   <!-- ODMĚNY -->
   <div data-page="odmeny" class="hidden">
-    <section class="card">
-      <h2>Jak Lumi roste</h2>
-      <p class="muted">Za každou minutu soustředění dostaneš ⭐ (v hlubokém soustředění 2 ⭐). Za dokončené soustředění je bonus navíc.</p>
-      <div class="path" id="path"></div>
-    </section>
-    <section class="card">
-      <div class="row spread"><h2>Tvoje obloha</h2><span class="muted" id="skyCount"></span></div>
-      <p class="muted">Hvězdy se neutrácejí. Souhvězdí se odemknou sama, když jich nasbíráš dost.</p>
-      <div class="sky" id="constellations"></div>
-    </section>
+    <div class="head"><div><h1>Odměny</h1><p>Hvězdy dostaneš za každou minutu soustředění (v hlubokém 2×), bonus za dokončení a +3 ⭐ za každé odolání (max. 10× denně).</p></div></div>
+    <section class="card"><h3 style="margin-bottom:12px">Jak Lumi roste</h3><div class="path" id="path"></div></section>
+    <section class="card"><div class="row spread" style="margin-bottom:12px"><h3>Tvoje obloha</h3><span class="muted small" id="skyCount"></span></div><div class="sky" id="constellations"></div></section>
   </div>
 
   <!-- NASTAVENÍ -->
   <div data-page="nastaveni" class="hidden">
-    <section class="card col">
-      <h2>Nastavení</h2>
-      <label class="row spread">Denní cíl soustředění (min) <input type="number" id="setGoal" min="10" max="900" style="width:100px"></label>
-      <label class="row spread">Délka pauzy (min) <input type="number" id="setBreak" min="1" max="60" style="width:100px"></label>
-      <label class="row spread">Počet pauz na jedno soustředění <input type="number" id="setBreaks" min="0" max="20" style="width:100px"></label>
-      <div><button class="primary" id="setSave">Uložit</button> <span class="small muted" id="setMsg"></span></div>
+    <div class="head"><div><h1>Nastavení</h1></div></div>
+    <section class="card">
+      <h3>Funkce</h3>
+      <p class="small muted" style="margin:4px 0 6px">Co nepoužíváš, vypni. Lumi to schová.</p>
+      <div id="featureList"></div>
     </section>
-    <section class="card col">
-      <h2>Záloha dat</h2>
-      <p class="muted">Všechno je uložené jen ve tvém prohlížeči. Nic se nikam neposílá.</p>
-      <div class="row"><button id="exportBtn">⬇️ Stáhnout zálohu</button><label class="btn">⬆️ Nahrát zálohu<input type="file" id="importFile" accept="application/json" hidden></label></div>
+    <section class="card" id="setBreath">
+      <h3>Nádech</h3>
+      <div class="set-row"><span>Základní délka dýchání</span><span class="row small"><input type="number" id="bBase" min="0" max="60"> s</span></div>
+      <div class="set-row"><span>Za každé další otevření ten den přidat</span><span class="row small"><input type="number" id="bStep" min="0" max="30"> s</span></div>
+      <div class="set-row"><span>Nejvýš</span><span class="row small"><input type="number" id="bMax" min="1" max="120"> s</span></div>
     </section>
-    <section class="card col">
-      <h2>Podpořit Lumi 💛</h2>
-      <p>Lumi je celá zdarma, bez předplatného a bez placených funkcí. Pokud ti pomáhá, můžeš dobrovolně přispět na další vývoj.</p>
+    <section class="card" id="setFocus">
+      <h3>Soustředění</h3>
+      <div class="set-row"><span>Denní cíl</span><span class="row small"><input type="number" id="setGoal" min="10" max="900"> min</span></div>
+      <div class="set-row"><span>Délka pauzy</span><span class="row small"><input type="number" id="setBreak" min="1" max="60"> min</span></div>
+      <div class="set-row"><span>Počet pauz na jedno soustředění</span><span class="row small"><input type="number" id="setBreaks" min="0" max="20"></span></div>
+    </section>
+    <section class="card">
+      <h3>Data</h3>
+      <p class="small muted" style="margin:4px 0 12px">Všechno je jen v tvém prohlížeči. Nic se nikam neposílá.</p>
+      <div class="row wrap-row"><button class="ghost" id="exportBtn">Stáhnout zálohu</button><label class="btn" style="background:transparent;border:1px solid var(--line2)">Nahrát zálohu<input type="file" id="importFile" accept="application/json" hidden></label><button class="ghost" id="rerun">Spustit průvodce znovu</button></div>
+    </section>
+    <section class="card">
+      <h3>Podpořit Lumi 💛</h3>
+      <p class="muted" style="margin:4px 0 12px">Lumi je celá zdarma: žádné předplatné, žádné zamčené funkce. Jestli ti pomáhá, můžeš dobrovolně přispět.</p>
       <div id="donate"></div>
     </section>
   </div>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Vítej v Lumi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { min-height: 100vh; padding: 48px 20px 80px; }
+  main { max-width: 620px; margin: 0 auto; }
+  .steps { display: flex; gap: 6px; justify-content: center; margin-bottom: 36px; }
+  .steps i { width: 28px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.1); transition: background .3s; }
+  .steps i.on { background: var(--accent); }
+  h1 { font-size: 30px; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 15.5px; margin-bottom: 28px; }
+  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .feat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; cursor: pointer; transition: all .15s; position: relative; }
+  .feat:hover { border-color: var(--line2); }
+  .feat.on { border-color: var(--accent); background: linear-gradient(var(--accentBg), var(--accentBg)), var(--card); }
+  .feat .ic { font-size: 22px; }
+  .feat b { display: block; margin: 6px 0 3px; font-size: 15px; }
+  .feat .chk { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line2); display: grid; place-items: center; font-size: 12px; }
+  .feat.on .chk { background: var(--accent); border-color: var(--accent); }
+  .cat { margin-bottom: 20px; }
+  .cat .eyebrow { margin-bottom: 8px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; }
+  .catlevel { display: grid; gap: 10px; }
+  .catlevel .card { padding: 16px; }
+  .hint { min-height: 20px; margin-top: 8px; }
+  .summary li { margin: 6px 0; }
+  @media (max-width: 560px) { .feats { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="glow">
+  <main>
+    <div class="steps" id="steps"></div>
+    <div id="step" class="fade"></div>
+    <div class="nav">
+      <button class="text" id="back">← Zpět</button>
+      <div class="row gap12"><span class="small danger hidden" id="err" style="color:var(--danger)"></span><button class="primary" id="next">Pokračovat</button></div>
+    </div>
+  </main>
+  <script src="shared.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>
