@@ -1841,3 +1841,46 @@ html body .fv .fv-item .fv-n, html body .fv .fv-toc .fv-n { color: rgb(var(--c))
 .pl-imp-raw summary { cursor: pointer; color: var(--tone-2); font: 13px var(--dm); }
 .pl-imp-ta { width: 100%; font: 13px/1.45 var(--dm); color: var(--white); background: rgba(11, 11, 11, .8); border: 1px solid var(--line); padding: 9px 10px; }
 .pl-drop { outline: 2px dashed rgb(var(--grp)); outline-offset: 6px; }
+
+/* My stack and the tools get the same system as the guides: each group one colour and one mark,
+   the same in the side index, on the group itself and on every card that leads to one of its tools */
+html body :is(#sg-os, [data-kd="sg-os"]) { --tp: 95, 224, 138; }
+html body :is(#sg-browsers, [data-kd="sg-browsers"]) { --tp: 124, 196, 232; }
+html body :is(#sg-comms, [data-kd="sg-comms"]) { --tp: 236, 104, 90; }
+html body :is(#sg-security, [data-kd="sg-security"]) { --tp: 255, 122, 156; }
+html body :is(#bitcoin.sg, [data-kd="bitcoin"]) { --tp: 247, 147, 26; }
+html body :is(#sg-phone, [data-kd="sg-phone"]) { --tp: 122, 168, 255; }
+html body :is(#sg-work, [data-kd="sg-work"]) { --tp: 195, 166, 255; }
+html body :is(#sg-create, [data-kd="sg-create"]) { --tp: 242, 204, 92; }
+html body :is(#sg-files, [data-kd="sg-files"]) { --tp: 92, 208, 230; }
+html body :is(#sg-music, [data-kd="sg-music"]) { --tp: 255, 164, 92; }
+html body :is(#sg-video, [data-kd="sg-video"]) { --tp: 169, 187, 160; }
+html body :is(#sg-games, [data-kd="sg-games"]) { --tp: 216, 195, 154; }
+html body #sg-os { --ti: "▣"; } html body #sg-browsers { --ti: "◎"; } html body #sg-comms { --ti: "✉"; } html body #sg-security { --ti: "⛨"; }
+html body #bitcoin.sg { --ti: "₿"; } html body #sg-phone { --ti: "☎"; } html body #sg-work { --ti: "✎"; } html body #sg-create { --ti: "‹›"; }
+html body #sg-files { --ti: "⇄"; } html body #sg-music { --ti: "♪"; } html body #sg-video { --ti: "▶"; } html body #sg-games { --ti: "♠"; }
+html body main details.sg[id] { box-shadow: inset 4px 0 0 rgb(var(--tp)) !important; }
+html body main details.sg[id] > summary .sg-t::before { content: var(--ti); display: inline-block; width: 1.3em; margin-right: 8px; font-family: var(--dm); font-size: .62em; color: rgb(var(--tp)); text-align: center; vertical-align: .18em; }
+html body main details.sg[id] > summary .sg-n { border-color: rgba(var(--tp), .6) !important; color: rgb(var(--tp)) !important; }
+html body main details.sg[id][open] > summary .sg-n { background: rgb(var(--tp)) !important; border-color: rgb(var(--tp)) !important; color: #000 !important; }
+
+/* tool groups */
+html body :is(#clean.tgrp, [data-kd="tl-clean"], .tcard:is([href="photo-check.html"], [href="doc-check.html"], [href="link-cleaner.html"], [href="qr.html"], [href="accounts.html"], [href="what-sites-see.html"])) { --tp: 124, 196, 232; --ti: "✧"; }
+html body :is(#lock.tgrp, [data-kd="tl-lock"], .tcard:is([href="password.html"], [href="secret-note.html"], [href="checksum.html"])) { --tp: 255, 122, 156; --ti: "◆"; }
+html body :is(#interactive.tgrp, [data-kd="tl-find"], .tcard:is([href="exit-plan.html"], [href="google.html"], [href="takeout.html"], [href="linux-quiz.html"])) { --tp: 242, 204, 92; --ti: "⚑"; }
+html body :is(#copy.tgrp, [data-kd="tl-copy"], .tcard:is([href="save-media.html"])) { --tp: 195, 166, 255; --ti: "↓"; }
+html body :is(.tl-coins, [data-kd="tl-coins"], .tcard:is([href="planner.html"], [href="inheritance.html"], [href="seed-dice.html"])) { --tp: 247, 147, 26; --ti: "₿"; }
+html body :is(.tl-make, [data-kd="tl-make"], .tcard:is([href="promptcraft.html"], [href="avatar-maker.html"], [href="banner-maker.html"], [href="wallpaper.html"], [href="badge-maker.html"], [href="ascii.html"])) { --tp: 230, 122, 169; --ti: "✎"; }
+html body :is(.tl-toys, [data-kd="tl-toys"], .tcard:is([href="music.html"], [href="life.html"], [href="achievements.html"], [data-terminal])) { --tp: 127, 224, 168; --ti: "✦"; }
+html body .qt .qt-k[data-kd] { color: rgb(var(--tp)) !important; font-size: .95em; }
+html body .qt .qt-row.qt-here-now .qt-k[data-kd] { color: #000 !important; }
+html body main .tgrp:is(#clean, #lock, #interactive, #copy) { color: rgb(var(--tp)) !important; }
+html body main .tgrp:is(#clean, #lock, #interactive, #copy) .tg-n { background: rgb(var(--tp)) !important; border-color: rgb(var(--tp)) !important; color: #000 !important; }
+html body main .tgrp:is(#clean, #lock, #interactive, #copy)::after { content: var(--ti); margin-left: 10px; font: .8em var(--dm); }
+html body main .tcard[style*="--tp"], html body main .tcard:is([href="photo-check.html"], [href="doc-check.html"], [href="link-cleaner.html"], [href="qr.html"], [href="accounts.html"], [href="what-sites-see.html"], [href="password.html"], [href="secret-note.html"], [href="checksum.html"], [href="exit-plan.html"], [href="google.html"], [href="takeout.html"], [href="linux-quiz.html"], [href="save-media.html"], [href="planner.html"], [href="inheritance.html"], [href="seed-dice.html"], [href="promptcraft.html"], [href="avatar-maker.html"], [href="banner-maker.html"], [href="wallpaper.html"], [href="badge-maker.html"], [href="ascii.html"], [href="music.html"], [href="life.html"], [href="achievements.html"], [data-terminal]) {
+  box-shadow: inset 4px 0 0 rgb(var(--tp)) !important;
+}
+html body main .tcard:is([href$=".html"], [data-terminal]) .tc-tag::before { content: var(--ti, none) !important; opacity: 1; margin-right: 7px; color: rgb(var(--tp, 166, 166, 166)); }
+html body main .tcard:is([href$=".html"], [data-terminal]) .tc-tag { color: rgba(var(--tp, 166, 166, 166), .9) !important; }
+html body main .tcard:is(:hover, :focus-visible) .tc-tag::before { color: inherit; }
+html body main #tools ~ h3:is(#planner, #heirs, #dice)::before { content: "₿"; display: inline-block; width: 1.3em; margin-right: 6px; font: .7em var(--dm); color: rgb(247, 147, 26); vertical-align: .15em; }

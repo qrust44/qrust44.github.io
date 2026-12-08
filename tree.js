@@ -20,7 +20,7 @@
         ["Operating systems", "sg-os", "▣"], ["Browsers", "sg-browsers", "◎"], ["Communication", "sg-comms", "✉"], ["Privacy & security", "sg-security", "⛨"],
         ["Bitcoin & money", "bitcoin", "₿"], ["Phone", "sg-phone", "☎"], ["Notes, office & books", "sg-work", "✎"], ["Images & code", "sg-create", "‹›"],
         ["Files & sharing", "sg-files", "⇄"], ["Music & podcasts", "sg-music", "♪"], ["Video", "sg-video", "▶"], ["Games", "sg-games", "♠"],
-      ].map(([l, id, ic]) => X(T(l, id, "digital-autonomy.html#" + id, ""), { ic }))),
+      ].map(([l, id, ic]) => X(T(l, id, "digital-autonomy.html#" + id, ""), { ic, kd: id }))),
       T("Guides", "guides/", "digital-autonomy.html#guides", "Short how-tos: backups, signatures, iPhone, Linux, a home server, music.", [
         ["Three first steps", "g-start", "start"], ["Back up passwords and 2FA", "g-backup", "keys"], ["Check a signature", "g-gpg", "keys"], ["A Nostr key", "g-nostrkey", "keys"], ["Email aliases", "g-aliases", "keys"],
         ["iPhone privacy settings", "g-iphone", "phone"], ["Signal settings", "g-signal", "phone"], ["Try Linux from a USB stick", "g-linux-usb", "system"], ["Tor Browser", "g-tor", "system"], ["Wine on Mac and Linux", "g-wine", "system"], ["Your own home server", "g-homeserver", "system"],
@@ -120,6 +120,15 @@
       X(T("Source code", "source", "https://github.com/qrust44/qrust44.github.io", "Every line of this site, public."), { ext: true }),
     ], "site"),
   ];
+  /* tool groups: every tool in a group gets the group's mark, in its colour (the colours are in mono.css, next to the guide topics) */
+  const KIND = { "digital-autonomy/tools/clean/": ["✧", "tl-clean"], "digital-autonomy/tools/lock/": ["◆", "tl-lock"], "digital-autonomy/tools/interactive/": ["⚑", "tl-find"], "digital-autonomy/tools/copy/": ["↓", "tl-copy"], "bitcoin-monero/tools/": ["₿", "tl-coins"], "lab/makers/": ["✎", "tl-make"], "lab/toys/": ["✦", "tl-toys"] };
+  (function mark(list, path) {
+    for (const n of list) {
+      const p = path + n.s, kind = KIND[p];
+      if (kind && n.c) { Object.assign(n, { ic: kind[0], kd: kind[1] }); n.c.forEach(k => { if (!k.c) Object.assign(k, { ic: kind[0], kd: kind[1] }); }); }
+      if (n.c) mark(n.c, n.s.endsWith("/") ? p : path);
+    }
+  })(SITE, "");
   // extra words for "Find a page…", so people can search for what they want, not for my labels
   const KW = {
     "stack": "apps software programs linux mac iphone android browser brave tor vpn signal email proton tuta calendar nostr mastodon bitcoin wallet monero lightning music flac video games passwords",
@@ -185,9 +194,9 @@
      the same as on the page) or the kind of apps in a stack group */
   const TOPIC = { start: ["★", "Start here"], keys: ["◆", "Keys"], phone: ["☎", "Phone"], system: ["⚙", "System"], files: ["⇄", "Files"], books: ["▤", "Books"], audio: ["♪", "Music & audio"] };
   function kindIcon(n, kids, top) {
-    if (top || kids) return "";
+    if (top || (kids && !n.kd)) return "";
     if (n.tp && TOPIC[n.tp]) return `<i class="qt-k gt-${n.tp}" data-topic="${n.tp}" title="${TOPIC[n.tp][1]}" aria-hidden="true">${TOPIC[n.tp][0]}</i>`;
-    if (n.ic) return `<i class="qt-k" aria-hidden="true">${n.ic}</i>`;
+    if (n.ic) return `<i class="qt-k"${n.kd ? ` data-kd="${n.kd}"` : ""} aria-hidden="true">${n.ic}</i>`;
     return "";
   }
 
