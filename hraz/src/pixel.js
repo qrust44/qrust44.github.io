@@ -306,7 +306,14 @@ function logPixels(L) {
     let c;
     if (edge) c = shadeRgb(bark, dx + dy < 0 ? 16 : dx + dy > 1 ? -40 : -12);
     else {
-      if (w.fx) c = woodFx(w, f, Math.atan2(dy, dx), L.x + dx, L.y + dy, dx, dy, core);
+      if (FX_PAL[w.id]) {
+        // v hrázi stejný jednoduchý průřez jako běžné klády, jen z jiného materiálu
+        const P = FX_PAL[w.id];
+        c = hexRgb(P.b);
+        if (L.r >= 3 && Math.abs(f - 0.52) < 0.11) c = hexRgb(P.line);
+        if (dist < 0.6) c = hexRgb(P.pith);
+        if (P.spark && hash2(L.x + dx, L.y + dy) < P.sparkP) c = hexRgb(P.spark);
+      }
       else {
         c = core;
         if (L.r >= 3 && Math.abs(f - 0.52) < 0.11) c = shadeRgb(core, -36); // letokruh
@@ -935,38 +942,32 @@ function decoImg(id, unlocked, size = 72) {
    ===================================================================== */
 const woodCache = {};
 // Výplň fantasy dřev: drahokam s fasetami, sopečné sklo, láva, prázdnota, vesmír.
-function woodFx(w, f, a, xx, y, dx, dy, core) {
-  switch (w.fx) {
-    case 'gem': {
-      const sec = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 8 + (f < 0.45 ? 0.5 : 0));
-      let c = shadeRgb(core, (sec % 2 ? 0 : -45) + (f < 0.45 ? 28 : 0));
-      if (hash2(xx * 3, y * 7) > 0.93) c = [255, 255, 255];
-      return c;
-    }
-    case 'glass': {
-      let c = shadeRgb(core, Math.round(-(dx + dy) * 1.5));
-      if (Math.abs(dx - dy + 3) < 1.1 && f < 0.8) c = hexRgb('#8a6bd1');
-      else if (Math.abs(dx - dy + 6) < 0.7 && f < 0.7) c = hexRgb('#4b3a78');
-      return c;
-    }
-    case 'lava': {
-      const n = hash2(Math.floor((xx + 1) / 3), Math.floor((y + 2) / 3));
-      if (n > 0.62) return hexRgb('#3a1a10');
-      if (n > 0.55) return hexRgb('#ffd34d');
-      return shadeRgb(core, Math.round((0.4 - f) * 70));
-    }
-    case 'void': {
-      if (f > 0.55) return mixRgb(hexRgb('#05030a'), hexRgb('#b77dff'), Math.min(1, (f - 0.55) / 0.3));
-      return hash2(xx, y) > 0.96 ? hexRgb('#3d1f66') : core;
-    }
-    case 'stars': {
-      if (f < 0.12) return hexRgb('#ffe9ff');
-      if (hash2(xx * 5, y * 3) > 0.9) return hash2(y, xx) > 0.5 ? [255, 255, 255] : hexRgb('#9fd8ff');
-      const sp = (Math.sin(a * 2 + f * 10) + 1) / 2;
-      return mixRgb(hexRgb('#1a0f3d'), hexRgb('#7a4ae0'), sp * 0.7 + (1 - f) * 0.3);
-    }
-  }
-  return core;
+/* Vzácná dřeva: pořád průřez kmene (kůra, letokruhy, běl, dřeň, prasklina), jen z neobvyklého materiálu.
+   Každé má vlastní paletu: tmavý a světlý letokruh, čára mezi letokruhy, běl, dřeň, prasklina, třpyt a záře kolem. */
+const FX_PAL = {
+  emerald: { a: '#0f7a45', b: '#1fb866', line: '#07442a', sap: '#6dffb0', pith: '#d9ffe9', crack: '#04301c', spark: '#ffffff', sparkP: 0.035, glow: '#2fd67a' },
+  obsidian: { a: '#100c18', b: '#1d1628', line: '#5b3fa8', sap: '#2e2442', pith: '#8a6bd1', crack: '#000000', sheen: '#9a82e6', glow: null },
+  lava: { a: '#2a0e06', b: '#4a1608', line: '#ff8a1e', sap: '#7a2a0c', pith: '#fff2a8', crack: '#ffd34d', spark: '#ffd34d', sparkP: 0.02, glow: '#ff6a1a' },
+  diamond: { a: '#8fdcf0', b: '#c4f4ff', line: '#5fb8d0', sap: '#e8fdff', pith: '#ffffff', crack: '#ffffff', spark: '#ffffff', sparkP: 0.05, glow: '#bff6ff' },
+  void: { a: '#07040e', b: '#120824', line: '#9a5cff', sap: '#2b0b4a', pith: '#000000', crack: null, glow: '#7a3cff' },
+  galaxy: { a: '#1a0f3d', b: '#2c1660', line: '#c78bff', sap: '#3d1f80', pith: '#ffe9ff', crack: '#ff9bf0', spark: '#ffffff', sparkP: 0.05, spark2: '#9fd8ff', glow: '#8a5cff', spiral: true },
+};
+function woodFx(w, f, a, xx, y, dx, dy, core, ringPx = 3, onCrack = false) {
+  const P = FX_PAL[w.id];
+  if (!P) return core;
+  // letokruhy v pixelech (ne v poměru), aby čára byla vždy celý pixel a nerozpadala se
+  const dist = Math.hypot(dx, dy) + (P.spiral ? 1.2 * (a / Math.PI) : 0.4 * Math.sin(a * 3));
+  const rf = dist / ringPx, ring = Math.floor(rf), fr = rf - ring;
+  let c;
+  if (f < 0.08) c = hexRgb(P.pith);
+  else if (onCrack && P.crack) c = hexRgb(P.crack);
+  else if (f > 0.76) c = hexRgb(P.sap);
+  else c = hexRgb(fr < 1 / ringPx ? P.line : ring % 2 ? P.a : P.b);
+  // svítící materiály: čára letokruhu je jasnější blíž ke středu (láva, prázdnota)
+  if ((w.id === 'lava' || w.id === 'void') && fr < 1 / ringPx && f >= 0.08 && f <= 0.76) c = shadeRgb(c, Math.round((0.5 - f) * 60));
+  if (P.sheen && Math.abs(dx - dy + 3) < 1.1 && f < 0.8) c = hexRgb(P.sheen); // lesk vulkanického skla
+  if (P.spark && f >= 0.08 && hash2(xx * 5 + 1, y * 3 + 7) < P.sparkP) c = hexRgb(P.spark2 && hash2(y, xx) > 0.5 ? P.spark2 : P.spark);
+  return c;
 }
 
 function woodImg(w, unlocked, size = 96) {
@@ -989,12 +990,14 @@ function woodImg(w, unlocked, size = 96) {
         // obrys
         const fi = Math.hypot(dx * 0.9, dy * 0.9) / R;
         if (fi <= 1) col = unlocked ? shadeRgb(bark, -80) : hexRgb('#1d3550');
+        else if (unlocked && FX_PAL[w.id]?.glow && f < 1.17 && hash2(xx, y) < 0.85) { d[y * N + xx] = u32(hexRgb(FX_PAL[w.id].glow), f < 1.1 ? 150 : 70); continue; } // záře
       } else if (!unlocked) {
         col = hexRgb(f > 0.86 ? '#102338' : (Math.floor(f / 0.16) % 2 ? '#0b1a2c' : '#0d1f33'));
       } else if (f > 0.86) {
         col = shadeRgb(bark, (hash2(xx, y) > 0.6 ? 18 : 0) - (dx + dy > 4 ? 30 : 0));
       } else if (w.fx) {
-        col = shadeRgb(woodFx(w, f, a, xx, y, dx, dy, core), Math.round(-(dx + dy) * 0.8));
+        const da = Math.abs(((a - crackA + 9.42) % 6.28) - 3.14);
+        col = shadeRgb(woodFx(w, f, a, xx, y, dx, dy, core, 3, f > 0.12 && f < 0.7 && da * dist < 0.7), Math.round(-(dx + dy) * 0.8));
       } else {
         const wob = 0.03 * Math.sin(a * 3 + harm[0][1]);
         const rf = (f + wob) / ringW;
@@ -1007,6 +1010,11 @@ function woodImg(w, unlocked, size = 96) {
         col = shadeRgb(col, Math.round(-(dx + dy) * 1.2));
       }
       if (col) d[y * N + xx] = u32(col);
+    }
+    // neznámé dřevo: otazník místo průřezu
+    if (!unlocked && w.secret) {
+      const Q = ['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..'];
+      Q.forEach((row, qy) => [...row].forEach((ch, qx) => { if (ch === '#') d[(8 + qy) * N + 10 + qx] = u32(hexRgb('#5f86b3')); }));
     }
     x.putImageData(im, 0, 0);
     woodCache[k] = cv.toDataURL();

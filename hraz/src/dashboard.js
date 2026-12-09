@@ -317,7 +317,7 @@ function renderRewards() {
       <div class="small muted">${need > have ? t('d.goalLeft', need - have) : t('d.goalDone')}</div></div></div>
       <div class="bar w"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div></div>`;
   $('goals').innerHTML = (nextLv ? goalCard(t('d.nextStage'), nextLv.name, logs, nextLv.at, '', 'wood') : goalCard(t('d.nextStage'), lvl.name, 1, 1, '', 'wood'))
-    + (nextWood ? goalCard(t('d.nextWood'), woodName(nextWood), logs, nextWood.cost, woodImg(nextWood, false, 56), '') : goalCard(t('d.nextWood'), t('d.allWoods'), 1, 1, '', ''))
+    + (nextWood ? goalCard(t('d.nextWood'), woodLabel(nextWood, logs), logs, nextWood.cost, woodImg(nextWood, false, 56), '') : goalCard(t('d.nextWood'), t('d.allWoods'), 1, 1, '', ''))
     + (nextDeco ? goalCard(t('d.nextDeco'), t('deco')[nextDeco.id], logs, nextDeco.cost, decoImg(nextDeco.id, false, 56), '') : goalCard(t('d.nextDeco'), t('d.allDecos'), 1, 1, '', ''));
 
   // úspěchy
@@ -342,7 +342,7 @@ function renderRewards() {
   $('woods').innerHTML = WOODS.map((w) => {
     const on = logs >= w.cost, prev = WOODS[WOODS.indexOf(w) - 1]?.cost || 0;
     return `<div class="woodc pxbox ${on ? '' : 'locked'} ${w === nextWood ? 'next' : ''}" style="--rc:${RARITY[w.rar]}">${woodImg(w, on, 72)}
-      <div class="rar">${t('rarity')[w.rar]}</div><div class="nm">${woodName(w)}</div>
+      <div class="rar">${t('rarity')[w.rar]}</div><div class="nm">${woodLabel(w, logs)}</div>
       ${on ? `<button class="use ${using.has(w.id) ? 'on' : ''}" data-use="${w.id}">${using.has(w.id) ? '▣ ' + t('d.buildWith') : '□ ' + t('d.buildNot')}</button>` : ''}
       <div class="small faint">${on ? t('d.woodFrom', w.cost) : t('d.woodLeft', w.cost - logs)}</div>
       ${on ? '' : `<div class="bar w"><i style="width:${Math.max(0, Math.min(1, (logs - prev) / (w.cost - prev))) * 100}%"></i></div>`}</div>`;

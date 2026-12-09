@@ -321,8 +321,8 @@ var WOODS = [
   { id: 'obsidian', cost: 18000, rar: 'legendary', core: '#1a1424', bark: '#08060c', fx: 'glass' },
   { id: 'lava', cost: 23000, rar: 'legendary', core: '#ff6a1a', bark: '#2a1410', fx: 'lava' },
   { id: 'diamond', cost: 30000, rar: 'mythic', core: '#bff6ff', bark: '#5fb8d0', fx: 'gem' },
-  { id: 'void', cost: 40000, rar: 'mythic', core: '#05030a', bark: '#2b0b4a', fx: 'void' },
-  { id: 'galaxy', cost: 55000, rar: 'mythic', core: '#2a1450', bark: '#120a2a', fx: 'stars' },
+  { id: 'void', cost: 40000, rar: 'mythic', secret: true, core: '#05030a', bark: '#2b0b4a', fx: 'void' },
+  { id: 'galaxy', cost: 55000, rar: 'mythic', secret: true, core: '#2a1450', bark: '#120a2a', fx: 'stars' },
 ];
 // Dekorace hráze: vlajka a světlo (vždy jedno), zvířata, rostliny a obloha (kolik chceš).
 // Odemykají se kládami jako dřeva; nic není skryté. Kreslí je pixel.js.
@@ -421,6 +421,8 @@ function awardAchievements(state) {
 
 function fmtLogs(n) { return t('logs', n); }
 function woodName(w) { return t('woods')[w.id]; }
+// Nejvzácnější dřeva (secret) jsou neznámá, dokud je uživatel neodemkne: jen cena a „???“.
+function woodLabel(w, logs) { return w.secret && logs < w.cost ? t('d.secretWood') : woodName(w); }
 
 function fmtMin(min) {
   min = Math.round(min);
