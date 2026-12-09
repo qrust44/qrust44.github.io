@@ -21,6 +21,9 @@
   body { padding: 18px 24px 40px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1280px; margin: 0 auto 14px; }
   .intro { max-width: 1280px; margin: 0 auto 16px; color: var(--muted); }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 8px; padding: 0; list-style: none; counter-reset: st; color: var(--text); }
+  .steps li { counter-increment: st; display: flex; gap: 10px; align-items: baseline; flex: 1 1 240px; }
+  .steps li::before { content: counter(st); flex: none; width: 24px; height: 24px; line-height: 24px; text-align: center; background: var(--bone); color: #04101e; font-weight: 600; font-size: 14px; }
   .browser { max-width: 1280px; margin: 0 auto; background: #0a121e; position: relative; }
   .toolbar { display: flex; gap: 8px; align-items: center; padding: 10px; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
   .toolbar form { flex: 1; display: flex; min-width: 220px; }
@@ -30,7 +33,7 @@
   .ext { position: relative; padding: 6px 8px; }
   .ext img { display: block; image-rendering: pixelated; }
   .ext .badge { position: absolute; right: -6px; bottom: -6px; background: var(--blue); color: #fff; font-size: 11px; line-height: 1; padding: 3px 4px; min-width: 16px; text-align: center; }
-  #frame { display: block; width: 100%; height: 78vh; min-height: 560px; border: 0; background: var(--bg); }
+  #frame { display: block; width: 100%; height: 74vh; min-height: 560px; border: 0; background: var(--bg); }
   .pop { position: absolute; right: 10px; top: 58px; z-index: 10; width: 384px; height: 700px; background: var(--bg); }
   .pop iframe { width: 100%; height: 100%; border: 0; display: block; }
   .toast { position: fixed; right: 20px; bottom: 20px; background: var(--panel); padding: 14px 18px; max-width: 340px; z-index: 50; }
@@ -60,7 +63,7 @@
       <button class="text" id="reset"></button>
     </div>
   </header>
-  <p class="intro" id="t-intro"></p>
+  <div class="intro" id="t-intro"></div>
   <div class="browser pxbox">
     <div class="toolbar">
       <button class="sm" id="home" title="New tab">⌂</button>

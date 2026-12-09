@@ -4,13 +4,15 @@ const APPDIR = new URL('app/', location.href).href;
 const TXT = {
   en: {
     demo: 'web demo',
-    intro: 'Try Hraz right here. Type a distracting site into the address bar (or click one below) and the dam steps in. Real sites cannot open inside a demo, so they are replaced with placeholders. Click the beaver icon for the popup. Below the browser you can build your own dam. For real blocking install the extension.',
+    intro: ['Go through the short setup in the browser below.', 'Click a distracting site, e.g. instagram.com, and watch the dam step in.', 'Click the beaver icon for the popup: start focus or change the level.', 'Scroll down and build your own dam in the playground.'],
+    introNote: 'Real sites cannot open inside the demo, so they are replaced with placeholders. For real blocking install the extension.',
     chrome: 'Download for Chrome / Edge', firefox: 'Download for Firefox', reset: 'Reset demo', confirmReset: 'Delete everything in the demo and start over?',
     placeholder: 'Type an address, e.g. instagram.com',
   },
   cs: {
     demo: 'webová ukázka',
-    intro: 'Vyzkoušej si Hraz přímo tady. Napiš do adresního řádku rozptylující web (nebo klikni na některý dole) a hráz zasáhne. Skutečné weby se v ukázce otevřít nedají, místo nich je zástupná stránka. Okno rozšíření otevřeš kliknutím na bobra. Pod prohlížečem si můžeš postavit vlastní hráz. Pro skutečné blokování si nainstaluj rozšíření.',
+    intro: ['Projdi krátké nastavení v prohlížeči dole.', 'Klikni na rozptylující web, třeba instagram.com, a sleduj, jak hráz zasáhne.', 'Klikni na bobra a otevře se okno rozšíření: spusť soustředění nebo změň stupeň.', 'Sjeď dolů a postav si vlastní hráz na pískovišti.'],
+    introNote: 'Skutečné weby se v ukázce otevřít nedají, místo nich je zástupná stránka. Pro skutečné blokování si nainstaluj rozšíření.',
     chrome: 'Stáhnout pro Chrome / Edge', firefox: 'Stáhnout pro Firefox', reset: 'Začít ukázku znovu', confirmReset: 'Smazat všechno v ukázce a začít znovu?',
     placeholder: 'Napiš adresu, např. instagram.com',
   },
@@ -98,7 +100,7 @@ async function shellTexts() {
   await loadAll(); // nastaví LANG podle nastavení ukázky
   const T = TXT[LANG] || TXT.en;
   $('t-demo').textContent = T.demo;
-  $('t-intro').textContent = T.intro;
+  $('t-intro').innerHTML = `<ol class="steps">${T.intro.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ol><span class="small faint">${escapeHtml(T.introNote)}</span>`;
   $('dlChrome').textContent = T.chrome;
   $('dlFirefox').textContent = T.firefox;
   $('reset').textContent = T.reset;
