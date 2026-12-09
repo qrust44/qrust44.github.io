@@ -201,3 +201,14 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{background:var(--pis);color:var(--pick);border:0;border-radius:12px;font-weight:700;padding:0 14px;min-height:40px;flex:none}
 .toast.solo{padding:14px 18px}
+
+/* estimated targets */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rc{border-radius:20px;padding:14px 16px;background:color-mix(in srgb,var(--pis) 30%,var(--card));display:grid;gap:2px}
+.rc.tr{background:color-mix(in srgb,var(--yolk) 38%,var(--card))}
+.rc span{font-size:13px;font-weight:700}
+.rc b{font:800 clamp(28px,9vw,36px)/1.05 Unbounded,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rc em{font-style:normal;font-size:13px;color:var(--mut)}
+.why{margin:0;padding-inline-start:18px;display:grid;gap:6px;font-size:15px}
+.mock .addr{flex:1;margin:0 8px;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mut);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock .bar.top .addr{margin:0 8px 0 0}

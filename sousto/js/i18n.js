@@ -75,6 +75,38 @@ export const STR = {
     required: "Fill this in",
     saveFood: "Save food",
     gramsLabel: "Grams",
+    obMoveT: "What’s a normal day like?", obMoveS: "Not counting workouts, those come next.",
+    act_1_d: "Desk job, car, not much walking", act_2_d: "Some walking and errands, around 5,000 steps", act_3_d: "Shop, school, walking a lot, around 10,000 steps", act_4_d: "Physical work most of the day",
+    obTrainT: "How often do you work out?", obTrainS: "Gym, running, sport, anything that makes you sweat.",
+    wk_0: "Not at the moment", wk_1: "1–2× a week", wk_2: "3–4× a week", wk_3: "5× a week or more",
+    ttype: "What kind?", type_gym: "Gym, weights", type_cardio: "Running, cycling, cardio", type_mixed: "Mixed, classes", type_sport: "Team sport",
+    tdur: "How long, usually?", min: "min",
+    ex_daily: "On a normal day your body burns about {n} kcal.",
+    ex_train: "A workout adds about {n} kcal, so training days get more.",
+    ex_train0: "If you do work out one day, switch it to Training and you get about {n} kcal more.",
+    ex_lose: "To lose weight steadily, we take {n} kcal off each day.",
+    ex_gain: "To build muscle without much fat, we add {n} kcal a day.",
+    ex_keep: "To keep your weight, you eat about what you burn.",
+    ex_note: "It’s an estimate. If your weight doesn’t move as expected in 2–3 weeks, change your details or the numbers.",
+    adjust: "Adjust the numbers myself", autoBack: "Use automatic numbers",
+    autoNote: "Worked out from your details below and updated when they change.",
+    pickBrowser: "Which browser do you use?",
+    iosNote: "Works on iOS 16.4 and newer. On an older iPhone, open this page in Safari.",
+    mr: { copy: "Copy", bookmark: "Add Bookmark", home: "Add to Home Screen", share: "Share", newtab: "New tab", bookmarks: "Bookmarks", install: "Install app", addpage: "Add page to", history: "History", addhome: "Add to Home screen", installBtn: "Install" },
+    guide: {
+      ios: {
+        safari: ["Tap Share in the bottom bar (on newer iPhones, tap ⋯ first)", "Scroll down and tap “Add to Home Screen”", "Tap “Add” in the top corner"],
+        chrome: ["Tap Share in the address bar at the top", "Scroll down and tap “Add to Home Screen”", "Tap “Add” in the top corner"],
+        firefox: ["Tap ☰ in the bottom bar", "Tap Share, then “Add to Home Screen”", "Tap “Add” in the top corner"],
+        brave: ["Tap ⋯ in the bottom bar", "Tap Share, then “Add to Home Screen”", "Tap “Add” in the top corner"]
+      },
+      android: {
+        chrome: ["Tap ⋮ in the top corner", "Tap “Install app” or “Add to Home screen”", "Confirm with “Install”"],
+        samsung: ["Tap ☰ in the bottom bar", "Tap “Add page to”, then “Home screen”", "Tap “Add”"],
+        firefox: ["Tap ⋮ next to the address bar", "Tap “Add to Home screen” (or “Add app to Home screen”)", "Tap “Add”"],
+        brave: ["Tap ⋮ in the corner (top or bottom)", "Tap “Install app” or “Add to Home screen”", "Confirm with “Install” or “Add”"]
+      }
+    },
   },
   cs: {
     tagline: "Každé sousto se počítá. V klidu.",
@@ -151,6 +183,38 @@ export const STR = {
     required: "Vyplň to",
     saveFood: "Uložit jídlo",
     gramsLabel: "Gramy",
+    obMoveT: "Jak vypadá tvůj běžný den?", obMoveS: "Bez cvičení, na to přijde řada hned potom.",
+    act_1_d: "Práce u stolu, auto, málo chůze", act_2_d: "Trochu chůze a pochůzek, kolem 5 000 kroků", act_3_d: "Obchod, škola, hodně chůze, kolem 10 000 kroků", act_4_d: "Fyzická práce většinu dne",
+    obTrainT: "Jak často cvičíš?", obTrainS: "Posilovna, běh, sport, cokoli, u čeho se zapotíš.",
+    wk_0: "Teď vůbec", wk_1: "1–2× týdně", wk_2: "3–4× týdně", wk_3: "5× týdně a víc",
+    ttype: "Jaký trénink?", type_gym: "Posilovna, činky", type_cardio: "Běh, kolo, kardio", type_mixed: "Mix, lekce", type_sport: "Kolektivní sport",
+    tdur: "Jak dlouho obvykle?", min: "min",
+    ex_daily: "V běžný den tvoje tělo spálí asi {n} kcal.",
+    ex_train: "Trénink přidá asi {n} kcal, takže tréninkové dny dostanou víc.",
+    ex_train0: "Když si někdy zacvičíš, přepni den na Trénink a dostaneš asi o {n} kcal víc.",
+    ex_lose: "Abys hubnul(a) pozvolna, ubíráme {n} kcal denně.",
+    ex_gain: "Abys nabíral(a) svaly bez zbytečného tuku, přidáváme {n} kcal denně.",
+    ex_keep: "Na udržení váhy jíš zhruba tolik, kolik spálíš.",
+    ex_note: "Je to odhad. Když se váha za 2–3 týdny nehýbe, jak má, uprav údaje nebo čísla.",
+    adjust: "Upravit čísla ručně", autoBack: "Použít automatická čísla",
+    autoNote: "Spočítané z tvých údajů níže, změní se s nimi.",
+    pickBrowser: "Jaký prohlížeč používáš?",
+    iosNote: "Funguje na iOS 16.4 a novějším. Na starším iPhonu otevři stránku v Safari.",
+    mr: { copy: "Kopírovat", bookmark: "Přidat záložku", home: "Přidat na plochu", share: "Sdílet", newtab: "Nová karta", bookmarks: "Záložky", install: "Instalovat aplikaci", addpage: "Přidat stránku na", history: "Historie", addhome: "Přidat na plochu", installBtn: "Instalovat" },
+    guide: {
+      ios: {
+        safari: ["Ťukni na Sdílet v dolní liště (na novějších iPhonech nejdřív na ⋯)", "Sjeď dolů a ťukni na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
+        chrome: ["Ťukni na Sdílet v adresním řádku nahoře", "Sjeď dolů a ťukni na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
+        firefox: ["Ťukni na ☰ v dolní liště", "Ťukni na Sdílet a pak na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
+        brave: ["Ťukni na ⋯ v dolní liště", "Ťukni na Sdílet a pak na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"]
+      },
+      android: {
+        chrome: ["Ťukni na ⋮ v horním rohu", "Ťukni na „Instalovat aplikaci“ nebo „Přidat na plochu“", "Potvrď „Instalovat“"],
+        samsung: ["Ťukni na ☰ v dolní liště", "Ťukni na „Přidat stránku na“ a pak „Domovská obrazovka“", "Ťukni na „Přidat“"],
+        firefox: ["Ťukni na ⋮ vedle adresního řádku", "Ťukni na „Přidat na plochu“ (nebo „Přidat aplikaci na plochu“)", "Ťukni na „Přidat“"],
+        brave: ["Ťukni na ⋮ v rohu (nahoře nebo dole)", "Ťukni na „Instalovat aplikaci“ nebo „Přidat na plochu“", "Potvrď „Instalovat“ nebo „Přidat“"]
+      }
+    },
   }
 };
 
