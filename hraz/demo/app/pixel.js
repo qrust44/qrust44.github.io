@@ -226,10 +226,11 @@ for (const sp of DISTRACT) sp.rgb = Object.fromEntries(Object.entries(sp.pal).ma
 
 function damGeometry(W, H, opts) {
   const y0 = H - Math.max(3, Math.round(H * 0.07));
-  const hd = Math.round(y0 * 0.8);
+  // hotová hráz má mantinely: nejvýš asi dvě třetiny výšky a ani na široké obrazovce se neroztáhne přes celou šířku
+  const hd = Math.round(y0 * 0.68);
   const cx = Math.round(W * (opts.cx || 0.6));
-  const bl = Math.max(6, Math.min(cx - 3, hd * 1.75));
-  const br = Math.max(5, Math.min(W - cx - 8, hd * 1.15));
+  const bl = Math.max(6, Math.min(cx - 3, hd * 1.6, W * 0.4));
+  const br = Math.max(5, Math.min(W - cx - 8, hd * 1.05, W * 0.26));
   return { W, H, y0, hd, cx, bl, br, e: 2.9, horizon: Math.round(H * 0.46) };
 }
 // „vzdálenost“ od středu paty hráze; 1 = povrch hotové hráze
@@ -547,7 +548,7 @@ function mountDam(host, logs, opts = {}) {
         }
       });
       // ponořené, pomalu je to táhne k hrázi
-      const n2 = Math.floor(room * Math.max(0, depth - 8) / 260);
+      const n2 = Math.min(4, Math.floor(room * Math.max(0, depth - 8) / 260));
       for (let k = 0; k < n2; k++) {
         const sp = DISTRACT[(k + 2) % DISTRACT.length], ph = fr() * 6.28, sp0 = fr();
         const sx = Math.round(((sp0 * room + now / 400 * (0.4 + fr() * 0.4)) % (room + 10)) - 8);
@@ -620,7 +621,7 @@ function mountDam(host, logs, opts = {}) {
     const stage = levelInfo(target).index;
     const holdP = [0, 0.25, 0.45, 0.65, 0.8, 0.9, 0.97][stage] ?? 1;
     if (!fl) {
-      const fr = rng(21 + W), n = Math.max(3, Math.round(W / 20));
+      const fr = rng(21 + W), n = Math.max(3, Math.min(9, Math.round(W / 26)));
       fl = Array.from({ length: n }, (_, k) => ({ x: (k + fr() * 0.6) * (W / n) - 6, sp: pick(fr()), ph: fr() * 6.28, v: 0.011 + fr() * 0.007, y: null, over: false, dec: false }));
     }
     const order = fl.slice().sort((a, b) => b.x - a.x);

@@ -53,10 +53,9 @@ async function renderLight() {
 function renderOverview() {
   const { stats, config } = state;
   const f = config.features;
-  const lvl = levelInfo(stats.stars);
+  const dl = damLogsShown(stats), lvl = levelInfo(dl);
   const focus = computeFocus(state);
-  pxSet($('sideLogs'), String(stats.stars));
-  $('sideLogs').parentElement.classList.toggle('hidden', !f.rewards);
+  pxSet($('pageLogs'), String(stats.stars));
 
   const td = today(stats);
   const y = new Date(); y.setDate(y.getDate() - 1);
@@ -74,10 +73,10 @@ function renderOverview() {
     $('heroStage').textContent = t('d.yourDam', lvl.index + 1, LEVELS.length);
     pxSet($('heroName'), lvl.name);
     pxSet($('heroLogs'), fmtLogs(stats.stars));
-    $('heroNext').textContent = lvl.next ? t('toNext', lvl.next.at - stats.stars, lvl.next.name) : t('complete');
+    $('heroNext').textContent = lvl.next ? t('toNext', lvl.next.at - dl, lvl.next.name) : t('complete');
     $('heroBar').style.width = `${(lvl.progress * 100).toFixed(1)}%`;
-    if (!heroDam && $('hero').clientWidth) heroDam = mountDam($('hero'), stats.stars, { p: 3, h: 300, key: 'hraz-dam-seen-dash' });
-    else heroDam?.set(stats.stars);
+    if (!heroDam && $('hero').clientWidth) heroDam = mountDam($('hero'), dl, { p: 3, h: 300, key: 'hraz-dam-seen-dash' });
+    else heroDam?.set(dl);
   }
 
   const diff = td.distract - yd;
@@ -278,8 +277,8 @@ $('sSave').onclick = async () => {
 
 /* ---------- Stavba ---------- */
 function renderRewards() {
-  const logs = state.stats.stars;
-  const lvl = levelInfo(logs);
+  const logs = state.stats.stars, dl = damLogsShown(state.stats);
+  const lvl = levelInfo(dl);
   const page = document.querySelector('[data-page="stavba"]');
   // malé hráze vykreslit, až je stránka vidět (potřebují šířku)
   const key = `${lvl.index}|${LANG}`;
@@ -295,7 +294,7 @@ function renderRewards() {
   }
   // postup stupňů pod malými hrázemi
   document.querySelectorAll('#stages .stage').forEach((el, i) => {
-    const a = LEVELS[i].at, b = LEVELS[i + 1]?.at, k = logs >= (b ?? a) ? 1 : logs < a ? 0 : (logs - a) / (b - a);
+    const a = LEVELS[i].at, b = LEVELS[i + 1]?.at, k = dl >= (b ?? a) ? 1 : dl < a ? 0 : (dl - a) / (b - a);
     let bar = el.querySelector('.bar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'bar w'; bar.innerHTML = '<i></i>'; el.querySelector('.txt').append(bar); }
     bar.firstChild.style.width = `${(i < lvl.index ? 1 : i > lvl.index ? 0 : b ? k : 1) * 100}%`;
@@ -306,7 +305,7 @@ function renderRewards() {
   const gotD = DECOS.filter((d) => logs >= d.cost).length, nextDeco = DECOS.find((d) => logs < d.cost);
   const goal = state.config.settings.dailyGoal;
   const ach = ACHIEVEMENTS.map((a) => ({ a, s: achievementState(a, state.stats, goal) }));
-  const wk = `${got}|${LANG}|${logs}|${ach.map((x) => x.s.v).join(',')}|${JSON.stringify(state.config.settings.buildWoods ?? null)}|${JSON.stringify(state.config.settings.deco ?? null)}`;
+  const wk = `${got}|${LANG}|${logs}|${dl}|${ach.map((x) => x.s.v).join(',')}|${JSON.stringify(state.config.settings.buildWoods ?? null)}|${JSON.stringify(state.config.settings.deco ?? null)}`;
   if ($('woods').dataset.k === wk) return;
   $('woods').dataset.k = wk;
 
@@ -316,7 +315,7 @@ function renderRewards() {
       <div class="label">${title}</div><div class="ph ${cls}" data-nowrap>${name}</div>
       <div class="small muted">${need > have ? t('d.goalLeft', need - have) : t('d.goalDone')}</div></div></div>
       <div class="bar w"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div></div>`;
-  $('goals').innerHTML = (nextLv ? goalCard(t('d.nextStage'), nextLv.name, logs, nextLv.at, '', 'wood') : goalCard(t('d.nextStage'), lvl.name, 1, 1, '', 'wood'))
+  $('goals').innerHTML = (nextLv ? goalCard(t('d.nextStage'), nextLv.name, dl, nextLv.at, '', 'wood') : goalCard(t('d.nextStage'), lvl.name, 1, 1, '', 'wood'))
     + (nextWood ? goalCard(t('d.nextWood'), woodLabel(nextWood, logs), logs, nextWood.cost, woodImg(nextWood, false, 56), '') : goalCard(t('d.nextWood'), t('d.allWoods'), 1, 1, '', ''))
     + (nextDeco ? goalCard(t('d.nextDeco'), t('deco')[nextDeco.id], logs, nextDeco.cost, decoImg(nextDeco.id, false, 56), '') : goalCard(t('d.nextDeco'), t('d.allDecos'), 1, 1, '', ''));
 
@@ -425,6 +424,18 @@ function renderSettings() {
   renderSupport();
 }
 $('rerun').onclick = () => { location.href = 'welcome.html'; };
+$('damReset').onclick = async () => {
+  if (!confirm(t('d.damResetQ'))) return;
+  await api.runtime.sendMessage({ type: 'dam-reset' });
+  localStorage.removeItem('hraz-dam-seen-dash'); localStorage.removeItem('hraz-dam-seen-popup');
+  location.reload();
+};
+$('progressReset').onclick = async () => {
+  if (locked) { alert(t('d.notInDeep')); return; }
+  if (!confirm(t('d.progressResetQ')) || prompt(t('d.progressResetType')) !== t('d.progressResetWord')) return;
+  await api.runtime.sendMessage({ type: 'progress-reset' });
+  location.reload();
+};
 $('exportBtn').onclick = async () => {
   const data = await api.storage.local.get(['config', 'stats']);
   const blob = new Blob([JSON.stringify({ app: 'hraz', version: 3, data }, null, 2)], { type: 'application/json' });

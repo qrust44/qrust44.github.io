@@ -225,6 +225,20 @@ async function handle(msg) {
       await applyRules();
       return { ok: true };
     }
+    case 'dam-reset': {
+      state.stats.damBase = state.stats.stars;
+      await saveStats(state.stats);
+      return { ok: true };
+    }
+    case 'progress-reset': {
+      // klády, medaile, dřeva, dekorace a statistiky soustředění od nuly; seznamy, nastavení a dnešní čas na webech zůstávají
+      const s = state.stats;
+      for (const d of Object.values(s.days)) for (const k of ['focus', 'sessions', 'resisted', 'rewarded', 'calm', 'calmPts', 'kept', 'blocked', 'opened', 'intents', 'intentsG']) delete d[k];
+      Object.assign(s, { stars: 0, damBase: 0, sessionsDone: 0, longest: 0, achTier: {} });
+      today(s);
+      await saveStats(s);
+      return { ok: true };
+    }
     case 'limit-extend': {
       const g = state.config.groups.find((x) => x.id === msg.groupId);
       const st = state.config.settings;

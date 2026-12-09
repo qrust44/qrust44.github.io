@@ -13,13 +13,13 @@ async function render() {
   $('logs').textContent = f.rewards ? fmtLogs(stats.stars) : '';
   show('damWrap', f.rewards && config.onboarded);
   if (f.rewards && config.onboarded) {
-    const lvl = levelInfo(stats.stars);
-    $('damCap').innerHTML = `<b>${lvl.name}</b><span>${lvl.next ? t('toNext', lvl.next.at - stats.stars, lvl.next.name) : t('complete')}</span>`;
+    const dl = damLogsShown(stats), lvl = levelInfo(dl);
+    $('damCap').innerHTML = `<b>${lvl.name}</b><span>${lvl.next ? t('toNext', lvl.next.at - dl, lvl.next.name) : t('complete')}</span>`;
     const wk = JSON.stringify([config.settings.buildWoods ?? null, config.settings.deco ?? null]);
     DAM_CFG = config;
     if (dam && dam.wk !== wk) { dam.wk = wk; dam.refresh(); }
-    if (!dam) (dam = mountDam($('dam'), stats.stars, { p: 2, h: 112, cx: 0.62, key: 'hraz-dam-seen-popup' })).wk = wk;
-    else dam.set(stats.stars);
+    if (!dam) (dam = mountDam($('dam'), dl, { p: 2, h: 112, cx: 0.62, key: 'hraz-dam-seen-popup' })).wk = wk;
+    else dam.set(dl);
   }
 
   show('setup', !config.onboarded);

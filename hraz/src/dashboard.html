@@ -16,7 +16,8 @@
   aside nav a.on { color: var(--text); background: linear-gradient(90deg, #0a1d36, transparent); }
   aside nav a.on::before { background: var(--blue2); }
   aside .bottom { margin-top: auto; padding: 0 22px; }
-  aside .bottom .ph { font-size: 28px; margin-top: 6px; }
+  .page-logs { flex: none; text-align: right; }
+  .page-logs .ph { font-size: 34px; margin-top: 4px; }
   main { padding: 34px 48px 90px; max-width: 1060px; width: 100%; }
   .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
   .head h1 { font-size: 52px; margin-top: 6px; }
@@ -107,7 +108,7 @@
 <aside>
   <div class="brand"><span class="ph" data-nowrap>HRAZ</span></div>
   <nav id="nav"></nav>
-  <div class="bottom"><a class="btn side-sup" href="#podpora" data-i="d.supSide"></a><div class="label" data-i="d.logs"></div><div class="ph wood" id="sideLogs" data-nowrap data-low="#7a4a1c">0</div><a class="made" href="https://hrot.org/" target="_blank" rel="noopener"><span data-i="d.madeBy"></span> <img src="icons/hrot-star.svg" width="17" height="23" alt=""> Hrot <span data-i="d.and"></span> Claude</a></div>
+  <div class="bottom"><a class="btn side-sup" href="#podpora" data-i="d.supSide"></a><a class="made" href="https://hrot.org/" target="_blank" rel="noopener"><span data-i="d.madeBy"></span> <img src="icons/hrot-star.svg" width="17" height="23" alt=""> Hrot <span data-i="d.and"></span> Claude</a></div>
 </aside>
 <main>
   <div class="lock pxbox hidden" id="lockNote" data-i="d.lock"></div>
@@ -161,9 +162,10 @@
 
   <!-- STAVBA -->
   <div data-page="stavba" class="hidden">
-    <div class="head"><div><h1 data-i="d.damTitle"></h1><p data-i="d.damLead"></p></div></div>
+    <div class="head"><div><h1 data-i="d.damTitle"></h1><p data-i="d.damLead"></p></div><div class="page-logs"><div class="label" data-i="d.logs"></div><div class="ph wood" id="pageLogs" data-nowrap data-low="#7a4a1c">0</div></div></div>
     <div class="goals" id="goals"></div>
-    <div class="sec"><div class="label" data-i="d.stages"></div><div class="stages" id="stages"></div></div>
+    <div class="sec"><div class="label" data-i="d.stages"></div><div class="stages" id="stages"></div>
+      <div class="row wrap-row small" style="margin-top:12px"><button id="damReset" data-i="d.damReset"></button><span class="faint" data-i="d.damResetNote"></span></div></div>
     <div class="sec"><div class="row spread"><div class="label" data-i="d.woods"></div><span class="label" id="woodCount"></span></div><p class="small muted" style="margin:-4px 0 12px" data-i="d.woodsNote"></p><div class="woods" id="woods"></div></div>
     <div class="sec"><div class="row spread"><div class="label" data-i="d.decos"></div><span class="label" id="decoCount"></span></div><p class="small muted" style="margin:-4px 0 12px" data-i="d.decosNote"></p><div id="decos"></div></div>
     <div class="collect pxbox" style="margin-top:34px" id="collect"></div>
@@ -194,6 +196,8 @@
     </div>
     <div class="sec"><div class="label" data-i="d.data"></div>
       <div class="row wrap-row"><button id="exportBtn" data-i="d.export"></button><label class="btn"><span data-i="d.import"></span><input type="file" id="importFile" accept="application/json" hidden></label><button id="rerun" data-i="d.rerun"></button></div>
+      <details class="small" style="margin-top:14px"><summary class="faint" data-i="d.dangerZone"></summary>
+        <p class="muted" style="max-width:600px" data-i="d.progressResetLead"></p><button id="progressReset" class="danger" data-i="d.progressReset"></button></details>
     </div>
     <div class="sec" id="podporaSec"><div class="label" data-i="d.support"></div>
       <p class="muted" style="max-width:600px;margin-bottom:14px" data-i="d.supportLead"></p>

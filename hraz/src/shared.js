@@ -419,6 +419,8 @@ function awardAchievements(state) {
   return add;
 }
 
+// Klády, ze kterých je hráz vidět. Po „Postavit znovu“ se hráz staví od první klády, klády samotné zůstávají.
+function damLogsShown(stats) { return Math.max(0, (stats.stars || 0) - (stats.damBase || 0)); }
 function fmtLogs(n) { return t('logs', n); }
 function woodName(w) { return t('woods')[w.id]; }
 // Nejvzácnější dřeva (secret) jsou neznámá, dokud je uživatel neodemkne: jen cena a „???“.
