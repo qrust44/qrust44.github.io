@@ -66,8 +66,11 @@ async function schedulePassAlarm(state) {
 async function tick() {
   const state = await loadAll();
   const now = Date.now();
+  keptDays(state, (await api.storage.local.get('weak')).weak || {});
   const t = today(state.stats);
   const focus = computeFocus(state, now);
+  // limit vyčerpaný dnes: ten den se za udržený limit nic nedává
+  for (const g of state.config.groups) if (g.level === 'limit' && limitUsed(state, g) >= limitTotal(state, g)) (t.limitHit ??= {})[g.id] = 1;
 
   if (focus.active && !focus.paused) {
     t.focus += 1;
@@ -86,6 +89,17 @@ async function tick() {
         if (host && g.domains.some((d) => hostMatches(host, d))) { t.usage[g.id] = (t.usage[g.id] || 0) + 1; addHour(state.stats, 'usage', g.id, 1); counted.add(g.id); }
       }
       if (counted.size) t.distract += 1;
+      // Klidný čas: odměna pro všechny stupně ochrany, nejen pro soustředění. Počítá se jen aktivní čas
+      // v prohlížeči mimo rozptylující weby, mimo soustředění (to má vlastní odměnu) a jen když Hraz něco hlídá.
+      // Čím přísnější stupeň, tím víc klád za minutu.
+      const lv = state.config.groups.filter((g) => g.level !== 'off' && g.domains.length).map((g) => g.level)
+        .sort((a, b) => LEVEL_RANK[b] - LEVEL_RANK[a])[0];
+      if (!counted.size && lv && !(focus.active && !focus.paused) && t.calm < APP.CALM_DAILY_CAP) {
+        t.calm += 1;
+        const before = Math.floor(t.calmPts);
+        t.calmPts = Math.round((t.calmPts + APP.CALM_RATE[lv]) * 100) / 100;
+        if (state.config.features.rewards) state.stats.stars += Math.floor(t.calmPts) - before;
+      }
     }
   } catch { /* okno nemusí existovat */ }
 
@@ -96,6 +110,25 @@ async function tick() {
   awardAchievements(state);
   await api.storage.local.set({ stats: state.stats, passes });
   await applyRules();
+}
+
+/* Celý den udržený blok nebo limit. Při prvním ticku nového dne se vyhodnotí den předchozí:
+   seznam musel mít ten stupeň už na začátku dne, nesměl se během dne zmírnit a limit se nesměl vyčerpat. */
+function keptDays(state, weak) {
+  const s = state.stats, key = dayKey();
+  if (s.keptEval === key) return;
+  const prev = s.keptEval && s.days[s.keptEval];
+  if (prev && state.config.features.rewards && (prev.focus || 0) + (prev.calm || 0) >= 30) {
+    const ok = Object.entries(prev.keepStart || {}).filter(([id, lvl]) => !weak[s.keptEval]?.[id] && !(lvl === 'limit' && prev.limitHit?.[id])
+      && state.config.groups.some((g) => g.id === id));
+    ok.sort((a, b) => APP.KEPT_DAY[b[1]] - APP.KEPT_DAY[a[1]]);
+    let add = 0;
+    for (const [, lvl] of ok.slice(0, APP.KEPT_MAX_GROUPS)) add += APP.KEPT_DAY[lvl];
+    prev.kept = add; s.stars += add;
+  }
+  const t = today(s, key);
+  t.keepStart = Object.fromEntries(state.config.groups.filter((g) => (g.level === 'block' || g.level === 'limit') && g.domains.length).map((g) => [g.id, g.level]));
+  s.keptEval = key;
 }
 
 async function finishSession(state) {
@@ -139,9 +172,28 @@ api.alarms.onAlarm.addListener(async (alarm) => {
 
 api.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'local') return;
+  if (changes.config?.oldValue && changes.config.newValue) await markWeakened(changes.config.oldValue, changes.config.newValue);
   if (changes.session || changes.breakUntil) await scheduleSessionAlarms();
   if (changes.session || changes.breakUntil || changes.config || changes.passes) await applyRules();
 });
+
+/* Seznam, který se dnes zmírnil (nižší stupeň, ubraný web, vyšší limit nebo smazání), dnes nedostane odměnu za udržený den. */
+async function markWeakened(oldC, newC) {
+  const weak = [];
+  for (const o of oldC.groups || []) {
+    if (o.level !== 'block' && o.level !== 'limit') continue;
+    const n = (newC.groups || []).find((g) => g.id === o.id);
+    if (!n || LEVEL_RANK[n.level] < LEVEL_RANK[o.level] || o.domains.some((d) => !n.domains.includes(d))
+      || (o.level === 'limit' && n.level === 'limit' && (n.limitMin > o.limitMin || n.limitPeriod !== o.limitPeriod || limitN(n) !== limitN(o) || limitUnit(n) !== limitUnit(o)))) weak.push(o.id);
+  }
+  if (!weak.length) return;
+  // vlastní klíč, aby se nepřepisoval se statistikami, které zrovna ukládá tick
+  const key = dayKey(), { weak: w = {} } = await api.storage.local.get('weak');
+  const keep = { [key]: { ...(w[key] || {}) } };
+  for (const k of Object.keys(w)) if (k !== key && Object.keys(keep).length < 3) keep[k] = w[k];
+  for (const id of weak) keep[key][id] = 1;
+  await api.storage.local.set({ weak: keep });
+}
 
 /* ---------- zprávy z brány ---------- */
 async function handle(msg) {

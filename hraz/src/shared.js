@@ -3,7 +3,7 @@
 var api = globalThis.browser ?? globalThis.chrome;
 
 var APP = {
-  // Dobrovolná podpora: karta přes Liberapay, Buy Me a Coffee a kryptoměny (stejné jako na hrot.org/contact.html).
+  // Dobrovolná podpora: Buy Me a Coffee (vždy první), Liberapay a kryptoměny (stejné jako na hrot.org/contact.html).
   SUPPORT: {
     liberapay: 'https://liberapay.com/qRust44/',
     bmc: 'https://buymeacoffee.com/hrot',
@@ -13,6 +13,14 @@ var APP = {
   },
   RESIST_STARS: 3,      // klády za to, že stránku zavřeš
   RESIST_DAILY_CAP: 10, // za kolik odolání denně se klády dávají
+  // Odměny rostou s tím, jak těžké je pravidlo dodržet: připomenutí < nádech < limit < blok < soustředění < hluboké soustředění.
+  // Klidný čas = aktivní minuta v prohlížeči mimo rozptylující weby a mimo soustředění. Kolik klád za minutu dá,
+  // určuje nejpřísnější stupeň, který Hraz zrovna hlídá.
+  CALM_RATE: { nudge: 0.2, pause: 0.25, limit: 0.34, block: 0.5 },
+  CALM_DAILY_CAP: 240,  // klidných minut denně, za které se klády dávají
+  // Celý den udržený seznam (nezmírněný, limit nepřekročený), jen když byl uživatel ten den aspoň 30 min u počítače.
+  KEPT_DAY: { limit: 20, block: 40 },
+  KEPT_MAX_GROUPS: 2,   // za kolik seznamů denně se tahle odměna dává
 };
 
 /* ---------- stupně ochrany (od nejmírnějšího) ---------- */
@@ -83,7 +91,7 @@ function dayKey(d = new Date()) {
 }
 function today(stats, key = dayKey()) {
   const d = stats.days[key] || (stats.days[key] = {});
-  for (const k of ['focus', 'distract', 'blocked', 'sessions', 'resisted', 'opened', 'rewarded']) d[k] ??= 0;
+  for (const k of ['focus', 'distract', 'blocked', 'sessions', 'resisted', 'opened', 'rewarded', 'calm', 'calmPts', 'kept']) d[k] ??= 0;
   d.usage ??= {};  // minuty podle seznamu
   d.opens ??= {};  // otevření podle seznamu
   d.ext ??= {};    // minuty navíc za minihru podle seznamu
@@ -385,9 +393,10 @@ var ACHIEVEMENTS = [
   { id: 'sessions', tiers: [1, 10, 50, 250], val: (s) => s.sessionsDone || 0 },
   { id: 'focus', tiers: [1, 10, 100, 500], val: (s) => Math.floor(sumDays(s, 'focus') / 60) },
   { id: 'resist', tiers: [5, 50, 250, 1000], val: (s) => sumDays(s, 'resisted') },
+  { id: 'quiet', tiers: [1, 20, 100, 400], val: (s) => Math.floor(sumDays(s, 'calm') / 60) },
   { id: 'long', tiers: [30, 60, 120, 240], val: (s) => Math.round(s.longest || 0) },
   { id: 'streak', tiers: [3, 7, 30, 100], val: (s, goal) => streak(s, goal) },
-  { id: 'calm', tiers: [1, 7, 30, 100], val: (s, goal) => Object.values(s.days).filter((d) => (d.focus || 0) >= goal && (d.distract || 0) < 15).length },
+  { id: 'calm', tiers: [1, 7, 30, 100], val: (s) => Object.values(s.days).filter((d) => (d.focus || 0) + (d.calm || 0) >= 60 && (d.distract || 0) < 15).length },
   { id: 'woods', tiers: [1, 6, 12, 22], val: (s) => WOODS.filter((w) => s.stars >= w.cost).length },
   { id: 'deco', tiers: [1, 8, 20, 33], val: (s) => DECOS.filter((d) => s.stars >= d.cost).length },
 ];

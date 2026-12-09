@@ -166,7 +166,7 @@
     "bookshelf": "books reading rothbard bastiat orwell",
     "email": "email mail x twitter mastodon nostr social",
     "verify": "pgp gpg key signature nostr npub",
-    "support": "donate tip bitcoin lightning monero liberapay buy me a coffee bmc card stripe",
+    "support": "donate tip bitcoin lightning monero buy me a coffee bmc liberapay card stripe",
     "mirrors": "mirror backup github copy",
     "terminal": "terminal command line shell cli game",
     "avatar-maker": "avatar profile picture pfp cat make create pixel draw editor",

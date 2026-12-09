@@ -163,11 +163,11 @@ function renderWhy() {
   const note = top ? t(`d.whyNote.${top}`, Math.round((sum[top] / total) * 100)) : '';
   $('why').innerHTML = rows + (note ? `<p class="why-note small muted">${note}</p>` : '');
 }
-// Podpora: karta (Liberapay), Buy Me a Coffee, Bitcoin, Lightning, Monero.
+// Podpora: Buy Me a Coffee (vždy první), Liberapay, Bitcoin, Lightning, Monero.
 function renderSupport() {
   const S = APP.SUPPORT;
   // všech pět možností jako stejné karty: karta a kafe vedou na stránku, krypto se kopíruje
-  const pay = [['liberapay', 'Liberapay', '#f6c915'], ['bmc', 'Buy Me a Coffee', '#ffdd00']].filter(([k]) => S[k]);
+  const pay = [['bmc', 'Buy Me a Coffee', '#ffdd00'], ['liberapay', 'Liberapay', '#f6c915']].filter(([k]) => S[k]);
   const coins = [['btc', 'Bitcoin', '#f7931a'], ['ln', 'Lightning (BOLT12)', '#ffd166'], ['xmr', 'Monero', '#f26822']].filter(([k]) => S[k]);
   $('donate').innerHTML = `<div class="coins">${pay.map(([k, name, c]) => `<div class="coin pxbox"><div class="row spread"><b style="color:${c}">${name}</b></div>
       <div class="small muted">${t(`d.sup.${k}`)}</div>

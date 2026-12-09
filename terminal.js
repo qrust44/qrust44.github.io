@@ -75,7 +75,7 @@
     ["contact", "contact.html", "How to reach me.", [
       ["email-and-profiles", "contact.html#email", "Email me, or find me somewhere else."],
       ["verify", "contact.html#verify", "My PGP key and Nostr npub: check that a message really comes from me."],
-      ["support", "contact.html#support", "Bitcoin, Lightning, Monero or a card via Liberapay or Buy Me a Coffee, if you want to."]]],
+      ["support", "contact.html#support", "Bitcoin, Lightning, Monero or a card via Buy Me a Coffee or Liberapay, if you want to."]]],
     ["this-site", "site.html", "How the site is built, what changed, and how to keep a copy.", [
       ["how-its-built", "colophon.html", "What this site is made of, and what it doesn't do."],
       ["changelog", "changelog.html", "What changed, newest first."],
