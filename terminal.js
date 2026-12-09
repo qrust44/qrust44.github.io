@@ -42,12 +42,14 @@
       ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."],
       ["letter-for-heirs", "inheritance.html", "So your family can get to your coins if something happens to you."],
       ["seed-from-dice", "seed-dice.html", "How recovery words come from dice rolls. For learning."]]],
-    ["development", "web-development.html", "Websites made to your brief, and browser extensions. I design and test, AI writes the code.", [
+    ["development", "web-development.html", "Websites made to your brief, a phone app and browser extensions. I design and test, AI writes the code.", [
       ["approach", "web-development.html#approach", "What it's for first, then the design, the code and a lot of testing."],
       ["websites", "web-development.html#websites", "Sites I've made so far.", [
         ["vytahy-kvadro", "web-development.html#websites", "Concept redesign of a Czech lift manufacturer's website (before / after). Not live yet."]]],
+      ["apps", "web-development.html#apps", "Phone apps.", [
+        ["sousto", "https://sousto.hrot.org/", "A calorie tracker for your phone with meal ideas that fit how you eat. Free forever, no account, works offline."]]],
       ["extensions", "web-development.html#extensions", "Browser extensions.", [
-        ["hraz", "hraz/", "A dam against distraction: nudges, breathing, limits and blocks, plus a pixel dam that grows while you focus."]]]]],
+        ["hraz", "https://hraz.hrot.org/", "A dam against distraction: nudges, breathing, limits and blocks, plus a pixel dam that grows while you focus."]]]]],
     ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
       ["texts", "research.html#texts", "Guides and longer pieces, and my thesis.", [
         ["fialova-vlada", "fialova-vlada.html", "Fialova vláda 2021–2025: kritika z pohledu svobody. In Czech."],
@@ -55,7 +57,7 @@
         ["thesis", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
           ["rough-draft", "bakalarka-navrh.html", "The structure of the thesis, in Czech."]]]]],
       ["bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."]]],
-    ["lab", "lab.html", "Makers, toys and free downloads.", [
+    ["lab", "lab.html", "Makers, toys, free downloads and sites I use.", [
       ["makers", "lab.html#makers", "Make a study prompt, an avatar, a banner, a wallpaper, a button or ASCII art.", [
         ["promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."],
         ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],
@@ -71,7 +73,8 @@
         ["avatars", "lab.html#avatars", "45 profile pictures: the cross with the eye, and the old cat."],
         ["landscapes", "lab.html#landscapes", "The little world from the top of these pages, at dusk and at night."],
         ["banners", "lab.html#banners", "31 headers for X, Nostr and YouTube."],
-        ["logos", "lab.html#logos", "Peace, love, anarchy."]]]]],
+        ["logos", "lab.html#logos", "Peace, love, anarchy."]]],
+      ["sites", "lab.html#sites", "Other people's sites I keep going back to: Jellykit, cobalt and Cheat Sheets."]]],
     ["contact", "contact.html", "How to reach me.", [
       ["email-and-profiles", "contact.html#email", "Email me, or find me somewhere else."],
       ["verify", "contact.html#verify", "My PGP key and Nostr npub: check that a message really comes from me."],

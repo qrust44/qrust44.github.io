@@ -80,6 +80,7 @@
     "terminal": "term shell konzole",
     "promptcraft": "prompt ai pc",
     "downloads": "dl stahnout ke-stazeni free",
+    "sites": "sites-i-use jellykit cobalt cheat-sheets oblibene favourites",
     "avatars": "avatary pfp profilovky",
     "banners": "bannery headers",
     "logos": "logo loga",

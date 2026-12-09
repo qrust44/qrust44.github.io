@@ -382,6 +382,14 @@ main:has(> .hero) { overflow-x: clip; }
 .proj-dl dt { font: .7rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--accent); padding-top: 3px; }
 .proj-dl dd { margin: 0; font-size: .88rem; line-height: 1.5; color: #d8d5cd; }
 .proj-note { margin: .7rem 0 0; font-size: .78rem; }
+/* phone apps: whole tall screenshots, the wordmark as the title */
+.proj.app .proj-shot { height: auto; aspect-ratio: 780 / 1328; }
+.proj.app .proj-shot:hover img, .proj.app .proj-shot:focus-visible img { transform: none; }
+.proj-wm { display: block; height: 1.9rem; width: auto; margin: .2rem 0 .1rem; }
+/* Hraz: its pixel H and the name in Pixelify, like on the Hraz page */
+@font-face { font-family: HrazPixel; src: url(assets/projects/hraz/pixelify-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+html body .proj-info h3.hz { display: flex; align-items: center; gap: 12px; margin: .3rem 0 .3rem; font-family: HrazPixel, var(--pixel) !important; font-weight: 600; font-size: 1.7rem !important; line-height: 1; letter-spacing: 3px !important; color: #dde8f3 !important; }
+.proj-brand.hz img { width: 36px; height: 36px; image-rendering: pixelated; }
 @media (max-width: 760px) {
   .proj { grid-template-columns: 1fr; }
   .proj-shot { height: 240px; }

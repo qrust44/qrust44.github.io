@@ -1918,6 +1918,7 @@ html body .proj.ext { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap:
 html body .proj.ext .proj-info { position: sticky; top: 84px; align-self: start; }
 html body .proj.ext .proj-shots { grid-template-columns: 1fr; gap: 10px; }
 html body .proj.ext .proj-shot { height: auto; aspect-ratio: 16 / 10; }
+html body .proj.app .proj-shot { height: auto; aspect-ratio: 780 / 1328; }
 html body .proj.ext .proj-shot img { height: 100%; object-fit: cover; object-position: center; }
 html body .proj.ext .proj-shot:is(:hover, :focus-visible) img { transform: none; }
 html body .proj.ext .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
