@@ -220,9 +220,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .brandbar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-bottom:2px}
 #splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .3s,transform .3s}
 #splash .sw{white-space:nowrap;font:800 clamp(48px,15vw,72px)/1 Unbounded,sans-serif;letter-spacing:-.04em;color:var(--ink)}
-#splash .lt{display:inline-block;animation:rise .36s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*40ms)}
+#splash .lt{display:inline-block;animation:rise .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*62ms)}
 /* the ring is RING in app.js: .68em tall, centred on the letters */
-#splash .so{display:inline-block;width:0.810em;height:0.810em;vertical-align:-0.117em;margin-left:-.04em;color:var(--pisd);overflow:visible;animation:chomp .26s ease-out .52s both}
+#splash .so{display:inline-block;width:0.810em;height:0.810em;vertical-align:-0.117em;margin-left:-.04em;color:var(--pisd);overflow:visible;animation:chomp .3s ease-out .82s both}
 #splash.out{opacity:0;transform:scale(1.04)}
 @keyframes rise{from{transform:translateY(.6em);opacity:0}}
 @keyframes chomp{40%{transform:scale(.92)}}

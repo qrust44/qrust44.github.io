@@ -3,7 +3,7 @@ import { FOODS, norm, DIETS, fits, isFV, IDEAS, ideaFits } from "./foods.js";
 import * as S from "./store.js";
 import { startScan, lookupOFF, validEAN } from "./scan.js";
 
-const VERSION = "1.5.0";
+const VERSION = "1.5.1";
 const $ = s => document.querySelector(s);
 const app = $("#app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -793,7 +793,7 @@ function wipeConfirm(btn) {
   if (sp) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calm) sp.querySelectorAll("animate").forEach(a => { const c = a.parentElement; c.setAttribute(a.getAttribute("attributeName"), a.getAttribute("to")); a.remove(); });
-    setTimeout(() => { sp.classList.add("out"); setTimeout(() => sp.remove(), 320); }, Math.max(0, (calm ? 450 : 850) - performance.now()));
+    setTimeout(() => { sp.classList.add("out"); setTimeout(() => sp.remove(), 320); }, Math.max(0, (calm ? 500 : 1300) - performance.now()));
   }
   // A new day starts at midnight even if the app stays open.
   let lastToday = S.dayKey(new Date());
