@@ -4,14 +4,14 @@ const APPDIR = new URL('app/', location.href).href;
 const TXT = {
   en: {
     demo: 'web demo',
-    intro: ['Go through the short setup in the browser below.', 'Click a distracting site, e.g. instagram.com, and watch the dam step in.', 'Click the beaver icon for the popup: start focus or change the level.', 'Scroll down and build your own dam in the playground.'],
+    intro: ['Go through the short setup in the browser below.', 'Click a distracting site, e.g. instagram.com, and watch the dam step in.', 'Click the {icon} Hraz icon at the top right of the browser for the popup: start focus or change the level.', 'Scroll down and build your own dam in the playground.'],
     introNote: 'Real sites cannot open inside the demo, so they are replaced with placeholders. For real blocking install the extension.',
     chrome: 'Download for Chrome / Edge', firefox: 'Download for Firefox', reset: 'Reset demo', confirmReset: 'Delete everything in the demo and start over?',
     placeholder: 'Type an address, e.g. instagram.com',
   },
   cs: {
     demo: 'webová ukázka',
-    intro: ['Projdi krátké nastavení v prohlížeči dole.', 'Klikni na rozptylující web, třeba instagram.com, a sleduj, jak hráz zasáhne.', 'Klikni na bobra a otevře se okno rozšíření: spusť soustředění nebo změň stupeň.', 'Sjeď dolů a postav si vlastní hráz na pískovišti.'],
+    intro: ['Projdi krátké nastavení v prohlížeči dole.', 'Klikni na rozptylující web, třeba instagram.com, a sleduj, jak hráz zasáhne.', 'Klikni na ikonu Hraz {icon} vpravo nahoře v prohlížeči a otevře se okno rozšíření: spusť soustředění nebo změň stupeň.', 'Sjeď dolů a postav si vlastní hráz na pískovišti.'],
     introNote: 'Skutečné weby se v ukázce otevřít nedají, místo nich je zástupná stránka. Pro skutečné blokování si nainstaluj rozšíření.',
     chrome: 'Stáhnout pro Chrome / Edge', firefox: 'Stáhnout pro Firefox', reset: 'Začít ukázku znovu', confirmReset: 'Smazat všechno v ukázce a začít znovu?',
     placeholder: 'Napiš adresu, např. instagram.com',
@@ -100,7 +100,7 @@ async function shellTexts() {
   await loadAll(); // nastaví LANG podle nastavení ukázky
   const T = TXT[LANG] || TXT.en;
   $('t-demo').textContent = T.demo;
-  $('t-intro').innerHTML = `<ol class="steps">${T.intro.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ol><span class="small faint">${escapeHtml(T.introNote)}</span>`;
+  $('t-intro').innerHTML = `<ol class="steps">${T.intro.map((x) => `<li><span>${escapeHtml(x).replace('{icon}', '<img class="ico" src="app/icons/toolbar32.png" width="20" height="20" alt="">')}</span></li>`).join('')}</ol><span class="small faint">${escapeHtml(T.introNote)}</span>`;
   $('dlChrome').textContent = T.chrome;
   $('dlFirefox').textContent = T.firefox;
   $('reset').textContent = T.reset;
