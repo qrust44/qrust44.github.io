@@ -105,7 +105,7 @@
         T("Banners", "banners", "lab.html#banners", "31 headers for X, Nostr and YouTube."),
         T("Logos", "logos", "lab.html#logos", "Peace, love, anarchy, on black or see-through."),
       ]),
-      T("Sites I use", "sites", "lab.html#sites", "Other people's sites I keep going back to: cobalt and Cheat Sheets."),
+      T("Sites I use", "sites", "lab.html#sites", "Other people's sites I keep going back to: Jellykit, cobalt and Cheat Sheets."),
     ], "lab"),
     T("Contact", "contact/", "contact.html", "How to reach me, check it's me, or send a tip.", [
       T("Email & profiles", "email", "contact.html#email", "Email, X, Mastodon and Nostr."),

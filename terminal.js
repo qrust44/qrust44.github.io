@@ -74,7 +74,7 @@
         ["landscapes", "lab.html#landscapes", "The little world from the top of these pages, at dusk and at night."],
         ["banners", "lab.html#banners", "31 headers for X, Nostr and YouTube."],
         ["logos", "lab.html#logos", "Peace, love, anarchy."]]],
-      ["sites", "lab.html#sites", "Other people's sites I keep going back to: cobalt and Cheat Sheets."]]],
+      ["sites", "lab.html#sites", "Other people's sites I keep going back to: Jellykit, cobalt and Cheat Sheets."]]],
     ["contact", "contact.html", "How to reach me.", [
       ["email-and-profiles", "contact.html#email", "Email me, or find me somewhere else."],
       ["verify", "contact.html#verify", "My PGP key and Nostr npub: check that a message really comes from me."],
