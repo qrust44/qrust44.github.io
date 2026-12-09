@@ -49,7 +49,7 @@
       ["apps", "web-development.html#apps", "Phone apps.", [
         ["sousto", "https://sousto.hrot.org/", "A calorie tracker for your phone with meal ideas that fit how you eat. No account, works offline."]]],
       ["extensions", "web-development.html#extensions", "Browser extensions.", [
-        ["hraz", "hraz/", "A dam against distraction: nudges, breathing, limits and blocks, plus a pixel dam that grows while you focus."]]]]],
+        ["hraz", "https://hraz.hrot.org/", "A dam against distraction: nudges, breathing, limits and blocks, plus a pixel dam that grows while you focus."]]]]],
     ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
       ["texts", "research.html#texts", "Guides and longer pieces, and my thesis.", [
         ["fialova-vlada", "fialova-vlada.html", "Fialova vláda 2021–2025: kritika z pohledu svobody. In Czech."],
