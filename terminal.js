@@ -47,7 +47,7 @@
       ["websites", "web-development.html#websites", "Sites I've made so far.", [
         ["vytahy-kvadro", "web-development.html#websites", "Concept redesign of a Czech lift manufacturer's website (before / after). Not live yet."]]],
       ["apps", "web-development.html#apps", "Phone apps.", [
-        ["sousto", "sousto/", "A calorie tracker for your phone with meal ideas that fit how you eat. No account, works offline."]]],
+        ["sousto", "https://sousto.hrot.org/", "A calorie tracker for your phone with meal ideas that fit how you eat. No account, works offline."]]],
       ["extensions", "web-development.html#extensions", "Browser extensions.", [
         ["hraz", "hraz/", "A dam against distraction: nudges, breathing, limits and blocks, plus a pixel dam that grows while you focus."]]]]],
     ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [
