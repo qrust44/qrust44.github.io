@@ -208,13 +208,13 @@ for (const [k, v] of Object.entries(DC)) DCU[k] = Array.isArray(v) ? v.map((x) =
 // Rozptýlení, která hráz zadržuje: ikonky notifikací plovoucí ve vodě nad hrází.
 const DISTRACT = [
   { rows: ['.rr.rr.', 'rWrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'], pal: { r: '#ff4d6d', W: '#ffc2cd' } },       // srdíčko
-  { rows: ['rrrrrrr', 'rrrwrrr', 'rrrwwrr', 'rrrwrrr', 'rrrrrrr'], pal: { r: '#ff3b3b', w: '#ffffff' } },                       // přehrát video
+  { rows: ['rrrrrrrr', 'rrrwrrrr', 'rrrwwrrr', 'rrrwwwrr', 'rrrwwrrr', 'rrrwrrrr', 'rrrrrrrr'], pal: { r: '#ff3b3b', w: '#ffffff' } },                       // přehrát video
   { rows: ['...y...', '..yYy..', '.yyyyy.', '.yyyyy.', 'yyyyyyy', '...d...'], pal: { y: '#ffc14d', Y: '#ffe9a8', d: '#c98a1f' } }, // zvoneček
   { rows: ['wwwwwww', 'wbwbwbw', 'wwwwwww', '.ww....', 'w......'], pal: { w: '#e8f0f8', b: '#2a78d6' } },                       // zpráva
-  { rows: ['.rrr.', 'rrwrr', 'rrwrr', 'rrrrr', '.rrr.'], pal: { r: '#ff3b3b', w: '#ffffff' } },                                 // červený odznak
+  { rows: ['.rrr.', 'rrwrr', 'rrwrr', 'rrrrr', 'rrwrr', '.rrr.'], pal: { r: '#ff3b3b', w: '#ffffff' } },                                 // červený odznak
   { rows: ['....o..', 'ppppppp', 'ppwwwpp', 'pwwkwwp', 'ppwwwpp', 'ppppppp'], pal: { p: '#e4407a', o: '#ffb347', w: '#ffffff', k: '#3a1030' } }, // foťák
   { rows: ['..cccc', '..c..c', '..c..c', 'ccc.cc', 'ccc.cc'], pal: { c: '#5ee0e0' } },                                          // hudba
-  { rows: ['o......', '.oooooo', '.ooooo.', '..oooo.', '..o..o.'], pal: { o: '#ff9f43' } },                                   // košík
+  { rows: ['oo.....', '.oooooo', '.oooooo', '..ooooo', '..o....', '..ooooo', '..w..w.'], pal: { o: '#ff9f43', w: '#ffe0b8' } },                                   // košík
   { rows: ['.vvvvvv.', 'vvwvvvrv', 'vwwwvrvv', 'vvwvvvvv', 'vv....vv'], pal: { v: '#8e6cff', w: '#ffffff', r: '#ff6b9a' } },   // ovladač
   { rows: ['...y...', '..yyy..', 'yyyyyyy', '.yyyyy.', '.yy.yy.', 'y.....y'], pal: { y: '#ffd84d' } },                         // hvězda
   { rows: ['...r...', '..rr...', '.rrr.r.', '.rryrr.', 'rryyyrr', '.ryyyr.'], pal: { r: '#ff6a2b', y: '#ffd34d' } },           // trend, oheň
@@ -622,6 +622,9 @@ function mountDam(host, logs, opts = {}) {
     // I zadržená ikonka po chvíli přeteče přes hřbet (kromě té úplně největší hráze).
     const stage = levelInfo(target).index;
     const holdP = [0, 0.25, 0.45, 0.65, 0.8, 0.9, 1][stage] ?? 1;
+    // hráz povyrostla: ikonky, které ji ještě nepřelezly, se rozhodují znovu podle nové velikosti
+    if (fl && stage > (fl.stage ?? stage)) for (const f of fl) if (f.x + f.sp.rows[0].length < g.cx) { f.dec = false; f.over = false; f.sink = null; }
+    if (fl) fl.stage = stage;
     if (!fl) {
       const fr = rng(21 + W), n = Math.max(3, Math.min(9, Math.round(W / 26)));
       fl = Array.from({ length: n }, (_, k) => ({ x: (k + fr() * 0.6) * (W / n) - 6, sp: pick(fr()), ph: fr() * 6.28, v: 0.011 + fr() * 0.007, y: null, over: false, dec: false }));
@@ -709,37 +712,37 @@ function mountDam(host, logs, opts = {}) {
 const DSP = {
   'flag-blue': { rows: ['BBBBBB', 'bbbbbb', 'bbbbbb', 'BBBBBB'], pal: { B: '#2a70b6', b: '#7cc4ff' } },
   'flag-red': { rows: ['rrrrrr', 'wwwwww', 'rrrrrr', 'wwwwww'], pal: { r: '#e04848', w: '#f2f2f2' } },
-  'flag-leaf': { rows: ['gggggg', 'ggGGgg', 'gGGGGg', 'gggGgg'], pal: { g: '#2f8a4c', G: '#9be15d' } },
+  'flag-leaf': { rows: ['gggGggg', 'gGgGgGg', 'ggGGGgg', 'gggGggg'], pal: { g: '#2f8a4c', G: '#9be15d' } },
   'flag-check': { rows: ['wkwkwk', 'kwkwkw', 'wkwkwk', 'kwkwkw'], pal: { w: '#f2f2f2', k: '#1a1a1a' } },
-  'flag-pirate': { rows: ['kkkkkk', 'kkwwkk', 'kkwwkk', 'kwkkwk'], pal: { k: '#141414', w: '#f2f2f2' } },
+  'flag-pirate': { rows: ['kkkkkk', 'kwwwwk', 'kwkkwk', 'kkwwkk', 'kwkkwk'], pal: { k: '#141414', w: '#f2f2f2' } },
   'flag-rainbow': { rows: ['rrrrrr', 'oooooo', 'yyyyyy', 'gggggg', 'bbbbbb'], pal: { r: '#ff5a6a', o: '#ff9f43', y: '#ffd166', g: '#6fd6a0', b: '#5aa8ff' } },
-  'flag-star': { rows: ['nnnnnn', 'nnyynn', 'nyyyyn', 'nnyynn'], pal: { n: '#1a2a5a', y: '#ffd34d' } },
+  'flag-star': { rows: ['nnnynnn', 'nnyyynn', 'yyyyyyy', 'nyyyyyn', 'nyynyyn'], pal: { n: '#1a2a5a', y: '#ffd34d' } },
   'flag-galaxy': { rows: ['vvvvvv', 'vwvvpv', 'vvpvvw', 'vpvvvv'], pal: { v: '#2a1a5e', p: '#b77dff', w: '#ffffff' } },
-  'lamp-warm': { rows: ['.k.', 'kyk', 'kYk', '.k.'], pal: { k: '#2a1c12', y: '#ffe28a', Y: '#e0a030' }, glow: '#ffd34d' },
-  'lamp-blue': { rows: ['.k.', 'kck', 'kCk', '.k.'], pal: { k: '#1c2430', c: '#bfe6ff', C: '#3a8ad6' }, glow: '#7cc4ff' },
-  torch: { rows: ['.f.', 'fFf', '.F.', '.k.'], pal: { f: '#ff9f43', F: '#ffe28a', k: '#4a3423' }, glow: '#ff9f43' },
-  string: { rows: ['k.k.k', 'r.y.g'], pal: { k: '#2a1c12', r: '#ff5a6a', y: '#ffd166', g: '#6fd6a0' } },
-  jar: { rows: ['kkk', 'w.w', 'wgw', 'www'], pal: { k: '#4a3423', w: '#9fc3e8', g: '#d8ff5d' }, glow: '#d8ff5d' },
-  orb: { rows: ['.p.', 'pPp', '.p.'], pal: { p: '#b77dff', P: '#f0dcff' }, glow: '#b77dff' },
+  'lamp-warm': { rows: ['..k..', '.kkk.', 'kyYyk', 'kYyYk', 'kyYyk', '.kkk.'], pal: { k: '#2a1c12', y: '#ffe28a', Y: '#e0a030' }, glow: '#ffd34d' },
+  'lamp-blue': { rows: ['..k..', '.kkk.', 'kcCck', 'kCcCk', 'kcCck', '.kkk.'], pal: { k: '#1c2430', c: '#bfe6ff', C: '#3a8ad6' }, glow: '#7cc4ff' },
+  torch: { rows: ['.f.', 'fFf', 'fFf', '.F.', 'kkk', '.k.'], pal: { f: '#ff9f43', F: '#ffe28a', k: '#4a3423' }, glow: '#ff9f43' },
+  string: { rows: ['kkkkkkk', '.k.k.k.', '.r.y.g.'], pal: { k: '#2a1c12', r: '#ff5a6a', y: '#ffd166', g: '#6fd6a0' } },
+  jar: { rows: ['.kkk.', 'waaaw', 'wgaaw', 'waagw', '.www.'], pal: { k: '#4a3423', w: '#9fc3e8', a: '#2c4560', g: '#d8ff5d' }, glow: '#d8ff5d' },
+  orb: { rows: ['.ppp.', 'pWPpp', 'pPppd', 'pppdd', '.ddd.'], pal: { p: '#b77dff', P: '#dcc2ff', W: '#ffffff', d: '#6a3fb0' }, glow: '#b77dff' },
   duck: { rows: ['...gg.', '...gko', 'bbbbb.', '.bbbb.'], pal: { g: '#2f8a4c', k: '#111111', o: '#ffb347', b: '#8a6440' } },
-  frog: { rows: ['.k.k.', 'ggggg', 'gG.Gg'], pal: { k: '#111111', g: '#5fbf4a', G: '#3c8a30' } },
-  owl: { rows: ['b.b', 'yby', 'bwb', 'bwb', '.b.'], pal: { b: '#7a5532', y: '#ffd34d', w: '#d9c3a0' } },
-  heron: { rows: ['..gg.', '..gky', '..g..', '.gg..', 'gggg.', '.ggg.', '..l..', '..l..'], pal: { g: '#9aa8b8', k: '#111111', y: '#ffd34d', l: '#c9a060' } },
-  otter: { rows: ['....bb', '.bbbbk', 'bbbbbb'], pal: { b: '#5a3c26', k: '#111111' } },
-  fox: { rows: ['o.o...', 'ooo...', 'kwo.oo', '.ooooo', '.o.o.w'], pal: { o: '#e07a2f', w: '#f2f2f2', k: '#111111' } },
-  swan: { rows: ['.w....', 'ow....', '.w....', '.wwww.', 'wwwwww'], pal: { w: '#f4f4f4', o: '#ff8c2a' } },
-  reeds: { rows: ['b.b.', 'b.bb', 'g.gb', 'gggg', '.gg.'], pal: { b: '#6b4426', g: '#4b8a4c' } },
-  lilies: { rows: ['.p..', 'gggg'], pal: { p: '#f3a6c8', g: '#2f8a4c' } },
-  mushrooms: { rows: ['rwr', '.s.'], pal: { r: '#e04848', w: '#ffffff', s: '#e8dcc0' } },
-  flowers: { rows: ['y.p', 'g.g'], pal: { y: '#ffd166', p: '#f3a6c8', g: '#4b8a4c' } },
-  glowshrooms: { rows: ['ccc', '.s.'], pal: { c: '#5ee0e0', s: '#bff6f0' }, glow: '#5ee0e0' },
-  crystals: { rows: ['.c.', 'cCc', 'cCc'], pal: { c: '#9b6bff', C: '#e2d2ff' }, glow: '#b77dff' },
-  shooting: { rows: ['....w', '..ww.', 'bb...'], pal: { w: '#ffffff', b: '#5f86b3' } },
-  fireflies: { rows: ['y...', '...y', '.y..'], pal: { y: '#d8ff5d' } },
-  aurora: { rows: ['g.g.g', 'gtgtg', 't.t.t'], pal: { g: '#6fd6a0', t: '#5ee0e0' } },
-  bigmoon: { rows: ['.mmm.', 'mmMmm', 'mMmmm', '.mmm.'], pal: { m: '#e3ecf5', M: '#b9cadb' } },
+  frog: { rows: ['.gg.gg.', 'gwkgkwg', 'ggggggg', 'gGGGGGg', 'gyyyyyg', 'GGg.gGG'], pal: { g: '#5fbf4a', G: '#2f7a28', w: '#ffffff', k: '#111111', y: '#c8e68a' } },
+  owl: { rows: ['.B...B.', 'BbbbbbB', 'bykbkyb', 'bbbobbb', 'bwdwdwb', '.bwwwb.', '..o.o..'], pal: { b: '#7a5532', B: '#4a3220', y: '#ffd34d', k: '#111111', o: '#e0a030', w: '#d9c3a0', d: '#9a7a52' } },
+  heron: { rows: ['...gg..', '..kgkyy', '...g...', '...g...', '..gg...', '.gggg..', 'GGggg..', '..GG...', '...l...', '...l...'], pal: { g: '#b8c4d2', G: '#6e7c8c', k: '#111111', y: '#ffd34d', l: '#c9a060' } },
+  otter: { rows: ['.....bb.', '....bbkb', 'tbbbbbwk', '.bbbbbb.'], pal: { b: '#6b4a30', t: '#4a3221', w: '#c8a682', k: '#111111' } },
+  fox: { rows: ['.d.d....', '.ooo....', 'kwko....', '.wooo...', '.woooooo', '.d.d.oow'], pal: { o: '#e07a2f', d: '#5a2a10', w: '#f2f2f2', k: '#111111' } },
+  swan: { rows: ['.ww....', 'oww....', '..w....', '..w..ww', '.wwwwwW', '.WWWWW.'], pal: { w: '#f4f4f4', W: '#c9d3de', o: '#ff8c2a' } },
+  reeds: { rows: ['.b...', '.b.b.', '.g.b.', 'gg.g.', '.g.gg', '.g.g.'], pal: { b: '#6b4426', g: '#4b8a4c' } },
+  lilies: { rows: ['..pp..', 'gGggGg'], pal: { p: '#f3a6c8', g: '#2f8a4c', G: '#4fb060' } },
+  mushrooms: { rows: ['.rwr..', 'rrrrr.', '..s.rw', '..s..s'], pal: { r: '#e04848', w: '#ffffff', s: '#e8dcc0' } },
+  flowers: { rows: ['.y..p.', 'yoypPp', '.y..p.', '.g..g.'], pal: { y: '#ffd166', o: '#e07a2f', p: '#f3a6c8', P: '#fff2a8', g: '#4b8a4c' } },
+  glowshrooms: { rows: ['.cCc..', 'ccccc.', '..s.cC', '..s..s'], pal: { c: '#5ee0e0', C: '#d8fffb', s: '#bff6f0' }, glow: '#5ee0e0' },
+  crystals: { rows: ['..C..', 'c.Cc.', 'cCCcc', 'dCccd'], pal: { c: '#9b6bff', C: '#e2d2ff', d: '#5a3aa0' }, glow: '#b77dff' },
+  shooting: { rows: ['.......w', '......wW', '....bww.', '..bb....', 'bb......'], pal: { w: '#ffffff', W: '#ffe28a', b: '#5f86b3' } },
+  fireflies: { rows: ['.g.....', 'gyg..g.', '.g..gyg', '..g..g.', '.gyg...', '..g....'], pal: { y: '#d8ff5d', g: '#4a6a1e' } },
+  aurora: { rows: ['.....pp', '...ppgg', '.ppggtg', 'pggtgtg', 'gtgt.t.', 't.t....'], pal: { g: '#6fd6a0', t: '#5ee0e0', p: '#b77dff' } },
+  bigmoon: { rows: ['.mmmm.', 'mmmMmm', 'mMmmmS', 'mmmmMS', 'mmmmSS', '.mSSS.'], pal: { m: '#e3ecf5', M: '#b9cadb', S: '#8ea5bd' } },
   meteors: { rows: ['r...w', '.r.w.', '..y..'], pal: { r: '#ff7ad9', w: '#ffffff', y: '#ffd166' } },
-  comet: { rows: ['......w', '...ttWw', 'tt.....'], pal: { w: '#ffffff', W: '#bfe6ff', t: '#5f86b3' } },
+  comet: { rows: ['......Ww', '...tttWW', 'tt......'], pal: { w: '#ffffff', W: '#bfe6ff', t: '#5f86b3' } },
 };
 for (const sp of Object.values(DSP)) sp.u = Object.fromEntries(Object.entries(sp.pal).map(([k, v]) => [k, hexU32(v)]));
 function spPut(frame, g, sp, x, y, opts = {}) {
@@ -824,8 +827,8 @@ function drawDecos(frame, g, L, deco, now, yw, yd, leftEdge) {
   for (const id of deco.plant || []) {
     const sp = DSP[id];
     if (id === 'reeds') {
-      for (const x of [3, 9, 17]) if (x + 4 < leftEdge - 4) spPut(frame, g, sp, x, yw - 3, { under: yw });
-      if (right + 10 < W) spPut(frame, g, sp, right + 4, yd - 3, { under: yd });
+      for (const x of [3, 9, 17]) if (x + 4 < leftEdge - 4) spPut(frame, g, sp, x, yw - 4, { under: yw });
+      if (right + 10 < W) spPut(frame, g, sp, right + 4, yd - 4, { under: yd });
     } else if (id === 'lilies') {
       for (let k = 0; k < 4; k++) { const x = Math.round(6 + (k / 4) * (leftEdge - 16)) + (k % 2) * 3; if (x + 4 < leftEdge - 2) spPut(frame, g, sp, x, yw - 1, { map: (ch) => (ch === 'p' && k % 2 ? DCU.water[0] : null) }); }
       for (let k = 0; k < 2; k++) { const x = right + 14 + k * 17; if (x + 4 < W) spPut(frame, g, sp, x, yd - 1); }
@@ -881,8 +884,8 @@ function drawDecos(frame, g, L, deco, now, yw, yd, leftEdge) {
       const fl = (Math.sin(now / 260) + Math.sin(now / 97)) > -0.6;
       const pulse = deco.light === 'orb' ? 0.25 + 0.2 * Math.sin(now / 500) : fl ? 0.32 : 0.2;
       glowAt(frame, g, x, yb - h - 1, sp.glow, deco.light === 'orb' ? 5 : 4, pulse);
-      spPut(frame, g, sp, x - 1, yb - h - sp.rows.length + 1, {
-        map: (ch) => (deco.light === 'torch' && ch === 'f' && fl ? sp.u.F : deco.light === 'jar' && ch === 'g' && ((tick) % 4) === 0 ? sp.u.w : null),
+      spPut(frame, g, sp, x - (sp.rows[0].length >> 1), yb - h - sp.rows.length + 1, {
+        map: (ch) => (deco.light === 'torch' && ch === 'f' && fl ? sp.u.F : deco.light === 'jar' && ch === 'g' && ((tick) % 4) === 0 ? sp.u.a : null),
       });
     }
   }
@@ -904,12 +907,12 @@ function drawDecos(frame, g, L, deco, now, yw, yd, leftEdge) {
       const x = Math.min(W - w - 1, right + 6); if (x < right) continue;
       spPut(frame, g, sp, x, yd - h + 2, { under: yd + 1 });
     } else if (id === 'owl') {
-      const x = L.stake ? L.stake.x - 1 : L.tl, y = L.stake ? L.stake.y - h : topAt(x + 1) - h;
+      const x = L.stake ? L.stake.x - (w >> 1) : L.tl, y = L.stake ? L.stake.y - h : topAt(x + 1) - h;
       spPut(frame, g, sp, x, y, { map: (ch) => (ch === 'y' && (tick % 37) === 0 ? sp.u.b : null) });
     } else if (id === 'frog') {
-      const x = L.tl + 2; spPut(frame, g, sp, x, topAt(x + 2) - h);
+      const x = L.tl + 2; spPut(frame, g, sp, x, topAt(x + 3) - h);
     } else if (id === 'fox') {
-      const x = Math.round((L.tl + L.tr) / 2); spPut(frame, g, sp, x, topAt(x + 2) - h);
+      const x = Math.round((L.tl + L.tr) / 2); spPut(frame, g, sp, x, topAt(x + 3) - h);
     }
   }
   // světlušky kolem hráze
