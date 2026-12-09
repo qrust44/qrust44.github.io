@@ -219,13 +219,17 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .brand b{font:800 23px/1 Unbounded,sans-serif;letter-spacing:-.04em}
 @media(prefers-color-scheme:dark){.brand svg{color:var(--pis)}}
 .brandbar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-bottom:2px}
-#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;transition:opacity .4s}
-#splash svg{width:120px;height:120px;color:var(--pick)}
-#splash b{font:800 44px/1 Unbounded,sans-serif;letter-spacing:-.04em}
-@media(prefers-color-scheme:dark){#splash svg{color:var(--pis)}}
-#splash.out{opacity:0}
-@media(prefers-reduced-motion:no-preference){#splash svg{animation:pop .5s cubic-bezier(.2,.8,.2,1)}}
-@keyframes pop{from{transform:scale(.8);opacity:0}}
+#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .3s,transform .3s}
+#splash .sw{white-space:nowrap;font:800 clamp(48px,15vw,72px)/1 Unbounded,sans-serif;letter-spacing:-.04em;color:var(--ink)}
+#splash .lt{display:inline-block;animation:rise .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
+/* sized to Unbounded's own o: .62em tall, sitting .02em under the baseline */
+#splash .so{display:inline-block;width:.738em;height:.738em;vertical-align:-.079em;margin-left:-.04em;color:var(--pisd);overflow:visible;animation:chomp .3s ease-out .72s both}
+#splash.out{opacity:0;transform:scale(1.04)}
+@keyframes rise{from{transform:translateY(.6em);opacity:0}}
+@keyframes chomp{40%{transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){#splash .lt,#splash .so{animation:none}}
+/* a computer gets the page about Sousto, not the intro */
+@media(hover:hover) and (pointer:fine){#splash{display:none}}
 
 /* computer: what it is + QR */
 body.deskmode #app{max-width:none;padding:0}

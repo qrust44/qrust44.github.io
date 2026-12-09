@@ -3,7 +3,7 @@ import { FOODS, norm } from "./foods.js";
 import * as S from "./store.js";
 import { startScan, lookupOFF, validEAN } from "./scan.js";
 
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const $ = s => document.querySelector(s);
 const app = $("#app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -640,8 +640,13 @@ function wipeConfirm(btn) {
   ST = loadST();
   setLang(ST.lang || detectLang());
   render();
+  // Intro: "sous t" rises, the last o is drawn as the ring and bitten, then the app shows.
   const sp = document.getElementById("splash");
-  if (sp) setTimeout(() => { sp.classList.add("out"); setTimeout(() => sp.remove(), 450); }, Math.max(0, 700 - performance.now()));
+  if (sp) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm) sp.querySelectorAll("animate").forEach(a => { const c = a.parentElement; c.setAttribute(a.getAttribute("attributeName"), a.getAttribute("to")); a.remove(); });
+    setTimeout(() => { sp.classList.add("out"); setTimeout(() => sp.remove(), 320); }, Math.max(0, (calm ? 500 : 1150) - performance.now()));
+  }
   // A new day starts at midnight even if the app stays open.
   let lastToday = S.dayKey(new Date());
   setInterval(() => { const k = S.dayKey(new Date()); if (k !== lastToday) { if (cur === lastToday) { cur = k; if (ST.onboarded && !sheetEl) renderMain(); } lastToday = k; } }, 60000);
