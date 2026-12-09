@@ -427,7 +427,7 @@ function renderMain() {
   });
   $("#mode").onclick = () => { const dd = day(cur); dd.mode = modeOf(cur) === "train" ? "rest" : "train"; saveDay(cur, dd); renderMain(); };
   $("#set").onclick = openSettings;
-  const ib = $("#idea"); if (ib) ib.onclick = () => openIdeas();
+  const ib = $("#idea"); if (ib) ib.onclick = () => openIdeas(ideaSlot());
   app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({ scan: openScan, search: openSearch, quick: openQuick, recent: openRecent })[b.dataset.a]());
   app.querySelectorAll("[data-ent]").forEach(b => b.onclick = () => { const e = day(cur).items.find(x => x.id === b.dataset.ent); if (e) openEntry(e); });
 }
@@ -510,8 +510,14 @@ function slotBudget(slot, left, k = cur) {
   // A skipped meal doesn't make the next one huge: at most a quarter more than its usual share.
   return Math.max(0, Math.min(left * SHARE[slot] / w, goalKcal(k) * SHARE[slot] * 1.25));
 }
+// The meal to suggest: the one for this time of day, or the next one if it's already logged.
+function ideaSlot() {
+  const order = ["b", "l", "s", "d"], eaten = new Set(day(cur).items.map(e => e.meal)), now = mealNow();
+  if (now === "s" || !eaten.has(now)) return now;
+  return order.slice(order.indexOf(now) + 1).find(m => m === "s" || !eaten.has(m)) || "s";
+}
 function ideaCard(left, sum) {
-  const slot = mealNow(), budget = r10(slotBudget(slot, left)), fvTo = ST.emph.includes("fv") ? Math.max(0, FV_DAY - Math.floor(sum.fv / FV_G)) : 0;
+  const slot = ideaSlot(), budget = r10(slotBudget(slot, left)), fvTo = ST.emph.includes("fv") ? Math.max(0, FV_DAY - Math.floor(sum.fv / FV_G)) : 0;
   const sub = left < 120 ? t("ideaDone") : t("ideaSub", { n: fmt(budget), meal: t("macc_" + slot) });
   return `<button class="idea" id="idea"><span class="ii">${LOGO("ib")}</span><span class="it"><b>${t("ideaBtn")}</b><small>${esc(sub)}${fvTo && left >= 120 ? " · " + esc(t("fvLeft", { n: fvTo })) : ""}</small></span>${IC.right}</button>`;
 }

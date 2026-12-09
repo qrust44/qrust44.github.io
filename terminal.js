@@ -42,10 +42,12 @@
       ["time-test-planner", "planner.html", "Which of your coins are tax-free, and when."],
       ["letter-for-heirs", "inheritance.html", "So your family can get to your coins if something happens to you."],
       ["seed-from-dice", "seed-dice.html", "How recovery words come from dice rolls. For learning."]]],
-    ["development", "web-development.html", "Websites made to your brief, and browser extensions. I design and test, AI writes the code.", [
+    ["development", "web-development.html", "Websites made to your brief, a phone app and browser extensions. I design and test, AI writes the code.", [
       ["approach", "web-development.html#approach", "What it's for first, then the design, the code and a lot of testing."],
       ["websites", "web-development.html#websites", "Sites I've made so far.", [
         ["vytahy-kvadro", "web-development.html#websites", "Concept redesign of a Czech lift manufacturer's website (before / after). Not live yet."]]],
+      ["apps", "web-development.html#apps", "Phone apps.", [
+        ["sousto", "sousto/", "A calorie tracker for your phone with meal ideas that fit how you eat. No account, works offline."]]],
       ["extensions", "web-development.html#extensions", "Browser extensions.", [
         ["hraz", "hraz/", "A dam against distraction: nudges, breathing, limits and blocks, plus a pixel dam that grows while you focus."]]]]],
     ["research-and-writing", "research.html", "Practical guides, books, and my bachelor's thesis on the way.", [

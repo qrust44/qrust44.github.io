@@ -299,4 +299,4 @@ body.deskmode .sheet.on{transform:translate(-50%,-50%);opacity:1}
 .ic-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .ic-h b{font-size:16px}.ic-h span{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .ic p{margin:0}.ic-n{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
-.ic .btn{justify-self:start;margin-top:4px}
+.ic .btn{justify-self:start;margin-top:4px;color:var(--pis)}

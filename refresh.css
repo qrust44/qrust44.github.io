@@ -382,6 +382,10 @@ main:has(> .hero) { overflow-x: clip; }
 .proj-dl dt { font: .7rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--accent); padding-top: 3px; }
 .proj-dl dd { margin: 0; font-size: .88rem; line-height: 1.5; color: #d8d5cd; }
 .proj-note { margin: .7rem 0 0; font-size: .78rem; }
+/* phone apps: whole tall screenshots, the wordmark as the title */
+.proj.app .proj-shot { height: auto; aspect-ratio: 780 / 1328; }
+.proj.app .proj-shot:hover img, .proj.app .proj-shot:focus-visible img { transform: none; }
+.proj-wm { display: block; height: 1.9rem; width: auto; margin: .2rem 0 .1rem; }
 @media (max-width: 760px) {
   .proj { grid-template-columns: 1fr; }
   .proj-shot { height: 240px; }
