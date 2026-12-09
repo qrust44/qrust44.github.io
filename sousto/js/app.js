@@ -3,7 +3,7 @@ import { FOODS, norm } from "./foods.js";
 import * as S from "./store.js";
 import { startScan, lookupOFF, validEAN } from "./scan.js";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const $ = s => document.querySelector(s);
 const app = $("#app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -33,13 +33,17 @@ const IC = {
   share: P('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>'),
   dots: P('<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>'),
   menu: P('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  target: P('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>'),
+  bars: P('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
+  phone: P('<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>'),
+  lock: P('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>'),
   dotsH: P('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),
   back: P('<path d="m15 18-6-6 6-6"/>'), book: P('<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>'),
   tabs: P('<rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/>'),
   plus: P('<path d="M12 5v14M5 12h14"/>'), edit: P('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
 };
 // The bitten ring. Bites are cut out with a mask, so it works in one colour on anything.
-const LOGO = (cls = "") => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><mask id="lb${cls}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><circle cx="70.7" cy="11.2" r="10"/><circle cx="81.1" cy="18.9" r="10"/><circle cx="88.8" cy="29.3" r="10"/></mask><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="16" mask="url(#lb${cls})"/></svg>`;
+const LOGO = (cls = "") => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><mask id="lb${cls}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><circle cx="67.1" cy="11.6" r="13.5"/><circle cx="79.7" cy="20.3" r="13.5"/><circle cx="88.4" cy="32.9" r="13.5"/></mask><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="16" mask="url(#lb${cls})"/></svg>`;
 const bites = (deg, R = 96, r = 13) => [-13, 0, 13].map(o => { const a = (deg + o) * Math.PI / 180; return `<circle cx="${(100 + R * Math.cos(a)).toFixed(1)}" cy="${(100 + R * Math.sin(a)).toFixed(1)}" r="${r}" fill="#000"/>`; }).join("");
 
 /* ---------- settings and targets ---------- */
@@ -146,16 +150,34 @@ function render() {
   renderMain();
 }
 
+// On a computer: what Sousto is, and a big QR code to open it on the phone.
 function renderDesk() {
   const url = location.origin + location.pathname;
-  app.innerHTML = `<div class="desk"><div class="card">${LOGO("mark")}<h1>${t("desktopT")}</h1><p class="sub">${t("desktopS")}</p><canvas id="qr" width="480" height="480" aria-label="QR"></canvas><div class="url">${esc(url)}</div>
-  <div class="seg" role="group" aria-label="${t("language")}"><button data-l="en" aria-pressed="${getLang() === "en"}">EN</button><button data-l="cs" aria-pressed="${getLang() === "cs"}">CS</button></div>
-  <button class="link" id="anyway">${t("desktopAnyway")}</button></div></div>`;
-  app.querySelector(".mark").style.cssText = "width:88px;height:88px;color:var(--pisd)";
+  document.body.classList.add("deskmode");
+  const FI = [IC.scan, IC.target, IC.bars, IC.star, IC.phone, IC.lock];
+  app.innerHTML = `<div class="dk">
+    <header class="dk-h"><div class="brand">${LOGO("bl")}<b>sousto</b></div>
+      <div class="seg" role="group" aria-label="${t("language")}"><button data-l="en" aria-pressed="${getLang() === "en"}">EN</button><button data-l="cs" aria-pressed="${getLang() === "cs"}">CS</button></div></header>
+    <section class="dk-main">
+      <div class="dk-txt">
+        <h1>${t("deskH")}</h1>
+        <p class="lead">${t("deskLead")}</p>
+        <div class="chips">${["chipNoAcc", "chipFree", "chipNoAds", "chipOffline"].map(k => `<span>${t(k)}</span>`).join("")}</div>
+        <div class="free"><b>${t("deskFreeT")}</b><span>${t("deskFreeS")}</span></div>
+        <div class="feats">${[1, 2, 3, 4, 5, 6].map(i => `<div class="ft"><span>${FI[i - 1]}</span><div><b>${t("f" + i + "t")}</b><p>${t("f" + i + "d")}</p></div></div>`).join("")}</div>
+      </div>
+      <div class="dk-qr"><div class="qrcard">
+        <h2>${t("qrT")}</h2><p>${t("qrS")}</p>
+        <div class="qrbox"><canvas id="qr" width="560" height="560" aria-label="QR"></canvas><div class="qrlogo">${LOGO("ql")}</div></div>
+        <div class="url">${esc(url.replace(/^https?:\/\//, ""))}</div>
+      </div><button class="link" id="anyway">${t("desktopAnyway")}</button></div>
+    </section>
+    <footer class="dk-f">${t("deskFoot")}</footer></div>`;
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); render(); });
-  $("#anyway").onclick = () => { sessionStorage.setItem("sousto-desk", "1"); render(); };
+  $("#anyway").onclick = () => { sessionStorage.setItem("sousto-desk", "1"); document.body.classList.remove("deskmode"); render(); };
   const draw = () => {
-    const q = window.qrcode(0, "M"); q.addData(url); q.make();
+    // High error correction, so the logo in the middle doesn't stop it scanning.
+    const q = window.qrcode(0, "H"); q.addData(url); q.make();
     const cv = $("#qr"); if (!cv) return;
     const g = cv.getContext("2d"), n = q.getModuleCount(), cell = Math.floor(cv.width / n), off = Math.floor((cv.width - cell * n) / 2);
     g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#22351c";
@@ -318,7 +340,8 @@ function renderMain() {
     return `<div class="meal"><h3>${t("meal_" + m)}<span>${fmt(tot)} kcal</span></h3>${it.map(e => `<button class="ent" data-ent="${e.id}"><span class="nm"><span>${esc(e.name)}</span><small>${esc([e.g ? fmt(e.g) + " g" : "", e.sub].filter(Boolean).join(" · "))}</small></span><b>${fmt(e.n.kcal || 0)} kcal</b></button>`).join("")}</div>`;
   }).join("");
   app.innerHTML = `
-  <div class="top"><button class="icon" data-day="-1" aria-label="−1">${IC.left}</button><button class="day" data-day="0">${esc(dayLabel(cur))}</button><button class="icon" data-day="1" aria-label="+1" ${isToday ? 'style="visibility:hidden"' : ""}>${IC.right}</button><button class="icon" id="set" aria-label="${t("settings")}">${IC.gear}</button></div>
+  <div class="brandbar"><div class="brand">${LOGO("bm")}<b>sousto</b></div><button class="icon" id="set" aria-label="${t("settings")}">${IC.gear}</button></div>
+  <div class="top"><button class="icon" data-day="-1" aria-label="−1">${IC.left}</button><button class="day" data-day="0">${esc(dayLabel(cur))}</button><button class="icon" data-day="1" aria-label="+1" ${isToday ? 'style="visibility:hidden"' : ""}>${IC.right}</button></div>
   <div class="modebar"><button class="chip ${modeOf(cur) === "train" ? "tr" : ""}" id="mode">${t(modeOf(cur))} · ${fmt(goal)} kcal</button></div>
   <div class="ringw"><svg viewBox="0 0 200 200" role="img" aria-label="${fmt(Math.abs(left))} ${over ? t("over") : t("left")}">
     <defs><mask id="ab" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="240"><rect x="-20" y="-20" width="240" height="240" fill="#fff"/><g id="bm">${f > 0 ? bites(-90 + 360 * Math.min(lastF, .999)) : ""}</g></mask></defs>
@@ -617,6 +640,8 @@ function wipeConfirm(btn) {
   ST = loadST();
   setLang(ST.lang || detectLang());
   render();
+  const sp = document.getElementById("splash");
+  if (sp) setTimeout(() => { sp.classList.add("out"); setTimeout(() => sp.remove(), 450); }, Math.max(0, 700 - performance.now()));
   // A new day starts at midnight even if the app stays open.
   let lastToday = S.dayKey(new Date());
   setInterval(() => { const k = S.dayKey(new Date()); if (k !== lastToday) { if (cur === lastToday) { cur = k; if (ST.onboarded && !sheetEl) renderMain(); } lastToday = k; } }, 60000);

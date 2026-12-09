@@ -15,9 +15,9 @@ def ring(size, scale, bg, fg):
     ro, ri = 42 * u, 26 * u
     d.ellipse([c - ro, c - ro, c + ro, c + ro], fill=255)
     d.ellipse([c - ri, c - ri, c + ri, c + ri], fill=0)
-    for deg in (-62, -45, -28):  # tři oblouky kousnutí vpravo nahoře
+    for deg in (-66, -45, -24):  # tři oblouky kousnutí vpravo nahoře
         a = math.radians(deg)
-        x, y, r = c + 44 * u * math.cos(a), c + 44 * u * math.sin(a), 10 * u
+        x, y, r = c + 42 * u * math.cos(a), c + 42 * u * math.sin(a), 13.5 * u
         d.ellipse([x - r, y - r, x + r, y + r], fill=0)
     img.paste(Image.new("RGBA", (S, S), fg), (0, 0), m)
     return img.resize((size, size), Image.LANCZOS)

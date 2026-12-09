@@ -7,7 +7,8 @@ Bez účtu a bez serveru: všechno zůstává v prohlížeči v telefonu (Indexe
 ## Co umí (fáze 1)
 - **Úvodní průvodce:** jazyk, co sledovat (jen kalorie / + bílkoviny / makra / všechno), cíl (zhubnout / udržet / nabrat), tělo (pohlaví, věk, výška, váha), běžný den bez cvičení (4 úrovně) a cvičení (kolikrát týdně, jaký trénink, jak dlouho). Z toho se cíle spočítají samy: klidový den = Mifflin–St Jeor × běžný pohyb ± cíl (hubnutí −20 %, nejvýš −500 kcal; nabírání +300), tréninkový den = klidový + trénink (čistý MET × váha × délka). Bílkoviny 1,3–1,8 g/kg (při BMI nad 27 z váhy pro BMI 25). Uživatel vidí výsledek a krátké vysvětlení; ruční úprava je schovaná pod odkazem. V Nastavení se čísla přepočítají, když se změní údaje.
 - **Návod „Přidat na plochu“** s výběrem telefonu a prohlížeče (iPhone: Safari, Chrome, Firefox, Brave; Android: Chrome, Samsung Internet, Firefox, Brave), předvybere se ten, ve kterém je stránka otevřená. Na Androidu i tlačítko Instalovat, když to prohlížeč nabídne.
-- **Na počítači** se místo aplikace ukáže QR kód „otevři v telefonu“ (jde to přeskočit).
+- **Na počítači** se ukáže úvodní stránka: co Sousto je (bez účtu, zdarma, bez reklam, offline), že funkce placené jinde jsou tu zdarma, 6 funkcí a velký QR kód s logem „otevři v telefonu“ (jde to přeskočit).
+- **Značka v aplikaci:** při spuštění krátká úvodní obrazovka s logem a názvem, na hlavní obrazovce nahoře logo + „sousto“.
 - **Hlavní obrazovka:** kruh „zbývá X kcal“ s ukousnutím, které se posouvá s tím, kolik je snědeno; přes limit zčervená. Pod ním bílkoviny / makra / vláknina, cukr, sůl podle nastavení. Přepínač klidový / tréninkový den (jiný limit kcal, víc sacharidů). Listování dny dozadu.
 - **4 tlačítka:** Skenovat (čárový kód kamerou: nativní BarcodeDetector, jinak ZXing; dvě stejná čtení a kontrolní číslice; jde napsat i ručně), Hledat (asi 70 základních potravin + vlastní jídla + oblíbené, bez ohledu na diakritiku), Rychle (jen kalorie a makra), Nedávné (oblíbené a nejčastější za 30 dní, jedním ťuknutím).
 - **Produkt chybí v Open Food Facts:** formulář na opsání etikety (na 100 g), uloží se natrvalo.
@@ -22,7 +23,7 @@ Bez účtu a bez serveru: všechno zůstává v prohlížeči v telefonu (Indexe
 - Ikony: `python3 make-icons.py` (potřebuje Pillow)
 
 ## Identita
-Barvy: pistácie `#B5D06A`, okurka `#22351C`, malina `#E23D64` (bílkoviny, hlavní akce), žloutek `#FFC83D` (tréninkový den), smetana `#FBFAF3`, noc `#121A10`. Písma Unbounded (čísla, nadpisy) a Figtree (text). Logo: kruh s ukousnutým kouskem vpravo nahoře, slovní značka malými písmeny „sousto“. Tón: kamarád, ne trenér, bez výčitek.
+Barvy: pistácie `#B5D06A`, okurka `#22351C`, malina `#E23D64` (bílkoviny, hlavní akce), žloutek `#FFC83D` (tréninkový den), smetana `#FBFAF3`, noc `#121A10`. Písma Unbounded (čísla, nadpisy) a Figtree (text). Logo: kruh s výrazným ukousnutím vpravo nahoře (tři oblouky, r = 13,5 na vzdálenosti 42 od středu), slovní značka malými písmeny „sousto“. Tón: kamarád, ne trenér, bez výčitek.
 
 ## Dál
 2. AI z textu a hlasu (malý backend s limitem na uživatele), 3. AI z fotky jídla a etiket, 4. recepty s proměnnou, „co si mám ještě dát“, nákupní seznam, grafy, váha, série, připomínky, volitelný účet a synchronizace.
