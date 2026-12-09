@@ -346,7 +346,7 @@ function damBackground(g) {
     buf[y * W + x] = DCU.star[r() < 0.8 ? 0 : r() < 0.7 ? 1 : 2];
   }
   // měsíc
-  const mx = Math.round(W * 0.42), my = Math.round(H * 0.15), mr = Math.max(3, Math.round(H * 0.055));
+  const mx = Math.max(Math.round(H * 0.12), Math.round(Math.min(W * 0.42, g.cx - g.hd * 0.95))), my = Math.round(H * 0.15), mr = Math.max(3, Math.round(H * 0.055));
   for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) {
     if (x * x + y * y > mr * mr + mr * 0.6) continue;
     const shade = (x + mr * 0.45) ** 2 + (y - mr * 0.3) ** 2 < (mr * 0.95) ** 2 ? 0 : x + y > mr * 0.6 ? 2 : 1;

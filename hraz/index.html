@@ -124,7 +124,7 @@ const TX = {
         ['Block', 'The site is simply closed. No way around it.']],
     s: [['1-breathe', 'Take a breath first', 'Before a distracting site opens, a slow wave runs across the screen. Often that is all it takes to change your mind.'],
         ['3-decide', 'Decide on purpose', 'Say why you are going and pick how many minutes you want. The overview later shows what really pulls you in.'],
-        ['2-dam', 'Watch your dam grow', 'Every minute of focus is a log. Closing a site instead of opening it earns more. The dam grows through seven stages, from a single log to a full waterworks.'],
+        ['2-dam', 'Watch your dam grow', 'Every minute of focus is a log. You also earn for closing a site instead of opening it, for quiet time away from your lists and for keeping a block or limit all day. The stricter the rule, the bigger the reward. The dam grows through seven stages, from a single log to a full waterworks.'],
         ['4-collection', 'Collect woods and decorations', 'Unlock rare woods like lava or diamond (the rarest stay unknown until you get there), and decorate your dam with flags, lights, animals and northern lights.'],
         ['5-focus', 'Focus in one click', 'Pick how long, press start, and distracting sites stay closed until you are done. Deep focus has no breaks and earns double logs.'],
         ['6-mini-game', 'Earn a few more minutes', 'Hit your limit? Win a 30-second mini game to get extra time. Each one gets harder during the day.']],
@@ -144,7 +144,7 @@ const TX = {
         ['Blok', 'Web je prostě zavřený. Žádná zadní vrátka.']],
     s: [['1-breathe', 'Nejdřív se nadechni', 'Než se rozptylující web otevře, přejede přes obrazovku pomalá vlna. Často to stačí, aby sis to rozmyslel(a).'],
         ['3-decide', 'Rozhoduj se vědomě', 'Řekni, proč tam jdeš, a vyber, kolik minut chceš. Přehled ti pak ukáže, co tě doopravdy táhne.'],
-        ['2-dam', 'Sleduj, jak hráz roste', 'Každá minuta soustředění je kláda. Zavřít web místo otevření vynese další. Hráz roste sedmi stupni, od jediné klády po vodní dílo.'],
+        ['2-dam', 'Sleduj, jak hráz roste', 'Každá minuta soustředění je kláda. Další vyděláš, když web zavřeš místo otevření, za klidný čas mimo tvoje seznamy a za blok nebo limit udržený celý den. Čím přísnější pravidlo, tím větší odměna. Hráz roste sedmi stupni, od jediné klády po vodní dílo.'],
         ['4-collection', 'Sbírej dřeva a dekorace', 'Odemkni vzácná dřeva jako láva nebo diamant (ta nejvzácnější zůstanou neznámá, dokud k nim nedojdeš) a ozdob hráz vlajkami, světly, zvířaty a polární září.'],
         ['5-focus', 'Soustředění na jedno kliknutí', 'Vyber, jak dlouho, zmáčkni start a rozptylující weby zůstanou zavřené. Hluboké soustředění nemá pauzy a dává dvojnásob klád.'],
         ['6-mini-game', 'Získej pár minut navíc', 'Došel limit? Vyhraj 30sekundovou mini hru a dostaneš čas navíc. Každá další je během dne těžší.']],
@@ -170,7 +170,8 @@ let L = localStorage.getItem('hraz-site-lang') || ((navigator.language || '').st
 document.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { L = b.dataset.l; localStorage.setItem('hraz-site-lang', L); render(L); });
 render(L);
 DAM_CFG = { settings: {} };
-mountDam(document.getElementById('dam'), 26000, { p: 2, h: 420, cx: 0.5 });
+const damEl = document.getElementById('dam');
+mountDam(damEl, 26000, { p: 2, h: damEl.clientHeight || 420, cx: 0.5 });
 </script>
 </body>
 </html>
