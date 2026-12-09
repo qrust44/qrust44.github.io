@@ -254,14 +254,17 @@ function damD(g, dx, dy) {
 // Klády ležící napříč řekou: z boku je vidět jen jejich čelo (kolečko s kůrou a letokruhy).
 // Skládají se úhledně do vazby jako hranice dřeva: každá kláda leží na dvou pod sebou.
 function damLogs(g) {
-  const D = Math.max(5, Math.min(11, Math.round(g.H * 0.08))) | 1, r = (D - 1) / 2;
+  const baseL = g.cx - g.bl * 0.9, baseR = g.cx + g.br * 0.9;
+  // v úzkém okně menší klády, ať jich je v patě aspoň deset a hráz nevypadá jako domeček z karet
+  const D = Math.max(5, Math.min(11, Math.round(g.H * 0.08), Math.floor((baseR - baseL) / 10))) | 1, r = (D - 1) / 2;
   const vy = Math.max(D - 1, Math.round(D * 0.87));
   const K = Math.max(1, Math.floor((g.hd - D) / vy) + 1);
   // úhledná hranice: každý řádek je o jednu kládu kratší a z obou stran ustoupí o půl klády,
   // takže okraje jsou pravidelné schody a nikde nechybí kus
-  const baseL = g.cx - g.bl * 0.9, baseR = g.cx + g.br * 0.9;
   const N = Math.max(1, Math.floor((baseR - baseL) / D));
-  const rows = Math.max(1, Math.min(K, N - (N > 6 ? 1 : 0))); // na širší hrázi nahoře aspoň dvě klády
+  // nízký široký lichoběžník: hřbet asi 60 % paty
+  const topN = Math.min(N, Math.max(2, Math.round(N * 0.6)));
+  const rows = Math.max(1, Math.min(K, N - topN + 1));
   const left = (baseL + baseR) / 2 - (N * D) / 2;
   const rr = rng(4242 + g.W * 7 + g.H);
   const all = [];
