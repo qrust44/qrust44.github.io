@@ -450,6 +450,7 @@ function mountDam(host, logs, opts = {}) {
   canvas.className = 'dam-c';
   canvas.setAttribute('role', 'img');
   host.replaceChildren(canvas);
+  host.style.overflow = 'hidden'; // plátno se zaokrouhluje nahoru na celé pixely, ať nepřeteče
   const ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const memKey = opts.key || 'hraz-dam-seen';

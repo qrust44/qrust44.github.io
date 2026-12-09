@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="styles.css">
 <style>
-  body { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+  body { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; }
   aside { border-right: 2px solid var(--line); padding: 22px 0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: #02050a; }
   aside .brand { padding: 0 22px 26px; }
   aside nav { display: flex; flex-direction: column; }
@@ -18,7 +18,7 @@
   aside .bottom { margin-top: auto; padding: 0 22px; }
   .page-logs { flex: none; text-align: right; }
   .page-logs .ph { font-size: 34px; margin-top: 4px; }
-  main { padding: 34px 48px 90px; max-width: 1060px; width: 100%; }
+  main { padding: 34px 48px 90px; max-width: 1060px; width: 100%; min-width: 0; }
   .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
   .head h1 { font-size: 52px; margin-top: 6px; }
   .head > div:first-child { flex: 1; min-width: 0; }
@@ -30,7 +30,8 @@
   .hero .cap h2 { font-size: 40px; margin-top: 6px; }
   .hero .cap .ph { font-size: 30px; }
   .hero .prog { padding: 12px 0 0; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 18px; padding: 2px; }
+  .kpis { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 12px; margin-top: 18px; padding: 2px; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .kpi { padding: 16px 18px; background: var(--panel); }
   .kpi .ph { font-size: 34px; margin: 10px 0 6px; color: var(--ka); }
   .kpi { --ka: var(--text); background: linear-gradient(var(--ka), var(--ka)) top / 100% 4px no-repeat, linear-gradient(color-mix(in srgb, var(--ka) 9%, var(--panel)), var(--panel)); }
@@ -72,7 +73,7 @@
   .dslot > .label { margin-bottom: 10px; }
   .coins { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 16px; }
   .coin { padding: 14px 16px; background: var(--panel); display: grid; gap: 8px; }
-  .coin code { font-size: 12px; word-break: break-all; color: var(--text); max-height: 4.6em; overflow: hidden; background: var(--bg); padding: 6px 8px; }
+  .coin code { font-size: 12px; line-height: 1.5; word-break: break-all; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; background: var(--bg); border: solid var(--bg); border-width: 6px 8px; }
   .coin button.sm { padding: 4px 10px; font-size: 13px; }
   .made { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; margin-top: 16px; font-size: 12px; color: var(--muted); text-decoration: none; }
   .made:hover { color: var(--text); }
@@ -102,7 +103,7 @@
   @media (max-width: 1100px) { .goals { grid-template-columns: 1fr; } }
   .adv summary { cursor: pointer; padding: 12px 0; border-top: 2px solid var(--line); list-style: none; } .adv summary::before { content: '▸ '; } .adv[open] summary::before { content: '▾ '; }
   .set { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; border-top: 2px solid var(--line); }
-  @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } main { padding: 24px; } .stages { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 900px) { body { grid-template-columns: minmax(0, 1fr); } aside { position: static; height: auto; } main { padding: 24px; } .stages { grid-template-columns: repeat(4, 1fr); } }
 </style>
 </head>
 <body>

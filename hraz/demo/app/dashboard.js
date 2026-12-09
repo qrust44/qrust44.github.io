@@ -92,7 +92,7 @@ function renderOverview() {
   const kk = JSON.stringify(kpis);
   if ($('kpis').dataset.k !== kk) {
     $('kpis').dataset.k = kk;
-    $('kpis').style.gridTemplateColumns = `repeat(${kpis.length}, 1fr)`;
+    $('kpis').style.setProperty('--n', kpis.length);
     $('kpis').innerHTML = kpis.map((k) => `<div class="kpi pxbox k-${k.c}"><div class="label">${k.l}</div><div class="ph" data-nowrap>${k.v}</div>
       ${k.bar !== undefined ? `<div class="bar v" style="margin:8px 0"><i style="width:${k.bar * 100}%"></i></div>` : ''}<div class="small faint">${k.s}</div></div>`).join('');
   }
