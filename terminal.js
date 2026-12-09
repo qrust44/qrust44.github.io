@@ -57,7 +57,7 @@
         ["thesis", "research.html#thesis", "Animal rights without a state. Coming in June 2027.", [
           ["rough-draft", "bakalarka-navrh.html", "The structure of the thesis, in Czech."]]]]],
       ["bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."]]],
-    ["lab", "lab.html", "Makers, toys and free downloads.", [
+    ["lab", "lab.html", "Makers, toys, free downloads and sites I use.", [
       ["makers", "lab.html#makers", "Make a study prompt, an avatar, a banner, a wallpaper, a button or ASCII art.", [
         ["promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."],
         ["avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."],
@@ -73,7 +73,8 @@
         ["avatars", "lab.html#avatars", "45 profile pictures: the cross with the eye, and the old cat."],
         ["landscapes", "lab.html#landscapes", "The little world from the top of these pages, at dusk and at night."],
         ["banners", "lab.html#banners", "31 headers for X, Nostr and YouTube."],
-        ["logos", "lab.html#logos", "Peace, love, anarchy."]]]]],
+        ["logos", "lab.html#logos", "Peace, love, anarchy."]]],
+      ["sites", "lab.html#sites", "Other people's sites I keep going back to: cobalt and Cheat Sheets."]]],
     ["contact", "contact.html", "How to reach me.", [
       ["email-and-profiles", "contact.html#email", "Email me, or find me somewhere else."],
       ["verify", "contact.html#verify", "My PGP key and Nostr npub: check that a message really comes from me."],

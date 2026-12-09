@@ -84,7 +84,7 @@
       ]),
       T("Bookshelf", "bookshelf", "research.html#bookshelf", "Books I've read and keep coming back to."),
     ], "res"),
-    T("Lab", "lab/", "lab.html", "Makers, toys and free downloads.", [
+    T("Lab", "lab/", "lab.html", "Makers, toys, free downloads and sites I use.", [
       T("Makers", "makers/", "lab.html#makers", "Make a study prompt, an avatar, a banner, a wallpaper, a button or ASCII art.", [
         T("PromptCraft", "promptcraft", "promptcraft.html", "Turns your notes into a good study prompt for any AI."),
         T("Avatar maker", "avatar-maker", "avatar-maker.html", "My 16-pixel cat with your colours, spots and background."),
@@ -105,6 +105,7 @@
         T("Banners", "banners", "lab.html#banners", "31 headers for X, Nostr and YouTube."),
         T("Logos", "logos", "lab.html#logos", "Peace, love, anarchy, on black or see-through."),
       ]),
+      T("Sites I use", "sites", "lab.html#sites", "Other people's sites I keep going back to: cobalt and Cheat Sheets."),
     ], "lab"),
     T("Contact", "contact/", "contact.html", "How to reach me, check it's me, or send a tip.", [
       T("Email & profiles", "email", "contact.html#email", "Email, X, Mastodon and Nostr."),
