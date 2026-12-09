@@ -57,8 +57,8 @@ function pxRender(el) {
   const p = +el.dataset.p || (size >= 150 ? 4 : size >= 90 ? 3 : size >= 48 ? 2 : 1); // do 48 px jemné pixely, ať se písmena nelepí
   let fs = Math.max(8, Math.round(size / p));
   const maxW = nowrap ? 1e9 : Math.max(24, Math.floor(el.clientWidth / p));
-  // nezalamovaný blok (čísla v kartách) se smí zmenšit, ale nesmí přetéct ze své šířky
-  const fitW = nowrap ? (cs.display === 'block' && el.clientWidth ? Math.max(24, Math.floor(el.clientWidth / p)) : 0) : maxW;
+  // nezalamovaný blok s data-fit (čísla v kartách) se smí zmenšit, ale nesmí přetéct ze své šířky
+  const fitW = nowrap ? (el.hasAttribute('data-fit') && el.clientWidth ? Math.max(24, Math.floor(el.clientWidth / p)) : 0) : maxW;
   const key = [text, fs, p, maxW, fitW, cs.color, cs.textAlign, el.dataset.shadow].join('|');
   if (el._pxKey === key) return;
   el._pxKey = key;
@@ -257,22 +257,19 @@ function damLogs(g) {
   const D = Math.max(5, Math.min(11, Math.round(g.H * 0.08))) | 1, r = (D - 1) / 2;
   const vy = Math.max(D - 1, Math.round(D * 0.87));
   const K = Math.max(1, Math.floor((g.hd - D) / vy) + 1);
+  // úhledná hranice: každý řádek je o jednu kládu kratší a z obou stran ustoupí o půl klády,
+  // takže okraje jsou pravidelné schody a nikde nechybí kus
   const baseL = g.cx - g.bl * 0.9, baseR = g.cx + g.br * 0.9;
-  const topW = Math.max(D * 4, (g.bl + g.br) * 0.32);
-  const topL = g.cx - topW * 0.6, topR = g.cx + topW * 0.4;
+  const N = Math.max(1, Math.floor((baseR - baseL) / D));
+  const rows = Math.max(1, Math.min(K, N - (N > 6 ? 1 : 0))); // na širší hrázi nahoře aspoň dvě klády
+  const left = (baseL + baseR) / 2 - (N * D) / 2;
   const rr = rng(4242 + g.W * 7 + g.H);
-  const all = [], have = new Set();
-  for (let k = 0; k < K; k++) {
-    const f = K > 1 ? k / (K - 1) : 0;
-    const xl = baseL + (topL - baseL) * f, xr = baseR + (topR - baseR) * f;
+  const all = [];
+  for (let k = 0; k < rows; k++) {
     const y = Math.round(g.y0 - r - k * vy);
-    for (let j = 0; ; j++) {
-      const xf = baseL + r + (k % 2 ? D / 2 : 0) + j * D;
-      if (xf + r > xr + 0.5) break;
-      if (xf - r < xl - 0.5) continue;
-      const sup = k === 0 ? [] : k % 2 ? [`${k - 1}:${j}`, `${k - 1}:${j + 1}`] : [`${k - 1}:${j - 1}`, `${k - 1}:${j}`];
-      if (!sup.every((q) => have.has(q))) continue;
-      have.add(`${k}:${j}`);
+    for (let j = 0; j < N - k; j++) {
+      const xf = left + r + k * (D / 2) + j * D;
+      const sup = k === 0 ? [] : [`${k - 1}:${j}`, `${k - 1}:${j + 1}`];
       all.push({ k, j, id: `${k}:${j}`, x: Math.round(xf), y, r, sup, w: rr(), key: damD(g, xf - g.cx, g.y0 - y) + rr() * 0.04 });
     }
   }
@@ -284,7 +281,7 @@ function damLogs(g) {
     const [L] = all.splice(ix < 0 ? 0 : ix, 1);
     placed.add(L.id); out.push(L);
   }
-  return { logs: out, D, r, vy, K };
+  return { logs: out, D, r, vy, K: rows };
 }
 // Obyčejné klády, dokud žádné dřevo nemáš (nebo žádné nevybereš).
 const PLAIN_WOODS = [
@@ -639,7 +636,8 @@ function mountDam(host, logs, opts = {}) {
     if (fl) fl.stage = stage;
     if (!fl) {
       const fr = rng(21 + W), n = Math.max(3, Math.min(9, Math.round(W / 26)));
-      fl = Array.from({ length: n }, (_, k) => ({ x: (k + fr() * 0.6) * (W / n) - 6, sp: pick(fr()), ph: fr() * 6.28, v: 0.011 + fr() * 0.007, y: null, over: false, dec: false }));
+      // začínají jen před hrází: za hrází je čistá voda, ikonky se tam dostanou jen přes nízkou hráz
+      fl = Array.from({ length: n }, (_, k) => ({ x: (k + fr() * 0.6) * (bar / n) - 10, sp: pick(fr()), ph: fr() * 6.28, v: 0.011 + fr() * 0.007, y: null, over: false, dec: false }));
     }
     const order = fl.slice().sort((a, b) => b.x - a.x);
     let lim = bar;
@@ -834,16 +832,22 @@ function drawDecos(frame, g, L, deco, now, yw, yd, leftEdge) {
   const { W, H } = g, top = L.top, tick = Math.floor(now / 110);
   const topAt = (x) => (x >= 0 && x < W ? Math.min(top[x], g.y0) : g.y0);
   const right = L.x1 + 3;
+  // Vlevo je rozbouřená voda s rozptýlením, vpravo za hrází klidná čistá voda jen pro hezké věci.
+  const R0 = right + 4, R1 = W - 2, calm = R1 - R0 >= 34; // je za hrází dost místa?
+  const heronOn = (deco.critter || []).includes('heron');
+  const calmEnd = R1 - (heronOn ? (DSP.heron.rows[0].length + 3) : 0);
   const pole = (x, yb, h) => { for (let k = 0; k < h; k++) { const Y = yb - k; if (x >= 0 && x < W && Y >= 0) frame[Y * W + x] = k === h - 1 ? DCU.rock[4] : hexU32('#6b4c32'); } };
   // rostliny
   for (const id of deco.plant || []) {
     const sp = DSP[id];
     if (id === 'reeds') {
+      // rákosí jen u kalné vody před hrází
       for (const x of [3, 9, 17]) if (x + 4 < leftEdge - 4) spPut(frame, g, sp, x, yw - 4, { under: yw });
-      if (right + 10 < W) spPut(frame, g, sp, right + 4, yd - 4, { under: yd });
     } else if (id === 'lilies') {
-      for (let k = 0; k < 4; k++) { const x = Math.round(6 + (k / 4) * (leftEdge - 16)) + (k % 2) * 3; if (x + 4 < leftEdge - 2) spPut(frame, g, sp, x, yw - 1, { map: (ch) => (ch === 'p' && k % 2 ? DCU.water[0] : null) }); }
-      for (let k = 0; k < 2; k++) { const x = right + 14 + k * 17; if (x + 4 < W) spPut(frame, g, sp, x, yd - 1); }
+      // lekníny jen na čisté vodě za hrází
+      const sw = sp.rows[0].length, room = calmEnd - R0 - sw;
+      const n = Math.max(1, Math.min(4, Math.floor(room / 12)));
+      if (room >= 0) for (let k = 0; k < n; k++) { const x = Math.round(R0 + (n > 1 ? (k / (n - 1)) * room : room / 2)); spPut(frame, g, sp, x, yd - 1, { map: (ch) => (ch === 'p' && k % 2 ? DCU.water[0] : null) }); }
     } else {
       // na hrázi: na kládách (houby, kytky) nebo přímo na čelech klád (svítící houby, krystaly)
       const n = id === 'flowers' ? 6 : 4, salt = id.length * 13;
@@ -904,7 +908,13 @@ function drawDecos(frame, g, L, deco, now, yw, yd, leftEdge) {
   // zvířata
   for (const id of deco.critter || []) {
     const sp = DSP[id], w = sp.rows[0].length, h = sp.rows.length;
-    if (id === 'duck' || id === 'otter') {
+    if (id === 'duck' && calm) {
+      // kachna pluje po klidné vodě za hrází (blíž k hrázi, dál je labuť)
+      const hasSwan = (deco.critter || []).includes('swan');
+      const end = hasSwan ? Math.round((R0 + calmEnd) / 2) : calmEnd, span = end - R0 - w; if (span < 2) continue;
+      const ph = now / 9000, x = Math.round(R0 + (Math.sin(ph) * 0.5 + 0.5) * span);
+      spPut(frame, g, sp, x, yd - h + 2 + ((tick >> 2) % 2), { flip: Math.cos(ph) < 0, under: yd });
+    } else if (id === 'duck' || id === 'otter') {
       const span = leftEdge - w - 10; if (span < 8) continue;
       const ph = now / (id === 'duck' ? 9000 : 6500) + (id === 'otter' ? 2 : 0);
       const x = Math.round(4 + (Math.sin(ph) * 0.5 + 0.5) * span), flip = Math.cos(ph) < 0;
@@ -912,11 +922,12 @@ function drawDecos(frame, g, L, deco, now, yw, yd, leftEdge) {
       spPut(frame, g, sp, x, y, { flip, under: yw });
       if (id === 'otter') for (const dx of [-2, w + 1]) { const X = x + dx; if (X >= 0 && X < W) frame[yw * W + X] = DCU.foam; }
     } else if (id === 'swan') {
-      const span = W - right - 20 - w; if (span < 4) continue;
-      const ph = now / 12000, x = Math.round(right + 14 + (Math.sin(ph) * 0.5 + 0.5) * span);
+      const hasDuck = calm && (deco.critter || []).includes('duck');
+      const st = hasDuck ? Math.round((R0 + calmEnd) / 2) + 2 : R0, span = calmEnd - st - w; if (span < 2) continue;
+      const ph = now / 12000, x = Math.round(st + (Math.sin(ph) * 0.5 + 0.5) * span);
       spPut(frame, g, sp, x, yd - h + 2, { flip: Math.cos(ph) > 0, under: yd });
     } else if (id === 'heron') {
-      const x = Math.min(W - w - 1, right + 6); if (x < right) continue;
+      const x = R1 - w; if (x < right) continue; // stojí u vzdáleného břehu
       spPut(frame, g, sp, x, yd - h + 2, { under: yd + 1 });
     } else if (id === 'owl') {
       const x = L.stake ? L.stake.x - (w >> 1) : L.tl, y = L.stake ? L.stake.y - h : topAt(x + 1) - h;
