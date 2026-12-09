@@ -55,22 +55,34 @@ function pxRender(el) {
   if (!nowrap && el.clientWidth === 0) return; // skryté – vykreslí se, až bude vidět
   const size = parseFloat(cs.fontSize);
   const p = +el.dataset.p || (size >= 150 ? 4 : size >= 90 ? 3 : size >= 48 ? 2 : 1); // do 48 px jemné pixely, ať se písmena nelepí
-  const fs = Math.max(8, Math.round(size / p));
+  let fs = Math.max(8, Math.round(size / p));
   const maxW = nowrap ? 1e9 : Math.max(24, Math.floor(el.clientWidth / p));
-  const key = [text, fs, p, maxW, cs.color, cs.textAlign, el.dataset.shadow].join('|');
+  // nezalamovaný blok (čísla v kartách) se smí zmenšit, ale nesmí přetéct ze své šířky
+  const fitW = nowrap ? (cs.display === 'block' && el.clientWidth ? Math.max(24, Math.floor(el.clientWidth / p)) : 0) : maxW;
+  const key = [text, fs, p, maxW, fitW, cs.color, cs.textAlign, el.dataset.shadow].join('|');
   if (el._pxKey === key) return;
   el._pxKey = key;
 
   // Kreslí se ve čtyřnásobném rozlišení po písmenech (s mezerou mezi nimi), tahy se o kousek ztenčí
   // a pak se to zmenší na cílovou mřížku. Písmena tak nesplývají a nejsou tak tlustá.
   const PC = globalThis.PXC || {};
-  const S = PC.S || 4, sp = Math.max(1, Math.round(fs * S * (PC.sp ?? 0.07)));
+  const S = PC.S || 4;
   const hc = document.createElement('canvas');
   const x = hc.getContext('2d', { willReadFrequently: true });
-  const font = `${fs * S}px ${PX_FONT}`;
-  x.font = font;
+  let sp = Math.max(1, Math.round(fs * S * (PC.sp ?? 0.07)));
+  x.font = `${fs * S}px ${PX_FONT}`;
   const cw = (ch) => x.measureText(ch === 'í' ? 'ı' : ch).width;
   const lineW = (l) => [...l].reduce((a, ch) => a + cw(ch), 0) + sp * Math.max(0, [...l].length - 1);
+  // slovo širší než řádek (úzký mobil) nebo nezalamovaný text širší než blok: písmo se zmenší, ať se vejde
+  if (fitW) {
+    const ww = nowrap ? lineW(text) : Math.max(...text.split(/\s+/).map(lineW)), room = (fitW - 3) * S;
+    if (ww > room) {
+      fs = Math.max(8, Math.floor(fs * room / ww));
+      sp = Math.max(1, Math.round(fs * S * (PC.sp ?? 0.07)));
+      x.font = `${fs * S}px ${PX_FONT}`;
+    }
+  }
+  const font = x.font;
   const lines = [];
   let cur = '';
   for (const w of text.split(/\s+/)) {

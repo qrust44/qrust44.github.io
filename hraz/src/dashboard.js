@@ -51,6 +51,7 @@ async function renderLight() {
 
 /* ---------- Přehled ---------- */
 function renderOverview() {
+  for (const b of ['shareDam', 'shareDam2']) $(b).classList.toggle('hidden', !(state.stats.stars > 0)); // s nulou klád není co ukazovat
   const { stats, config } = state;
   const f = config.features;
   const dl = damLogsShown(stats), lvl = levelInfo(dl);
@@ -329,7 +330,7 @@ function renderRewards() {
   $('collect').innerHTML = `<div class="row spread"><span class="label">${t('d.collected')}</span><span class="ph wood" data-nowrap>${have} / ${all}</span></div>
     <div class="bar w big"><i style="width:${(have / all) * 100}%"></i></div>
     <div class="small faint" style="margin-top:8px">${t('d.collectD', medals, allMedals, got, WOODS.length, gotD, DECOS.length)}</div>`;
-  $('achs').innerHTML = ach.map(({ a, s }) => `<div class="ach pxbox t${s.tier}">
+  $('achs').innerHTML = ach.map(({ a, s }) => `<div class="ach pxbox t${s.tier}">${s.tier ? shareBtn(`ach:${a.id}:${s.tier}`) : ''}
       <div class="medal">${medalSvg(s.tier)}</div>
       <div><b>${t(`ach.${a.id}`)}</b><div class="small muted">${t(`ach.${a.id}.d`, s.done ? a.tiers[a.tiers.length - 1] : s.to)}</div>
       ${s.done ? `<div class="small" style="color:var(--tc);margin-top:6px">${t('d.achDone')}</div>` : `<div class="bar"><i style="width:${s.prog * 100}%"></i></div>
@@ -342,6 +343,7 @@ function renderRewards() {
     const on = logs >= w.cost, prev = WOODS[WOODS.indexOf(w) - 1]?.cost || 0;
     return `<div class="woodc pxbox ${on ? '' : 'locked'} ${w === nextWood ? 'next' : ''}" style="--rc:${RARITY[w.rar]}">${woodImg(w, on, 72)}
       <div class="rar">${t('rarity')[w.rar]}</div><div class="nm">${woodLabel(w, logs)}</div>
+      ${on ? shareBtn(`wood:${w.id}`) : ''}
       ${on ? `<button class="use ${using.has(w.id) ? 'on' : ''}" data-use="${w.id}">${using.has(w.id) ? '▣ ' + t('d.buildWith') : '□ ' + t('d.buildNot')}</button>` : ''}
       <div class="small faint">${on ? t('d.woodFrom', w.cost) : t('d.woodLeft', w.cost - logs)}</div>
       ${on ? '' : `<div class="bar w"><i style="width:${Math.max(0, Math.min(1, (logs - prev) / (w.cost - prev))) * 100}%"></i></div>`}</div>`;
@@ -368,6 +370,7 @@ function renderDecos(logs) {
       const on = logs >= d.cost, used = one ? ch[slot] === d.id : ch[slot].includes(d.id), prev = DECOS[DECOS.indexOf(d) - 1]?.cost || 0;
       return `<div class="woodc pxbox ${on ? '' : 'locked'}" style="--rc:${RARITY[d.rar]}">${decoImg(d.id, on, 72)}
         <div class="rar">${t('rarity')[d.rar]}</div><div class="nm">${t('deco')[d.id]}</div>
+        ${on ? shareBtn(`deco:${d.id}`) : ''}
         ${on ? `<button class="use ${used ? 'on' : ''}" data-deco="${d.id}">${used ? '▣ ' + t('d.decoOn') : '□ ' + t('d.decoOff')}</button>` : ''}
         <div class="small faint">${on ? t('d.woodFrom', d.cost) : t('d.woodLeft', d.cost - logs)}</div>
         ${on ? '' : `<div class="bar w"><i style="width:${Math.max(0, Math.min(1, (logs - prev) / (d.cost - prev))) * 100}%"></i></div>`}</div>`;
@@ -424,6 +427,15 @@ function renderSettings() {
   renderSupport();
 }
 $('rerun').onclick = () => { location.href = 'welcome.html'; };
+// Sdílení: hráz, odemčená dřeva, dekorace a medaile (share.js)
+function shareBtn(what) { return `<button class="shr" data-share="${what}" title="${t('sh.share')}" aria-label="${t('sh.share')}">↗</button>`; }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-share]');
+  if (!b || !state) return;
+  const [kind, id, tier] = b.dataset.share.split(':');
+  openShare({ kind, id, tier: +tier || 0 }, state.stats, state.config);
+});
+$('shareDam').onclick = $('shareDam2').onclick = () => openShare({ kind: 'dam' }, state.stats, state.config);
 $('damReset').onclick = async () => {
   if (!confirm(t('d.damResetQ'))) return;
   await api.runtime.sendMessage({ type: 'dam-reset' });

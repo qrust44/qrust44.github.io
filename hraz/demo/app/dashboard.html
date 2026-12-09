@@ -30,6 +30,7 @@
   .hero .cap h2 { font-size: 40px; margin-top: 6px; }
   .hero .cap .ph { font-size: 30px; }
   .hero .prog { padding: 12px 0 0; }
+  @media (max-width: 480px) { .hero .cap { flex-direction: column; gap: 2px; left: 14px; right: 14px; top: 12px; } .hero .cap > div:first-child { flex: none; width: 100%; } .hero .cap > div:last-child { text-align: left !important; } .hero .cap h2 { font-size: 30px; } .hero .cap .ph { font-size: 22px; } }
   .kpis { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 12px; margin-top: 18px; padding: 2px; }
   @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .kpi { padding: 16px 18px; background: var(--panel); }
@@ -59,7 +60,10 @@
   .goal .bar { height: 12px; margin-top: 12px; } .goal .bar > i { background: repeating-linear-gradient(90deg, var(--c) 0 8px, transparent 8px 10px); }
   .stage .bar { height: 6px; margin-top: 8px; }
   .achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; padding: 2px; }
-  .ach { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: center; padding: 14px 16px; background: var(--panel); }
+  .ach { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: center; padding: 14px 16px; background: var(--panel); position: relative; }
+  .shr { position: absolute; top: 8px; right: 8px; margin: 0; padding: 3px 7px; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .shr:hover { color: var(--text); }
+  .hero-share { display: flex; justify-content: flex-end; margin-top: 10px; }
   .ach .medal { width: 44px; height: 44px; display: grid; place-items: center; }
   .ach .medal svg { width: 44px; height: 44px; }
   .ach .bar { margin-top: 8px; } .ach .bar > i { --c: var(--tc); }
@@ -97,13 +101,14 @@
   .stage.locked .txt { color: var(--faint); }
   .stage.cur { --bc: var(--wood); }
   .woods { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 2px; }
-  .woodc { padding: 16px 14px; background: var(--panel); }
+  .woodc { padding: 16px 14px; background: var(--panel); position: relative; }
   .woodc .nm { font-size: 18px; font-weight: 600; margin-top: 10px; }
   .woodc.locked { color: var(--faint); }
   @media (max-width: 1100px) { .goals { grid-template-columns: 1fr; } }
   .adv summary { cursor: pointer; padding: 12px 0; border-top: 2px solid var(--line); list-style: none; } .adv summary::before { content: '▸ '; } .adv[open] summary::before { content: '▾ '; }
   .set { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; border-top: 2px solid var(--line); }
   @media (max-width: 900px) { body { grid-template-columns: minmax(0, 1fr); } aside { position: static; height: auto; } main { padding: 24px; } .stages { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 560px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -123,6 +128,7 @@
         <div style="text-align:right"><div class="ph wood" id="heroLogs" data-nowrap data-low="#7a4a1c" style="display:inline-block"></div><div class="label" id="heroNext"></div></div></div>
         <div id="hero"></div></div>
       <div class="prog"><div class="bar w"><i id="heroBar"></i></div></div>
+      <div class="hero-share"><button class="sm" id="shareDam" data-i="sh.dam"></button></div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="sec">
@@ -167,7 +173,7 @@
     <div class="head"><div><h1 data-i="d.damTitle"></h1><p data-i="d.damLead"></p></div><div class="page-logs"><div class="label" data-i="d.logs"></div><div class="ph wood" id="pageLogs" data-nowrap data-low="#7a4a1c">0</div></div></div>
     <div class="goals" id="goals"></div>
     <div class="sec"><div class="label" data-i="d.stages"></div><div class="stages" id="stages"></div>
-      <div class="row wrap-row small" style="margin-top:12px"><button id="damReset" data-i="d.damReset"></button><span class="faint" data-i="d.damResetNote"></span></div></div>
+      <div class="row wrap-row small" style="margin-top:12px"><button id="shareDam2" data-i="sh.dam"></button><button id="damReset" data-i="d.damReset"></button><span class="faint" data-i="d.damResetNote"></span></div></div>
     <div class="sec"><div class="row spread"><div class="label" data-i="d.woods"></div><span class="label" id="woodCount"></span></div><p class="small muted" style="margin:-4px 0 12px" data-i="d.woodsNote"></p><div class="woods" id="woods"></div></div>
     <div class="sec"><div class="row spread"><div class="label" data-i="d.decos"></div><span class="label" id="decoCount"></span></div><p class="small muted" style="margin:-4px 0 12px" data-i="d.decosNote"></p><div id="decos"></div></div>
     <div class="collect pxbox" style="margin-top:34px" id="collect"></div>
@@ -211,6 +217,7 @@
   <script src="i18n.js"></script>
 <script src="shared.js"></script>
 <script src="pixel.js"></script>
+<script src="share.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

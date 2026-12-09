@@ -170,3 +170,13 @@ input[type=number] { width: 72px; }
 .fade { animation: rise .4s steps(6) both; }
 .fade2 { animation: rise .4s .08s steps(6) both; }
 .fade3 { animation: rise .4s .16s steps(6) both; }
+
+/* Sdílení (share.js) */
+.share-bg { position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 12, .78); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.share { width: min(640px, 100%); min-width: 0; background: var(--panel); padding: 18px; display: grid; gap: 12px; }
+.share .row { gap: 10px; }
+.share-img { aspect-ratio: 1200 / 630; display: grid; place-items: center; background: var(--bg); overflow: hidden; }
+.share-img img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.share-txt { margin: 0; overflow-wrap: anywhere; }
+.share-btns { gap: 8px; }
+.share-btns button { margin: 0; }
