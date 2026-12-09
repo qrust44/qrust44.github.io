@@ -3,7 +3,7 @@ import { FOODS, norm } from "./foods.js";
 import * as S from "./store.js";
 import { startScan, lookupOFF, validEAN } from "./scan.js";
 
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const $ = s => document.querySelector(s);
 const app = $("#app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -141,6 +141,30 @@ function closeSheet(silent) {
 }
 addEventListener("popstate", () => { if (sheetEl) closeSheet(true); });
 
+
+/* ---------- credits and support ---------- */
+// Voluntary support, same as hrot.org/contact.html. Buy Me a Coffee always first, then Liberapay, then crypto.
+const SUPPORT = {
+  bmc: "https://buymeacoffee.com/hrot",
+  liberapay: "https://liberapay.com/qRust44/",
+  btc: "bc1qand2g4njvf9memk8cjxwwljurqg7avag6llsn8",
+  ln: "lno1zrxq8pjw7qjlm68mtp7e3yvxee4y5xrgjhhyf2fxhlphpckrvevh50u0qf8wf4dr6hkqmts2jhgcpwdnfqpcraqlqqwqqjk7s42kkpkn8n5jyqsrgzxysd2hzugpf3n3v3vj4zccx5nl9xp54lshmfzvna29kjn2gx5sqvchwf4kwq4lnlh5cn5zmdhherp30zje34wzvhm3252aty7mv6ly3sslpwxmreafwe9sgcw8uq2wy66mereeqtlxwj92lucxztn8hpph78mg3mka9cevx8ghneelfws8vq7c20qlkqqstprv3gz5ewcy5sage5cc05n9yq",
+  xmr: "88o72i7Kh4nXmn4V6BA5sFc8zXgGzRp5CGmpEByrwvv6Dcmt3yEtfYXfVssFcgQpZRZvhoqNBDXdkYFj7MGzhfnjHdg49Rv"
+};
+const creditsHTML = () => `<div class="credits"><a class="made" href="https://hrot.org/" target="_blank" rel="noopener">${t("madeBy")} <img src="icons/hrot-star.svg" width="17" height="23" alt=""> Hrot ${t("and")} Claude</a><button class="supbtn" data-support>${t("support")}</button></div>`;
+function openSupport() {
+  const pay = [["bmc", "Buy Me a Coffee", "☕ " + t("supBmc")], ["liberapay", "Liberapay", "♥ " + t("supLp")]];
+  const coins = [["btc", "Bitcoin"], ["ln", "Lightning (BOLT12)"], ["xmr", "Monero"]];
+  const sh = openSheet(t("supT"), `<p class="sub" style="margin:-4px 0 0">${t("supIntro")}</p>
+    ${pay.map(([k, name, cta]) => `<div class="coin"><b>${name}</b><span class="small">${t("sup_" + k)}</span><a class="btn small ${k === "bmc" ? "bmc" : ""}" href="${SUPPORT[k]}" target="_blank" rel="noopener">${cta}</a></div>`).join("")}
+    ${coins.map(([k, name]) => `<div class="coin"><div class="crow"><b>${name}</b><button class="pill" data-copy="${k}">${t("copy")}</button></div><code>${esc(SUPPORT[k])}</code><span class="small">${t("sup_" + k)}</span></div>`).join("")}`);
+  sh.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(SUPPORT[b.dataset.copy]); b.textContent = t("copied"); setTimeout(() => { b.textContent = t("copy"); }, 1500); }
+    catch (_) { const c = b.closest(".coin").querySelector("code"); const r = document.createRange(); r.selectNodeContents(c); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  });
+}
+const bindSupport = root => root.querySelectorAll("[data-support]").forEach(b => b.onclick = openSupport);
+
 /* ---------- views ---------- */
 let ob = null, guideTimer = 0;
 function render() {
@@ -172,8 +196,9 @@ function renderDesk() {
         <div class="url">${esc(url.replace(/^https?:\/\//, ""))}</div>
       </div><button class="link" id="anyway">${t("desktopAnyway")}</button></div>
     </section>
-    <footer class="dk-f">${t("deskFoot")}</footer></div>`;
+    <footer class="dk-f">${creditsHTML()}<span>${t("deskFoot")}</span></footer></div>`;
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); render(); });
+  bindSupport(app);
   $("#anyway").onclick = () => { sessionStorage.setItem("sousto-desk", "1"); document.body.classList.remove("deskmode"); render(); };
   const draw = () => {
     // High error correction, so the logo in the middle doesn't stop it scanning.
@@ -581,7 +606,8 @@ function openSettings() {
       <button class="btn ghost small" id="exp">${t("exportD")}</button>
       <label class="btn ghost small" style="cursor:pointer">${t("importD")}<input id="imp" type="file" accept="application/json,.json" class="hide"></label>
       <button class="btn ghost small" id="wipe" style="color:var(--ras)">${t("wipe")}</button></div>
-    <p class="small">${t("offAttr")} · ${t("version")} ${VERSION}</p>`, `<button class="btn" id="s-ok">${t("save")}</button>`);
+    ${creditsHTML()}<p class="small">${t("offAttr")} · ${t("version")} ${VERSION}</p>`, `<button class="btn" id="s-ok">${t("save")}</button>`);
+  bindSupport(sh);
   const readProfile = () => {
     readBody(sh, ST.body);
     ST.body.act = +sh.querySelector("#s-act").value; ST.body.wk = +sh.querySelector("#s-wk").value;

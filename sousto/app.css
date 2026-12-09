@@ -263,3 +263,20 @@ body.deskmode #app{max-width:none;padding:0}
 .qrcard .url{font-weight:700;font-size:15px}
 .dk-f{padding:20px max(5vw,20px) 28px;max-width:1240px;width:100%;margin:0 auto;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
 @media(max-width:860px){.dk-main{grid-template-columns:minmax(0,1fr)}.dk-qr{position:static;order:-1}.feats{grid-template-columns:minmax(0,1fr)}}
+
+/* credits and support */
+.credits{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.made{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-weight:600;font-size:14px;text-decoration:none;min-height:44px}
+.made img{width:13px;height:auto;image-rendering:pixelated}
+.made:hover{color:var(--ink)}
+.supbtn{border:2px solid var(--ras);background:none;color:var(--ras);font-weight:700;font-size:14px;border-radius:999px;padding:0 16px;min-height:42px}
+.supbtn:hover{background:var(--ras);color:#fff}
+.coin{display:grid;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.coin .crow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coin code{font-size:12px;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:8px 10px;user-select:all}
+.coin .btn{justify-self:start;text-decoration:none}
+.coin .btn.bmc{background:#ffdd00;color:#1f1f1f}
+.dk-f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px}
+/* on a computer the sheet is a centred window */
+body.deskmode .sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(520px,92vw);max-height:86vh;border-radius:26px;transform:translate(-50%,-46%);opacity:0;transition:transform .25s,opacity .25s;padding-bottom:0}
+body.deskmode .sheet.on{transform:translate(-50%,-50%);opacity:1}

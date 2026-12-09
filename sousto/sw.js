@@ -1,7 +1,7 @@
 /* Sousto offline copy. The app's own files are kept in the browser, so it opens without internet.
    Barcode lookups (Open Food Facts) always go to the network and are never cached here;
    products you've scanned are saved by the app itself. Bump V when any file changes. */
-const V = "sousto-1.3.1";
+const V = "sousto-1.4.0";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/i18n.js", "js/foods.js", "js/store.js", "js/scan.js",
@@ -10,7 +10,7 @@ const CORE = [
   "fonts/figtree-latin-400-normal.woff2", "fonts/figtree-latin-ext-400-normal.woff2",
   "fonts/figtree-latin-600-normal.woff2", "fonts/figtree-latin-ext-600-normal.woff2",
   "fonts/figtree-latin-700-normal.woff2", "fonts/figtree-latin-ext-700-normal.woff2",
-  "icons/favicon.svg", "icons/favicon-64.png", "icons/favicon-32.png", "icons/favicon-180.png", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"
+  "icons/favicon.svg", "icons/hrot-star.svg", "icons/favicon-64.png", "icons/favicon-32.png", "icons/favicon-180.png", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));

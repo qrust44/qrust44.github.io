@@ -16,6 +16,9 @@ Bez účtu a bez serveru: všechno zůstává v prohlížeči v telefonu (Indexe
 - **Offline:** service worker drží všechny soubory, naskenované produkty jsou uložené v aplikaci.
 - **Data:** stažení zálohy (JSON), obnovení ze zálohy, smazání všeho.
 
+## Autoři a podpora
+Na stránce pro počítač v patičce a v aplikaci dole v Nastavení: „Made by ⭐ Hrot and Claude“ (pixelová hvězda Hrotu, odkaz na hrot.org) a tlačítko „♥ Support Sousto“. To otevře okno s podporou v pořadí Buy Me a Coffee, Liberapay, Bitcoin, Lightning, Monero (adresy jako na hrot.org/contact.html, `SUPPORT` v `js/app.js`).
+
 ## Soubory
 - `index.html`, `app.css`, `manifest.webmanifest`, `sw.js` (při každé změně souborů zvýšit `V`)
 - `js/app.js` obrazovky a logika, `js/i18n.js` všechny texty (EN + CS), `js/foods.js` základní potraviny, `js/store.js` úložiště, `js/scan.js` čtečka a Open Food Facts
