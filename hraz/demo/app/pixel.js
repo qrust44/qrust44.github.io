@@ -283,8 +283,8 @@ const PLAIN_WOODS = [
 const POST = ['#4a3423', '#6b4c32', '#2a1c12'].map(hexU32); // střed, světlo, stín
 const PLANK = ['#8a6440', '#b48858', '#4e3522'].map(hexU32);
 var DAM_CFG = null; // stránka sem dá config, ať hráz ví, ze kterých dřev stavět
-function applyWoods(logs, total) {
-  const got = typeof WOODS === 'undefined' ? [] : buildWoods(DAM_CFG, total);
+function applyWoods(logs, total, only) {
+  const got = only || (typeof WOODS === 'undefined' ? [] : buildWoods(DAM_CFG, total));
   const pool = got.length ? got : PLAIN_WOODS;
   for (const L of logs) {
     const w = pool[Math.floor(L.w * pool.length)];
@@ -441,7 +441,8 @@ function damLayer(g, set, n, stage) {
 
 /**
  * Připojí scénu s hrází do elementu. Vrací { set(logs) }.
- * opts: p (velikost pixelu), h (výška v CSS px), intro (postavit od nuly), static (bez animace), key (paměť „už viděno“)
+ * opts: p (velikost pixelu), h (výška v CSS px), intro (postavit od nuly), static (bez animace), key (paměť „už viděno“),
+ * woods (pevný seznam dřev) a deco (pevné dekorace) – jen pro pískoviště v ukázce
  */
 function mountDam(host, logs, opts = {}) {
   const p = opts.p || 3;
@@ -495,13 +496,13 @@ function mountDam(host, logs, opts = {}) {
       if (dust.length < 40) for (let k = 0; k < 3; k++) dust.push({ x: s.x + (k - 1) * 2, y: s.y + s.r, t: now, vx: (k - 1) * 0.6 });
     }
     if (layerN !== shownN) {
-      applyWoods(dset.logs, target);
+      applyWoods(dset.logs, target, opts.woods);
       layer = damLayer(g, dset, shownN, levelInfo(target).index); layerN = shownN;
       layer.top = new Int16Array(W).fill(H); // nejvyšší pixel hráze v každém sloupci
       for (let i = 0; i < layer.buf.length; i++) if (layer.buf[i] && layer.top[i % W] === H) layer.top[i % W] = Math.floor(i / W);
     }
     frame.set(bg);
-    const deco = DAM_CFG !== undefined && typeof chosenDecos === 'function' ? chosenDecos(DAM_CFG, target) : null;
+    const deco = opts.deco || (typeof chosenDecos === 'function' ? chosenDecos(DAM_CFG, target) : null);
     if (deco) drawSky(frame, g, deco.sky, now);
     const tick = Math.floor(now / 110); // voda se hýbe trhaně, jako ve staré hře
     // voda nad hrází
@@ -619,7 +620,7 @@ function mountDam(host, logs, opts = {}) {
     // Kolik ikonek hráz zadrží, záleží na stupni: první nezastaví nic, další občas, velká skoro všechno.
     // I zadržená ikonka po chvíli přeteče přes hřbet (kromě té úplně největší hráze).
     const stage = levelInfo(target).index;
-    const holdP = [0, 0.25, 0.45, 0.65, 0.8, 0.9, 0.97][stage] ?? 1;
+    const holdP = [0, 0.25, 0.45, 0.65, 0.8, 0.9, 1][stage] ?? 1;
     if (!fl) {
       const fr = rng(21 + W), n = Math.max(3, Math.min(9, Math.round(W / 26)));
       fl = Array.from({ length: n }, (_, k) => ({ x: (k + fr() * 0.6) * (W / n) - 6, sp: pick(fr()), ph: fr() * 6.28, v: 0.011 + fr() * 0.007, y: null, over: false, dec: false }));
@@ -689,6 +690,7 @@ function mountDam(host, logs, opts = {}) {
 
   return {
     refresh() { layerN = -1; if (opts.static) draw(performance.now()); },
+    configure(o) { Object.assign(opts, o); layerN = -1; if (opts.static) draw(performance.now()); },
     set(v) {
       if (v === target) return;
       target = v; label();

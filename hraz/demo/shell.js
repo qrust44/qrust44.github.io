@@ -4,13 +4,13 @@ const APPDIR = new URL('app/', location.href).href;
 const TXT = {
   en: {
     demo: 'web demo',
-    intro: 'Try Hraz right here. Type a distracting site into the address bar (or click one below) and the dam steps in. Real sites cannot open inside a demo, so they are replaced with placeholders. Click the beaver icon for the popup. For real blocking install the extension.',
+    intro: 'Try Hraz right here. Type a distracting site into the address bar (or click one below) and the dam steps in. Real sites cannot open inside a demo, so they are replaced with placeholders. Click the beaver icon for the popup. Below the browser you can build your own dam. For real blocking install the extension.',
     chrome: 'Download for Chrome / Edge', firefox: 'Download for Firefox', reset: 'Reset demo', confirmReset: 'Delete everything in the demo and start over?',
     placeholder: 'Type an address, e.g. instagram.com',
   },
   cs: {
     demo: 'webová ukázka',
-    intro: 'Vyzkoušej si Hraz přímo tady. Napiš do adresního řádku rozptylující web (nebo klikni na některý dole) a hráz zasáhne. Skutečné weby se v ukázce otevřít nedají, místo nich je zástupná stránka. Okno rozšíření otevřeš kliknutím na bobra. Pro skutečné blokování si nainstaluj rozšíření.',
+    intro: 'Vyzkoušej si Hraz přímo tady. Napiš do adresního řádku rozptylující web (nebo klikni na některý dole) a hráz zasáhne. Skutečné weby se v ukázce otevřít nedají, místo nich je zástupná stránka. Okno rozšíření otevřeš kliknutím na bobra. Pod prohlížečem si můžeš postavit vlastní hráz. Pro skutečné blokování si nainstaluj rozšíření.',
     chrome: 'Stáhnout pro Chrome / Edge', firefox: 'Stáhnout pro Firefox', reset: 'Začít ukázku znovu', confirmReset: 'Smazat všechno v ukázce a začít znovu?',
     placeholder: 'Napiš adresu, např. instagram.com',
   },
@@ -90,7 +90,7 @@ $('extBtn').onclick = () => {
 document.addEventListener('click', (e) => { if (!e.target.closest('#pop, #extBtn')) hub.closePopup(); });
 $('reset').onclick = () => {
   if (!confirm(TXT[LANG]?.confirmReset || TXT.en.confirmReset)) return;
-  Object.keys(localStorage).filter((k) => k.startsWith('hraz-demo:') || k.startsWith('hraz-dam-seen')).forEach((k) => localStorage.removeItem(k));
+  Object.keys(localStorage).filter((k) => k.startsWith('hraz-demo:') || k.startsWith('hraz-dam-seen') || k.startsWith('hraz-play')).forEach((k) => localStorage.removeItem(k));
   location.reload();
 };
 
@@ -104,6 +104,7 @@ async function shellTexts() {
   $('reset').textContent = T.reset;
   $('url').placeholder = T.placeholder;
   document.documentElement.lang = LANG;
+  if (typeof play !== 'undefined' && play.dam) playRender();
 }
 
 async function startDemo() {
