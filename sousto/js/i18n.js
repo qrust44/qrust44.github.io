@@ -75,6 +75,9 @@ export const STR = {
     required: "Fill this in",
     saveFood: "Save food",
     gramsLabel: "Grams",
+    braveIosT: "Brave on iPhone can’t add web apps to the home screen yet.",
+    braveIosS: "Open Sousto in Safari and add it from there. Entries don’t move between browsers, so it’s best to do this before you start logging.",
+    openSafari: "Open in Safari", copyLink: "Copy link", linkCopied: "Link copied. Paste it into Safari.", thenSafari: "Then in Safari:",
     madeBy: "Made by", and: "and", support: "♥ Support Sousto", supT: "Support Sousto",
     supIntro: "Sousto is free, without ads or a subscription, and it stays that way. If it helps you, you can chip in. Thank you!",
     supBmc: "Buy me a coffee", supLp: "Donate", copy: "Copy", copied: "Copied",
@@ -116,7 +119,7 @@ export const STR = {
         safari: ["Tap Share in the bottom bar (on newer iPhones, tap ⋯ first)", "Scroll down and tap “Add to Home Screen”", "Tap “Add” in the top corner"],
         chrome: ["Tap Share in the address bar at the top", "Scroll down and tap “Add to Home Screen”", "Tap “Add” in the top corner"],
         firefox: ["Tap ☰ in the bottom bar", "Tap Share, then “Add to Home Screen”", "Tap “Add” in the top corner"],
-        brave: ["Tap ⋯ in the bottom bar", "Tap Share, then “Add to Home Screen”", "Tap “Add” in the top corner"]
+        brave: null
       },
       android: {
         chrome: ["Tap ⋮ in the top corner", "Tap “Install app” or “Add to Home screen”", "Confirm with “Install”"],
@@ -201,6 +204,9 @@ export const STR = {
     required: "Vyplň to",
     saveFood: "Uložit jídlo",
     gramsLabel: "Gramy",
+    braveIosT: "Brave na iPhonu zatím neumí přidat webovou aplikaci na plochu.",
+    braveIosS: "Otevři Sousto v Safari a přidej si ho odtamtud. Záznamy se mezi prohlížeči nepřenášejí, takže je nejlepší to udělat, než začneš zapisovat.",
+    openSafari: "Otevřít v Safari", copyLink: "Zkopírovat odkaz", linkCopied: "Odkaz zkopírován. Vlož ho do Safari.", thenSafari: "Pak v Safari:",
     madeBy: "Vytvořili", and: "a", support: "♥ Podpořit Sousto", supT: "Podpořit Sousto",
     supIntro: "Sousto je zdarma, bez reklam a předplatného, a tak to i zůstane. Jestli ti pomáhá, můžeš přispět. Díky!",
     supBmc: "Kup mi kafe", supLp: "Přispět", copy: "Kopírovat", copied: "Zkopírováno",
@@ -242,7 +248,7 @@ export const STR = {
         safari: ["Ťukni na Sdílet v dolní liště (na novějších iPhonech nejdřív na ⋯)", "Sjeď dolů a ťukni na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
         chrome: ["Ťukni na Sdílet v adresním řádku nahoře", "Sjeď dolů a ťukni na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
         firefox: ["Ťukni na ☰ v dolní liště", "Ťukni na Sdílet a pak na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
-        brave: ["Ťukni na ⋯ v dolní liště", "Ťukni na Sdílet a pak na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"]
+        brave: null
       },
       android: {
         chrome: ["Ťukni na ⋮ v horním rohu", "Ťukni na „Instalovat aplikaci“ nebo „Přidat na plochu“", "Potvrď „Instalovat“"],

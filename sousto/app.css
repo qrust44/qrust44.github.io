@@ -32,6 +32,7 @@ button{cursor:pointer}
 .btn.ras{background:var(--ras);color:#fff}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .btn.small{min-height:44px;font-size:14px;width:auto}
+a.btn{color:var(--pis);text-decoration:none}
 .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;flex:none}
 .btn:active{transform:scale(.98)}
 .btn[disabled]{opacity:.45}

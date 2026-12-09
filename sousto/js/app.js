@@ -3,7 +3,7 @@ import { FOODS, norm } from "./foods.js";
 import * as S from "./store.js";
 import { startScan, lookupOFF, validEAN } from "./scan.js";
 
-const VERSION = "1.4.0";
+const VERSION = "1.4.1";
 const $ = s => document.querySelector(s);
 const app = $("#app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -302,7 +302,8 @@ const GUIDES = {
     safari: { bar: "bottom", icon: "share", center: 1, menu: ["copy", "bookmark", "home"], hi: 2, ok: "add" },
     chrome: { bar: "top", icon: "share", menu: ["copy", "bookmark", "home"], hi: 2, ok: "add" },
     firefox: { bar: "bottom", icon: "menu", menu: ["bookmarks", "history", "share"], hi: 2, ok: "add" },
-    brave: { bar: "bottom", icon: "dotsH", menu: ["bookmarks", "history", "share"], hi: 2, ok: "add" }
+    // Brave on iPhone has no "Add to Home Screen" (checked December 2026): send people to Safari.
+    brave: { safari: 1 }
   },
   android: {
     chrome: { bar: "top", icon: "dots", menu: ["newtab", "bookmarks", "install"], hi: 2, ok: "installBtn" },
@@ -325,13 +326,19 @@ function mockHTML(sp) {
 function mountGuide(root) {
   const box = root.querySelector("#guide"); if (!box) return;
   if (!BROWSERS[gPlat].includes(gBrow)) gBrow = BROWSERS[gPlat][0];
-  const sp = GUIDES[gPlat][gBrow], steps = STR[getLang()].guide[gPlat][gBrow];
+  const toSafari = !!GUIDES[gPlat][gBrow].safari, sp = toSafari ? GUIDES.ios.safari : GUIDES[gPlat][gBrow];
+  const steps = STR[getLang()].guide[gPlat][toSafari ? "safari" : gBrow];
+  const url = location.origin + location.pathname;
   box.innerHTML = `<div class="fld"><span>${t("pickBrowser")}</span><div class="seg" role="group"><button data-gp="ios" aria-pressed="${gPlat === "ios"}">iPhone</button><button data-gp="android" aria-pressed="${gPlat === "android"}">Android</button></div></div>
     <div class="pills">${BROWSERS[gPlat].map(b => `<button class="pill" data-gb="${b}" aria-pressed="${b === gBrow}">${BNAME[b]}</button>`).join("")}</div>
+    ${toSafari ? `<div class="msg warn" style="display:grid;gap:10px"><b>${t("braveIosT")}</b><span>${t("braveIosS")}</span>
+      <div class="row2" style="flex-wrap:wrap"><a class="btn small" href="x-safari-${esc(url)}" style="text-decoration:none">${t("openSafari")}</a><button class="btn ghost small" id="g-copy">${t("copyLink")}</button></div></div><b>${t("thenSafari")}</b>` : ""}
     ${mockHTML(sp)}${steps.map((k, i) => `<div class="stepbox" data-gs="${i}"><span class="n">${i + 1}</span><span>${esc(k)}</span></div>`).join("")}
-    ${gPlat === "ios" && gBrow !== "safari" ? `<p class="small">${t("iosNote")}</p>` : ""}`;
+    ${gPlat === "ios" && gBrow !== "safari" && !toSafari ? `<p class="small">${t("iosNote")}</p>` : ""}`;
   box.querySelectorAll("[data-gp]").forEach(b => b.onclick = () => { gPlat = b.dataset.gp; gBrow = gPlat === "ios" ? (isIOS ? detectBrowser() : "safari") : (isAndroid ? detectBrowser() : "chrome"); mountGuide(root); });
   box.querySelectorAll("[data-gb]").forEach(b => b.onclick = () => { gBrow = b.dataset.gb; mountGuide(root); });
+  const gc = box.querySelector("#g-copy");
+  if (gc) gc.onclick = async () => { try { await navigator.clipboard.writeText(url); toast(t("linkCopied")); } catch (_) { toast(url); } };
   clearInterval(guideTimer);
   let f = 0;
   const show = () => {
