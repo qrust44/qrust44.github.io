@@ -51,7 +51,7 @@ a.btn{color:var(--pis);text-decoration:none}
 .hello{display:grid;place-items:center;text-align:center;gap:14px;padding-top:8vh}
 .hello .mark{width:132px;height:132px;color:var(--pick)}
 @media(prefers-color-scheme:dark){.hello .mark{color:var(--pis)}}
-.hello .word{font:800 54px/1 Unbounded,sans-serif;letter-spacing:-.04em}
+.hello .word{font:800 clamp(52px,16vw,68px)/1 Unbounded,sans-serif;letter-spacing:-.04em;margin-bottom:6px}
 .hello .tag{font-size:18px;color:var(--mut)}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{border:0;background:none;padding:8px 16px;min-height:40px;font-weight:700}
@@ -216,15 +216,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
 /* brand */
 .brand{display:flex;align-items:center;gap:9px}
-.brand svg{width:34px;height:34px;color:var(--pick);flex:none}
-.brand b{font:800 23px/1 Unbounded,sans-serif;letter-spacing:-.04em}
-@media(prefers-color-scheme:dark){.brand svg{color:var(--pis)}}
+.brand .wm{font:800 25px/1 Unbounded,sans-serif;letter-spacing:-.04em}
 .brandbar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-bottom:2px}
 #splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .3s,transform .3s}
 #splash .sw{white-space:nowrap;font:800 clamp(48px,15vw,72px)/1 Unbounded,sans-serif;letter-spacing:-.04em;color:var(--ink)}
-#splash .lt{display:inline-block;animation:rise .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
-/* sized to Unbounded's own o: .62em tall, sitting .02em under the baseline */
-#splash .so{display:inline-block;width:.738em;height:.738em;vertical-align:-.079em;margin-left:-.04em;color:var(--pisd);overflow:visible;animation:chomp .3s ease-out .72s both}
+#splash .lt{display:inline-block;animation:rise .36s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*40ms)}
+/* the ring is RING in app.js: .68em tall, centred on the letters */
+#splash .so{display:inline-block;width:0.810em;height:0.810em;vertical-align:-0.117em;margin-left:-.04em;color:var(--pisd);overflow:visible;animation:chomp .26s ease-out .52s both}
 #splash.out{opacity:0;transform:scale(1.04)}
 @keyframes rise{from{transform:translateY(.6em);opacity:0}}
 @keyframes chomp{40%{transform:scale(.92)}}
@@ -236,8 +234,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 body.deskmode #app{max-width:none;padding:0}
 .dk{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
 .dk-h{display:flex;justify-content:space-between;align-items:center;padding:22px max(5vw,20px);max-width:1240px;width:100%;margin:0 auto}
-.dk-h .brand svg{width:44px;height:44px}
-.dk-h .brand b{font-size:30px}
+.dk-h .brand .wm{font-size:32px}
 .dk-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;padding:clamp(12px,3vw,40px) max(5vw,20px) 48px;max-width:1240px;width:100%;margin:0 auto}
 .dk-txt h1{font-size:clamp(36px,4.6vw,58px);line-height:1.04;letter-spacing:-.035em;margin-bottom:16px;max-width:14ch}
 .dk-txt .lead{font-size:19px;color:var(--mut);max-width:40ch;margin-bottom:18px}
@@ -281,3 +278,25 @@ body.deskmode #app{max-width:none;padding:0}
 /* on a computer the sheet is a centred window */
 body.deskmode .sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(520px,92vw);max-height:86vh;border-radius:26px;transform:translate(-50%,-46%);opacity:0;transition:transform .25s,opacity .25s;padding-bottom:0}
 body.deskmode .sheet.on{transform:translate(-50%,-50%);opacity:1}
+
+/* wordmark: "soust" plus the bitten ring as the last o */
+.wm{white-space:nowrap;display:inline-block}
+.wm .wo{display:inline-block;margin-left:-.04em;color:var(--pisd);overflow:visible}
+/* fruit and veg, five a day */
+.fv{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;margin:-6px 0 16px}
+.fv b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mut)}
+.dots5{display:flex;gap:5px}.dots5 i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.dots5 i.on{background:var(--pisd);border-color:var(--pisd)}
+/* "what should I eat?" */
+.idea{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:color-mix(in srgb,var(--pis) 22%,var(--card));border:2px solid color-mix(in srgb,var(--pisd) 40%,var(--line));border-radius:20px;padding:12px 14px;margin:-4px 0 18px}
+.idea .ii{width:42px;height:42px;border-radius:14px;background:var(--pick);display:grid;place-items:center;flex:none}
+.idea .ii svg{width:26px;height:26px;color:var(--pis)}
+.idea .it{display:grid;flex:1;min-width:0}.idea .it b{font:700 16px Unbounded,sans-serif;letter-spacing:-.02em}
+.idea .it small{color:var(--mut);font-size:13px}
+.idea>svg{width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2.4;stroke-linecap:round;flex:none}
+.idea:active{transform:scale(.99)}
+.ic{border:2px solid var(--line);border-radius:18px;padding:12px 14px;display:grid;gap:6px;background:var(--card)}
+.ic-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ic-h b{font-size:16px}.ic-h span{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.ic p{margin:0}.ic-n{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.ic .btn{justify-self:start;margin-top:4px}
