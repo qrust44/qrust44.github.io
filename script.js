@@ -366,6 +366,30 @@ if (form) {
   window.qrOpenTarget = openTarget;
 })();
 
+/* Jumping to a #section: pictures above it load late and push it down, so keep it in place for a few seconds,
+   until the reader scrolls on their own */
+(function () {
+  let stop = null;
+  function pin() {
+    if (stop) stop();
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (!el || el.tagName === "DETAILS") return;
+    let want = null, t0 = Date.now(), timer;
+    const quit = () => { clearInterval(timer); ["wheel", "touchstart", "keydown", "mousedown"].forEach(ev => removeEventListener(ev, quit, true)); stop = null; };
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(ev => addEventListener(ev, quit, { capture: true, passive: true }));
+    timer = setInterval(() => {
+      const top = el.getBoundingClientRect().top;
+      if (want === null) want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(top - want) > 3) scrollBy(0, top - want);
+      if (Date.now() - t0 > 6000) quit();
+    }, 120);
+    stop = quit;
+  }
+  if (location.hash) pin();
+  addEventListener("hashchange", pin);
+})();
+
 /* Home: the site-map tree prints itself line by line when it scrolls into view */
 (function () {
   const tree = document.querySelector(".tree");

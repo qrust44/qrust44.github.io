@@ -1939,3 +1939,6 @@ html body dialog.lightbox .lb-next { right: 14px; }
 html body dialog.lightbox .lb-count { margin: 10px 0 0; text-align: center; color: #bbb; font: 13px var(--code); }
 html body dialog.lightbox .lb-count[hidden] { display: none; }
 @media (max-width: 600px) { html body dialog.lightbox .lb-nav { top: auto; bottom: 18px; transform: none; } }
+
+/* sub-headings you can link to stop below the sticky header, like the h2s */
+html body :is(h3, h4)[id] { scroll-margin-top: 96px; }
