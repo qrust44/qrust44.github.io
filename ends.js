@@ -53,6 +53,9 @@ function scene(box, dusk) {
   const g = cv.getContext("2d");
   let seed = dusk ? 7 : 0; for (const ch of V + location.pathname) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
   let W = 0, H = 0, P = 4, sky, land, mask, top, stars, wins, fx, body;
+  // only on the Lab's own page, only in the night at the bottom: the balloon can be clicked all the way up the page
+  const climb = !dusk && V === "observatory" && /\/lab(\.html)?$/.test(location.pathname);
+  let flown = false;   // once it has gone up (and popped), it doesn't come back until the page is loaded again
   const dot = (c, x, y, col) => { c.fillStyle = css(col); c.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const rect = (c, x, y, w, h, col) => { c.fillStyle = css(col); c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -192,7 +195,7 @@ function scene(box, dusk) {
       fx.slit = { x: dx + 1, y: dy - 10 };
       for (let x = 3; x < W - 3; x += 5 + Math.floor(R() * 9)) if (R() < .5 && Math.abs(x - dx) > 12) pine(x, hill[x] + 1, 4 + Math.floor(R() * 4));
       fx.flies = dusk ? [] : [...Array(20)].map(() => ({ x: R() * W, y: H * (.66 + R() * .3), p: ph(), s: .2 + R() * .5, c: R() < .4 ? [255, 150, 200] : [225, 255, 140] }));
-      fx.balloon = { x: R() * W, y: H * (dusk ? .3 : .26), s: .5 + R() * .3 };
+      fx.balloon = flown ? null : { x: R() * W, y: H * (dusk ? .3 : .26), s: .5 + R() * .3 };
     }
 
     if (V === "coast") {       // a cliff with a lighthouse, the sea, a boat, paper planes with messages
@@ -306,10 +309,16 @@ function scene(box, dusk) {
       }
     }
     if (fx.balloon) {              // a hot-air balloon, striped in the Lab's colour
-      const b = fx.balloon; if (!still) { b.x += dt * 1.6 * b.s; if (b.x > W + 8) b.x = -8; if (b.lift > 0) { b.y -= dt * 6; b.lift -= dt; } else if (b.y < b.y0) b.y += dt * 1.5; }
+      const b = fx.balloon;
+      if (b.ty != null) b.y += still ? b.ty - b.y : (b.ty - b.y) * Math.min(1, dt * 2.5);   // climbing: it keeps the height it was given
+      if (!still) { b.x += dt * 1.6 * b.s; if (b.x > W + 8) b.x = -8; if (b.ty == null) { if (b.lift > 0) { b.y -= dt * 6; b.lift -= dt; } else if (b.y < b.y0) b.y += dt * 1.5; } }
       const bx = Math.round(b.x), by = Math.round(b.y + Math.sin(t * .7) * 1.2);
-      for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (Math.hypot(x, y * 1.1) <= 4.3) dot(g, bx + x, by + y, ((x + 8) >> 1) % 2 ? ACC : [250, 240, 230]);
-      dot(g, bx - 2, by + 5, [90, 80, 80]); dot(g, bx + 2, by + 5, [90, 80, 80]); rect(g, bx - 1, by + 6, 3, 2, [120, 84, 60]);
+      balloonAt(g, bx, by);
+      if (b.ty != null && b.y < 5) {   // its top is at the edge of the picture: from here on it flies over the page itself
+        const r = cv.getBoundingClientRect(), k = r.width / W;
+        flown = true; fx.balloon = null;
+        fly(r.left + bx * k, r.top + by * k + scrollY, k, (b.y - b.ty) * k);
+      }
     }
     g.drawImage(land, 0, 0);
     if (!dusk && fx.monolith > t) {   // a black slab, standing where it wasn't before
@@ -411,7 +420,7 @@ function scene(box, dusk) {
     }
     if (k === "smoke") for (let i = 0; i < 14; i++) fx.smoke.push({ x: fx.chimney.x + Math.random() * 2, y: fx.chimney.y - Math.random() * 3, a: Math.random() * .6 });
     if (k === "beam" || k === "boat" || k === "mine" || k === "fast") fx.fast = t + 3;
-    if (k === "balloon") { fx.balloon.y0 = fx.balloon.y0 || fx.balloon.y; fx.balloon.lift = 1.2; }
+    if (k === "balloon") { const b = fx.balloon; if (climb) b.ty = Math.min(b.ty == null ? b.y : b.ty, b.y) - 10; else { b.y0 = b.y0 || b.y; b.lift = 1.2; } }
     if (k === "window") { const w = wins.filter(w => Math.abs(w.x - x) < 2.5 && Math.abs(w.y - y) < 2.5)[0]; if (w && !w.server) { w.on = !w.on; if (!w.on) ach("lamp"); } }
     if (k === "birds") { fx.birdX += 40; ach("spider"); }
     if (still) requestAnimationFrame(frame); else go();
@@ -421,6 +430,54 @@ function scene(box, dusk) {
   addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; build(); go(); if (still) requestAnimationFrame(frame); });
   if (dusk) addEventListener("qr:refit", () => { build(); go(); if (still) requestAnimationFrame(frame); });   // the intro asked for a lower picture
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) go(); });
+}
+
+/* the balloon, 9 pixels round, striped in the section's colour, with its basket */
+function balloonAt(c, bx, by) {
+  const px = (x, y, col) => { c.fillStyle = css(col); c.fillRect(x, y, 1, 1); };
+  for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (Math.hypot(x, y * 1.1) <= 4.3) px(bx + x, by + y, ((x + 8) >> 1) % 2 ? ACC : [250, 240, 230]);
+  px(bx - 2, by + 5, [90, 80, 80]); px(bx + 2, by + 5, [90, 80, 80]); c.fillStyle = css([120, 84, 60]); c.fillRect(bx - 1, by + 6, 3, 2);
+}
+
+/* Lab only: the balloon has left the picture at the bottom. Each click sends it a good way further up the page
+   (and the page follows it); the last click, just under the very top, is one too many and it pops. */
+function fly(vx, docY, P, rest) {
+  const U = 41, C = 20, c = canvas(U, U), g = c.getContext("2d");
+  const el = document.createElement("div"); el.className = "px-fly"; el.setAttribute("aria-hidden", "true");
+  c.style.width = c.style.height = U * P + "px"; el.appendChild(c);
+  const hit = document.createElement("i"); Object.assign(hit.style, { left: (C - 6) * P + "px", top: (C - 6) * P + "px", width: 13 * P + "px", height: 16 * P + "px" });
+  el.appendChild(hit); document.body.appendChild(el);
+  const top = 8 * P;                                        // where it pops: just below the top of the page
+  const step = () => Math.max(240, innerHeight * .6, document.documentElement.scrollHeight / 16);   // about 15 clicks, however long the page
+  let y = docY, ty = docY - Math.max(0, rest), t = 0, last = 0, pop = 0, last1 = false, bits = null;
+  const follow = to => { const want = Math.max(0, to - innerHeight * .45); if (want < scrollY - 4) scrollTo({ top: want, behavior: still ? "auto" : "smooth" }); };
+  hit.addEventListener("click", () => {
+    if (pop || last1) return;
+    if (ty - step() <= top + step() * .35) { ty = top; last1 = true; follow(0); }   // not enough room for another climb: this one is the last
+    else { ty -= step(); follow(ty); }
+  });
+  function frame(now) {
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; t += dt;
+    y += still ? ty - y : (ty - y) * Math.min(1, dt * 2.2);
+    if (last1 && !pop && Math.abs(y - ty) < P * 1.5) {   // there: pop
+      pop = t; hit.remove();
+      bits = [...Array(30)].map((_, i) => { const a = i / 30 * 6.28 + Math.random() * .2, v = 9 + Math.random() * 14; return { a, v, c: i % 2 ? ACC : [250, 240, 230] }; });
+    }
+    const sway = still ? 0 : Math.sin(t * .4) * 3 * P, bob = still ? 0 : Math.sin(t * .7) * 1.2 * P;
+    el.style.transform = `translate(${Math.round(vx - C * P - P / 2 + sway)}px, ${Math.round(y - scrollY - C * P - P / 2 + bob)}px)`;
+    g.clearRect(0, 0, U, U);
+    if (!pop) balloonAt(g, C, C);
+    else {
+      const k = t - pop;
+      if (k < .08) { g.fillStyle = "#fff"; for (let y2 = -5; y2 <= 5; y2++) for (let x2 = -5; x2 <= 5; x2++) { const d = Math.hypot(x2, y2); if (d > 3.5 && d < 5.5 && (x2 + y2) % 2 === 0) g.fillRect(C + x2, C + y2, 1, 1); } }
+      for (const b of bits) { const r = 2 + b.v * k, x2 = Math.round(C + Math.cos(b.a) * r), y2 = Math.round(C + Math.sin(b.a) * r + 14 * k * k);
+        if (k < .7 - (b.v % 3) * .08) { g.fillStyle = css(b.c); g.fillRect(x2, y2, 1, 1); } }
+      if (k < 1.2) { g.fillStyle = css([120, 84, 60]); g.fillRect(C - 1, Math.round(C + 6 + 60 * k * k), 3, 2); }   // the basket drops away
+      if (k > 1.2) { el.remove(); return; }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 }
 
 /* the backdrop: quiet contour lines behind the whole page, in the section's colour, made once and then left alone */

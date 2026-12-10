@@ -885,7 +885,10 @@ html body .content .lead .hl, html body .content .lead b.hl { background: rgb(va
 .px-end { position: relative; width: 100%; line-height: 0; margin-top: clamp(16px, 3vw, 40px); pointer-events: none; }
 .px-end canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 .px-end + .site-footer { margin-top: 0 !important; border-top: 0 !important; }
-@media print { .px-end { display: none !important; } }
+@media print { .px-end, .px-fly { display: none !important; } }
+.px-fly { position: fixed; left: 0; top: 0; z-index: 60; line-height: 0; pointer-events: none; }
+.px-fly canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.px-fly i { position: absolute; pointer-events: auto; cursor: pointer; }
 /* pages with the map on the left: at the end of the page the map steps aside, so the landscape is whole */
 @media screen and (min-width: 1100px) { html body.has-side .qt { transition: opacity .5s, transform .5s; } html body.has-side.at-end .qt { opacity: 0 !important; transform: translateX(-12px); pointer-events: none; } }
 @media screen {
@@ -1216,7 +1219,7 @@ html.detective :is(main, .site-footer) :is(section, article, div, ul, ol, dl, fi
 html.detective :is(main, .site-header, .site-footer, .side) :is(a, button, input, select, textarea, summary, [role="tab"]),
 html.detective :is(main, .site-header, .site-footer, .side) :is(a, button) * { color: #ffa94a !important; }
 html.detective :is(main, .site-header, .site-footer, .side) :is(a, button, input, select, textarea, summary, [role="tab"]) { outline: 1px solid #ffa94a !important; outline-offset: 1px; box-shadow: 0 0 10px rgba(255, 150, 50, .45) !important; }
-html.detective :is(img, canvas, video, .px-top, .px-end, .backdrop) { filter: grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.2) brightness(.65) !important; }
+html.detective :is(img, canvas, video, .px-top, .px-end, .px-fly, .backdrop) { filter: grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.2) brightness(.65) !important; }
 
 /* near a secret: the sign next to my name hums */
 @keyframes qr-hum { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-1px, 0) rotate(-4deg); } 50% { transform: translate(1px, -1px) rotate(3deg); } 75% { transform: translate(0, 1px) rotate(-2deg); } }
