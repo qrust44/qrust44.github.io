@@ -6,12 +6,11 @@
     id: "manual", name: "jak-jednat-s-policii",
     title: () => "Jak jednat s policií při silniční kontrole",
     blocks: () => QRX.fromDOM(doc),
-    papers: true,
-    // Word, PDF and LibreOffice: the typeset version made in advance (tools/manual), not one made on the fly from the page
+    // Word, PDF and LibreOffice: the typeset version made in advance (tools/doc), not one made on the fly from the page
     extra: Object.fromEntries([["pdf", "PDF"], ["docx", "Word (.docx)"], ["odt", "LibreOffice Writer (.odt)"]].map(([ext, label]) => [ext, {
       label: () => label,
-      // black paper is the default; white paper is the same document made for printing ("-bily")
-      make: async paper => { const suffix = paper === "white" ? "-bily" : "", r = await fetch(`assets/texts/jak-jednat-s-policii${suffix}.${ext}`); if (!r.ok) throw new Error(r.status); return { blob: await r.blob(), ext, suffix }; },
+      // the plain white file made in advance (tools/doc), the same for everyone
+      make: async () => { const r = await fetch(`assets/texts/jak-jednat-s-policii.${ext}`); if (!r.ok) throw new Error(r.status); return { blob: await r.blob(), ext }; },
     }])),
   });
   const card = document.getElementById("pravidla-karta");

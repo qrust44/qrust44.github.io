@@ -6,11 +6,10 @@
     id: "fialova", name: "fialova-vlada",
     title: () => "Fialova vláda 2021–2025: kritika z pohledu svobody",
     blocks: () => QRX.fromDOM(doc),
-    papers: true,
     extra: Object.fromEntries([["pdf", "PDF"], ["docx", "Word (.docx)"], ["odt", "LibreOffice Writer (.odt)"]].map(([ext, label]) => [ext, {
       label: () => label,
-      // black paper is the default; white paper is the same document made for printing ("-bily")
-      make: async paper => { const suffix = paper === "white" ? "-bily" : "", r = await fetch(`assets/texts/fialova-vlada${suffix}.${ext}`); if (!r.ok) throw new Error(r.status); return { blob: await r.blob(), ext, suffix }; },
+      // the plain white file made in advance (tools/doc), the same for everyone
+      make: async () => { const r = await fetch(`assets/texts/fialova-vlada.${ext}`); if (!r.ok) throw new Error(r.status); return { blob: await r.blob(), ext }; },
     }])),
   });
 })();

@@ -1,38 +1,66 @@
 # hrot_formatovani
 
 The house style for every document offered for download on hrot.org (docx, odt, pdf).
-Every new document gets this look unless Hrot says otherwise.
+Every document Hrot sends gets this look and goes on the site for download, unless Hrot says otherwise.
 
-## Two papers
+On the web page itself the text is in the look of the site (dark, the site's fonts and colours).
+The file you download is a plain white document: black text, dark blue headings, one modern sans-serif font. Nothing else.
 
-- **Black paper** is the default and the look of the site. It's what a document gets unless the reader picks otherwise.
-- **White paper** is the same document for printing. The reader picks it next to the download button ("Bílý papír, na tisk").
-  The layout stays the same; the text turns dark, and every section colour is taken down to a deeper shade so it still reads on white
-  (yellow `F0C848` → `9A6F00`, green `7FE0A8` → `1E8550`, blue `7CC4E8` → `1D6FA5`, red `EC685A` → `C0392B`,
-  pink `E67AA9` → `B3386F`, violet `B49CF0` → `6A4CC4`, sage `A9BBA0` → `55704C`). The star turns near-black.
-  The white files have `-bily` at the end of their name.
+## The style
 
-Both palettes live in `docstyle.js`. `PAPER=white node build.js` makes the white one.
+Page
+- A4, portrait. Margins 2.5 cm on every side. Footer 1 cm from the bottom edge.
+- Footer: `hrot.org` on the left, the page number on the right, 9 pt, grey `#5F6368`. No header.
 
-## The look
+Font
+- IBM Plex Sans everywhere (free, open licence: fonts.google.com/specimen/IBM+Plex+Sans).
+- Only Regular, Italic and Bold. No underlining except links.
 
-- Redaction for text and headings, Departure Mono for labels and numbers, all embedded in the file.
-- The cover opens with a short path line in the document's colour (`manuál / silniční kontrola / listopad 2026`), then the title,
-  which is the biggest thing on the page, its second line in the document's colour. Then the lead, `/ obsah` and the contents.
-- The Hrot star is small, in the bottom left corner of the cover, with `hrot.org` next to it. Never big, never at the top.
-- Every chapter has a colour from the site's sections and a simple pixel icon (a 12×12 grid, one colour).
-  Its label uses slashes: `/ 05 / 2 části`, `/ zdroje`, `/ obsah`.
-- The text of each part runs along a thin rail in the chapter's colour. Small labels (`CO SE STALO`) are in the chapter's colour too.
-- Tables: a quiet head row, numbers in the mono font on the right, dotted lines between rows.
-- Every page after the cover has the small star and the page number at the foot. The end of the document has the star on its own and the address of its page.
+Colours
+- Text `#1A1A1A` (near-black).
+- Headings, list bullets and numbers, the line beside a note: `#1F3A5F` (dark blue).
+- Quiet text (subtitle, footer, captions): `#5F6368` (grey).
+- Links `#1F4E8C`, underlined.
+- Note box and table header background `#F3F5F8`, table lines `#C9CED6`.
+- "[ověř]" marks: bold, `#8A5A00`.
+
+Paragraph styles (names as in LibreOffice in English)
+
+| Style | Size | Weight | Colour | Space above | Space below | Line spacing | Other |
+|---|---|---|---|---|---|---|---|
+| Default Paragraph Style | 11 pt | Regular | `#1A1A1A` | 0 | 6 pt (0.21 cm) | Proportional 115 % | Align left, not justified. Hyphenation off. |
+| Title | 26 pt | Bold | `#1F3A5F` | 0 | 6 pt | Single | |
+| Subtitle | 12 pt | Regular | `#5F6368` | 0 | 14 pt (0.49 cm) | Single | |
+| Heading 1 | 16 pt | Bold | `#1F3A5F` | 18 pt (0.63 cm) | 6 pt | Single | Keep with next, do not split |
+| Heading 2 | 13 pt | Bold | `#1F3A5F` | 12 pt (0.42 cm) | 4 pt (0.14 cm) | Single | Keep with next, do not split |
+| Heading 3 | 11 pt | Bold | `#1F3A5F` | 10 pt (0.35 cm) | 2 pt (0.07 cm) | Single | Keep with next, do not split |
+| Quote | 11 pt | Regular | `#1A1A1A` | 0 | 4 pt | 115 % | Indent left 1 cm |
+| Caption | 9 pt | Regular | `#5F6368` | 3 pt | 9 pt | 115 % | |
+| Table Contents | 10 pt | Regular | `#1A1A1A` | 0 | 0 | Single | Header row bold on `#F3F5F8` |
+
+Lists
+- Bullets `•`, then `–`, then `·`, in `#1F3A5F`. Indent 0.63 cm, hanging 0.63 cm, each level 0.63 cm further. 3 pt below each item.
+- Numbers `1.` in bold `#1F3A5F`, then `a)`. Indent 0.8 cm, hanging 0.8 cm.
+- Check lists: `☐`.
+
+Notes ("Než začneš číst", "Jen hrubý návrh")
+- A box the width of the text: background `#F3F5F8`, a 2¼ pt line on the left in `#1F3A5F`, inner margins about 0.4 cm.
+- First line bold in `#1F3A5F`, then the text.
+
+Tables
+- Lines only between rows and at the top and bottom, `#C9CED6`, ½ pt. No side lines.
+- Header row bold on `#F3F5F8`. Numbers aligned right.
+
+Headings written in capitals in the source become normal sentences ("SVOBODA SLOVA" → "Svoboda slova").
 
 ## Making one
 
-`manual/build.js` (the police-stop manual) and `fialova/build.js` (Fialova vláda) both follow it; a new document gets its own folder
-with a `build.js` like them. The icons come from `manual/icons.py` and `fialova/icons.py`, for both papers. LibreOffice makes the `.odt` and `.pdf` from the `.docx`:
+`doc/build.js` turns a `blocks.json` into the Word file; `doc/make.sh` makes all of them, then the `.odt` and `.pdf` with LibreOffice
+(IBM Plex Sans must be installed for the PDF) and the empty LibreOffice template `doc/hrot-sablona.ott` with all the styles.
 
-    node build.js && PAPER=white node build.js
-    soffice --headless --convert-to odt file.docx
-    soffice --headless --convert-to pdf file.docx
+- `manual/parse.py` reads the police-stop page (silnicni-kontrola.html) → `manual/blocks.json`
+- `fialova/parse.py` reads the original Word file (source.docx) → `fialova/blocks.json`
+- `bakalarka/parse.py` reads the thesis draft page (bakalarka-navrh.html) → `bakalarka/blocks.json`
 
-The results go to `assets/texts/`, the black ones as `name.ext` and the white ones as `name-bily.ext`.
+A new document gets its own folder with a `parse.py` like these, a line in `make.sh`, and a download bar on its page
+(like `bakalarka.js`). The results go to `assets/texts/` as `name.docx`, `name.odt` and `name.pdf`.
