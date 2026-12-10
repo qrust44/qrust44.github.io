@@ -885,10 +885,11 @@ html body .content .lead .hl, html body .content .lead b.hl { background: rgb(va
 .px-end { position: relative; width: 100%; line-height: 0; margin-top: clamp(16px, 3vw, 40px); pointer-events: none; }
 .px-end canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 .px-end + .site-footer { margin-top: 0 !important; border-top: 0 !important; }
-@media print { .px-end, .px-fly { display: none !important; } }
+@media print { .px-end, .px-fly, .px-boom { display: none !important; } }
 .px-fly { position: fixed; left: 0; top: 0; z-index: 60; line-height: 0; pointer-events: none; }
 .px-fly canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 .px-fly i { position: absolute; pointer-events: auto; cursor: pointer; }
+.px-boom { position: fixed; left: 0; top: 0; z-index: 61; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
 /* pages with the map on the left: at the end of the page the map steps aside, so the landscape is whole */
 @media screen and (min-width: 1100px) { html body.has-side .qt { transition: opacity .5s, transform .5s; } html body.has-side.at-end .qt { opacity: 0 !important; transform: translateX(-12px); pointer-events: none; } }
 @media screen {

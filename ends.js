@@ -447,12 +447,13 @@ function fly(vx, docY, P, rest) {
   c.style.width = c.style.height = U * P + "px"; el.appendChild(c);
   const hit = document.createElement("i"); Object.assign(hit.style, { left: (C - 8) * P + "px", top: (C - 8) * P + "px", width: 17 * P + "px", height: 20 * P + "px" });
   el.appendChild(hit); document.body.appendChild(el);
-  const top = 8 * P;                                        // where it pops: just below the top of the page
+  const top = Math.max(8 * P, 110);                         // where it goes up: just below the top of the page, with room left for the fire
+  if (document.fonts) document.fonts.load("16px Tiny5").catch(() => {});
   const step = () => Math.max(240, innerHeight * .6, document.documentElement.scrollHeight / 16);   // about 15 clicks, however long the page
-  let y = docY, ty = docY - Math.max(0, rest), t = 0, last = 0, pop = 0, last1 = false, bits = null;
+  let y = docY, ty = docY - Math.max(0, rest), t = 0, last = 0, last1 = false;
   const follow = to => { const want = Math.max(0, to - innerHeight * .45); if (want < scrollY - 4) scrollTo({ top: want, behavior: still ? "auto" : "smooth" }); };
   hit.addEventListener("click", () => {
-    if (pop || last1) return;
+    if (last1) return;
     if (ty - step() <= top + step() * .35) { ty = top; last1 = true; follow(0); }   // not enough room for another climb: this one is the last
     else { ty -= step(); follow(ty); }
   });
@@ -461,25 +462,76 @@ function fly(vx, docY, P, rest) {
     y += still ? ty - y : (ty - y) * Math.min(1, dt * 2.2);
     const lo = 16 * P, hi = Math.max(lo, document.documentElement.clientWidth - 16 * P), want = Math.min(hi, Math.max(lo, vx));   // never half off the side of the screen
     vx += still ? want - vx : (want - vx) * Math.min(1, dt * 2);
-    if (last1 && !pop && Math.abs(y - ty) < P * 1.5) {   // there: pop
-      pop = t; hit.remove();
-      bits = [...Array(30)].map((_, i) => { const a = i / 30 * 6.28 + Math.random() * .2, v = 9 + Math.random() * 14; return { a, v, c: i % 2 ? ACC : [250, 240, 230] }; });
-    }
     const sway = still ? 0 : Math.sin(t * .4) * 3 * P, bob = still ? 0 : Math.sin(t * .7) * 1.2 * P;
+    if (last1 && Math.abs(y - ty) < P * 1.5) { el.remove(); boom(vx + sway, y - scrollY + bob, P); return; }   // there: one click too many
     el.style.transform = `translate(${Math.round(vx - C * P - P / 2 + sway)}px, ${Math.round(y - scrollY - C * P - P / 2 + bob)}px)`;
-    g.clearRect(0, 0, U, U);
-    if (!pop) balloonAt(g, C, C);
-    else {
-      const k = t - pop;
-      if (k < .08) { g.fillStyle = "#fff"; for (let y2 = -5; y2 <= 5; y2++) for (let x2 = -5; x2 <= 5; x2++) { const d = Math.hypot(x2, y2); if (d > 3.5 && d < 5.5 && (x2 + y2) % 2 === 0) g.fillRect(C + x2, C + y2, 1, 1); } }
-      for (const b of bits) { const r = 2 + b.v * k, x2 = Math.round(C + Math.cos(b.a) * r), y2 = Math.round(C + Math.sin(b.a) * r + 14 * k * k);
-        if (k < .7 - (b.v % 3) * .08) { g.fillStyle = css(b.c); g.fillRect(x2, y2, 1, 1); } }
-      if (k < 1.2) { g.fillStyle = css([120, 84, 60]); g.fillRect(C - 1, Math.round(C + 6 + 60 * k * k), 3, 2); }   // the basket drops away
-      if (k > 1.2) { el.remove(); return; }
-    }
+    g.clearRect(0, 0, U, U); balloonAt(g, C, C);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+}
+
+/* ...and it goes up in flames: a white flash, a fireball that swells and burns from yellow through orange and red
+   to smoke, a shock ring, sparks and bits of the balloon raining down, the screen shaking, and a BOOM.
+   All in the same big pixels as everything else, over the whole screen, gone again in under three seconds. */
+function boom(cx, cy, P) {
+  const S = Math.max(3, Math.round(P)), W = Math.ceil(innerWidth / S), H = Math.ceil(innerHeight / S);
+  const c = canvas(W, H), g = c.getContext("2d");
+  c.className = "px-boom"; c.setAttribute("aria-hidden", "true"); c.style.width = W * S + "px"; c.style.height = H * S + "px";
+  document.body.appendChild(c);
+  const X = cx / S, Y = cy / S, R0 = Math.max(34, Math.min(95, Math.max(W, H) * .32));
+  const FIRE = [[255, 255, 236], [255, 244, 160], [255, 204, 70], [250, 140, 34], [226, 76, 24], [150, 36, 22], [72, 40, 44], [40, 34, 40]];
+  const rnd = Math.random, puffs = [{ a: 0, d: 0, r: .62 }].concat([...Array(11)].map(() => ({ a: rnd() * 6.28, d: .25 + rnd() * .45, r: .28 + rnd() * .22, up: .5 + rnd() })));
+  const sparks = [...Array(110)].map(() => { const a = rnd() * 6.28; return { a, v: R0 * (.5 + rnd() * 1.4), life: .6 + rnd() * 1.1, hot: rnd() < .6 }; });
+  const shreds = [...Array(16)].map((_, i) => ({ a: rnd() * 6.28, v: R0 * (.3 + rnd() * .5), spin: rnd() * 9, c: i % 2 ? ACC : [250, 240, 230] }));
+  const body = document.body, END = 2.8;
+  let t0 = 0;
+  function draw(k) {
+    g.clearRect(0, 0, W, H);
+    if (k < .16) { g.fillStyle = `rgba(255,244,214,${.7 * (1 - k / .16)})`; g.fillRect(0, 0, W, H); }                     // the flash
+    if (k < .7) {                                                                                                            // the shock ring
+      const r = R0 * 1.9 * (k / .7) ** .6, a = 1 - k / .7;
+      for (let q = 0; q < 6.28; q += 1 / Math.max(8, r)) { const x = Math.round(X + Math.cos(q) * r), y = Math.round(Y + Math.sin(q) * r); if (dith(x, y, a)) { g.fillStyle = css(a > .5 ? FIRE[1] : FIRE[3]); g.fillRect(x, y, 1, 1); } }
+    }
+    // the fireball: overlapping round puffs that swell fast, rise a little, and cool from the outside in
+    const grow = 1 - (1 - Math.min(1, k / .5)) ** 3, R = 2 + R0 * grow * (1 + k * .12), cool = Math.min(1, k / 2.2);
+    const P2 = puffs.map(p => ({ x: X + Math.cos(p.a) * p.d * R, y: Y + Math.sin(p.a) * p.d * R - k * k * (p.up || 1) * 6, r: p.r * R * (1 + k * .15) }));
+    const x0 = Math.max(0, Math.floor(X - R * 1.3)), x1 = Math.min(W - 1, Math.ceil(X + R * 1.3)), y0 = Math.max(0, Math.floor(Y - R * 1.4 - 20)), y1 = Math.min(H - 1, Math.ceil(Y + R * 1.2));
+    const fade = k > 1.7 ? (k - 1.7) / (END - 1.7) : 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      let v = 0; for (const p of P2) { const d = 1 - Math.hypot(x - p.x, y - p.y) / p.r; if (d > v) v = d; }
+      if (v <= 0) continue;
+      v += (Math.sin(x * 1.7 + k * 9) + Math.sin(y * 1.3 - k * 7)) * .05;                                                    // flicker
+      if (fade && dith(x, y, fade)) continue;                                                                                // smoke thins out at the end
+      const f = Math.max(0, Math.min(FIRE.length - 1.001, (1 - v) * 4.2 + cool * 5.2)), i = Math.floor(f);
+      g.fillStyle = css(dith(x, y, f - i) ? FIRE[i + 1] : FIRE[i]); g.fillRect(x, y, 1, 1);
+    }
+    for (const s of sparks) {                                                                                                // sparks flying out and falling
+      if (k > s.life) continue; const e = 1 - (1 - Math.min(1, k / s.life)) ** 2;
+      const x = Math.round(X + Math.cos(s.a) * s.v * e), y = Math.round(Y + Math.sin(s.a) * s.v * e + 30 * k * k);
+      const h = k / s.life; g.fillStyle = css(FIRE[Math.min(5, Math.floor(h * 4) + (s.hot ? 0 : 2))]); g.fillRect(x, y, 1, 1); if (h < .4) g.fillRect(x - Math.round(Math.cos(s.a)), y - Math.round(Math.sin(s.a)), 1, 1);
+    }
+    for (const b of shreds) {                                                                                                // what's left of the balloon, tumbling down
+      const x = Math.round(X + Math.cos(b.a) * b.v * Math.min(1, k * 2.2)), y = Math.round(Y + Math.sin(b.a) * b.v * Math.min(1, k * 2.2) + 40 * k * k);
+      g.fillStyle = css(k > 1.4 ? FIRE[6] : b.c); g.fillRect(x, y, Math.sin(k * b.spin) > 0 ? 2 : 1, 1);
+    }
+    if (k > .08 && k < 1.9) {                                                                                                // BOOM
+      const s = Math.round(Math.min(W / 5.5, R0 * .55) * (k < .25 ? .6 + k / .25 * .5 : k < .4 ? 1.1 - (k - .25) / .15 * .1 : 1));
+      g.font = `${s}px Tiny5, "Pixelify Sans Variable", monospace`; g.textAlign = "center"; g.textBaseline = "middle";
+      const tx = Math.min(W - s * 1.6, Math.max(s * 1.6, X)), ty = Math.min(H - s, Y + R0 * .75), j = k < .5 ? Math.round((rnd() - .5) * 2) : 0;
+      if (k < 1.6 || dith(Math.round(tx), Math.round(ty), 1 - (k - 1.6) / .3)) {
+        g.fillStyle = css(FIRE[6]); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [2, 2]]) g.fillText("BOOM!", tx + dx + j, ty + dy);
+        g.fillStyle = css(FIRE[4]); g.fillText("BOOM!", tx + j, ty + 1); g.fillStyle = css(FIRE[1]); g.fillText("BOOM!", tx + j, ty);
+      }
+    }
+    if (!still) body.style.translate = k < .6 ? `${Math.round((rnd() - .5) * 16 * (1 - k / .6))}px ${Math.round((rnd() - .5) * 16 * (1 - k / .6))}px` : "";   // the whole page shakes
+  }
+  if (still) { draw(.45); setTimeout(() => c.remove(), 1200); return; }
+  (function frame(now) {
+    if (!t0) t0 = now; const k = (now - t0) / 1000;
+    if (k > END) { c.remove(); body.style.translate = ""; return; }
+    draw(k); requestAnimationFrame(frame);
+  })(performance.now());
 }
 
 /* the backdrop: quiet contour lines behind the whole page, in the section's colour, made once and then left alone */
