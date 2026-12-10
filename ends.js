@@ -445,7 +445,7 @@ function fly(vx, docY, P, rest) {
   const U = 41, C = 20, c = canvas(U, U), g = c.getContext("2d");
   const el = document.createElement("div"); el.className = "px-fly"; el.setAttribute("aria-hidden", "true");
   c.style.width = c.style.height = U * P + "px"; el.appendChild(c);
-  const hit = document.createElement("i"); Object.assign(hit.style, { left: (C - 6) * P + "px", top: (C - 6) * P + "px", width: 13 * P + "px", height: 16 * P + "px" });
+  const hit = document.createElement("i"); Object.assign(hit.style, { left: (C - 8) * P + "px", top: (C - 8) * P + "px", width: 17 * P + "px", height: 20 * P + "px" });
   el.appendChild(hit); document.body.appendChild(el);
   const top = 8 * P;                                        // where it pops: just below the top of the page
   const step = () => Math.max(240, innerHeight * .6, document.documentElement.scrollHeight / 16);   // about 15 clicks, however long the page
@@ -459,6 +459,8 @@ function fly(vx, docY, P, rest) {
   function frame(now) {
     const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; t += dt;
     y += still ? ty - y : (ty - y) * Math.min(1, dt * 2.2);
+    const lo = 16 * P, hi = Math.max(lo, document.documentElement.clientWidth - 16 * P), want = Math.min(hi, Math.max(lo, vx));   // never half off the side of the screen
+    vx += still ? want - vx : (want - vx) * Math.min(1, dt * 2);
     if (last1 && !pop && Math.abs(y - ty) < P * 1.5) {   // there: pop
       pop = t; hit.remove();
       bits = [...Array(30)].map((_, i) => { const a = i / 30 * 6.28 + Math.random() * .2, v = 9 + Math.random() * 14; return { a, v, c: i % 2 ? ACC : [250, 240, 230] }; });
