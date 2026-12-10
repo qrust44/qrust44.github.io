@@ -72,6 +72,13 @@
       addEventListener("pageshow", e => { if (e.persisted) refit(50)(); });
       document.addEventListener("visibilitychange", () => { if (!document.hidden) refit(50)(); });
       addEventListener("resize", () => { tries = 0; setTimeout(fit, 120); });
+      // and the safety net: whenever the intro changes size for any reason (a font, a picture, the browser bar), measure again.
+      // fit stops on its own once it fits, so this settles; the budget stops it for good if anything ever keeps it going
+      if (window.ResizeObserver) {
+        let budget = 40, t = 0;
+        setInterval(() => { budget = 40; }, 5000);
+        new ResizeObserver(() => { if (budget-- > 0) { clearTimeout(t); t = setTimeout(() => { tries = 0; fit(); }, 90); } }).observe(intro);
+      }
       spreadNow = spread; art0.dataset.maxh = base(); addEventListener("resize", () => { spread(); dispatchEvent(new Event("qr:refit")); });
       if (!location.hash) document.body.classList.add("side-away");
       const io = new IntersectionObserver(es => document.body.classList.toggle("side-away", es[0].isIntersecting && wide.matches), { rootMargin: "-80px 0px 0px 0px" });
