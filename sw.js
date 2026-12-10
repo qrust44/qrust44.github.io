@@ -133,6 +133,7 @@ const CORE = [
   "linkclean.js",
   "linux-quiz.html",
   "makers.html",
+  "sites.html",
   "manifest.webmanifest",
   "mirrors.html",
   "mono.css",
