@@ -65,13 +65,17 @@
           tries++; art0.dataset.maxh = next; dispatchEvent(new Event("qr:refit")); requestAnimationFrame(() => setTimeout(fit, 60));
         } else dispatchEvent(new Event("qr:pad"));
       };
-      addEventListener("load", () => setTimeout(fit, 50));
-      if (document.fonts) document.fonts.ready.then(() => setTimeout(fit, 80));
+      // measure again whenever the page may have changed size under us: loaded, fonts in, shown again from the back/forward cache, tab brought to the front
+      const refit = d => () => { tries = 0; setTimeout(fit, d); };
+      addEventListener("load", refit(50));
+      if (document.fonts) document.fonts.ready.then(refit(80));
+      addEventListener("pageshow", e => { if (e.persisted) refit(50)(); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) refit(50)(); });
       addEventListener("resize", () => { tries = 0; setTimeout(fit, 120); });
-      spreadNow = spread; art0.dataset.maxh = base(); addEventListener("resize", spread);
+      spreadNow = spread; art0.dataset.maxh = base(); addEventListener("resize", () => { spread(); dispatchEvent(new Event("qr:refit")); });
       if (!location.hash) document.body.classList.add("side-away");
       const io = new IntersectionObserver(es => document.body.classList.toggle("side-away", es[0].isIntersecting && wide.matches), { rootMargin: "-80px 0px 0px 0px" });
-      io.observe(menu);
+      io.observe(intro);   // the whole intro, not just its menu: if the picture ever ends up too tall, the index still stays away over it
     }
   }
   if (content && content.querySelector(":scope > .sec-art, :scope > .sec-intro")) {
