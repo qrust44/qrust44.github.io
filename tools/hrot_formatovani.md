@@ -4,7 +4,7 @@ The house style for every document offered for download on hrot.org (docx, odt, 
 Every document Hrot sends gets this look and goes on the site for download, unless Hrot says otherwise.
 
 On the web page itself the text is in the look of the site (dark, the site's fonts and colours).
-The file you download is a plain white document: black text, dark blue headings, one modern sans-serif font. Nothing else.
+The file you download is a plain white document: black text, black headings, one modern sans-serif font. Nothing else.
 
 ## The style
 
@@ -18,9 +18,9 @@ Font
 
 Colours
 - Text `#1A1A1A` (near-black).
-- Headings, list bullets and numbers, the line beside a note: `#1F3A5F` (dark blue).
+- Headings, list bullets and numbers, the line beside a note: the same `#1A1A1A`. Everything is black; no colour.
 - Quiet text (subtitle, footer, captions): `#5F6368` (grey).
-- Links `#1F4E8C`, underlined.
+- Links `#1A1A1A`, underlined.
 - Note box and table header background `#F3F5F8`, table lines `#C9CED6`.
 - "[ověř]" marks: bold, `#8A5A00`.
 
@@ -29,23 +29,23 @@ Paragraph styles (names as in LibreOffice in English)
 | Style | Size | Weight | Colour | Space above | Space below | Line spacing | Other |
 |---|---|---|---|---|---|---|---|
 | Default Paragraph Style | 11 pt | Regular | `#1A1A1A` | 0 | 6 pt (0.21 cm) | Proportional 115 % | Align left, not justified. Hyphenation off. |
-| Title | 26 pt | Bold | `#1F3A5F` | 0 | 6 pt | Single | |
+| Title | 26 pt | Bold | `#1A1A1A` | 0 | 6 pt | Single | |
 | Subtitle | 12 pt | Regular | `#5F6368` | 0 | 14 pt (0.49 cm) | Single | |
-| Heading 1 | 16 pt | Bold | `#1F3A5F` | 18 pt (0.63 cm) | 6 pt | Single | Keep with next, do not split |
-| Heading 2 | 13 pt | Bold | `#1F3A5F` | 12 pt (0.42 cm) | 4 pt (0.14 cm) | Single | Keep with next, do not split |
-| Heading 3 | 11 pt | Bold | `#1F3A5F` | 10 pt (0.35 cm) | 2 pt (0.07 cm) | Single | Keep with next, do not split |
+| Heading 1 | 16 pt | Bold | `#1A1A1A` | 18 pt (0.63 cm) | 6 pt | Single | Keep with next, do not split |
+| Heading 2 | 13 pt | Bold | `#1A1A1A` | 12 pt (0.42 cm) | 4 pt (0.14 cm) | Single | Keep with next, do not split |
+| Heading 3 | 11 pt | Bold | `#1A1A1A` | 10 pt (0.35 cm) | 2 pt (0.07 cm) | Single | Keep with next, do not split |
 | Quote | 11 pt | Regular | `#1A1A1A` | 0 | 4 pt | 115 % | Indent left 1 cm |
 | Caption | 9 pt | Regular | `#5F6368` | 3 pt | 9 pt | 115 % | |
 | Table Contents | 10 pt | Regular | `#1A1A1A` | 0 | 0 | Single | Header row bold on `#F3F5F8` |
 
 Lists
-- Bullets `•`, then `–`, then `·`, in `#1F3A5F`. Indent 0.63 cm, hanging 0.63 cm, each level 0.63 cm further. 3 pt below each item.
-- Numbers `1.` in bold `#1F3A5F`, then `a)`. Indent 0.8 cm, hanging 0.8 cm.
+- Bullets `•`, then `–`, then `·`, in `#1A1A1A`. Indent 0.63 cm, hanging 0.63 cm, each level 0.63 cm further. 3 pt below each item.
+- Numbers `1.` in bold `#1A1A1A`, then `a)`. Indent 0.8 cm, hanging 0.8 cm.
 - Check lists: `☐`.
 
 Notes ("Než začneš číst", "Jen hrubý návrh")
-- A box the width of the text: background `#F3F5F8`, a 2¼ pt line on the left in `#1F3A5F`, inner margins about 0.4 cm.
-- First line bold in `#1F3A5F`, then the text.
+- A box the width of the text: background `#F3F5F8`, a 2¼ pt line on the left in `#1A1A1A`, inner margins about 0.4 cm.
+- First line bold in `#1A1A1A`, then the text.
 
 Tables
 - Lines only between rows and at the top and bottom, `#C9CED6`, ½ pt. No side lines.

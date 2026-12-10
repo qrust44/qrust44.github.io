@@ -1,5 +1,5 @@
 /* Any text from the site -> a plain white Word file in the house style (../hrot_formatovani.md).
-   White paper, near-black text, headings in one dark blue, IBM Plex Sans, nothing else.
+   White paper, near-black text, black headings, IBM Plex Sans, nothing else.
    Usage: node build.js ../manual/blocks.json ../../assets/texts/jak-jednat-s-policii.docx
           node build.js --template hrot-sablona.docx   (an empty file with just the styles, for LibreOffice) */
 const fs = require("fs");
@@ -8,7 +8,7 @@ const { Document, Packer, Paragraph, TextRun, ExternalHyperlink, Table, TableRow
 
 // ---------- the style (keep in step with ../hrot_formatovani.md) ----------
 const FONT = "IBM Plex Sans";
-const INK = "1A1A1A", ACCENT = "1F3A5F", GREY = "5F6368", RULE = "C9CED6", TINT = "F3F5F8", LINK = "1F4E8C", MARK = "8A5A00";
+const INK = "1A1A1A", ACCENT = "1A1A1A", GREY = "5F6368", RULE = "C9CED6", TINT = "F3F5F8", LINK = "1A1A1A", MARK = "8A5A00";
 const pt = n => n * 2;                       // docx counts half-points for size
 const tw = n => Math.round(n * 20);          // and twentieths of a point for spacing
 const LINE = 276;                            // line spacing 1.15
